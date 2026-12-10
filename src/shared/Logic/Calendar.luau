@@ -1,0 +1,90 @@
+--!strict
+-- Per-player calendar: days, time blocks, the Underside once per day, fatigue.
+-- Pure logic: state goes in, new state comes out.
+
+local Calendar = {}
+
+export type Block = "Morning" | "AfterSchool" | "Evening"
+
+export type State = {
+	day: number,
+	block: Block,
+	wentToUndersideToday: boolean,
+	fatigue: number,
+}
+
+Calendar.Blocks = { "Morning", "AfterSchool", "Evening" } :: { Block }
+Calendar.BlockLabels = {
+	Morning = "Morning",
+	AfterSchool = "After school",
+	Evening = "Evening",
+} :: { [Block]: string }
+
+Calendar.SLICE_DAYS = 5
+Calendar.FATIGUE_PER_FLOOR = 1
+Calendar.TIRED_THRESHOLD = 3 -- at or above this, tomorrow starts tired
+Calendar.OVERNIGHT_RECOVERY = 2
+
+function Calendar.new(): State
+	return {
+		day = 1,
+		block = "Morning",
+		wentToUndersideToday = false,
+		fatigue = 0,
+	}
+end
+
+local function blockIndex(block: Block): number
+	for i, b in Calendar.Blocks do
+		if b == block then
+			return i
+		end
+	end
+	error("Unknown block " .. tostring(block))
+end
+
+-- Moves to the next block. Evening rolls over to the next Morning.
+function Calendar.advance(state: State): State
+	local nextState = table.clone(state)
+	local i = blockIndex(state.block)
+	if i < #Calendar.Blocks then
+		nextState.block = Calendar.Blocks[i + 1]
+	else
+		nextState.day = state.day + 1
+		nextState.block = "Morning"
+		nextState.wentToUndersideToday = false
+		nextState.fatigue = math.max(0, state.fatigue - Calendar.OVERNIGHT_RECOVERY)
+	end
+	return nextState
+end
+
+function Calendar.canEnterUnderside(state: State): boolean
+	return state.block == "Evening" and not state.wentToUndersideToday and not Calendar.isSliceOver(state)
+end
+
+function Calendar.enterUnderside(state: State): State
+	assert(Calendar.canEnterUnderside(state), "Can't enter the Underside right now")
+	local nextState = table.clone(state)
+	nextState.wentToUndersideToday = true
+	return nextState
+end
+
+function Calendar.clearFloor(state: State): State
+	local nextState = table.clone(state)
+	nextState.fatigue = state.fatigue + Calendar.FATIGUE_PER_FLOOR
+	return nextState
+end
+
+function Calendar.isTired(state: State): boolean
+	return state.fatigue >= Calendar.TIRED_THRESHOLD
+end
+
+function Calendar.isSliceOver(state: State): boolean
+	return state.day > Calendar.SLICE_DAYS
+end
+
+function Calendar.label(state: State): string
+	return string.format("Day %d · %s", state.day, Calendar.BlockLabels[state.block])
+end
+
+return Calendar

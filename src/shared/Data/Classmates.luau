@@ -1,0 +1,35 @@
+--!strict
+-- Recruitable classmates. Look and personality notes guide art and dialogue.
+
+export type ClassmateDef = {
+	id: string,
+	name: string,
+	echo: string,
+	look: string,
+	problem: string,
+	undersideWorld: string,
+	hangouts: { string },
+}
+
+local Classmates: { [string]: ClassmateDef } = {
+	Juno = {
+		id = "Juno",
+		name = "Juno Vale",
+		echo = "Mixtape",
+		look = "Bleached bob, oversized bomber, headphones around her neck, skateboard",
+		problem = "Leaves before anyone can get close, so nobody can leave her first",
+		undersideWorld = "A looping, empty after-party",
+		hangouts = { "Arcade", "Rooftop", "Skate spot" },
+	},
+	Theo = {
+		id = "Theo",
+		name = "Theo Banks",
+		echo = "Drip",
+		look = "Shoulder-length locs, jorts, chunky sneakers, always a joke ready",
+		problem = "The confidence is a front; scared people will see him trying and failing",
+		undersideWorld = "A stage where the crowd never stops judging",
+		hangouts = { "Courtyard", "Sneaker shop", "Basketball court" },
+	},
+}
+
+return Classmates

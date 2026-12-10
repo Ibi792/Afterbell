@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish_live:
+        description: "Publish this build to the LIVE public place"
+        type: boolean
+        default: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          mkdir -p "$HOME/bin" && cd "$HOME/bin"
+          curl -sSL -o rojo.zip https://github.com/rojo-rbx/rojo/releases/download/v7.4.4/rojo-7.4.4-linux-x86_64.zip
+          curl -sSL -o lune.zip https://github.com/lune-org/lune/releases/download/v0.8.9/lune-0.8.9-linux-x86_64.zip
+          curl -sSL -o selene.zip https://github.com/Kampfkarren/selene/releases/download/0.27.1/selene-0.27.1-linux.zip
+          curl -sSL -o stylua.zip https://github.com/JohnnyMorganz/StyLua/releases/download/v0.20.0/stylua-linux-x86_64.zip
+          for z in *.zip; do unzip -oq "$z"; done
+          chmod +x rojo lune selene stylua
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Format check
+        run: stylua --check src tests
+
+      - name: Lint
+        run: selene src
+
+      - name: Tests
+        run: lune run tests/run
+
+      - name: Build place
+        run: rojo build -o Afterbell.rbxl
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Afterbell-place
+          path: Afterbell.rbxl
+
+  publish-test:
+    # Publishes every green dev build to the private TEST place.
+    # Needs: secret ROBLOX_API_KEY, variables ROBLOX_UNIVERSE_ID and ROBLOX_TEST_PLACE_ID.
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Afterbell-place
+
+      - name: Publish to test place
+        env:
+          API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          UNIVERSE_ID: ${{ vars.ROBLOX_UNIVERSE_ID }}
+          PLACE_ID: ${{ vars.ROBLOX_TEST_PLACE_ID }}
+        run: |
+          if [ -z "$API_KEY" ] || [ -z "$UNIVERSE_ID" ] || [ -z "$PLACE_ID" ]; then
+            echo "::warning::Roblox publish settings missing, skipping publish. See README > Publishing setup."
+            exit 0
+          fi
+          status=$(curl -sS -o response.json -w "%{http_code}" -X POST \
+            "https://apis.roblox.com/universes/v1/${UNIVERSE_ID}/places/${PLACE_ID}/versions?versionType=Published" \
+            -H "x-api-key: ${API_KEY}" \
+            -H "Content-Type: application/octet-stream" \
+            --data-binary @Afterbell.rbxl)
+          cat response.json; echo
+          if [ "$status" -ge 300 ]; then
+            echo "::error::Publish failed with HTTP $status"
+            exit 1
+          fi
+
+  publish-live:
+    # Manual only: Actions tab > CI > Run workflow on main, tick "publish_live".
+    # Needs variable ROBLOX_LIVE_PLACE_ID.
+    needs: check
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_live && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Afterbell-place
+
+      - name: Publish to live place
+        env:
+          API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          UNIVERSE_ID: ${{ vars.ROBLOX_UNIVERSE_ID }}
+          PLACE_ID: ${{ vars.ROBLOX_LIVE_PLACE_ID }}
+        run: |
+          if [ -z "$API_KEY" ] || [ -z "$UNIVERSE_ID" ] || [ -z "$PLACE_ID" ]; then
+            echo "::error::Live publish settings missing. See README > Publishing setup."
+            exit 1
+          fi
+          status=$(curl -sS -o response.json -w "%{http_code}" -X POST \
+            "https://apis.roblox.com/universes/v1/${UNIVERSE_ID}/places/${PLACE_ID}/versions?versionType=Published" \
+            -H "x-api-key: ${API_KEY}" \
+            -H "Content-Type: application/octet-stream" \
+            --data-binary @Afterbell.rbxl)
+          cat response.json; echo
+          if [ "$status" -ge 300 ]; then
+            echo "::error::Publish failed with HTTP $status"
+            exit 1
+          fi

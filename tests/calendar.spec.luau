@@ -1,0 +1,59 @@
+local Calendar = require("../src/shared/Logic/Calendar")
+
+return function(t)
+	t.test("starts on day 1 morning", function()
+		local s = Calendar.new()
+		t.eq(s.day, 1)
+		t.eq(s.block, "Morning")
+		t.eq(Calendar.label(s), "Day 1 · Morning")
+	end)
+
+	t.test("advances through the three blocks then rolls to next day", function()
+		local s = Calendar.new()
+		s = Calendar.advance(s)
+		t.eq(s.block, "AfterSchool")
+		s = Calendar.advance(s)
+		t.eq(s.block, "Evening")
+		s = Calendar.advance(s)
+		t.eq(s.day, 2)
+		t.eq(s.block, "Morning")
+	end)
+
+	t.test("does not mutate the input state", function()
+		local s = Calendar.new()
+		Calendar.advance(s)
+		t.eq(s.block, "Morning")
+	end)
+
+	t.test("Underside only in the evening, once per day", function()
+		local s = Calendar.new()
+		t.eq(Calendar.canEnterUnderside(s), false)
+		s = Calendar.advance(Calendar.advance(s))
+		t.eq(Calendar.canEnterUnderside(s), true)
+		s = Calendar.enterUnderside(s)
+		t.eq(Calendar.canEnterUnderside(s), false)
+		s = Calendar.advance(s)
+		t.eq(s.wentToUndersideToday, false, "resets overnight")
+	end)
+
+	t.test("fatigue builds per floor and partly recovers overnight", function()
+		local s = Calendar.new()
+		for _ = 1, 3 do
+			s = Calendar.clearFloor(s)
+		end
+		t.eq(s.fatigue, 3)
+		t.ok(Calendar.isTired(s))
+		s = Calendar.advance(Calendar.advance(Calendar.advance(s)))
+		t.eq(s.fatigue, 1)
+		t.eq(Calendar.isTired(s), false)
+	end)
+
+	t.test("slice ends after day 5", function()
+		local s = Calendar.new()
+		for _ = 1, 15 do
+			s = Calendar.advance(s)
+		end
+		t.eq(s.day, 6)
+		t.ok(Calendar.isSliceOver(s))
+	end)
+end

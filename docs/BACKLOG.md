@@ -1,0 +1,49 @@
+# Backlog
+
+Work top to bottom. One item per nightly session (two if both are small).
+Each item says how to prove it's done. Tick the box in the same commit that finishes it.
+Items tagged `[needs-isaac]` wait for Isaac. Skip them.
+
+## Done
+
+- [x] Repo scaffold, Rojo project, CI, auto-publish to test place
+- [x] Pure logic: Calendar, CombatMath, Bonds, Elements, with Lune tests
+- [x] Echo and classmate data (Reverb, Bookmark, Vandal, Tardy, Mixtape, Drip, Juno, Theo)
+- [x] CalendarService + mobile calendar HUD with a big "Next" button
+
+## Slice: day phase
+
+- [ ] **Social stats.** `Logic/Stats.luau` with Nerve, Heart, Style, Smarts (0 to 5 each, gain points to rank up). Saved with the calendar. Done when: Lune tests cover gains and caps, stats show in a small HUD panel.
+- [ ] **Save schema v1.** Move SaveService to `UpdateAsync` with a schema version and session lock. Done when: one save blob holds calendar + stats + bonds, and a version field allows future migrations.
+- [ ] **Greybox hub.** `WorldBuilder` server module that builds a simple classroom, hallway, rooftop, and one town street out of parts, with labeled zones. Replaced later by Isaac's Studio maps. Done when: you can walk between all 4 areas on the test place.
+- [ ] **Dialogue system.** Data-driven dialogue in `Data/Dialogue/*.luau`: lines, 2 to 3 options, flags, Bond and stat effects. Mobile UI with big option buttons at the bottom. About 1 in 4 options is silly. Done when: a test conversation with Juno plays start to end, and Lune tests validate every dialogue file links to real nodes.
+- [ ] **Morning class quiz.** 3 quick multiple-choice questions when Morning starts. Each right answer gives a stat point. Done when: quiz appears each Morning and awards points.
+- [ ] **After-school hangouts.** Juno and Theo NPCs stand at one of their hangout spots. Talking to them in After school uses the block, plays a dialogue, and adds Bond points (Heart bonus applies). Done when: Bond rank rises and is saved.
+- [ ] **Recruit moment.** At Bond 3, a short scene where their Echo wakes up; they join the night party. Done when: the party list shows them.
+
+## Slice: night phase
+
+- [ ] **Enemy data.** `Data/Enemies.luau` with 5 enemy types for world 1 (stats, affinities, 2 skills each). Done when: data tests validate them.
+- [ ] **CombatService core.** Server state machine: start battle, collect actions with the 30 second timer (timeout = guard), resolve by speed, apply CombatMath, knockdowns, One More, win/lose. Done when: Lune tests simulate a full fight using pure resolver logic in `Logic/BattleResolver.luau`.
+- [ ] **Battle UI.** Mobile-first: action buttons in thumb reach, enemy targets tappable, HP/SP bars, damage numbers, WEAK popup. Done when: a solo fight against 2 enemies is playable on the test place.
+- [ ] **Rush.** When `canRush`, offer the all-out attack with a pose splash and comic sound-effect text. Done when: it triggers in play.
+- [ ] **Echo rules, one per item:**
+  - [ ] Tardy: delayTurn
+  - [ ] Vandal: punishActed
+  - [ ] Drip: styleStacks
+  - [ ] Reverb: repeatLastSkill
+  - [ ] Bookmark: hpRewind
+  - [ ] Mixtape: reverseLastEnemySkill
+- [ ] **Floor generator.** `Logic/FloorGen.luau` shuffles room pieces into a connected floor from a seed. Done when: tests prove every room is reachable for 100 seeds.
+- [ ] **World 1: 3 floors + boss.** Greybox rooms, visible enemies (first hit = free turn, caught from behind = enemy free turn), a safe room per floor, boss at the top. Done when: a full run is playable.
+- [ ] **Entering the Underside.** "Into the Underside" button in Evening teleports to world 1; fatigue builds per floor; leaving returns to hub and advances to next day. Done when: the full day/night loop works.
+
+## Slice: multiplayer
+
+- [ ] **Parties.** Form a party of 2 in the hub (invite by tapping a player). Done when: two test accounts can party up.
+- [ ] **Co-op runs.** Party enters the Underside together; both pick actions under the timer. Story credit only to the host. Done when: a 2-player fight resolves correctly.
+
+## Questions
+
+- [ ] `[needs-isaac]` How does the player get their Echo? Proposal: pick one of Reverb, Bookmark, Vandal, Tardy on day 1.
+- [ ] `[needs-isaac]` Maps: build in Studio and export as `.rbxm` to `assets/maps/` (see README).
