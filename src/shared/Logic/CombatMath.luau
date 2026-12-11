@@ -2,6 +2,8 @@
 -- Damage, turn order, knockdowns, One More and Rush rules.
 -- Pure logic: randomness is passed in so tests stay deterministic.
 
+-- String require is the Lune path; selene only knows the Roblox one.
+-- selene: allow(incorrect_standard_library_use)
 local Elements = if script then require(script.Parent.Elements) else require("./Elements")
 
 local CombatMath = {}

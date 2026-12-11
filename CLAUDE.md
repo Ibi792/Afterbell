@@ -34,6 +34,7 @@ Selene needs network access to Roblox's API dump; if it can't run locally, CI wi
   Services in `src/server/Services/` are thin wrappers that call that logic.
 - **Requiring between Logic modules** uses this pattern so the same file works in Roblox and in Lune:
   `local Elements = if script then require(script.Parent.Elements) else require("./Elements")`
+  Put `-- selene: allow(incorrect_standard_library_use)` on the line above it, or CI lint fails on the string require.
 - **Content is data.** Echoes, enemies, dialogue, classmates live in `src/shared/Data/`. Add data tests when adding a data file.
 - **Server is the source of truth** for combat, rewards, saves, and time. Clients only request; the server validates.
 - Use `--!strict` and typed exports.

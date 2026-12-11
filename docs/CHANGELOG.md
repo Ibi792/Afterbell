@@ -9,6 +9,7 @@ Newest first. Each entry says how to try it.
 - Stats save in the same save as the calendar. Heart rank is what boosts Bond gains later.
 - Nothing gives points yet (the Morning quiz will). For now, as the game owner you can tap a stat row to add a point.
 - **Try it:** join the test place on your phone, tap "Nerve" 3 times and watch it hit rank 1. Leave and rejoin, it should still be there.
+- Fixed the lint error that kept CI red since kickoff, so builds publish to the test place now (if the Roblox publish settings are in).
 
 ## 2026-12-10: Project kickoff
 
