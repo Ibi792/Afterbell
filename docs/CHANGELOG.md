@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-11 (afternoon): Talking to Juno
+
+- Conversations are in. Juno now hangs out on the rooftop with a "Talk" button over her.
+- Her lines show in a box along the bottom. Tap anywhere to go to the next line. Choices pop up as big buttons in the bottom-right, 2 or 3 at a time, and each set usually has one silly pick.
+- Choices can give stat points and Bond points. Little notes like "Heart +1" and "Juno Bond +3" pop up at the top. Bond points save now too, and Heart makes them bigger.
+- Talk to her a second time and she gives a short "oh, you again" chat instead, with no points, so it can't be farmed.
+- New talks are just data files in `src/shared/Data/Dialogue/`. The tests catch broken links, missing endings, too many options, and lines too long for a phone.
+- **Try it:** walk up the stairs to the rooftop, tap "Talk" on Juno, and play it through. Pick the door joke to see a silly branch. Then talk to her again for the short version. The test place still won't update until the publish settings are in, so for now try it in Studio (open the `Afterbell-place` file from the latest CI run, or `rojo build`).
+
 ## 2026-12-11: Greybox hub
 
 - The world is no longer an empty baseplate. You spawn in a school hallway with a classroom (desks, chalkboard), stairs up to a rooftop, and front doors out to a town street with an arcade, sneaker shop, skate ramp and a basketball court.

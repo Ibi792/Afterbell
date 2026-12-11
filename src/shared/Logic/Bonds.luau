@@ -25,6 +25,15 @@ function Bonds.gain(basePoints: number, heart: number): number
 	return math.floor(basePoints * (1 + heart * Bonds.HEART_BONUS_PER_POINT) + 0.5)
 end
 
+-- Adds a Bond gain (with the Heart bonus) to current points, capped at the slice's max rank.
+-- Returns the new points and whether the rank went up.
+function Bonds.add(current: number, basePoints: number, heart: number): (number, boolean)
+	local cap = Bonds.Thresholds[Bonds.SLICE_MAX_RANK]
+	local gained = math.max(0, Bonds.gain(basePoints, heart))
+	local after = math.min(cap, math.max(0, current) + gained)
+	return after, Bonds.rankFor(after) > Bonds.rankFor(current)
+end
+
 function Bonds.isRecruited(points: number): boolean
 	return Bonds.rankFor(points) >= Bonds.RECRUIT_RANK
 end

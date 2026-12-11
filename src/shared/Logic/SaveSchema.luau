@@ -21,6 +21,7 @@ export type Blob = {
 	calendar: any?,
 	stats: any?,
 	bonds: { [string]: number },
+	flags: any?, -- dialogue flags, cleaned by Dialogue.flagsFromSave
 	lock: Lock?,
 }
 
