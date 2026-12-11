@@ -35,21 +35,15 @@ end
 
 local function onPlayerAdded(player: Player)
 	local saved = SaveService.load(player)
+	if player.Parent == nil then
+		return -- left while loading
+	end
 	local state = Calendar.new()
-	if saved and saved.calendar then
+	if type(saved.calendar) == "table" then
 		state = saved.calendar
 	end
 	states[player] = state
 	publish(player)
-end
-
-local function onPlayerRemoving(player: Player)
-	local state = states[player]
-	if state then
-		SaveService.save(player, { calendar = state })
-	end
-	states[player] = nil
-	lastAdvance[player] = nil
 end
 
 local function onRequestAdvance(player: Player)
@@ -82,18 +76,21 @@ function CalendarService.start(remoteFolder: Folder)
 	requestState.Parent = remotes
 	requestState.OnServerEvent:Connect(publish)
 
+	SaveService.register("calendar", {
+		get = function(player: Player)
+			return states[player]
+		end,
+		clear = function(player: Player)
+			states[player] = nil
+			lastAdvance[player] = nil
+		end,
+	})
+
 	requestAdvance.OnServerEvent:Connect(onRequestAdvance)
 	Players.PlayerAdded:Connect(onPlayerAdded)
-	Players.PlayerRemoving:Connect(onPlayerRemoving)
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayerAdded, player)
 	end
-
-	game:BindToClose(function()
-		for player, state in states do
-			SaveService.save(player, { calendar = state })
-		end
-	end)
 end
 
 return CalendarService

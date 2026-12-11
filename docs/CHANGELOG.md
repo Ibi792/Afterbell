@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-10: Social stats
+
+- Added the four social stats: Nerve, Heart, Style, Smarts. Each goes from rank 0 to 5 as you earn points.
+- New panel on the left shows dots for rank and a bar for progress to the next rank. A pop-up shows when one ranks up.
+- Stats save in the same save as the calendar. Heart rank is what boosts Bond gains later.
+- Nothing gives points yet (the Morning quiz will). For now, as the game owner you can tap a stat row to add a point.
+- **Try it:** join the test place on your phone, tap "Nerve" 3 times and watch it hit rank 1. Leave and rejoin, it should still be there.
+
 ## 2026-12-10: Project kickoff
 
 - Set up the repo, Rojo, tests, and CI that auto-publishes the `dev` branch to the test place.
