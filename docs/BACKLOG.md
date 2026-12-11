@@ -45,5 +45,6 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 
 ## Questions
 
+- [ ] `[needs-isaac]` Test place publishing is off: CI is green but says the Roblox publish settings are missing. Add the `ROBLOX_API_KEY` secret and the `ROBLOX_UNIVERSE_ID` / `ROBLOX_TEST_PLACE_ID` variables (README > Publishing setup).
 - [ ] `[needs-isaac]` How does the player get their Echo? Proposal: pick one of Reverb, Bookmark, Vandal, Tardy on day 1.
 - [ ] `[needs-isaac]` Maps: build in Studio and export as `.rbxm` to `assets/maps/` (see README).
