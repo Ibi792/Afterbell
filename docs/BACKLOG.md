@@ -14,11 +14,11 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 ## Slice: day phase
 
 - [x] **Social stats.** `Logic/Stats.luau` with Nerve, Heart, Style, Smarts (0 to 5 each, gain points to rank up). Saved with the calendar. Done when: Lune tests cover gains and caps, stats show in a small HUD panel.
-- [ ] **Save schema v1.** Move SaveService to `UpdateAsync` with a schema version and session lock. Done when: one save blob holds calendar + stats + bonds, and a version field allows future migrations. (SaveService already merges registered sections into one blob and skips saving if the load failed; still needs UpdateAsync, version, lock, bonds.)
+- [x] **Save schema v1.** Move SaveService to `UpdateAsync` with a schema version and session lock. Done when: one save blob holds calendar + stats + bonds, and a version field allows future migrations.
 - [ ] **Greybox hub.** `WorldBuilder` server module that builds a simple classroom, hallway, rooftop, and one town street out of parts, with labeled zones. Replaced later by Isaac's Studio maps. Done when: you can walk between all 4 areas on the test place.
 - [ ] **Dialogue system.** Data-driven dialogue in `Data/Dialogue/*.luau`: lines, 2 to 3 options, flags, Bond and stat effects. Mobile UI with big option buttons at the bottom. About 1 in 4 options is silly. Done when: a test conversation with Juno plays start to end, and Lune tests validate every dialogue file links to real nodes.
 - [ ] **Morning class quiz.** 3 quick multiple-choice questions when Morning starts. Each right answer gives a stat point. Done when: quiz appears each Morning and awards points. Call `StatsService.gain`, then remove the dev stat taps in `StatsService`/`StatsHud`.
-- [ ] **After-school hangouts.** Juno and Theo NPCs stand at one of their hangout spots. Talking to them in After school uses the block, plays a dialogue, and adds Bond points (Heart bonus applies). Done when: Bond rank rises and is saved.
+- [ ] **After-school hangouts.** Juno and Theo NPCs stand at one of their hangout spots. Talking to them in After school uses the block, plays a dialogue, and adds Bond points (Heart bonus applies). Register a `bonds` save section (the save already has a `bonds` map waiting). Done when: Bond rank rises and is saved.
 - [ ] **Recruit moment.** At Bond 3, a short scene where their Echo wakes up; they join the night party. Done when: the party list shows them.
 
 ## Slice: night phase

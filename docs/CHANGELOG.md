@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-10 (evening): Safer saves
+
+- Saves now have a version number, so future changes can upgrade old saves instead of breaking them. Your old saves upgrade on their own.
+- Only one server can own your save at a time. If you hop servers fast, the new one waits for the old one to finish saving first, so you never lose progress.
+- The game also autosaves every 2 minutes, not just when you leave.
+- One save now holds the calendar, stats, and a spot for Bonds (ready for hangouts).
+- **Try it:** tap a stat a few times, then leave and rejoin right away. Stats and the day should still be there. Note: the test place only updates once the publish settings are in (see Questions in the backlog).
+
 ## 2026-12-10: Social stats
 
 - Added the four social stats: Nerve, Heart, Style, Smarts. Each goes from rank 0 to 5 as you earn points.
