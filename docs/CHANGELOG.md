@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-11: Greybox hub
+
+- The world is no longer an empty baseplate. You spawn in a school hallway with a classroom (desks, chalkboard), stairs up to a rooftop, and front doors out to a town street with an arcade, sneaker shop, skate ramp and a basketball court.
+- Every area has a floating name sign, and a small tag under the date shows where you are right now.
+- Juno and Theo's hangout spots are marked with little signs, ready for the hangouts item.
+- It's all plain blocks built from code. When your Studio map is ready, name the model "Hub" and save it to `assets/maps/` (see README), and the blocks step aside.
+- **Try it:** join the test place, walk into the classroom (door north of spawn), then west up the stairs to the rooftop, then east out the front doors to the street. The tag under the date should change in each area.
+
 ## 2026-12-10 (evening): Safer saves
 
 - Saves now have a version number, so future changes can upgrade old saves instead of breaking them. Your old saves upgrade on their own.

@@ -10,7 +10,9 @@ remotes.Parent = ReplicatedStorage
 local SaveService = require(script.Services.SaveService)
 local CalendarService = require(script.Services.CalendarService)
 local StatsService = require(script.Services.StatsService)
+local WorldBuilder = require(script.Services.WorldBuilder)
 
+WorldBuilder.start()
 CalendarService.start(remotes)
 StatsService.start(remotes)
 SaveService.start()

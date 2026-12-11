@@ -1,0 +1,252 @@
+--!strict
+-- Greybox hub: classroom, hallway, stairs, rooftop, and one town street. All sizes in studs.
+-- Placeholder until Isaac's Studio maps replace it (drop a model named "Hub" in Workspace and this is skipped).
+--
+-- Map from above (north is up, -Z):
+--
+--                         [ Classroom ]
+--   [ Rooftop ][ Stairs ][ Hallway (spawn) ][ Town street ................ ]
+
+-- String require is the Lune path; selene only knows the Roblox one.
+-- selene: allow(incorrect_standard_library_use)
+local HubBuilder = if script
+	then require(script.Parent.Parent.Logic.HubBuilder)
+	else require("../Logic/HubBuilder")
+
+type Prop = HubBuilder.Prop
+
+local CREAM = { 245, 238, 222 }
+local WOOD = { 196, 150, 104 }
+local TILE = { 214, 222, 230 }
+local SKY = { 170, 200, 235 }
+
+local props: { Prop } = {
+	-- Classroom
+	{
+		name = "Chalkboard",
+		zone = "Classroom",
+		x = 0,
+		z = -38.75,
+		w = 24,
+		d = 0.5,
+		h = 6,
+		lift = 3,
+		color = { 40, 70, 55 },
+	},
+	{
+		name = "TeacherDesk",
+		zone = "Classroom",
+		x = 0,
+		z = -33,
+		w = 8,
+		d = 3,
+		h = 3,
+		color = WOOD,
+		material = "Wood",
+	},
+
+	-- Rooftop
+	{
+		name = "WaterTank",
+		zone = "Rooftop",
+		x = -124,
+		z = -12,
+		w = 8,
+		d = 8,
+		h = 10,
+		color = { 150, 160, 170 },
+		material = "Metal",
+	},
+	{
+		name = "Bench",
+		zone = "Rooftop",
+		x = -112,
+		z = 15,
+		w = 8,
+		d = 2,
+		h = 2,
+		color = WOOD,
+		material = "Wood",
+	},
+
+	-- Town street (shops sit along the north fence)
+	{
+		name = "Arcade",
+		zone = "Street",
+		x = 88,
+		z = -10.5,
+		w = 16,
+		d = 9,
+		h = 12,
+		color = { 120, 80, 200 },
+		label = "Arcade",
+	},
+	{
+		name = "SneakerShop",
+		zone = "Street",
+		x = 112,
+		z = -10.5,
+		w = 16,
+		d = 9,
+		h = 12,
+		color = { 230, 120, 60 },
+		label = "Sneaker shop",
+	},
+	{
+		name = "PlanterN",
+		zone = "Street",
+		x = 68,
+		z = -12,
+		w = 4,
+		d = 4,
+		h = 2,
+		color = { 90, 160, 90 },
+		material = "Grass",
+	},
+	{
+		name = "PlanterS",
+		zone = "Street",
+		x = 68,
+		z = 12,
+		w = 4,
+		d = 4,
+		h = 2,
+		color = { 90, 160, 90 },
+		material = "Grass",
+	},
+	{
+		name = "SkateRamp",
+		zone = "Street",
+		x = 129,
+		z = 11,
+		w = 8,
+		d = 6,
+		h = 1.5,
+		color = { 160, 160, 170 },
+		material = "Concrete",
+	},
+	{ name = "Court", zone = "Street", x = 148, z = 6, w = 20, d = 16, h = 0.1, color = { 200, 110, 70 } },
+	{
+		name = "HoopPole",
+		zone = "Street",
+		x = 157,
+		z = 6,
+		w = 1,
+		d = 1,
+		h = 10,
+		color = { 60, 60, 70 },
+		material = "Metal",
+	},
+}
+
+-- Student desks: 3 rows of 4
+for row = 0, 2 do
+	for col = 0, 3 do
+		table.insert(props, {
+			name = "Desk",
+			zone = "Classroom",
+			x = -15 + col * 10,
+			z = -26 + row * 6,
+			w = 4,
+			d = 3,
+			h = 3,
+			color = WOOD,
+			material = "Wood",
+		})
+	end
+end
+
+-- Hallway lockers along the north wall, leaving the classroom door clear
+for _, x in { -52, -42, -32, -22, -12, 12, 22, 32, 42, 52 } do
+	table.insert(props, {
+		name = "Lockers",
+		zone = "Hallway",
+		x = x,
+		z = -6,
+		w = 8,
+		d = 2,
+		h = 7,
+		color = { 90, 120, 170 },
+		material = "Metal",
+	})
+end
+
+local HubLayout: HubBuilder.Layout = {
+	spawnZone = "Hallway",
+
+	zones = {
+		{
+			id = "Classroom",
+			label = "Classroom 2-B",
+			area = { minX = -24, minZ = -40, maxX = 24, maxZ = -8 },
+			floorY = 0,
+			wallHeight = 12,
+			floorColor = { 200, 170, 130 },
+			wallColor = CREAM,
+			floorMaterial = "WoodPlanks",
+		},
+		{
+			id = "Hallway",
+			label = "Hallway",
+			area = { minX = -60, minZ = -8, maxX = 60, maxZ = 8 },
+			floorY = 0,
+			wallHeight = 12,
+			floorColor = TILE,
+			wallColor = CREAM,
+			floorMaterial = "SmoothPlastic",
+		},
+		{
+			id = "Stairs",
+			label = "Stairs",
+			area = { minX = -92, minZ = -5, maxX = -60, maxZ = 5 },
+			floorY = 0,
+			wallHeight = 8,
+			floorColor = TILE,
+			wallColor = CREAM,
+			floorMaterial = "Concrete",
+			connector = true,
+			stairs = { rise = 16, upToward = "-x" },
+		},
+		{
+			id = "Rooftop",
+			label = "Rooftop",
+			area = { minX = -132, minZ = -20, maxX = -92, maxZ = 20 },
+			floorY = 16,
+			wallHeight = 3, -- railing
+			floorColor = { 180, 180, 185 },
+			wallColor = SKY,
+			floorMaterial = "Concrete",
+		},
+		{
+			id = "Street",
+			label = "Town street",
+			area = { minX = 60, minZ = -16, maxX = 160, maxZ = 16 },
+			floorY = 0,
+			wallHeight = 4, -- fence
+			floorColor = { 110, 110, 118 },
+			wallColor = { 230, 230, 230 },
+			floorMaterial = "Asphalt",
+		},
+	},
+
+	doors = {
+		{ between = { "Classroom", "Hallway" }, x = 0, z = -8, width = 8 },
+		{ between = { "Hallway", "Stairs" }, x = -60, z = 0, width = 8 },
+		{ between = { "Stairs", "Rooftop" }, x = -92, z = 0, width = 8 },
+		{ between = { "Hallway", "Street" }, x = 60, z = 0, width = 8 },
+	},
+
+	props = props,
+
+	-- Hangout spots. Names match the hangouts in Data/Classmates.
+	spots = {
+		{ id = "Rooftop", label = "Rooftop", zone = "Rooftop", x = -112, z = 11 },
+		{ id = "Arcade", label = "Arcade", zone = "Street", x = 88, z = -3 },
+		{ id = "SneakerShop", label = "Sneaker shop", zone = "Street", x = 112, z = -3 },
+		{ id = "Courtyard", label = "Courtyard", zone = "Street", x = 72, z = 10 },
+		{ id = "SkateSpot", label = "Skate spot", zone = "Street", x = 129, z = 4 },
+		{ id = "BasketballCourt", label = "Basketball court", zone = "Street", x = 146, z = 6 },
+	},
+}
+
+return HubLayout
