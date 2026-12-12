@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-12 (night): Bond panel and one theme file for the UI
+
+- New Bond panel in the top right. Once you've met Juno or Theo, they get a row with their rank and a bar that fills toward the next rank, in their color. It updates the moment you gain Bond.
+- All the UI colors, fonts and corner sizes now live in one file: `src/client/Theme.luau`. Change a color there and every screen follows. Juno and Theo's colors are in there too, for their figures and their Bond rows.
+- Nothing should look different yet besides the new panel.
+- **Try it:** talk to Juno on the Rooftop. The Bond panel pops up in the top right. Hang out with her in After school and watch the bar fill.
+
 ## 2026-12-12 (later): After school hangouts with Juno and Theo
 
 - Theo is in! Juno and Theo now move between their hangout spots each day. Juno: Rooftop, Arcade, Skate spot. Theo: Courtyard, Sneaker shop, Basketball court. Day 1 they're on the Rooftop and in the Courtyard.

@@ -4,19 +4,16 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Theme = require(script.Parent.Parent.Theme)
 
 local CalendarHud = {}
 
-local INK = Color3.fromRGB(20, 20, 28)
-local PAPER = Color3.fromRGB(250, 246, 238)
-local ACCENT = Color3.fromRGB(64, 120, 255)
-local NIGHT = Color3.fromRGB(150, 70, 230)
+local INK = Theme.Colors.Ink
+local PAPER = Theme.Colors.Paper
+local ACCENT = Theme.Colors.Day
+local NIGHT = Theme.Colors.Night
 
-local function corner(parent: Instance, radius: number)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, radius)
-	c.Parent = parent
-end
+local corner = Theme.corner
 
 function CalendarHud.start()
 	local player = Players.LocalPlayer
@@ -46,7 +43,7 @@ function CalendarHud.start()
 	label.Name = "DateLabel"
 	label.BackgroundTransparency = 1
 	label.Size = UDim2.fromScale(1, 1)
-	label.Font = Enum.Font.GothamBlack
+	label.Font = Theme.Fonts.Title
 	label.TextColor3 = PAPER
 	label.TextScaled = true
 	label.Text = "Loading..."
@@ -65,7 +62,7 @@ function CalendarHud.start()
 	button.Position = UDim2.new(1, -20, 1, -20)
 	button.Size = UDim2.new(0, 180, 0, 72)
 	button.BackgroundColor3 = ACCENT
-	button.Font = Enum.Font.GothamBold
+	button.Font = Theme.Fonts.Bold
 	button.TextColor3 = PAPER
 	button.TextSize = 22
 	button.Text = "Next ▶"

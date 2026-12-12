@@ -34,6 +34,18 @@ function Bonds.add(current: number, basePoints: number, heart: number): (number,
 	return after, Bonds.rankFor(after) > Bonds.rankFor(current)
 end
 
+-- How far into the current rank you are, for progress bars. Stops at `cap` (default: slice max).
+-- At the cap, returns 0, 0 (needed = 0 means maxed).
+function Bonds.progress(points: number, cap: number?): (number, number)
+	local maxRank = cap or Bonds.SLICE_MAX_RANK
+	local rank = Bonds.rankFor(points, maxRank)
+	if rank >= maxRank then
+		return 0, 0
+	end
+	local floor = Bonds.Thresholds[rank]
+	return math.max(0, points - floor), Bonds.Thresholds[rank + 1] - floor
+end
+
 function Bonds.isRecruited(points: number): boolean
 	return Bonds.rankFor(points) >= Bonds.RECRUIT_RANK
 end

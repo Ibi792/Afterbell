@@ -10,13 +10,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
+local Theme = require(script.Parent.Parent.Theme)
 
 local DialogueHud = {}
 
-local INK = Color3.fromRGB(20, 20, 28)
-local PAPER = Color3.fromRGB(250, 246, 238)
-local ACCENT = Color3.fromRGB(255, 200, 90)
-local BUTTON = Color3.fromRGB(45, 45, 60)
+local INK = Theme.Colors.Ink
+local PAPER = Theme.Colors.Paper
+local ACCENT = Theme.Colors.Talk
+local BUTTON = Theme.Colors.Button
 
 local BOX_HEIGHT = 150
 local OPTION_HEIGHT = 60
@@ -31,11 +32,7 @@ type View = {
 	isLast: boolean,
 }
 
-local function corner(parent: Instance, radius: number)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, radius)
-	c.Parent = parent
-end
+local corner = Theme.corner
 
 local function speakerName(id: string): string
 	local mate = Classmates[id]
@@ -85,7 +82,7 @@ function DialogueHud.start()
 	nameTag.Size = UDim2.new(0, 170, 0, 36)
 	nameTag.Rotation = -2
 	nameTag.BackgroundColor3 = ACCENT
-	nameTag.Font = Enum.Font.GothamBlack
+	nameTag.Font = Theme.Fonts.Title
 	nameTag.TextSize = 20
 	nameTag.TextColor3 = INK
 	nameTag.Parent = box
@@ -96,7 +93,7 @@ function DialogueHud.start()
 	text.BackgroundTransparency = 1
 	text.Position = UDim2.new(0, 20, 0, 26)
 	text.Size = UDim2.new(1, -40, 1, -46)
-	text.Font = Enum.Font.GothamMedium
+	text.Font = Theme.Fonts.Body
 	text.TextSize = 22
 	text.TextWrapped = true
 	text.TextXAlignment = Enum.TextXAlignment.Left
@@ -110,10 +107,10 @@ function DialogueHud.start()
 	hint.AnchorPoint = Vector2.new(1, 1)
 	hint.Position = UDim2.new(1, -14, 1, -8)
 	hint.Size = UDim2.new(0, 120, 0, 20)
-	hint.Font = Enum.Font.GothamBold
+	hint.Font = Theme.Fonts.Bold
 	hint.TextSize = 15
 	hint.TextXAlignment = Enum.TextXAlignment.Right
-	hint.TextColor3 = Color3.fromRGB(120, 120, 140)
+	hint.TextColor3 = Theme.Colors.Muted
 	hint.Text = "tap to continue"
 	hint.Parent = box
 
@@ -171,7 +168,7 @@ function DialogueHud.start()
 			button.LayoutOrder = order
 			button.Size = UDim2.new(1, 0, 0, OPTION_HEIGHT)
 			button.BackgroundColor3 = BUTTON
-			button.Font = Enum.Font.GothamBold
+			button.Font = Theme.Fonts.Bold
 			button.TextSize = 19
 			button.TextWrapped = true
 			button.TextColor3 = PAPER
@@ -259,7 +256,7 @@ function DialogueHud.start()
 			label.Position = UDim2.new(0.5, 0, 0, 110 + (i - 1) * 40)
 			label.Size = UDim2.new(0, 240, 0, 34)
 			label.BackgroundColor3 = ACCENT
-			label.Font = Enum.Font.GothamBlack
+			label.Font = Theme.Fonts.Title
 			label.TextSize = 18
 			label.TextColor3 = INK
 			label.Text = note

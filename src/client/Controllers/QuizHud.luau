@@ -8,15 +8,16 @@
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Theme = require(script.Parent.Parent.Theme)
 
 local QuizHud = {}
 
-local INK = Color3.fromRGB(20, 20, 28)
-local PAPER = Color3.fromRGB(250, 246, 238)
-local ACCENT = Color3.fromRGB(70, 170, 255)
-local BUTTON = Color3.fromRGB(45, 45, 60)
-local RIGHT = Color3.fromRGB(60, 190, 110)
-local WRONG = Color3.fromRGB(230, 80, 80)
+local INK = Theme.Colors.Ink
+local PAPER = Theme.Colors.Paper
+local ACCENT = Theme.Colors.Quiz
+local BUTTON = Theme.Colors.Button
+local RIGHT = Theme.Colors.Right
+local WRONG = Theme.Colors.Wrong
 
 local OPTION_HEIGHT = 64
 local OPTION_WIDTH = 380
@@ -38,11 +39,7 @@ type Feedback = {
 	summary: string?,
 }
 
-local function corner(parent: Instance, radius: number)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, radius)
-	c.Parent = parent
-end
+local corner = Theme.corner
 
 function QuizHud.start()
 	local player = Players.LocalPlayer
@@ -86,7 +83,7 @@ function QuizHud.start()
 	tag.Size = UDim2.new(0, 210, 0, 36)
 	tag.Rotation = -2
 	tag.BackgroundColor3 = ACCENT
-	tag.Font = Enum.Font.GothamBlack
+	tag.Font = Theme.Fonts.Title
 	tag.TextSize = 19
 	tag.TextColor3 = PAPER
 	tag.Parent = card
@@ -97,7 +94,7 @@ function QuizHud.start()
 	prompt.BackgroundTransparency = 1
 	prompt.Position = UDim2.new(0, 20, 0, 28)
 	prompt.Size = UDim2.new(1, -40, 1, -64)
-	prompt.Font = Enum.Font.GothamBold
+	prompt.Font = Theme.Fonts.Bold
 	prompt.TextSize = 24
 	prompt.TextWrapped = true
 	prompt.TextXAlignment = Enum.TextXAlignment.Left
@@ -111,7 +108,7 @@ function QuizHud.start()
 	status.AnchorPoint = Vector2.new(0, 1)
 	status.Position = UDim2.new(0, 20, 1, -10)
 	status.Size = UDim2.new(1, -40, 0, 24)
-	status.Font = Enum.Font.GothamBlack
+	status.Font = Theme.Fonts.Title
 	status.TextSize = 20
 	status.TextXAlignment = Enum.TextXAlignment.Left
 	status.TextColor3 = INK
@@ -158,7 +155,7 @@ function QuizHud.start()
 		tag.Text = string.format("Pop quiz! %d/%d", view.number, view.total)
 		prompt.Text = view.prompt
 		status.Text = "Get it right for " .. view.stat .. " +1"
-		status.TextColor3 = Color3.fromRGB(120, 120, 140)
+		status.TextColor3 = Theme.Colors.Muted
 		clearOptions()
 		waiting = false
 		for i, text in view.options do
@@ -167,7 +164,7 @@ function QuizHud.start()
 			button.LayoutOrder = i
 			button.Size = UDim2.new(1, 0, 0, OPTION_HEIGHT)
 			button.BackgroundColor3 = BUTTON
-			button.Font = Enum.Font.GothamBold
+			button.Font = Theme.Fonts.Bold
 			button.TextSize = 21
 			button.TextWrapped = true
 			button.TextColor3 = PAPER

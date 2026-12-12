@@ -3,6 +3,7 @@
 -- Placeholder styling. Isaac owns the final UI look.
 
 local Players = game:GetService("Players")
+local Theme = require(script.Parent.Parent.Theme)
 
 local ZoneHud = {}
 
@@ -19,9 +20,9 @@ function ZoneHud.start()
 	tag.AnchorPoint = Vector2.new(0.5, 0)
 	tag.Position = UDim2.new(0.5, 0, 0, 74)
 	tag.Size = UDim2.new(0, 180, 0, 26)
-	tag.BackgroundColor3 = Color3.fromRGB(250, 246, 238)
-	tag.TextColor3 = Color3.fromRGB(20, 20, 28)
-	tag.Font = Enum.Font.GothamBold
+	tag.BackgroundColor3 = Theme.Colors.Paper
+	tag.TextColor3 = Theme.Colors.Ink
+	tag.Font = Theme.Fonts.Bold
 	tag.TextSize = 16
 	tag.Text = ""
 	tag.Visible = false

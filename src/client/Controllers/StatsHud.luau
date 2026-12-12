@@ -7,18 +7,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Stats = require(ReplicatedStorage.Shared.Logic.Stats)
+local Theme = require(script.Parent.Parent.Theme)
 
 local StatsHud = {}
 
-local INK = Color3.fromRGB(20, 20, 28)
-local PAPER = Color3.fromRGB(250, 246, 238)
-local DIM = Color3.fromRGB(90, 90, 110)
-local COLORS = {
-	Nerve = Color3.fromRGB(255, 120, 70),
-	Heart = Color3.fromRGB(255, 95, 150),
-	Style = Color3.fromRGB(170, 110, 255),
-	Smarts = Color3.fromRGB(70, 170, 255),
-} :: { [string]: Color3 }
+local INK = Theme.Colors.Ink
+local PAPER = Theme.Colors.Paper
+local DIM = Theme.Colors.Dim
+local COLORS = Theme.Colors.Stats
 
 local ROW_HEIGHT = 34
 local PANEL_WIDTH = 176
@@ -28,11 +24,7 @@ type Row = {
 	fill: Frame,
 }
 
-local function corner(parent: Instance, radius: number)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, radius)
-	c.Parent = parent
-end
+local corner = Theme.corner
 
 local function makeRow(parent: Instance, name: Stats.StatName, order: number): Row
 	local row = Instance.new("Frame")
@@ -46,7 +38,7 @@ local function makeRow(parent: Instance, name: Stats.StatName, order: number): R
 	label.BackgroundTransparency = 1
 	label.Position = UDim2.new(0, 0, 0, 0)
 	label.Size = UDim2.new(0, 64, 0, 22)
-	label.Font = Enum.Font.GothamBold
+	label.Font = Theme.Fonts.Bold
 	label.TextSize = 15
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.TextColor3 = PAPER
@@ -105,7 +97,7 @@ local function showRankUp(gui: ScreenGui, name: Stats.StatName, rank: number)
 	toast.Size = UDim2.new(0, 280, 0, 64)
 	toast.BackgroundColor3 = COLORS[name]
 	toast.Rotation = -3
-	toast.Font = Enum.Font.GothamBlack
+	toast.Font = Theme.Fonts.Title
 	toast.TextColor3 = PAPER
 	toast.TextSize = 26
 	toast.Text = string.format("%s up! Rank %d", name, rank)

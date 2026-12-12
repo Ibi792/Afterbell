@@ -11,13 +11,9 @@ local Hangouts = require(ReplicatedStorage.Shared.Logic.Hangouts)
 local HangoutData = require(ReplicatedStorage.Shared.Data.Hangouts)
 local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
 local HubSpots = require(ReplicatedStorage.Shared.HubSpots)
+local Theme = require(script.Parent.Parent.Theme)
 
 local NpcController = {}
-
-local COLORS = {
-	Juno = Color3.fromRGB(255, 200, 90),
-	Theo = Color3.fromRGB(110, 200, 160),
-} :: { [string]: Color3 }
 
 type Npc = {
 	model: Model,
@@ -53,15 +49,15 @@ local function build(id: string, folder: Instance, talkTo: RemoteEvent): Npc
 	local mate = Classmates[id]
 	local model = Instance.new("Model")
 	model.Name = id
-	local color = COLORS[id] or Color3.fromRGB(200, 200, 220)
+	local color = Theme.classmateColor(id)
 	local body = part(model, "Body", Vector3.new(2, 3, 1), CFrame.new(0, 2.5, 0), color)
-	part(model, "Legs", Vector3.new(2, 1.6, 1), CFrame.new(0, 0.8, 0), Color3.fromRGB(60, 60, 80))
+	part(model, "Legs", Vector3.new(2, 1.6, 1), CFrame.new(0, 0.8, 0), Theme.Colors.NpcLegs)
 	part(
 		model,
 		"Head",
 		Vector3.new(1.6, 1.6, 1.6),
 		CFrame.new(0, 4.8, 0),
-		Color3.fromRGB(240, 220, 200),
+		Theme.Colors.NpcSkin,
 		Enum.PartType.Ball
 	)
 	model.PrimaryPart = body
@@ -75,9 +71,9 @@ local function build(id: string, folder: Instance, talkTo: RemoteEvent): Npc
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.GothamBlack
+	label.Font = Theme.Fonts.Title
 	label.TextScaled = true
-	label.TextColor3 = Color3.fromRGB(255, 255, 255)
+	label.TextColor3 = Theme.Colors.NpcName
 	label.TextStrokeTransparency = 0.3
 	label.Text = mate.name
 	label.Parent = tag
