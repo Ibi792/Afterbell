@@ -31,7 +31,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 - [x] **Battle UI.** Mobile-first: action buttons in thumb reach, enemy targets tappable, HP/SP bars, damage numbers, WEAK popup. Done when: a solo fight against 2 enemies is playable on the test place.
 - [x] **Items.** Juice Box, Trail Mix and Fizzy Pop in `Data/Items.luau`, a saved bag with a starter kit, and an Item button in battle.
 - [ ] `[needs-isaac]` **Swap.** Waits on the question below about players holding more than one Echo.
-- [ ] **Rush.** When `canRush`, offer the all-out attack with a pose splash and comic sound-effect text. Done when: it triggers in play.
+- [x] **Rush.** When `canRush`, offer the all-out attack with a pose splash and comic sound-effect text. Done when: it triggers in play.
 - [ ] **Echo rules, one per item:**
   - [ ] Tardy: delayTurn
   - [ ] Vandal: punishActed

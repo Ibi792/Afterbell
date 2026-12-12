@@ -16,7 +16,9 @@
 -- Every step returns a list of events for the client to animate.
 --
 -- Items come from a shared party bag passed to new(). Read state.items after the battle for what's left.
--- Not in yet (later backlog items): Swap, Rush, Echo rules, timing taps, damage variance.
+--   7. Rush: during a One More, if every enemy left is down, the actor can pick "rush". The whole party
+--      piles in on every enemy. It ignores resistances, then the enemies scramble back up.
+-- Not in yet (later backlog items): Swap, Echo rules, timing taps, damage variance.
 
 -- String require is the Lune path; selene only knows the Roblox one.
 -- selene: allow(incorrect_standard_library_use)
@@ -25,6 +27,7 @@ local CombatMath = if script then require(script.Parent.CombatMath) else require
 local BattleResolver = {}
 
 BattleResolver.ATTACK_POWER = 30 -- plain Attack, Physical, free
+BattleResolver.RUSH_POWER = 50 -- per party member, on every enemy
 BattleResolver.TURN_SECONDS = CombatMath.TURN_TIMER_SECONDS
 
 export type Side = "party" | "enemy"
@@ -59,14 +62,14 @@ export type Fighter = {
 }
 
 export type Action = {
-	kind: "attack" | "skill" | "item" | "guard",
+	kind: "attack" | "skill" | "item" | "guard" | "rush",
 	skill: string?, -- skill id, for kind = "skill"
 	item: string?, -- item id, for kind = "item"
 	target: string?, -- fighter id, for single-target actions
 }
 
 export type Event = {
-	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore"
+	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore" | "rush"
 	-- | "defeated" | "won" | "lost"
 	effect: string?, -- for "item": "heal" or "sp"
 	actor: string?,
@@ -272,6 +275,12 @@ function BattleResolver.check(state: State, actorId: string, action: any): strin
 	if action.kind == "guard" then
 		return nil
 	end
+	if action.kind == "rush" then
+		if state.phase ~= "oneMore" or not BattleResolver.canRush(state) then
+			return "can't Rush now"
+		end
+		return nil
+	end
 	local target = state.fighters[action.target]
 	if action.kind == "item" then
 		local def = state.itemDefs[action.item]
@@ -441,6 +450,41 @@ local function useItem(state: State, actor: Fighter, action: Action, events: { E
 	end
 end
 
+-- Everyone still standing piles in on every enemy. No affinities, no knockdowns, then they get back up.
+local function rush(state: State, actor: Fighter, events: { Event })
+	local crew = BattleResolver.livingParty(state)
+	table.insert(events, { kind = "rush", actor = actor.id, amount = #crew })
+	for _, eid in BattleResolver.livingEnemies(state) do
+		local enemy = state.fighters[eid]
+		local total = 0
+		for _, pid in crew do
+			local plain = table.clone(enemy)
+			plain.affinities = nil
+			plain.guarding = false
+			local result = CombatMath.computeHit(state.fighters[pid] :: any, plain :: any, {
+				power = BattleResolver.RUSH_POWER,
+				element = "Physical",
+			})
+			total += result.damage
+		end
+		enemy.hp = math.max(0, enemy.hp - total)
+		enemy.down = false
+		table.insert(events, {
+			kind = "hit",
+			actor = actor.id,
+			target = eid,
+			skill = "rush",
+			skillName = "Rush",
+			amount = total,
+			affinity = "normal",
+			knockdown = false,
+		})
+		if enemy.hp == 0 then
+			table.insert(events, { kind = "defeated", target = eid })
+		end
+	end
+end
+
 -- Runs one action. Returns whether the actor earned One More.
 local function perform(state: State, actor: Fighter, action: Action, events: { Event }): boolean
 	actor.acted = true
@@ -449,6 +493,10 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 	end
 	if action.kind == "item" then
 		useItem(state, actor, action, events)
+		return false
+	end
+	if action.kind == "rush" then
+		rush(state, actor, events)
 		return false
 	end
 	local skill = if action.kind == "attack" then attackSkill() else findSkill(actor, action.skill)

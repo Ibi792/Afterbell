@@ -33,4 +33,35 @@ function Encounters.roll(
 	return out
 end
 
+-- Ids of a world's enemies that are weak to an element.
+function Encounters.weakTo(enemies: { [string]: any }, world: number, element: string): { string }
+	local out = {}
+	for _, id in Encounters.pool(enemies, world) do
+		local affinities = enemies[id].affinities
+		if affinities and affinities[element] == "weak" then
+			table.insert(out, id)
+		end
+	end
+	return out
+end
+
+-- The practice dummy's pair: one enemy weak to your Echo's element, so you can find a weakness,
+-- and half the time a second one just like it, so a Rush is possible solo. Otherwise a random one.
+function Encounters.practice(
+	enemies: { [string]: any },
+	world: number,
+	element: string,
+	rng: (number, number) -> number
+): { string }
+	local weak = Encounters.weakTo(enemies, world, element)
+	if #weak == 0 then
+		return Encounters.roll(enemies, world, Encounters.PRACTICE_SIZE, rng)
+	end
+	local first = weak[rng(1, #weak)]
+	if rng(1, 2) == 1 then
+		return { first, first }
+	end
+	return { first, Encounters.roll(enemies, world, 1, rng)[1] }
+end
+
 return Encounters

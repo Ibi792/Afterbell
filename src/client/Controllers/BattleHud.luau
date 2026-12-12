@@ -28,6 +28,9 @@ local ENEMY_WIDTH = 150
 local ENEMY_HEIGHT = 92
 local PARTY_ROW = 50
 local EVENT_TIME = 0.55 -- seconds per event while a round plays out
+local RUSH_TIME = 1.8 -- seconds the Rush splash stays up
+-- Comic sound-effect words that burst over the enemies during a Rush. Add or change freely.
+local RUSH_WORDS = { "POW!", "WHAM!", "BONK!", "ZING!", "KA-BLAM!", "THWACK!", "BOING!", "SPLAT!" }
 
 type SkillView = { id: string, name: string, element: string, spCost: number?, target: string }
 type FighterView = {
@@ -264,6 +267,78 @@ function BattleHud.start()
 		end)
 	end
 
+	local function rushSplash(crew: { string })
+		local splash = Instance.new("Frame")
+		splash.Name = "RushSplash"
+		splash.BackgroundTransparency = 1
+		splash.Size = UDim2.fromScale(1, 1)
+		splash.ZIndex = 10
+		splash.Parent = gui
+
+		-- The pose: a slanted band across the screen with everyone's names.
+		local band = Instance.new("Frame")
+		band.AnchorPoint = Vector2.new(0.5, 0.5)
+		band.Position = UDim2.fromScale(0.5, 0.55)
+		band.Size = UDim2.new(1.4, 0, 0, 120)
+		band.Rotation = -8
+		band.BackgroundColor3 = ONE_MORE_COLOR
+		band.BorderSizePixel = 0
+		band.ZIndex = 10
+		band.Parent = splash
+		local title = label(band, "Title", Theme.Fonts.Title, 48)
+		title.Size = UDim2.new(1, 0, 0, 64)
+		title.Text = "ALL OUT RUSH!"
+		title.TextColor3 = WEAK_COLOR
+		title.TextStrokeTransparency = 0
+		title.ZIndex = 11
+		local names = label(band, "Crew", Theme.Fonts.Bold, 22)
+		names.Position = UDim2.new(0, 0, 0, 66)
+		names.Size = UDim2.new(1, 0, 0, 40)
+		names.Text = table.concat(crew, " + ")
+		names.ZIndex = 11
+		local scale = Instance.new("UIScale")
+		scale.Scale = 0.2
+		scale.Parent = band
+		TweenService
+			:Create(
+				scale,
+				TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+				{ Scale = 1 }
+			)
+			:Play()
+
+		-- Sound-effect words popping over the enemy row.
+		local rng = Random.new()
+		for i = 1, 6 do
+			task.delay(0.12 * i, function()
+				if splash.Parent == nil then
+					return
+				end
+				local word = label(splash, "Sfx", Theme.Fonts.Title, rng:NextInteger(30, 46))
+				word.Text = RUSH_WORDS[rng:NextInteger(1, #RUSH_WORDS)]
+				word.TextColor3 = if i % 2 == 0 then WEAK_COLOR else PAPER
+				word.TextStrokeTransparency = 0
+				word.AnchorPoint = Vector2.new(0.5, 0.5)
+				word.Position =
+					UDim2.new(rng:NextNumber(0.15, 0.85), 0, 0, 46 + rng:NextInteger(10, ENEMY_HEIGHT))
+				word.Size = UDim2.fromOffset(220, 60)
+				word.Rotation = rng:NextInteger(-20, 20)
+				word.ZIndex = 12
+				local pop = Instance.new("UIScale")
+				pop.Scale = 0.3
+				pop.Parent = word
+				TweenService:Create(
+					pop,
+					TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+					{ Scale = 1 }
+				):Play()
+			end)
+		end
+		task.delay(RUSH_TIME, function()
+			splash:Destroy()
+		end)
+	end
+
 	local function refreshCard(f: FighterView)
 		local card = cards[f.id]
 		if card == nil then
@@ -463,6 +538,15 @@ function BattleHud.start()
 		local isOneMore = snapshot ~= nil and snapshot.phase == "oneMore"
 		banner.Text = if isOneMore then "ONE MORE! " .. who .. ", go again" else who .. ": pick an action"
 		highlight(actor.id)
+		if isOneMore and snapshot and snapshot.canRush then
+			banner.Text = "Everyone's down! RUSH?"
+			local rushButton = actionButton(actions, "Rush", "RUSH!", WEAK_COLOR, 0)
+			rushButton.TextColor3 = INK
+			rushButton.TextSize = 28
+			rushButton.Activated:Connect(function()
+				sendPick("rush", nil, nil)
+			end)
+		end
 		actionButton(actions, "Guard", "Guard", BUTTON, 4).Activated:Connect(function()
 			sendPick("guard", nil, nil)
 		end)
@@ -570,6 +654,16 @@ function BattleHud.start()
 		elseif e.kind == "defeated" and target then
 			target.hp = 0
 			refreshCard(target)
+		elseif e.kind == "rush" then
+			local crew = {}
+			for _, f in fighters do
+				if f.side == "party" and f.hp > 0 then
+					table.insert(crew, if f.id == "you" then "You" else f.name)
+				end
+			end
+			table.sort(crew)
+			banner.Text = "RUSH!"
+			rushSplash(crew)
 		elseif e.kind == "oneMore" and e.actor then
 			banner.Text = "ONE MORE!"
 			banner.TextColor3 = ONE_MORE_COLOR
@@ -598,7 +692,7 @@ function BattleHud.start()
 		for _, e in s.events do
 			if e.kind ~= "round" and e.kind ~= "won" and e.kind ~= "lost" then
 				playEvent(e)
-				task.wait(EVENT_TIME)
+				task.wait(if e.kind == "rush" then RUSH_TIME else EVENT_TIME)
 			end
 		end
 		for _, f in s.fighters do

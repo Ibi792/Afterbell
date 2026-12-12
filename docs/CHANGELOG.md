@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-13 (later): Rush, the all-out attack
+
+- Knock every enemy down and your One More turn gets a big yellow "RUSH!" button. Tap it and the whole party piles in: an "ALL OUT RUSH!" band slams across the screen with everyone's names, and comic words (POW! BONK! KA-BLAM!) burst over the enemies.
+- Rush hits every enemy, ignores resistances, and often ends the fight. After that the enemies scramble back up.
+- The practice dummy now always brings one enemy that's weak to your Echo, and half the time two of them, so you can pull off a Rush solo. The comic words are a list at the top of `BattleHud.luau` if you want to add your own.
+- **Try it:** practice fight, use your Echo's first skill on one enemy (look for WEAK!), then the other on your One More. When both say DOWN, hit RUSH!
+
 ## 2026-12-13: Items in battle
 
 - New Item button in battle. 3 snacks so far: Juice Box (50 HP to one ally), Trail Mix (30 HP to everyone), Fizzy Pop (12 SP to one ally). They live in `src/shared/Data/Items.luau`.

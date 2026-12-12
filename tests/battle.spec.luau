@@ -382,4 +382,67 @@ return function(t)
 		local _, d = BattleResolver.submit(plain, "p1", { kind = "item", item = "JuiceBox", target = "p1" })
 		t.eq(d, "unknown item", "no bag passed in")
 	end)
+
+	t.test("Rush: only on a One More with every enemy down", function()
+		local function setup()
+			return BattleResolver.new(
+				{ dummy("p1", "party", { speed = 30 }), dummy("p2", "party", { speed = 1 }) },
+				{
+					dummy("e1", "enemy", {
+						hp = 300,
+						maxHp = 300,
+						speed = 10,
+						affinities = { Volt = "weak", Physical = "resist" },
+					}),
+					dummy(
+						"e2",
+						"enemy",
+						{ hp = 300, maxHp = 300, speed = 5, affinities = { Volt = "weak" } }
+					),
+				}
+			)
+		end
+		local s = setup()
+		local _, why = BattleResolver.submit(s, "p1", { kind = "rush" })
+		t.eq(why, "can't Rush now", "not in the choosing phase")
+		BattleResolver.submit(s, "p1", { kind = "skill", skill = "zap", target = "e1" })
+		BattleResolver.submit(s, "p2", { kind = "guard" })
+		BattleResolver.resolve(s, lowRng)
+		t.eq(s.phase, "oneMore")
+		t.ok(not BattleResolver.canRush(s), "e2 is still up")
+		local _, why2 = BattleResolver.submit(s, "p1", { kind = "rush" })
+		t.eq(why2, "can't Rush now")
+
+		BattleResolver.submit(s, "p1", { kind = "skill", skill = "zap", target = "e2" })
+		BattleResolver.resolve(s, lowRng)
+		t.ok(BattleResolver.canRush(s))
+		t.ok(BattleResolver.submit(s, "p1", { kind = "rush" }))
+		local events = BattleResolver.resolve(s, lowRng)
+		t.eq(events[1].kind, "rush")
+		t.eq(events[1].amount, 2, "both party members pile in")
+		local rushHits = {}
+		for _, e in events do
+			if e.kind == "hit" and e.skill == "rush" then
+				rushHits[e.target] = e.amount
+			end
+		end
+		-- Even stats: 50 power each = 50 damage per member, 100 total. e1's Physical resist is ignored.
+		t.eq(rushHits.e1, 100)
+		t.eq(rushHits.e2, 100)
+		t.eq(s.phase, "choosing", "no One More from a Rush, the round finishes")
+		t.ok(not s.fighters.e1.down and not s.fighters.e2.down, "everyone scrambles back up")
+	end)
+
+	t.test("Rush can finish a fight", function()
+		local s = BattleResolver.new(
+			{ dummy("p1", "party", { speed = 30 }) },
+			{ dummy("e1", "enemy", { hp = 80, maxHp = 80, affinities = { Volt = "weak" } }) }
+		)
+		BattleResolver.submit(s, "p1", { kind = "skill", skill = "zap", target = "e1" })
+		BattleResolver.resolve(s, lowRng)
+		t.ok(BattleResolver.submit(s, "p1", { kind = "rush" }))
+		local events = BattleResolver.resolve(s, lowRng)
+		t.eq(s.phase, "won")
+		t.eq(events[#events].kind, "won")
+	end)
 end

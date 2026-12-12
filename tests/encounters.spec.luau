@@ -26,4 +26,35 @@ return function(t)
 			t.eq(Enemies[id].world, 1)
 		end
 	end)
+
+	t.test("practice always brings one enemy weak to your Echo", function()
+		local Echoes = require("../src/shared/Data/Echoes")
+		for _, id in { "Reverb", "Bookmark", "Vandal", "Tardy" } do
+			local element = Echoes[id].element
+			t.ok(#Encounters.weakTo(Enemies, 1, element) > 0, id .. " has something to hit in world 1")
+			for seed = 1, 20 do
+				local n = seed
+				local function rng(min, max)
+					n = (n * 1103515245 + 12345) % 2147483648
+					return min + n % (max - min + 1)
+				end
+				local pair = Encounters.practice(Enemies, 1, element, rng)
+				t.eq(#pair, 2)
+				t.eq(
+					Enemies[pair[1]].affinities[element],
+					"weak",
+					id .. " first enemy is weak to " .. element
+				)
+			end
+		end
+	end)
+
+	t.test("practice twins show up, so a solo Rush is possible", function()
+		local function always(min, _max)
+			return min
+		end
+		local pair = Encounters.practice(Enemies, 1, "Volt", always)
+		t.eq(pair[1], pair[2])
+		t.eq(#Encounters.practice(Enemies, 1, "Nothing", always), 2, "falls back to random")
+	end)
 end

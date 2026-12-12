@@ -246,7 +246,10 @@ local function buildPracticeDummy()
 			return
 		end
 		if canPractice(player) then
-			CombatService.startBattle(player, Encounters.roll(Enemies, 1, Encounters.PRACTICE_SIZE, roll))
+			CombatService.startBattle(
+				player,
+				Encounters.practice(Enemies, 1, playerEcho(player).element, roll)
+			)
 		end
 	end)
 end
