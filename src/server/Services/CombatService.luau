@@ -20,7 +20,7 @@ local PartyService = require(script.Parent.PartyService)
 local CombatService = {}
 
 local PLAYER_ID = "you"
-local PLACEHOLDER_ECHO = "Reverb" -- until the day 1 Echo pick is in
+local PLACEHOLDER_ECHO = "Reverb" -- only if the player somehow has no pick yet
 local LEVEL = 1 -- until Echo levels are in
 
 type Battle = {

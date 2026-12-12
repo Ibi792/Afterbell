@@ -22,7 +22,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 - [x] **Bond panel.** Show Bond rank with Juno and Theo somewhere on the HUD (`Bond_<id>` player attributes already hold the points). Small.
 - [x] **Recruit moment.** At Bond 3, a short scene where their Echo wakes up; they join the night party. Done when: the party list shows them.
 - [x] **More hangout scenes.** Juno and Theo have 2 scenes each, then the last one repeats. Write 2 to 3 more each in `Data/Dialogue/` and add them to `Data/Hangouts.luau` (tests check Bond gains and links). Recruits happen after hangout 2 now, so scene 3 onward can be "after joining" scenes.
-- [ ] **Pick your Echo on day 1.** Before the first Morning quiz, show the 4 player Echoes (Reverb, Bookmark, Vandal, Tardy) with their rule text and let the player pick one. Saved, and set as the `Echo` player attribute (CombatService already reads it, Reverb is the placeholder). Done when: a new save gets the pick screen once, and the pick shows up in battle.
+- [x] **Pick your Echo on day 1.** Before the first Morning quiz, show the 4 player Echoes (Reverb, Bookmark, Vandal, Tardy) with their rule text and let the player pick one. Saved, and set as the `Echo` player attribute (CombatService already reads it, Reverb is the placeholder). Done when: a new save gets the pick screen once, and the pick shows up in battle.
 
 ## Slice: night phase
 

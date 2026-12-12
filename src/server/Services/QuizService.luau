@@ -14,6 +14,7 @@ local SaveService = require(script.Parent.SaveService)
 local CalendarService = require(script.Parent.CalendarService)
 local StatsService = require(script.Parent.StatsService)
 local DialogueService = require(script.Parent.DialogueService)
+local EchoService = require(script.Parent.EchoService)
 
 local QuizService = {}
 
@@ -58,7 +59,15 @@ local function maybeStart(player: Player)
 		return
 	end
 	starting[player] = true
-	while player.Parent ~= nil and DialogueService.isTalking(player) do
+	-- Wait out a conversation, and the day 1 Echo pick (the quiz comes after it).
+	while
+		player.Parent ~= nil
+		and (
+			DialogueService.isTalking(player)
+			or not EchoService.isLoaded(player)
+			or EchoService.needsPick(player)
+		)
+	do
 		task.wait(START_RETRY)
 	end
 	starting[player] = nil

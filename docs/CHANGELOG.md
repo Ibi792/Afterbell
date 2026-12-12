@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-12 (night): Pick your Echo
+
+- New players (and old saves without one) now start with a "Something is waking up..." screen: pick Reverb, Bookmark, Tardy or Vandal. Each card shows its element and its weird rule. Tap a card, then "Wake up <name>" in the bottom right.
+- It only shows once. The pick saves, and battles use it.
+- The Morning quiz waits until you've picked, and time can't move on before that either.
+- Element colors are in `Theme.luau` now, for the cards and later the battle buttons.
+- **Try it:** join (in Studio for now). The pick screen comes up first, then the quiz right after.
+
 ## 2026-12-12 (evening): Battle rules, under the hood
 
 - The battle engine is in: `src/shared/Logic/BattleResolver.luau`. Everyone picks Attack, a skill or Guard. If you don't pick in 30 seconds you guard. Then everyone acts fastest first.

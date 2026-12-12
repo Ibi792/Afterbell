@@ -25,6 +25,17 @@ Theme.Colors = {
 		Smarts = Color3.fromRGB(70, 170, 255),
 	} :: { [string]: Color3 },
 
+	-- Element colors (Echo pick cards, battle skill buttons).
+	Elements = {
+		Blaze = Color3.fromRGB(255, 110, 60),
+		Frost = Color3.fromRGB(110, 200, 255),
+		Volt = Color3.fromRGB(255, 220, 60),
+		Gale = Color3.fromRGB(110, 230, 150),
+		Radiant = Color3.fromRGB(255, 240, 170),
+		Void = Color3.fromRGB(160, 100, 220),
+		Physical = Color3.fromRGB(200, 200, 210),
+	} :: { [string]: Color3 },
+
 	-- Classmate signature colors (placeholder NPC bodies and their Bond rows).
 	Classmates = {
 		Juno = Color3.fromRGB(255, 200, 90),
@@ -54,6 +65,10 @@ function Theme.corner(parent: Instance, radius: number)
 	local c = Instance.new("UICorner")
 	c.CornerRadius = UDim.new(0, radius)
 	c.Parent = parent
+end
+
+function Theme.elementColor(element: string): Color3
+	return Theme.Colors.Elements[element] or Theme.Colors.Elements.Physical
 end
 
 function Theme.classmateColor(id: string): Color3
