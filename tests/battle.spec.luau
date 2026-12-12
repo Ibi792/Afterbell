@@ -1,6 +1,7 @@
 local BattleResolver = require("../src/shared/Logic/BattleResolver")
 local Echoes = require("../src/shared/Data/Echoes")
 local Enemies = require("../src/shared/Data/Enemies")
+local Items = require("../src/shared/Data/Items")
 
 -- Always picks the lowest choice, so enemy moves are predictable.
 local function lowRng(min, _max)
@@ -332,5 +333,53 @@ return function(t)
 				end
 			end
 		end
+	end)
+
+	t.test("items heal, restore SP, and get used up", function()
+		local s = BattleResolver.new({
+			dummy("p1", "party", { speed = 30, hp = 20, sp = 2 }),
+			dummy("p2", "party", { speed = 30, hp = 50 }),
+		}, { dummy("e1", "enemy", { attack = 1 }) }, { JuiceBox = 1, TrailMix = 1, FizzyPop = 1 }, Items)
+		t.ok(BattleResolver.submit(s, "p1", { kind = "item", item = "JuiceBox", target = "p1" }))
+		local ok, why = BattleResolver.submit(s, "p2", { kind = "item", item = "JuiceBox", target = "p1" })
+		t.ok(not ok and why == "none left", "the last Juice Box is already spoken for")
+		t.ok(BattleResolver.submit(s, "p2", { kind = "item", item = "TrailMix" }))
+		local events = BattleResolver.resolve(s, lowRng)
+		t.eq(s.items.JuiceBox, nil, "used up")
+		t.eq(s.items.TrailMix, nil)
+		t.eq(s.items.FizzyPop, 1)
+		local healed = 0
+		for _, e in events do
+			if e.kind == "item" then
+				healed += 1
+				t.eq(e.effect, "heal")
+			end
+		end
+		t.eq(healed, 3, "Juice Box on p1, Trail Mix on both")
+		t.ok(s.fighters.p1.hp >= 95, "p1 back near full (one tiny hit after the heals)")
+
+		t.ok(BattleResolver.submit(s, "p1", { kind = "item", item = "FizzyPop", target = "p1" }))
+		BattleResolver.submit(s, "p2", { kind = "guard" })
+		BattleResolver.resolve(s, lowRng)
+		t.eq(s.fighters.p1.sp, 14)
+		t.eq(s.items.FizzyPop, nil)
+	end)
+
+	t.test("item checks: unknown, empty bag, wrong target", function()
+		local s = BattleResolver.new(
+			{ dummy("p1", "party") },
+			{ dummy("e1", "enemy") },
+			{ JuiceBox = 1 },
+			Items
+		)
+		local _, a = BattleResolver.submit(s, "p1", { kind = "item", item = "Nope", target = "p1" })
+		t.eq(a, "unknown item")
+		local _, b = BattleResolver.submit(s, "p1", { kind = "item", item = "FizzyPop", target = "p1" })
+		t.eq(b, "none left")
+		local _, c = BattleResolver.submit(s, "p1", { kind = "item", item = "JuiceBox", target = "e1" })
+		t.eq(c, "pick an ally")
+		local plain = BattleResolver.new({ dummy("p1", "party") }, { dummy("e1", "enemy") })
+		local _, d = BattleResolver.submit(plain, "p1", { kind = "item", item = "JuiceBox", target = "p1" })
+		t.eq(d, "unknown item", "no bag passed in")
 	end)
 end

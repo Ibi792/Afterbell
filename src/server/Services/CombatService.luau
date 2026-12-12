@@ -20,7 +20,9 @@ local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
 local Encounters = require(ReplicatedStorage.Shared.Logic.Encounters)
 local Hangouts = require(ReplicatedStorage.Shared.Logic.Hangouts)
 local HubSpots = require(ReplicatedStorage.Shared.HubSpots)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
 local PartyService = require(script.Parent.PartyService)
+local InventoryService = require(script.Parent.InventoryService)
 local CalendarService = require(script.Parent.CalendarService)
 local DialogueService = require(script.Parent.DialogueService)
 
@@ -86,7 +88,22 @@ local function snapshot(battle: Battle, events: { BattleResolver.Event })
 			})
 		end
 	end
+	-- The bag, in a fixed order so buttons don't jump around.
+	local items = {}
+	for id, count in state.items do
+		local def = Items[id]
+		if def and count > 0 then
+			table.insert(
+				items,
+				{ id = id, name = def.name, count = count, target = def.target, effect = def.effect }
+			)
+		end
+	end
+	table.sort(items, function(a, b)
+		return a.name < b.name
+	end)
 	return {
+		items = items,
 		phase = state.phase,
 		round = state.round,
 		waitingOn = BattleResolver.waitingOn(state),
@@ -107,6 +124,7 @@ local startTimer: (player: Player, battle: Battle) -> ()
 
 local function resolveNow(player: Player, battle: Battle)
 	local events = BattleResolver.resolve(battle.state, roll)
+	InventoryService.set(player, battle.state.items) -- used items stay used, even if you leave mid-fight
 	local phase = battle.state.phase
 	if phase == "won" or phase == "lost" then
 		battles[player] = nil
@@ -157,7 +175,7 @@ function CombatService.startBattle(player: Player, enemyIds: { string }): boolea
 		table.insert(enemies, BattleResolver.enemy("e" .. i, def))
 	end
 	local battle: Battle = {
-		state = BattleResolver.new(party, enemies),
+		state = BattleResolver.new(party, enemies, InventoryService.get(player), Items),
 		deadline = 0,
 		token = 0,
 	}
@@ -176,6 +194,7 @@ local function onAction(player: Player, actorId: any, action: any)
 	local clean = {
 		kind = if type(action.kind) == "string" then action.kind else nil,
 		skill = if type(action.skill) == "string" then action.skill else nil,
+		item = if type(action.item) == "string" then action.item else nil,
 		target = if type(action.target) == "string" then action.target else nil,
 	}
 	local ok = BattleResolver.submit(battle.state, actorId, clean)

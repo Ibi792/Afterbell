@@ -42,8 +42,10 @@ type FighterView = {
 	guarding: boolean,
 	skills: { SkillView },
 }
+type ItemView = { id: string, name: string, count: number, target: string, effect: string }
 type Event = {
 	kind: string,
+	effect: string?,
 	actor: string?,
 	target: string?,
 	skillName: string?,
@@ -57,6 +59,7 @@ type Snapshot = {
 	waitingOn: { string },
 	secondsLeft: number,
 	canRush: boolean,
+	items: { ItemView },
 	fighters: { FighterView },
 	events: { Event },
 }
@@ -223,7 +226,7 @@ function BattleHud.start()
 	local queue: { Snapshot } = {}
 	local playing = false
 	local pickQueue: { string } = {} -- party members this screen still has to pick for
-	local targeting: { kind: string, skill: string?, side: string }? = nil
+	local targeting: { kind: string, skill: string?, item: string?, side: string }? = nil
 	local deadline = 0
 
 	local function clearActions()
@@ -285,7 +288,7 @@ function BattleHud.start()
 		card.frame.BackgroundTransparency = if f.hp <= 0 then 0.6 else 0
 	end
 
-	local sendPick: (kind: string, skill: string?, target: string?) -> ()
+	local sendPick: (kind: string, skill: string?, target: string?, item: string?) -> ()
 
 	local function onCardTapped(id: string)
 		local f = fighters[id]
@@ -294,7 +297,7 @@ function BattleHud.start()
 		end
 		local t = targeting
 		targeting = nil
-		sendPick(t.kind, t.skill, id)
+		sendPick(t.kind, t.skill, id, t.item)
 	end
 
 	local function buildCards(list: { FighterView })
@@ -416,6 +419,34 @@ function BattleHud.start()
 		end)
 	end
 
+	local function showItems(actor: FighterView)
+		clearActions()
+		local items = if snapshot then snapshot.items else {}
+		for i, item in items do
+			local b =
+				actionButton(actions, item.id, string.format("%s  x%d", item.name, item.count), PAPER, i)
+			b.TextColor3 = INK
+			b.TextSize = 19
+			b.Activated:Connect(function()
+				if item.target == "party" then
+					sendPick("item", nil, nil, item.id)
+					return
+				end
+				targeting = { kind = "item", item = item.id, side = "party" }
+				banner.Text = "Tap an ally"
+				highlight(actor.id)
+				clearActions()
+				actionButton(actions, "Back", "Back", BUTTON, 99).Activated:Connect(function()
+					targeting = nil
+					showItems(actor)
+				end)
+			end)
+		end
+		actionButton(actions, "Back", "Back", BUTTON, 99).Activated:Connect(function()
+			showActions()
+		end)
+	end
+
 	showActions = function()
 		clearActions()
 		targeting = nil
@@ -432,9 +463,14 @@ function BattleHud.start()
 		local isOneMore = snapshot ~= nil and snapshot.phase == "oneMore"
 		banner.Text = if isOneMore then "ONE MORE! " .. who .. ", go again" else who .. ": pick an action"
 		highlight(actor.id)
-		actionButton(actions, "Guard", "Guard", BUTTON, 3).Activated:Connect(function()
+		actionButton(actions, "Guard", "Guard", BUTTON, 4).Activated:Connect(function()
 			sendPick("guard", nil, nil)
 		end)
+		if snapshot and #snapshot.items > 0 then
+			actionButton(actions, "Item", "Item", HP_COLOR, 3).Activated:Connect(function()
+				showItems(actor)
+			end)
+		end
 		if #actor.skills > 0 then
 			actionButton(actions, "Skill", "Skill", Theme.Colors.Night, 2).Activated:Connect(function()
 				showSkills(actor)
@@ -451,12 +487,12 @@ function BattleHud.start()
 		end)
 	end
 
-	sendPick = function(kind: string, skill: string?, target: string?)
+	sendPick = function(kind: string, skill: string?, target: string?, item: string?)
 		local id = table.remove(pickQueue, 1)
 		if id == nil then
 			return
 		end
-		actionRemote:FireServer(id, { kind = kind, skill = skill, target = target })
+		actionRemote:FireServer(id, { kind = kind, skill = skill, target = target, item = item })
 		showActions()
 	end
 
@@ -477,8 +513,10 @@ function BattleHud.start()
 	local function describe(e: Event): string?
 		local actor = if e.actor then fighters[e.actor] else nil
 		local name = if actor == nil then "" elseif actor.id == "you" then "You" else actor.name
-		if e.kind == "hit" or e.kind == "heal" then
+		if e.kind == "hit" or e.kind == "heal" or e.kind == "item" then
 			return string.format("%s used %s!", name, e.skillName or "a skill")
+		elseif e.kind == "noItem" then
+			return name .. " reached for a snack, but the bag was empty."
 		elseif e.kind == "guard" then
 			return name .. " guards."
 		elseif e.kind == "getUp" then
@@ -517,6 +555,15 @@ function BattleHud.start()
 			target.hp = math.min(target.maxHp, target.hp + (e.amount or 0))
 			refreshCard(target)
 			popup(target.id, "+" .. tostring(e.amount), HP_COLOR)
+		elseif e.kind == "item" and target then
+			if e.effect == "sp" then
+				target.sp = math.min(target.maxSp, target.sp + (e.amount or 0))
+				popup(target.id, "+" .. tostring(e.amount) .. " SP", Theme.Colors.Quiz)
+			else
+				target.hp = math.min(target.maxHp, target.hp + (e.amount or 0))
+				popup(target.id, "+" .. tostring(e.amount), HP_COLOR)
+			end
+			refreshCard(target)
 		elseif e.kind == "getUp" and e.actor and fighters[e.actor] then
 			fighters[e.actor].down = false
 			refreshCard(fighters[e.actor])

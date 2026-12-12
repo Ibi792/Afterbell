@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-13: Items in battle
+
+- New Item button in battle. 3 snacks so far: Juice Box (50 HP to one ally), Trail Mix (30 HP to everyone), Fizzy Pop (12 SP to one ally). They live in `src/shared/Data/Items.luau`.
+- Everyone starts with 3 Juice Boxes, 2 Fizzy Pops and 1 Trail Mix. Used items are gone for good and it saves. There's no way to get more yet, see the new question in the backlog.
+- If Juno and you both pick the last Juice Box in the same round, the second pick gets bounced back so you can choose again.
+- **Try it:** start a practice fight, tap Item, then Juice Box, then tap yourself. Watch the green "+50" and the count go down next time.
+
 ## 2026-12-12 (late night): Battle screen and a practice dummy
 
 - You can fight now! There's a practice dummy in the hallway (right of spawn, toward the street). Tap "Practice fight" and you face 2 random world 1 enemies.

@@ -29,7 +29,8 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 - [x] **Enemy data.** `Data/Enemies.luau` with 5 enemy types for world 1 (stats, affinities, 2 skills each). Done when: data tests validate them.
 - [x] **CombatService core.** Server state machine: start battle, collect actions with the 30 second timer (timeout = guard), resolve by speed, apply CombatMath, knockdowns, One More, win/lose. Done when: Lune tests simulate a full fight using pure resolver logic in `Logic/BattleResolver.luau`.
 - [x] **Battle UI.** Mobile-first: action buttons in thumb reach, enemy targets tappable, HP/SP bars, damage numbers, WEAK popup. Done when: a solo fight against 2 enemies is playable on the test place.
-- [ ] **Items and Swap.** The last two battle actions. Items need a small item list in `Data/` and an inventory in the save. Swap waits until the player can hold more than one Echo, so it may move later.
+- [x] **Items.** Juice Box, Trail Mix and Fizzy Pop in `Data/Items.luau`, a saved bag with a starter kit, and an Item button in battle.
+- [ ] `[needs-isaac]` **Swap.** Waits on the question below about players holding more than one Echo.
 - [ ] **Rush.** When `canRush`, offer the all-out attack with a pose splash and comic sound-effect text. Done when: it triggers in play.
 - [ ] **Echo rules, one per item:**
   - [ ] Tardy: delayTurn
@@ -51,4 +52,6 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 
 - [ ] `[needs-isaac]` Test place publishing is off: CI is green but says the Roblox publish settings are missing. Add the `ROBLOX_API_KEY` secret and the `ROBLOX_UNIVERSE_ID` / `ROBLOX_TEST_PLACE_ID` variables (README > Publishing setup).
 - [x] How does the player get their Echo? Isaac: pick one of Reverb, Bookmark, Vandal, Tardy on day 1.
+- [ ] `[needs-isaac]` Can players ever hold more than one Echo? Swap (switching Echoes mid-fight) only makes sense if so. Options: no Swap at all; unlock a second Echo later in the story; or Swap means switching which party member is up front.
+- [ ] `[needs-isaac]` How do players get more items? Proposal: enemies sometimes drop them in the Underside, plus a snack machine in the hub that costs Marks.
 - [ ] `[needs-isaac]` Maps: build in Studio and export as `.rbxm` to `assets/maps/` (see README).

@@ -3,7 +3,7 @@
 --
 -- How a battle runs:
 --   1. new() builds the fighters. Phase is "choosing".
---   2. Each living party member gets one action with submit(): attack, skill or guard.
+--   2. Each living party member gets one action with submit(): attack, skill, item or guard.
 --      When the timer runs out, resolve() treats anyone who didn't pick as guarding.
 --   3. resolve() plays the round. Guards go up first, then everyone acts fastest first
 --      (CombatMath.turnOrder). Enemies pick a skill and a target with the rng you pass in.
@@ -15,7 +15,8 @@
 --   6. The battle ends as soon as one side has nobody standing: phase "won" or "lost".
 -- Every step returns a list of events for the client to animate.
 --
--- Not in yet (later backlog items): Items, Swap, Rush, Echo rules, timing taps, damage variance.
+-- Items come from a shared party bag passed to new(). Read state.items after the battle for what's left.
+-- Not in yet (later backlog items): Swap, Rush, Echo rules, timing taps, damage variance.
 
 -- String require is the Lune path; selene only knows the Roblox one.
 -- selene: allow(incorrect_standard_library_use)
@@ -58,13 +59,16 @@ export type Fighter = {
 }
 
 export type Action = {
-	kind: "attack" | "skill" | "guard",
+	kind: "attack" | "skill" | "item" | "guard",
 	skill: string?, -- skill id, for kind = "skill"
+	item: string?, -- item id, for kind = "item"
 	target: string?, -- fighter id, for single-target actions
 }
 
 export type Event = {
-	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "oneMore" | "defeated" | "won" | "lost"
+	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore"
+	-- | "defeated" | "won" | "lost"
+	effect: string?, -- for "item": "heal" or "sp"
 	actor: string?,
 	target: string?,
 	skill: string?,
@@ -83,6 +87,8 @@ export type State = {
 	actions: { [string]: Action },
 	queue: { string }, -- who still acts this round
 	oneMoreActor: string?,
+	items: { [string]: number }, -- the party's bag (item id -> count)
+	itemDefs: { [string]: any }, -- Data/Items
 }
 
 -- Base stats for a party member at a level. A first pass, tune freely.
@@ -164,7 +170,12 @@ function BattleResolver.enemy(id: string, def: any): Fighter
 	}
 end
 
-function BattleResolver.new(party: { Fighter }, enemies: { Fighter }): State
+function BattleResolver.new(
+	party: { Fighter },
+	enemies: { Fighter },
+	items: { [string]: number }?,
+	itemDefs: { [string]: any }?
+): State
 	assert(#party > 0 and #enemies > 0, "A battle needs both sides")
 	local state: State = {
 		fighters = {},
@@ -175,6 +186,8 @@ function BattleResolver.new(party: { Fighter }, enemies: { Fighter }): State
 		actions = {},
 		queue = {},
 		oneMoreActor = nil,
+		items = table.clone(items or {}),
+		itemDefs = itemDefs or {},
 	}
 	for _, f in party do
 		assert(state.fighters[f.id] == nil, "Duplicate fighter id " .. f.id)
@@ -260,6 +273,26 @@ function BattleResolver.check(state: State, actorId: string, action: any): strin
 		return nil
 	end
 	local target = state.fighters[action.target]
+	if action.kind == "item" then
+		local def = state.itemDefs[action.item]
+		if def == nil then
+			return "unknown item"
+		end
+		-- Items other party members already picked this round are spoken for.
+		local reserved = 0
+		for otherId, other in state.actions do
+			if otherId ~= actorId and other.kind == "item" and other.item == action.item then
+				reserved += 1
+			end
+		end
+		if (state.items[action.item] or 0) - reserved <= 0 then
+			return "none left"
+		end
+		if def.target == "ally" and (target == nil or target.side ~= "party" or not alive(target)) then
+			return "pick an ally"
+		end
+		return nil
+	end
 	if action.kind == "attack" then
 		if target == nil or target.side ~= "enemy" or not alive(target) then
 			return "pick an enemy"
@@ -294,6 +327,7 @@ function BattleResolver.submit(state: State, actorId: string, action: any): (boo
 	state.actions[actorId] = {
 		kind = action.kind,
 		skill = if action.kind == "skill" then action.skill else nil,
+		item = if action.kind == "item" then action.item else nil,
 		target = if action.kind ~= "guard" then action.target else nil,
 	}
 	return true, nil
@@ -364,10 +398,57 @@ local function retarget(state: State, wanted: string?, ids: { string }): Fighter
 	return if #left > 0 then state.fighters[left[1]] else nil
 end
 
+local function useItem(state: State, actor: Fighter, action: Action, events: { Event })
+	local id = action.item :: string
+	local def = state.itemDefs[id]
+	local left = state.items[id] or 0
+	if def == nil or left <= 0 then
+		table.insert(events, { kind = "noItem", actor = actor.id, skillName = if def then def.name else nil })
+		return
+	end
+	state.items[id] = if left == 1 then nil else left - 1
+	local targets: { Fighter } = {}
+	if def.target == "party" then
+		for _, pid in BattleResolver.livingParty(state) do
+			table.insert(targets, state.fighters[pid])
+		end
+	else
+		local t = retarget(state, action.target, state.partyIds)
+		if t then
+			table.insert(targets, t)
+		end
+	end
+	for _, t in targets do
+		local amount
+		if def.effect == "sp" then
+			local before = t.sp
+			t.sp = math.min(t.maxSp, t.sp + def.amount)
+			amount = t.sp - before
+		else
+			local before = t.hp
+			t.hp = math.min(t.maxHp, t.hp + def.amount)
+			amount = t.hp - before
+		end
+		table.insert(events, {
+			kind = "item",
+			actor = actor.id,
+			target = t.id,
+			skill = id,
+			skillName = def.name,
+			effect = def.effect,
+			amount = amount,
+		})
+	end
+end
+
 -- Runs one action. Returns whether the actor earned One More.
 local function perform(state: State, actor: Fighter, action: Action, events: { Event }): boolean
 	actor.acted = true
 	if action.kind == "guard" then
+		return false
+	end
+	if action.kind == "item" then
+		useItem(state, actor, action, events)
 		return false
 	end
 	local skill = if action.kind == "attack" then attackSkill() else findSkill(actor, action.skill)
