@@ -34,11 +34,9 @@ local function corner(parent: Instance, radius: number)
 	c.Parent = parent
 end
 
-local function makeRow(parent: Instance, name: Stats.StatName, order: number): (TextButton, Row)
-	local row = Instance.new("TextButton")
+local function makeRow(parent: Instance, name: Stats.StatName, order: number): Row
+	local row = Instance.new("Frame")
 	row.Name = name
-	row.Text = ""
-	row.AutoButtonColor = false
 	row.BackgroundTransparency = 1
 	row.Size = UDim2.new(1, 0, 0, ROW_HEIGHT)
 	row.LayoutOrder = order
@@ -82,7 +80,7 @@ local function makeRow(parent: Instance, name: Stats.StatName, order: number): (
 	fill.Parent = track
 	corner(fill, 3)
 
-	return row, { pips = pips, fill = fill }
+	return { pips = pips, fill = fill }
 end
 
 local function render(rows: { [string]: Row }, state: Stats.State)
@@ -130,7 +128,6 @@ function StatsHud.start()
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local statsChanged = remotes:WaitForChild("StatsChanged") :: RemoteEvent
 	local requestStats = remotes:WaitForChild("RequestStats") :: RemoteEvent
-	local devStatGain = remotes:WaitForChild("DevStatGain") :: RemoteEvent
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "StatsHud"
@@ -161,13 +158,7 @@ function StatsHud.start()
 
 	local rows: { [string]: Row } = {}
 	for i, name in Stats.Names do
-		local button, row = makeRow(panel, name, i)
-		rows[name] = row
-		button.Activated:Connect(function()
-			if player:GetAttribute("DevTools") == true then
-				devStatGain:FireServer(name)
-			end
-		end)
+		rows[name] = makeRow(panel, name, i)
 	end
 
 	statsChanged.OnClientEvent:Connect(function(state: Stats.State, rankedUp: Stats.StatName?)

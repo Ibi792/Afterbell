@@ -2,6 +2,16 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-12: Morning class quiz
+
+- Every Morning now opens with a pop quiz: 3 quick multiple-choice questions with big answer buttons in the bottom-right.
+- Each right answer gives 1 stat point. Most questions are Smarts, with a few for Nerve, Style and Heart. Buttons flash green or red, then you get a "2 of 3 right" at the end.
+- Each player gets their own question order and no repeats across the 5 days. Answers are shuffled too, so no memorizing "it's always B".
+- "Next" is locked until the quiz is done. If you leave mid-quiz, it picks up at the same question when you come back.
+- The tap-a-stat dev shortcut is gone now that the quiz gives points.
+- Questions live in `src/shared/Data/QuizQuestions.luau`. Add or change them there; the tests catch wrong answer numbers and text too long for a phone.
+- **Try it:** join on your phone. The quiz pops up right away on Day 1 Morning. Answer, watch the stat bar fill, then tap Next 3 times to reach Day 2 Morning for a new set. The test place still isn't updating (publish settings missing), so for now try it in Studio from the latest CI `Afterbell-place` file.
+
 ## 2026-12-11 (afternoon): Talking to Juno
 
 - Conversations are in. Juno now hangs out on the rooftop with a "Talk" button over her.

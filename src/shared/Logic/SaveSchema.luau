@@ -22,6 +22,7 @@ export type Blob = {
 	stats: any?,
 	bonds: { [string]: number },
 	flags: any?, -- dialogue flags, cleaned by Dialogue.flagsFromSave
+	quiz: any?, -- Morning quiz progress, cleaned by Quiz.fromSave
 	lock: Lock?,
 }
 

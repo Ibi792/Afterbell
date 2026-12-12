@@ -81,7 +81,12 @@ end
 function DialogueService.begin(player: Player, dialogueId: string): boolean
 	local def = defs[dialogueId]
 	local playerFlags = flags[player]
-	if def == nil or playerFlags == nil or sessions[player] ~= nil then
+	if
+		def == nil
+		or playerFlags == nil
+		or sessions[player] ~= nil
+		or player:GetAttribute("InQuiz") == true
+	then
 		return false
 	end
 	local step = Dialogue.begin(def, playerFlags)

@@ -17,11 +17,28 @@ local requestAdvance: RemoteEvent
 local ADVANCE_COOLDOWN = 1 -- seconds, stops button spam
 local lastAdvance: { [Player]: number } = {}
 
+-- Other services can listen for calendar changes and hold time still (e.g. during the Morning quiz).
+local listeners: { (Player, Calendar.State) -> () } = {}
+local advanceGuards: { (Player) -> boolean } = {}
+
 local function publish(player: Player)
 	local state = states[player]
 	if state then
 		calendarChanged:FireClient(player, state, Calendar.label(state), Calendar.canEnterUnderside(state))
+		for _, listener in listeners do
+			task.spawn(listener, player, state)
+		end
 	end
+end
+
+-- Called with (player, state) whenever a player's calendar is sent to them (join, change, refresh).
+function CalendarService.onChanged(listener: (Player, Calendar.State) -> ())
+	table.insert(listeners, listener)
+end
+
+-- A guard returns true to stop the player moving time forward right now.
+function CalendarService.addAdvanceGuard(guard: (Player) -> boolean)
+	table.insert(advanceGuards, guard)
 end
 
 function CalendarService.get(player: Player): Calendar.State?
@@ -56,6 +73,11 @@ local function onRequestAdvance(player: Player)
 	local state = states[player]
 	if state == nil or Calendar.isSliceOver(state) then
 		return
+	end
+	for _, guard in advanceGuards do
+		if guard(player) then
+			return
+		end
 	end
 	CalendarService.set(player, Calendar.advance(state))
 end
