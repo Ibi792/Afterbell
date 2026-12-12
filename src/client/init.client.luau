@@ -1,6 +1,7 @@
 --!strict
 -- Client entry point. Starts UI controllers.
 
+local BattleHud = require(script.Controllers.BattleHud)
 local BondHud = require(script.Controllers.BondHud)
 local CalendarHud = require(script.Controllers.CalendarHud)
 local DialogueHud = require(script.Controllers.DialogueHud)
@@ -18,3 +19,4 @@ task.spawn(QuizHud.start)
 task.spawn(EchoPickHud.start)
 task.spawn(NpcController.start)
 task.spawn(BondHud.start)
+task.spawn(BattleHud.start)

@@ -6,7 +6,9 @@
 -- Remotes:
 --   BattleAction (client -> server): (actorId: string, action: { kind, skill?, target? })
 --   BattleUpdate (server -> client): a snapshot of the battle plus the events since the last update.
--- Nothing starts a battle yet. The Battle UI and Underside items will call CombatService.startBattle.
+--   RequestBattle (client -> server): resend the current battle, for when the UI starts late.
+-- For now the only way in is the practice dummy in the hallway (2 random world 1 enemies).
+-- The Underside item will call CombatService.startBattle instead and can remove the dummy.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,7 +17,12 @@ local BattleResolver = require(ReplicatedStorage.Shared.Logic.BattleResolver)
 local Echoes = require(ReplicatedStorage.Shared.Data.Echoes)
 local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
 local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
+local Encounters = require(ReplicatedStorage.Shared.Logic.Encounters)
+local Hangouts = require(ReplicatedStorage.Shared.Logic.Hangouts)
+local HubSpots = require(ReplicatedStorage.Shared.HubSpots)
 local PartyService = require(script.Parent.PartyService)
+local CalendarService = require(script.Parent.CalendarService)
+local DialogueService = require(script.Parent.DialogueService)
 
 local CombatService = {}
 
@@ -181,6 +188,50 @@ local function onAction(player: Player, actorId: any, action: any)
 	end
 end
 
+local function canPractice(player: Player): boolean
+	return battles[player] == nil
+		and player:GetAttribute("InQuiz") ~= true
+		and player:GetAttribute("NeedsEcho") ~= true
+		and not DialogueService.isTalking(player)
+end
+
+-- Temporary: a dummy in the hallway that starts a practice fight.
+local function buildPracticeDummy()
+	local spot = HubSpots.position("Practice")
+	if spot == nil then
+		return
+	end
+	local dummy = Instance.new("Part")
+	dummy.Name = "PracticeDummy"
+	dummy.Anchored = true
+	dummy.Size = Vector3.new(3, 6, 3)
+	dummy.Position = spot + Vector3.new(0, 3, 0)
+	dummy.Color = Color3.fromRGB(200, 160, 110)
+	dummy.Material = Enum.Material.Fabric
+	dummy.Parent = workspace
+
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Practice fight"
+	prompt.ObjectText = "Practice dummy"
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = 12
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = dummy
+	prompt.Triggered:Connect(function(player: Player)
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if root == nil or not root:IsA("BasePart") then
+			return
+		end
+		local offset = root.Position - spot
+		if not Hangouts.inRange(offset.X, math.max(0, math.abs(offset.Y) - 4), offset.Z) then
+			return
+		end
+		if canPractice(player) then
+			CombatService.startBattle(player, Encounters.roll(Enemies, 1, Encounters.PRACTICE_SIZE, roll))
+		end
+	end)
+end
+
 function CombatService.start(remotes: Folder)
 	local actionRemote = Instance.new("RemoteEvent")
 	actionRemote.Name = "BattleAction"
@@ -191,6 +242,21 @@ function CombatService.start(remotes: Folder)
 	update.Name = "BattleUpdate"
 	update.Parent = remotes
 	updateRemote = update
+
+	-- Client asks for the current battle when its UI is ready (e.g. after a respawn).
+	local request = Instance.new("RemoteEvent")
+	request.Name = "RequestBattle"
+	request.Parent = remotes
+	request.OnServerEvent:Connect(function(player: Player)
+		local battle = battles[player]
+		if battle then
+			send(player, battle, {})
+		end
+	end)
+
+	-- No moving time on mid-fight.
+	CalendarService.addAdvanceGuard(CombatService.isInBattle)
+	buildPracticeDummy()
 
 	Players.PlayerRemoving:Connect(function(player: Player)
 		local battle = battles[player]

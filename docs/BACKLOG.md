@@ -28,7 +28,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 
 - [x] **Enemy data.** `Data/Enemies.luau` with 5 enemy types for world 1 (stats, affinities, 2 skills each). Done when: data tests validate them.
 - [x] **CombatService core.** Server state machine: start battle, collect actions with the 30 second timer (timeout = guard), resolve by speed, apply CombatMath, knockdowns, One More, win/lose. Done when: Lune tests simulate a full fight using pure resolver logic in `Logic/BattleResolver.luau`.
-- [ ] **Battle UI.** Mobile-first: action buttons in thumb reach, enemy targets tappable, HP/SP bars, damage numbers, WEAK popup. Done when: a solo fight against 2 enemies is playable on the test place.
+- [x] **Battle UI.** Mobile-first: action buttons in thumb reach, enemy targets tappable, HP/SP bars, damage numbers, WEAK popup. Done when: a solo fight against 2 enemies is playable on the test place.
 - [ ] **Items and Swap.** The last two battle actions. Items need a small item list in `Data/` and an inventory in the save. Swap waits until the player can hold more than one Echo, so it may move later.
 - [ ] **Rush.** When `canRush`, offer the all-out attack with a pose splash and comic sound-effect text. Done when: it triggers in play.
 - [ ] **Echo rules, one per item:**
@@ -40,7 +40,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
   - [ ] Mixtape: reverseLastEnemySkill
 - [ ] **Floor generator.** `Logic/FloorGen.luau` shuffles room pieces into a connected floor from a seed. Done when: tests prove every room is reachable for 100 seeds.
 - [ ] **World 1: 3 floors + boss.** Greybox rooms, visible enemies (first hit = free turn, caught from behind = enemy free turn), a safe room per floor, boss at the top. Done when: a full run is playable.
-- [ ] **Entering the Underside.** "Into the Underside" button in Evening teleports to world 1; fatigue builds per floor; leaving returns to hub and advances to next day. Done when: the full day/night loop works.
+- [ ] **Entering the Underside.** Remove the hallway practice dummy (in `CombatService`) once this is in. "Into the Underside" button in Evening teleports to world 1; fatigue builds per floor; leaving returns to hub and advances to next day. Done when: the full day/night loop works.
 
 ## Slice: multiplayer
 

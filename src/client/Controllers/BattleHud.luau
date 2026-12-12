@@ -1,0 +1,599 @@
+--!strict
+-- Battle screen. The server (CombatService) sends a snapshot plus the events since last time.
+-- This plays the events (damage numbers, WEAK, ONE MORE), then lets the player pick for each party
+-- member who's waiting: Attack, Skill or Guard. Actions that need a target ask you to tap one.
+-- The server checks every pick; this screen never decides anything.
+-- Phone layout (landscape): enemies across the top, party bottom-left, actions bottom-right.
+-- Placeholder styling. Isaac owns the final UI look.
+
+local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local Theme = require(script.Parent.Parent.Theme)
+
+local BattleHud = {}
+
+local INK = Theme.Colors.Ink
+local PAPER = Theme.Colors.Paper
+local BUTTON = Theme.Colors.Button
+local DIM = Theme.Colors.Dim
+local HP_COLOR = Theme.Colors.Right
+local WEAK_COLOR = Theme.Colors.Talk
+local ONE_MORE_COLOR = Theme.Colors.Night
+
+local ACTION_HEIGHT = 60
+local ACTION_WIDTH = 220
+local ENEMY_WIDTH = 150
+local ENEMY_HEIGHT = 92
+local PARTY_ROW = 50
+local EVENT_TIME = 0.55 -- seconds per event while a round plays out
+
+type SkillView = { id: string, name: string, element: string, spCost: number?, target: string }
+type FighterView = {
+	id: string,
+	name: string,
+	side: string,
+	hp: number,
+	maxHp: number,
+	sp: number,
+	maxSp: number,
+	down: boolean,
+	guarding: boolean,
+	skills: { SkillView },
+}
+type Event = {
+	kind: string,
+	actor: string?,
+	target: string?,
+	skillName: string?,
+	amount: number?,
+	affinity: string?,
+	knockdown: boolean?,
+}
+type Snapshot = {
+	phase: string,
+	round: number,
+	waitingOn: { string },
+	secondsLeft: number,
+	canRush: boolean,
+	fighters: { FighterView },
+	events: { Event },
+}
+
+type Card = {
+	frame: GuiObject,
+	hpFill: Frame,
+	spFill: Frame?,
+	status: TextLabel,
+	numbers: TextLabel?,
+}
+
+local corner = Theme.corner
+
+local function label(parent: Instance, name: string, font: Enum.Font, size: number): TextLabel
+	local l = Instance.new("TextLabel")
+	l.Name = name
+	l.BackgroundTransparency = 1
+	l.Font = font
+	l.TextSize = size
+	l.TextColor3 = PAPER
+	l.Parent = parent
+	return l
+end
+
+local function bar(parent: Instance, y: number, color: Color3): Frame
+	local track = Instance.new("Frame")
+	track.Name = "Track"
+	track.Position = UDim2.new(0, 8, 0, y)
+	track.Size = UDim2.new(1, -16, 0, 8)
+	track.BackgroundColor3 = DIM
+	track.BorderSizePixel = 0
+	track.Parent = parent
+	corner(track, 4)
+	local fill = Instance.new("Frame")
+	fill.Name = "Fill"
+	fill.Size = UDim2.fromScale(1, 1)
+	fill.BackgroundColor3 = color
+	fill.BorderSizePixel = 0
+	fill.Parent = track
+	corner(fill, 4)
+	return fill
+end
+
+local function setFill(fill: Frame, value: number, max: number)
+	local share = if max > 0 then math.clamp(value / max, 0, 1) else 0
+	fill.Size = UDim2.fromScale(share, 1)
+end
+
+local function actionButton(
+	parent: Instance,
+	name: string,
+	text: string,
+	color: Color3,
+	order: number
+): TextButton
+	local b = Instance.new("TextButton")
+	b.Name = name
+	b.LayoutOrder = order
+	b.Size = UDim2.new(1, 0, 0, ACTION_HEIGHT)
+	b.BackgroundColor3 = color
+	b.Font = Theme.Fonts.Title
+	b.TextSize = 22
+	b.TextColor3 = PAPER
+	b.Text = text
+	b.Parent = parent
+	corner(b, Theme.Radius.Medium)
+	return b
+end
+
+function BattleHud.start()
+	local player = Players.LocalPlayer
+	local remotes = ReplicatedStorage:WaitForChild("Remotes")
+	local updateRemote = remotes:WaitForChild("BattleUpdate") :: RemoteEvent
+	local actionRemote = remotes:WaitForChild("BattleAction") :: RemoteEvent
+	local requestRemote = remotes:WaitForChild("RequestBattle") :: RemoteEvent
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "BattleHud"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 18
+	gui.Enabled = false
+	gui.Parent = player:WaitForChild("PlayerGui")
+
+	local backdrop = Instance.new("TextButton")
+	backdrop.Name = "Backdrop"
+	backdrop.Text = ""
+	backdrop.AutoButtonColor = false
+	backdrop.Size = UDim2.fromScale(1, 1)
+	backdrop.BackgroundColor3 = Color3.fromRGB(30, 18, 50)
+	backdrop.BackgroundTransparency = 0.08
+	backdrop.Parent = gui
+
+	local roundLabel = label(gui, "Round", Theme.Fonts.Title, 20)
+	roundLabel.Position = UDim2.new(0, 16, 0, 10)
+	roundLabel.Size = UDim2.new(0, 160, 0, 30)
+	roundLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+	local timerLabel = label(gui, "Timer", Theme.Fonts.Title, 24)
+	timerLabel.AnchorPoint = Vector2.new(1, 0)
+	timerLabel.Position = UDim2.new(1, -16, 0, 10)
+	timerLabel.Size = UDim2.new(0, 100, 0, 30)
+	timerLabel.TextXAlignment = Enum.TextXAlignment.Right
+
+	local enemyRow = Instance.new("Frame")
+	enemyRow.Name = "Enemies"
+	enemyRow.BackgroundTransparency = 1
+	enemyRow.Position = UDim2.new(0, 0, 0, 46)
+	enemyRow.Size = UDim2.new(1, 0, 0, ENEMY_HEIGHT)
+	enemyRow.Parent = gui
+	local enemyLayout = Instance.new("UIListLayout")
+	enemyLayout.FillDirection = Enum.FillDirection.Horizontal
+	enemyLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	enemyLayout.Padding = UDim.new(0, 12)
+	enemyLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	enemyLayout.Parent = enemyRow
+
+	-- One line of story text in the middle: "Party Popper used Pop!", "Tap an enemy", ...
+	local banner = label(gui, "Banner", Theme.Fonts.Title, 22)
+	banner.AnchorPoint = Vector2.new(0.5, 0)
+	banner.Position = UDim2.new(0.5, 0, 0, 46 + ENEMY_HEIGHT + 10)
+	banner.Size = UDim2.new(1, -32, 0, 30)
+	banner.TextWrapped = true
+
+	local partyList = Instance.new("Frame")
+	partyList.Name = "Party"
+	partyList.BackgroundTransparency = 1
+	partyList.AnchorPoint = Vector2.new(0, 1)
+	partyList.Position = UDim2.new(0, 16, 1, -16)
+	partyList.Size = UDim2.new(0.4, 0, 0, 0)
+	partyList.AutomaticSize = Enum.AutomaticSize.Y
+	partyList.Parent = gui
+	local partyWidth = Instance.new("UISizeConstraint")
+	partyWidth.MaxSize = Vector2.new(280, math.huge)
+	partyWidth.Parent = partyList
+	local partyLayout = Instance.new("UIListLayout")
+	partyLayout.Padding = UDim.new(0, 6)
+	partyLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	partyLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	partyLayout.Parent = partyList
+
+	-- Bottom-right thumb zone. Scrolls if a long skill list doesn't fit.
+	local actions = Instance.new("ScrollingFrame")
+	actions.Name = "Actions"
+	actions.BackgroundTransparency = 1
+	actions.BorderSizePixel = 0
+	actions.AnchorPoint = Vector2.new(1, 1)
+	actions.Position = UDim2.new(1, -16, 1, -16)
+	actions.Size = UDim2.new(0, ACTION_WIDTH, 1, -(46 + ENEMY_HEIGHT + 56))
+	actions.CanvasSize = UDim2.new()
+	actions.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	actions.ScrollBarThickness = 4
+	actions.Parent = gui
+	local actionsLayout = Instance.new("UIListLayout")
+	actionsLayout.Padding = UDim.new(0, 8)
+	actionsLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	actionsLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	actionsLayout.Parent = actions
+
+	local cards: { [string]: Card } = {}
+	local fighters: { [string]: FighterView } = {}
+	local snapshot: Snapshot? = nil
+	local queue: { Snapshot } = {}
+	local playing = false
+	local pickQueue: { string } = {} -- party members this screen still has to pick for
+	local targeting: { kind: string, skill: string?, side: string }? = nil
+	local deadline = 0
+
+	local function clearActions()
+		for _, child in actions:GetChildren() do
+			if child:IsA("GuiButton") then
+				child:Destroy()
+			end
+		end
+	end
+
+	local function popup(id: string, text: string, color: Color3)
+		local card = cards[id]
+		if card == nil then
+			return
+		end
+		local pop = label(gui, "Popup", Theme.Fonts.Title, 30)
+		pop.Text = text
+		pop.TextColor3 = color
+		pop.TextStrokeTransparency = 0.3
+		pop.AnchorPoint = Vector2.new(0.5, 0.5)
+		local abs = card.frame.AbsolutePosition
+		local size = card.frame.AbsoluteSize
+		pop.Position = UDim2.fromOffset(abs.X + size.X / 2, abs.Y + size.Y / 2)
+		pop.Size = UDim2.fromOffset(200, 40)
+		pop.ZIndex = 5
+		local tween =
+			TweenService:Create(pop, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Position = pop.Position - UDim2.fromOffset(0, 40),
+				TextTransparency = 1,
+				TextStrokeTransparency = 1,
+			})
+		tween:Play()
+		task.delay(1, function()
+			pop:Destroy()
+		end)
+	end
+
+	local function refreshCard(f: FighterView)
+		local card = cards[f.id]
+		if card == nil then
+			return
+		end
+		setFill(card.hpFill, f.hp, f.maxHp)
+		if card.spFill then
+			setFill(card.spFill, f.sp, f.maxSp)
+		end
+		if card.numbers then
+			card.numbers.Text = string.format("HP %d  SP %d", f.hp, f.sp)
+		end
+		local status = ""
+		if f.hp <= 0 then
+			status = "OUT"
+		elseif f.down then
+			status = "DOWN"
+		elseif f.guarding then
+			status = "GUARD"
+		end
+		card.status.Text = status
+		card.frame.BackgroundTransparency = if f.hp <= 0 then 0.6 else 0
+	end
+
+	local sendPick: (kind: string, skill: string?, target: string?) -> ()
+
+	local function onCardTapped(id: string)
+		local f = fighters[id]
+		if targeting == nil or f == nil or f.hp <= 0 or f.side ~= targeting.side then
+			return
+		end
+		local t = targeting
+		targeting = nil
+		sendPick(t.kind, t.skill, id)
+	end
+
+	local function buildCards(list: { FighterView })
+		for _, card in cards do
+			card.frame:Destroy()
+		end
+		cards = {}
+		local enemyOrder, partyOrder = 0, 0
+		for _, f in list do
+			local isEnemy = f.side == "enemy"
+			local frame = Instance.new("TextButton")
+			frame.Name = f.id
+			frame.Text = ""
+			frame.AutoButtonColor = false
+			frame.BackgroundColor3 = if isEnemy then PAPER else INK
+			corner(frame, Theme.Radius.Medium)
+			local name = label(frame, "Name", Theme.Fonts.Bold, if isEnemy then 17 else 16)
+			name.TextColor3 = if isEnemy then INK else PAPER
+			name.TextXAlignment = Enum.TextXAlignment.Left
+			name.Position = UDim2.new(0, 8, 0, 4)
+			name.Size = UDim2.new(1, -60, 0, 22)
+			name.TextTruncate = Enum.TextTruncate.AtEnd
+			name.Text = if f.id == "you" then "You" else f.name
+			local status = label(frame, "Status", Theme.Fonts.Title, 14)
+			status.TextColor3 = WEAK_COLOR
+			status.AnchorPoint = Vector2.new(1, 0)
+			status.Position = UDim2.new(1, -8, 0, 4)
+			status.Size = UDim2.new(0, 56, 0, 22)
+			status.TextXAlignment = Enum.TextXAlignment.Right
+			local card: Card
+			if isEnemy then
+				enemyOrder += 1
+				frame.LayoutOrder = enemyOrder
+				frame.Size = UDim2.fromOffset(ENEMY_WIDTH, ENEMY_HEIGHT)
+				card = { frame = frame, hpFill = bar(frame, ENEMY_HEIGHT - 20, HP_COLOR), status = status }
+				frame.Parent = enemyRow
+			else
+				partyOrder += 1
+				frame.LayoutOrder = partyOrder
+				frame.Size = UDim2.new(1, 0, 0, PARTY_ROW)
+				local numbers = label(frame, "Numbers", Theme.Fonts.Body, 13)
+				numbers.Position = UDim2.new(0, 8, 0, 24)
+				numbers.Size = UDim2.new(1, -16, 0, 12)
+				numbers.TextXAlignment = Enum.TextXAlignment.Left
+				card = {
+					frame = frame,
+					hpFill = bar(frame, PARTY_ROW - 12, HP_COLOR),
+					spFill = nil,
+					status = status,
+					numbers = numbers,
+				}
+				frame.Parent = partyList
+			end
+			frame.Activated:Connect(function()
+				onCardTapped(f.id)
+			end)
+			cards[f.id] = card
+		end
+	end
+
+	local function highlight(id: string?)
+		for fid, card in cards do
+			local stroke = card.frame:FindFirstChildOfClass("UIStroke")
+			if stroke == nil then
+				stroke = Instance.new("UIStroke")
+				stroke.Thickness = 3
+				stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+				stroke.Parent = card.frame
+			end
+			local s = stroke :: UIStroke
+			local f = fighters[fid]
+			local isTarget = targeting ~= nil and f ~= nil and f.hp > 0 and f.side == targeting.side
+			s.Color = if isTarget then WEAK_COLOR else PAPER
+			s.Enabled = isTarget or fid == id
+		end
+	end
+
+	local showActions: () -> ()
+
+	local function showSkills(actor: FighterView)
+		clearActions()
+		for i, skill in actor.skills do
+			local cost = skill.spCost or 0
+			local b = actionButton(
+				actions,
+				skill.id,
+				string.format("%s  %d SP", skill.name, cost),
+				Theme.elementColor(skill.element),
+				i
+			)
+			b.TextColor3 = INK
+			b.TextSize = 19
+			if actor.sp < cost then
+				b.AutoButtonColor = false
+				b.BackgroundTransparency = 0.6
+			else
+				b.Activated:Connect(function()
+					if skill.target == "all" or skill.target == "self" then
+						sendPick("skill", skill.id, nil)
+					else
+						targeting = {
+							kind = "skill",
+							skill = skill.id,
+							side = if skill.target == "ally" then "party" else "enemy",
+						}
+						banner.Text = if skill.target == "ally" then "Tap an ally" else "Tap an enemy"
+						highlight(actor.id)
+						clearActions()
+						actionButton(actions, "Back", "Back", BUTTON, 99).Activated:Connect(function()
+							targeting = nil
+							showSkills(actor)
+						end)
+					end
+				end)
+			end
+		end
+		actionButton(actions, "Back", "Back", BUTTON, 99).Activated:Connect(function()
+			showActions()
+		end)
+	end
+
+	showActions = function()
+		clearActions()
+		targeting = nil
+		local id = pickQueue[1]
+		local actor = if id then fighters[id] else nil
+		if actor == nil then
+			highlight(nil)
+			banner.Text = if snapshot and (snapshot.phase == "choosing" or snapshot.phase == "oneMore")
+				then "Waiting..."
+				else ""
+			return
+		end
+		local who = if actor.id == "you" then "You" else actor.name
+		local isOneMore = snapshot ~= nil and snapshot.phase == "oneMore"
+		banner.Text = if isOneMore then "ONE MORE! " .. who .. ", go again" else who .. ": pick an action"
+		highlight(actor.id)
+		actionButton(actions, "Guard", "Guard", BUTTON, 3).Activated:Connect(function()
+			sendPick("guard", nil, nil)
+		end)
+		if #actor.skills > 0 then
+			actionButton(actions, "Skill", "Skill", Theme.Colors.Night, 2).Activated:Connect(function()
+				showSkills(actor)
+			end)
+		end
+		actionButton(actions, "Attack", "Attack", Theme.Colors.Wrong, 1).Activated:Connect(function()
+			targeting = { kind = "attack", side = "enemy" }
+			banner.Text = "Tap an enemy"
+			highlight(actor.id)
+			clearActions()
+			actionButton(actions, "Back", "Back", BUTTON, 99).Activated:Connect(function()
+				showActions()
+			end)
+		end)
+	end
+
+	sendPick = function(kind: string, skill: string?, target: string?)
+		local id = table.remove(pickQueue, 1)
+		if id == nil then
+			return
+		end
+		actionRemote:FireServer(id, { kind = kind, skill = skill, target = target })
+		showActions()
+	end
+
+	local function finish(won: boolean)
+		clearActions()
+		highlight(nil)
+		banner.Text = if won then "Victory!" else "Knocked out... you'll get them next time."
+		banner.TextColor3 = if won then WEAK_COLOR else PAPER
+		timerLabel.Text = ""
+		actionButton(actions, "Continue", "Continue", Theme.Colors.Day, 1).Activated:Connect(function()
+			gui.Enabled = false
+			ProximityPromptService.Enabled = true
+			snapshot = nil
+			banner.TextColor3 = PAPER
+		end)
+	end
+
+	local function describe(e: Event): string?
+		local actor = if e.actor then fighters[e.actor] else nil
+		local name = if actor == nil then "" elseif actor.id == "you" then "You" else actor.name
+		if e.kind == "hit" or e.kind == "heal" then
+			return string.format("%s used %s!", name, e.skillName or "a skill")
+		elseif e.kind == "guard" then
+			return name .. " guards."
+		elseif e.kind == "getUp" then
+			return name .. " gets back up."
+		end
+		return nil
+	end
+
+	local function playEvent(e: Event)
+		local text = describe(e)
+		if text then
+			banner.Text = text
+		end
+		local target = if e.target then fighters[e.target] else nil
+		if e.kind == "hit" and target then
+			target.hp = math.max(0, target.hp - (e.amount or 0))
+			if e.knockdown then
+				target.down = true
+			end
+			refreshCard(target)
+			if e.affinity == "null" then
+				popup(target.id, "Blocked", PAPER)
+			else
+				popup(target.id, "-" .. tostring(e.amount), PAPER)
+			end
+			if e.affinity == "weak" then
+				task.delay(0.15, function()
+					popup(target.id, "WEAK!", WEAK_COLOR)
+				end)
+			elseif e.affinity == "resist" then
+				task.delay(0.15, function()
+					popup(target.id, "Resist", DIM)
+				end)
+			end
+		elseif e.kind == "heal" and target then
+			target.hp = math.min(target.maxHp, target.hp + (e.amount or 0))
+			refreshCard(target)
+			popup(target.id, "+" .. tostring(e.amount), HP_COLOR)
+		elseif e.kind == "getUp" and e.actor and fighters[e.actor] then
+			fighters[e.actor].down = false
+			refreshCard(fighters[e.actor])
+		elseif e.kind == "defeated" and target then
+			target.hp = 0
+			refreshCard(target)
+		elseif e.kind == "oneMore" and e.actor then
+			banner.Text = "ONE MORE!"
+			banner.TextColor3 = ONE_MORE_COLOR
+			popup(e.actor, "ONE MORE!", ONE_MORE_COLOR)
+		end
+		if e.kind ~= "oneMore" then
+			banner.TextColor3 = PAPER
+		end
+	end
+
+	local function apply(s: Snapshot)
+		local fresh = snapshot == nil
+		snapshot = s
+		if fresh then
+			fighters = {}
+			for _, f in s.fighters do
+				fighters[f.id] = table.clone(f)
+			end
+			buildCards(s.fighters)
+			gui.Enabled = true
+			ProximityPromptService.Enabled = false
+		end
+		-- Play the round out before showing the new state.
+		clearActions()
+		pickQueue = {}
+		for _, e in s.events do
+			if e.kind ~= "round" and e.kind ~= "won" and e.kind ~= "lost" then
+				playEvent(e)
+				task.wait(EVENT_TIME)
+			end
+		end
+		for _, f in s.fighters do
+			fighters[f.id] = table.clone(f)
+			refreshCard(f)
+		end
+		roundLabel.Text = "Round " .. s.round
+		if s.phase == "won" or s.phase == "lost" then
+			finish(s.phase == "won")
+			return
+		end
+		deadline = os.clock() + s.secondsLeft
+		pickQueue = table.clone(s.waitingOn)
+		showActions()
+	end
+
+	local function pump()
+		if playing then
+			return
+		end
+		playing = true
+		while #queue > 0 do
+			apply(table.remove(queue, 1) :: Snapshot)
+		end
+		playing = false
+	end
+
+	updateRemote.OnClientEvent:Connect(function(s: Snapshot)
+		table.insert(queue, s)
+		task.spawn(pump)
+	end)
+
+	task.spawn(function()
+		while true do
+			task.wait(0.25)
+			if gui.Enabled and snapshot and (snapshot.phase == "choosing" or snapshot.phase == "oneMore") then
+				timerLabel.Text = tostring(math.max(0, math.ceil(deadline - os.clock())))
+			end
+		end
+	end)
+
+	requestRemote:FireServer()
+end
+
+return BattleHud

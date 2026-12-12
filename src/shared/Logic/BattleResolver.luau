@@ -68,6 +68,7 @@ export type Event = {
 	actor: string?,
 	target: string?,
 	skill: string?,
+	skillName: string?,
 	amount: number?,
 	affinity: string?,
 	knockdown: boolean?,
@@ -331,6 +332,7 @@ local function hit(actor: Fighter, target: Fighter, skill: Skill, events: { Even
 		actor = actor.id,
 		target = target.id,
 		skill = skill.id,
+		skillName = skill.name,
 		amount = result.damage,
 		affinity = result.affinity,
 		knockdown = result.knockdown and target.hp > 0,
@@ -392,6 +394,7 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 				actor = actor.id,
 				target = target.id,
 				skill = skill.id,
+				skillName = skill.name,
 				amount = target.hp - before,
 			})
 		end

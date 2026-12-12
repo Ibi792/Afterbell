@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-12 (late night): Battle screen and a practice dummy
+
+- You can fight now! There's a practice dummy in the hallway (right of spawn, toward the street). Tap "Practice fight" and you face 2 random world 1 enemies.
+- Enemies across the top, your party bottom-left with HP and SP, and big Attack / Skill / Guard buttons bottom-right. Attack or a one-target skill asks you to tap an enemy. Healing skills ask you to tap an ally. There's a Back button if you change your mind.
+- Damage numbers pop over whoever got hit, with "WEAK!" when you find a weakness. Then "ONE MORE!" and you go again.
+- 30 second timer top right. If it runs out you guard. If Juno or Theo have joined, you pick for them too, one after another.
+- Win or lose, you get a Continue button. Nothing is lost yet, it's just practice.
+- **Try it:** pick your Echo, finish the quiz, walk right from spawn to the dummy and tap "Practice fight". Hunt for the weakness: each enemy has one. Studio only until the publish settings are in.
+
 ## 2026-12-12 (night): Pick your Echo
 
 - New players (and old saves without one) now start with a "Something is waking up..." screen: pick Reverb, Bookmark, Tardy or Vandal. Each card shows its element and its weird rule. Tap a card, then "Wake up <name>" in the bottom right.
