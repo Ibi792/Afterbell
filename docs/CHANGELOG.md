@@ -2,6 +2,12 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-12 (late night 2): World 1 enemies
+
+- First 5 enemies for the Underside, as data in `src/shared/Data/Enemies.luau`. World 1 is Juno's endless after-party, so they're party leftovers come to life: Party Popper, Wallflower, Skip Track, Ghost Guest and Punch Bowl.
+- Each one has stats, 2 skills, a weakness (Frost, Blaze, Gale, Radiant or Volt), and a one-line description. Tests check they're all valid and that hitting a weakness really knocks them down.
+- Nothing to see in game yet. They show up once the battle system is in. Rename or retheme any of them in that file if they don't fit your vision.
+
 ## 2026-12-12 (late night): Recruit moment, Echoes wake up
 
 - When your Bond with Juno or Theo hits rank 3, their Echo wakes up right after your next talk with them. Juno's headphones hum and Mixtape appears, playing her day backwards. Theo's sneakers frost over and Drip shows up mid pose.

@@ -1,0 +1,109 @@
+local Enemies = require("../src/shared/Data/Enemies")
+local Elements = require("../src/shared/Logic/Elements")
+local CombatMath = require("../src/shared/Logic/CombatMath")
+
+local function positiveWhole(n)
+	return type(n) == "number" and n > 0 and n == math.floor(n)
+end
+
+return function(t)
+	t.test("world 1 has 5 enemy types", function()
+		local count = 0
+		for _, enemy in Enemies do
+			if enemy.world == 1 then
+				count += 1
+			end
+		end
+		t.eq(count, 5)
+	end)
+
+	t.test("every enemy is well formed", function()
+		for id, enemy in Enemies do
+			t.eq(enemy.id, id, "id matches key")
+			t.ok(
+				type(enemy.name) == "string" and #enemy.name > 0 and #enemy.name <= 20,
+				id .. " name fits a phone"
+			)
+			t.ok(type(enemy.blurb) == "string" and #enemy.blurb <= 100, id .. " blurb")
+			for _, field in { "world", "level", "hp", "attack", "defense", "speed", "xp", "marks" } do
+				t.ok(positiveWhole(enemy[field]), id .. "." .. field .. " is a whole number above 0")
+			end
+		end
+	end)
+
+	t.test("affinities use real elements and every enemy has a weakness", function()
+		for id, enemy in Enemies do
+			local weak = 0
+			for element, affinity in enemy.affinities do
+				t.ok(Elements.isValid(element), id .. " affinity element " .. element)
+				t.ok(Elements.Multiplier[affinity] ~= nil, id .. " affinity " .. tostring(affinity))
+				t.ok(affinity ~= "normal", id .. " lists normal (leave it out instead)")
+				if affinity == "weak" then
+					weak += 1
+				end
+			end
+			t.ok(weak >= 1, id .. " has a weakness")
+		end
+	end)
+
+	t.test("every enemy has exactly 2 skills with unique ids", function()
+		for id, enemy in Enemies do
+			t.eq(#enemy.skills, 2, id .. " skill count")
+			local seen = {}
+			for _, skill in enemy.skills do
+				t.ok(not seen[skill.id], id .. " repeats skill " .. skill.id)
+				seen[skill.id] = true
+				t.ok(Elements.isValid(skill.element), id .. "." .. skill.id .. " element")
+				t.ok(positiveWhole(skill.power), id .. "." .. skill.id .. " power")
+				t.ok(skill.target == "one" or skill.target == "all", id .. "." .. skill.id .. " target")
+			end
+		end
+	end)
+
+	t.test("hitting a weakness deals more damage and knocks down", function()
+		local attacker = { id = "you", attack = 15, defense = 10, speed = 10, hp = 100, maxHp = 100 }
+		for id, enemy in Enemies do
+			local fighter = {
+				id = id,
+				attack = enemy.attack,
+				defense = enemy.defense,
+				speed = enemy.speed,
+				hp = enemy.hp,
+				maxHp = enemy.hp,
+				affinities = enemy.affinities,
+			}
+			local weakElement
+			for element, affinity in enemy.affinities do
+				if affinity == "weak" then
+					weakElement = element
+				end
+			end
+			local weakHit = CombatMath.computeHit(attacker, fighter, { power = 40, element = weakElement })
+			t.ok(weakHit.knockdown, id .. " knocked down by " .. weakElement)
+			local normal = nil
+			for _, element in Elements.List do
+				if enemy.affinities[element] == nil then
+					normal = element
+					break
+				end
+			end
+			local normalHit = CombatMath.computeHit(attacker, fighter, { power = 40, element = normal })
+			t.ok(weakHit.damage > normalHit.damage, id .. " weak hit beats normal")
+			t.ok(normalHit.damage > 0, id .. " takes damage")
+		end
+	end)
+
+	t.test("world 1 weaknesses cover several elements", function()
+		local covered = {}
+		local n = 0
+		for _, enemy in Enemies do
+			for element, affinity in enemy.affinities do
+				if affinity == "weak" and not covered[element] then
+					covered[element] = true
+					n += 1
+				end
+			end
+		end
+		t.ok(n >= 4, "at least 4 different weaknesses, got " .. n)
+	end)
+end

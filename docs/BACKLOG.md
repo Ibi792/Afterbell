@@ -25,7 +25,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 
 ## Slice: night phase
 
-- [ ] **Enemy data.** `Data/Enemies.luau` with 5 enemy types for world 1 (stats, affinities, 2 skills each). Done when: data tests validate them.
+- [x] **Enemy data.** `Data/Enemies.luau` with 5 enemy types for world 1 (stats, affinities, 2 skills each). Done when: data tests validate them.
 - [ ] **CombatService core.** Server state machine: start battle, collect actions with the 30 second timer (timeout = guard), resolve by speed, apply CombatMath, knockdowns, One More, win/lose. Done when: Lune tests simulate a full fight using pure resolver logic in `Logic/BattleResolver.luau`.
 - [ ] **Battle UI.** Mobile-first: action buttons in thumb reach, enemy targets tappable, HP/SP bars, damage numbers, WEAK popup. Done when: a solo fight against 2 enemies is playable on the test place.
 - [ ] **Rush.** When `canRush`, offer the all-out attack with a pose splash and comic sound-effect text. Done when: it triggers in play.
