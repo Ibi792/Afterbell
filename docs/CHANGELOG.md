@@ -2,6 +2,16 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-12 (evening): Battle rules, under the hood
+
+- The battle engine is in: `src/shared/Logic/BattleResolver.luau`. Everyone picks Attack, a skill or Guard. If you don't pick in 30 seconds you guard. Then everyone acts fastest first.
+- Hitting a weakness knocks the enemy down and gives you One More (a bonus action). Downed enemies get back up on their turn. Guarding halves damage and stops knockdowns. The battle ends the moment one side is all out.
+- Enemies pick a random skill and a random target. If they hit your weakness they go again too.
+- `CombatService` runs it on the server with the 30 second timer. Your party is you plus whoever joined. You use Reverb until the day 1 Echo pick is in.
+- First pass on balance: a level 1 player beats 2 world 1 enemies in 2 to 4 rounds, usually with HP to spare. Party stats are at the top of `BattleResolver.luau`.
+- Logged your answer: you pick one of the 4 Echoes on day 1. It's in the backlog now.
+- **Try it:** nothing to tap yet. The Battle UI is next, and it's what makes fights playable on your phone.
+
 ## 2026-12-12 (afternoon): More hangout scenes for Juno and Theo
 
 - Juno and Theo each have 3 new hangout scenes that unlock once they've joined your night party. Their Echoes show up in the talks now.

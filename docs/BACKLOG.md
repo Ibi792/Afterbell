@@ -22,12 +22,14 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 - [x] **Bond panel.** Show Bond rank with Juno and Theo somewhere on the HUD (`Bond_<id>` player attributes already hold the points). Small.
 - [x] **Recruit moment.** At Bond 3, a short scene where their Echo wakes up; they join the night party. Done when: the party list shows them.
 - [x] **More hangout scenes.** Juno and Theo have 2 scenes each, then the last one repeats. Write 2 to 3 more each in `Data/Dialogue/` and add them to `Data/Hangouts.luau` (tests check Bond gains and links). Recruits happen after hangout 2 now, so scene 3 onward can be "after joining" scenes.
+- [ ] **Pick your Echo on day 1.** Before the first Morning quiz, show the 4 player Echoes (Reverb, Bookmark, Vandal, Tardy) with their rule text and let the player pick one. Saved, and set as the `Echo` player attribute (CombatService already reads it, Reverb is the placeholder). Done when: a new save gets the pick screen once, and the pick shows up in battle.
 
 ## Slice: night phase
 
 - [x] **Enemy data.** `Data/Enemies.luau` with 5 enemy types for world 1 (stats, affinities, 2 skills each). Done when: data tests validate them.
-- [ ] **CombatService core.** Server state machine: start battle, collect actions with the 30 second timer (timeout = guard), resolve by speed, apply CombatMath, knockdowns, One More, win/lose. Done when: Lune tests simulate a full fight using pure resolver logic in `Logic/BattleResolver.luau`.
+- [x] **CombatService core.** Server state machine: start battle, collect actions with the 30 second timer (timeout = guard), resolve by speed, apply CombatMath, knockdowns, One More, win/lose. Done when: Lune tests simulate a full fight using pure resolver logic in `Logic/BattleResolver.luau`.
 - [ ] **Battle UI.** Mobile-first: action buttons in thumb reach, enemy targets tappable, HP/SP bars, damage numbers, WEAK popup. Done when: a solo fight against 2 enemies is playable on the test place.
+- [ ] **Items and Swap.** The last two battle actions. Items need a small item list in `Data/` and an inventory in the save. Swap waits until the player can hold more than one Echo, so it may move later.
 - [ ] **Rush.** When `canRush`, offer the all-out attack with a pose splash and comic sound-effect text. Done when: it triggers in play.
 - [ ] **Echo rules, one per item:**
   - [ ] Tardy: delayTurn
@@ -48,5 +50,5 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 ## Questions
 
 - [ ] `[needs-isaac]` Test place publishing is off: CI is green but says the Roblox publish settings are missing. Add the `ROBLOX_API_KEY` secret and the `ROBLOX_UNIVERSE_ID` / `ROBLOX_TEST_PLACE_ID` variables (README > Publishing setup).
-- [ ] `[needs-isaac]` How does the player get their Echo? Proposal: pick one of Reverb, Bookmark, Vandal, Tardy on day 1.
+- [x] How does the player get their Echo? Isaac: pick one of Reverb, Bookmark, Vandal, Tardy on day 1.
 - [ ] `[needs-isaac]` Maps: build in Studio and export as `.rbxm` to `assets/maps/` (see README).

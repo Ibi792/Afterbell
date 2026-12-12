@@ -1,0 +1,544 @@
+--!strict
+-- Turn-based battle rules. Pure logic: CombatService owns the timer and the remotes, this owns the rules.
+--
+-- How a battle runs:
+--   1. new() builds the fighters. Phase is "choosing".
+--   2. Each living party member gets one action with submit(): attack, skill or guard.
+--      When the timer runs out, resolve() treats anyone who didn't pick as guarding.
+--   3. resolve() plays the round. Guards go up first, then everyone acts fastest first
+--      (CombatMath.turnOrder). Enemies pick a skill and a target with the rng you pass in.
+--   4. Hitting a weakness (or a crit) knocks the target down. A fresh knockdown by a party member
+--      gives them One More: the round pauses in phase "oneMore" and only that fighter picks.
+--      resolve() again plays their bonus action and then the rest of the round.
+--      An enemy that earns One More just acts again right away.
+--   5. A downed fighter gets back up when its turn comes, then acts as normal.
+--   6. The battle ends as soon as one side has nobody standing: phase "won" or "lost".
+-- Every step returns a list of events for the client to animate.
+--
+-- Not in yet (later backlog items): Items, Swap, Rush, Echo rules, timing taps, damage variance.
+
+-- String require is the Lune path; selene only knows the Roblox one.
+-- selene: allow(incorrect_standard_library_use)
+local CombatMath = if script then require(script.Parent.CombatMath) else require("./CombatMath")
+
+local BattleResolver = {}
+
+BattleResolver.ATTACK_POWER = 30 -- plain Attack, Physical, free
+BattleResolver.TURN_SECONDS = CombatMath.TURN_TIMER_SECONDS
+
+export type Side = "party" | "enemy"
+export type Phase = "choosing" | "oneMore" | "won" | "lost"
+export type Rng = (min: number, max: number) -> number -- like math.random(min, max)
+
+export type Skill = {
+	id: string,
+	name: string,
+	element: string,
+	power: number,
+	spCost: number?, -- enemies don't use SP
+	target: string, -- "one" | "all" | "ally" | "self"
+}
+
+export type Fighter = {
+	id: string,
+	name: string,
+	side: Side,
+	hp: number,
+	maxHp: number,
+	sp: number,
+	maxSp: number,
+	attack: number,
+	defense: number,
+	speed: number,
+	affinities: { [string]: any }?,
+	skills: { Skill },
+	down: boolean,
+	guarding: boolean,
+	acted: boolean, -- acted this round (Vandal's rule will read this)
+}
+
+export type Action = {
+	kind: "attack" | "skill" | "guard",
+	skill: string?, -- skill id, for kind = "skill"
+	target: string?, -- fighter id, for single-target actions
+}
+
+export type Event = {
+	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "oneMore" | "defeated" | "won" | "lost"
+	actor: string?,
+	target: string?,
+	skill: string?,
+	amount: number?,
+	affinity: string?,
+	knockdown: boolean?,
+}
+
+export type State = {
+	fighters: { [string]: Fighter },
+	partyIds: { string },
+	enemyIds: { string },
+	phase: Phase,
+	round: number,
+	actions: { [string]: Action },
+	queue: { string }, -- who still acts this round
+	oneMoreActor: string?,
+}
+
+-- Base stats for a party member at a level. A first pass, tune freely.
+function BattleResolver.partyStats(level: number)
+	local l = math.max(1, math.floor(level))
+	return {
+		maxHp = 100 + l * 10,
+		maxSp = 24 + l * 4,
+		attack = 12 + l * 2,
+		defense = 18 + l * 2,
+		speed = 10 + l,
+	}
+end
+
+-- A party fighter from an Echo (Data/Echoes) at a level. Skills unlock by level.
+-- Skills with no power belong to Echo rules that aren't in yet, so they're left out for now.
+function BattleResolver.partyMember(id: string, name: string, echo: any, level: number): Fighter
+	local stats = BattleResolver.partyStats(level)
+	local skills: { Skill } = {}
+	for _, skill in echo.skills do
+		if skill.unlockLevel <= level and skill.power > 0 then
+			table.insert(skills, {
+				id = skill.id,
+				name = skill.name,
+				element = skill.element,
+				power = skill.power,
+				spCost = skill.spCost,
+				target = skill.target,
+			})
+		end
+	end
+	return {
+		id = id,
+		name = name,
+		side = "party",
+		hp = stats.maxHp,
+		maxHp = stats.maxHp,
+		sp = stats.maxSp,
+		maxSp = stats.maxSp,
+		attack = stats.attack,
+		defense = stats.defense,
+		speed = stats.speed,
+		affinities = nil,
+		skills = skills,
+		down = false,
+		guarding = false,
+		acted = false,
+	}
+end
+
+-- An enemy fighter from Data/Enemies. `id` must be unique in the battle (e.g. "e1").
+function BattleResolver.enemy(id: string, def: any): Fighter
+	local skills: { Skill } = {}
+	for _, skill in def.skills do
+		table.insert(skills, {
+			id = skill.id,
+			name = skill.name,
+			element = skill.element,
+			power = skill.power,
+			target = skill.target,
+		})
+	end
+	return {
+		id = id,
+		name = def.name,
+		side = "enemy",
+		hp = def.hp,
+		maxHp = def.hp,
+		sp = 0,
+		maxSp = 0,
+		attack = def.attack,
+		defense = def.defense,
+		speed = def.speed,
+		affinities = def.affinities,
+		skills = skills,
+		down = false,
+		guarding = false,
+		acted = false,
+	}
+end
+
+function BattleResolver.new(party: { Fighter }, enemies: { Fighter }): State
+	assert(#party > 0 and #enemies > 0, "A battle needs both sides")
+	local state: State = {
+		fighters = {},
+		partyIds = {},
+		enemyIds = {},
+		phase = "choosing",
+		round = 1,
+		actions = {},
+		queue = {},
+		oneMoreActor = nil,
+	}
+	for _, f in party do
+		assert(state.fighters[f.id] == nil, "Duplicate fighter id " .. f.id)
+		state.fighters[f.id] = table.clone(f)
+		table.insert(state.partyIds, f.id)
+	end
+	for _, f in enemies do
+		assert(state.fighters[f.id] == nil, "Duplicate fighter id " .. f.id)
+		state.fighters[f.id] = table.clone(f)
+		table.insert(state.enemyIds, f.id)
+	end
+	return state
+end
+
+local function alive(f: Fighter?): boolean
+	return f ~= nil and f.hp > 0
+end
+
+local function livingIds(state: State, ids: { string }): { string }
+	local out = {}
+	for _, id in ids do
+		if alive(state.fighters[id]) then
+			table.insert(out, id)
+		end
+	end
+	return out
+end
+
+function BattleResolver.livingParty(state: State): { string }
+	return livingIds(state, state.partyIds)
+end
+
+function BattleResolver.livingEnemies(state: State): { string }
+	return livingIds(state, state.enemyIds)
+end
+
+local function findSkill(f: Fighter, skillId: string?): Skill?
+	for _, skill in f.skills do
+		if skill.id == skillId then
+			return skill
+		end
+	end
+	return nil
+end
+
+-- Who still needs to pick an action right now.
+function BattleResolver.waitingOn(state: State): { string }
+	if state.phase == "oneMore" then
+		local id = state.oneMoreActor
+		if id and state.actions[id] == nil then
+			return { id }
+		end
+		return {}
+	end
+	if state.phase ~= "choosing" then
+		return {}
+	end
+	local out = {}
+	for _, id in BattleResolver.livingParty(state) do
+		if state.actions[id] == nil then
+			table.insert(out, id)
+		end
+	end
+	return out
+end
+
+-- Checks an action. Returns nil if it's fine, or a short reason it isn't.
+function BattleResolver.check(state: State, actorId: string, action: any): string?
+	if state.phase ~= "choosing" and state.phase ~= "oneMore" then
+		return "battle is over"
+	end
+	local actor = state.fighters[actorId]
+	if actor == nil or actor.side ~= "party" or not alive(actor) then
+		return "not a fighter who can act"
+	end
+	if state.phase == "oneMore" and actorId ~= state.oneMoreActor then
+		return "not your One More"
+	end
+	if type(action) ~= "table" then
+		return "bad action"
+	end
+	if action.kind == "guard" then
+		return nil
+	end
+	local target = state.fighters[action.target]
+	if action.kind == "attack" then
+		if target == nil or target.side ~= "enemy" or not alive(target) then
+			return "pick an enemy"
+		end
+		return nil
+	end
+	if action.kind ~= "skill" then
+		return "bad action"
+	end
+	local skill = findSkill(actor, action.skill)
+	if skill == nil then
+		return "unknown skill"
+	end
+	if actor.sp < (skill.spCost or 0) then
+		return "not enough SP"
+	end
+	if skill.target == "one" and (target == nil or target.side ~= "enemy" or not alive(target)) then
+		return "pick an enemy"
+	end
+	if skill.target == "ally" and (target == nil or target.side ~= "party" or not alive(target)) then
+		return "pick an ally"
+	end
+	return nil
+end
+
+-- Locks in an action. Returns ok, and a reason when it's refused. You can change your pick until resolve().
+function BattleResolver.submit(state: State, actorId: string, action: any): (boolean, string?)
+	local problem = BattleResolver.check(state, actorId, action)
+	if problem then
+		return false, problem
+	end
+	state.actions[actorId] = {
+		kind = action.kind,
+		skill = if action.kind == "skill" then action.skill else nil,
+		target = if action.kind ~= "guard" then action.target else nil,
+	}
+	return true, nil
+end
+
+function BattleResolver.ready(state: State): boolean
+	return #BattleResolver.waitingOn(state) == 0
+end
+
+local function endCheck(state: State, events: { Event }): boolean
+	if #BattleResolver.livingEnemies(state) == 0 then
+		state.phase = "won"
+		table.insert(events, { kind = "won" })
+		return true
+	end
+	if #BattleResolver.livingParty(state) == 0 then
+		state.phase = "lost"
+		table.insert(events, { kind = "lost" })
+		return true
+	end
+	return false
+end
+
+-- Applies one hit. Returns whether it was a fresh knockdown (One More).
+local function hit(actor: Fighter, target: Fighter, skill: Skill, events: { Event }): boolean
+	local result = CombatMath.computeHit(actor :: any, target :: any, {
+		power = skill.power,
+		element = skill.element :: any,
+	})
+	target.hp = math.max(0, target.hp - result.damage)
+	if result.knockdown and target.hp > 0 then
+		target.down = true
+	end
+	table.insert(events, {
+		kind = "hit",
+		actor = actor.id,
+		target = target.id,
+		skill = skill.id,
+		amount = result.damage,
+		affinity = result.affinity,
+		knockdown = result.knockdown and target.hp > 0,
+	})
+	if target.hp == 0 then
+		target.down = false
+		table.insert(events, { kind = "defeated", target = target.id })
+	end
+	return result.oneMore and target.hp > 0
+end
+
+local function attackSkill(): Skill
+	return {
+		id = "attack",
+		name = "Attack",
+		element = "Physical",
+		power = BattleResolver.ATTACK_POWER,
+		target = "one",
+	}
+end
+
+-- Picks a living enemy-side target: the chosen one if it's still up, otherwise the first one left.
+local function retarget(state: State, wanted: string?, ids: { string }): Fighter?
+	local f = if wanted then state.fighters[wanted] else nil
+	if alive(f) then
+		return f
+	end
+	local left = livingIds(state, ids)
+	return if #left > 0 then state.fighters[left[1]] else nil
+end
+
+-- Runs one action. Returns whether the actor earned One More.
+local function perform(state: State, actor: Fighter, action: Action, events: { Event }): boolean
+	actor.acted = true
+	if action.kind == "guard" then
+		return false
+	end
+	local skill = if action.kind == "attack" then attackSkill() else findSkill(actor, action.skill)
+	if skill == nil then
+		return false
+	end
+	local cost = skill.spCost or 0
+	if actor.sp < cost then
+		-- Ran out of SP since picking (can't happen yet, but keep it safe): fall back to Attack.
+		skill = attackSkill()
+		cost = 0
+	end
+	actor.sp -= cost
+	local foes = if actor.side == "party" then state.enemyIds else state.partyIds
+	local friends = if actor.side == "party" then state.partyIds else state.enemyIds
+
+	if skill.target == "ally" or skill.target == "self" then
+		local target = if skill.target == "self" then actor else retarget(state, action.target, friends)
+		if target then
+			local before = target.hp
+			target.hp = math.min(target.maxHp, target.hp + skill.power)
+			table.insert(events, {
+				kind = "heal",
+				actor = actor.id,
+				target = target.id,
+				skill = skill.id,
+				amount = target.hp - before,
+			})
+		end
+		return false
+	end
+
+	local oneMore = false
+	if skill.target == "all" then
+		for _, id in livingIds(state, foes) do
+			if hit(actor, state.fighters[id], skill, events) then
+				oneMore = true
+			end
+		end
+	else
+		local target = retarget(state, action.target, foes)
+		if target then
+			oneMore = hit(actor, target, skill, events)
+		end
+	end
+	return oneMore
+end
+
+-- An enemy's pick: a random skill on a random living party member.
+local function enemyAction(state: State, enemy: Fighter, rng: Rng): Action
+	local skill = enemy.skills[rng(1, #enemy.skills)]
+	local targets = BattleResolver.livingParty(state)
+	local target = if #targets > 0 then targets[rng(1, #targets)] else nil
+	return { kind = "skill", skill = skill.id, target = target }
+end
+
+local function startRound(state: State, events: { Event })
+	for _, id in BattleResolver.livingParty(state) do
+		if state.actions[id] == nil then
+			state.actions[id] = { kind = "guard" } -- timer ran out
+		end
+	end
+	local living = {}
+	for _, f in state.fighters do
+		f.acted = false
+		f.guarding = false
+		if alive(f) then
+			table.insert(living, f)
+		end
+	end
+	table.insert(events, { kind = "round", amount = state.round })
+	-- Guards go up before anyone moves, so a slow guard still blocks a fast hit.
+	for _, id in state.partyIds do
+		local action = state.actions[id]
+		if action and action.kind == "guard" and alive(state.fighters[id]) then
+			state.fighters[id].guarding = true
+			table.insert(events, { kind = "guard", actor = id })
+		end
+	end
+	state.queue = CombatMath.turnOrder(living :: any)
+end
+
+local function endRound(state: State)
+	state.round += 1
+	state.actions = {}
+	state.queue = {}
+	state.oneMoreActor = nil
+	state.phase = "choosing"
+end
+
+-- Plays the round (or the rest of it, after a One More pick) until it ends, the battle ends,
+-- or a party member earns One More. Call it when ready() is true or the timer runs out.
+function BattleResolver.resolve(state: State, rng: Rng): { Event }
+	local events: { Event } = {}
+	if state.phase == "won" or state.phase == "lost" then
+		return events
+	end
+
+	if state.phase == "oneMore" then
+		local id = state.oneMoreActor :: string
+		local action = state.actions[id] or { kind = "guard" } -- timed out: the bonus is lost
+		state.actions[id] = nil
+		state.oneMoreActor = nil
+		state.phase = "choosing"
+		local actor = state.fighters[id]
+		if alive(actor) and action.kind ~= "guard" then
+			local again = perform(state, actor, action, events)
+			if endCheck(state, events) then
+				return events
+			end
+			if again then
+				state.phase = "oneMore"
+				state.oneMoreActor = id
+				table.insert(events, { kind = "oneMore", actor = id })
+				return events
+			end
+		end
+	else
+		startRound(state, events)
+	end
+
+	while #state.queue > 0 do
+		local id = table.remove(state.queue, 1) :: string
+		local actor = state.fighters[id]
+		if alive(actor) then
+			if actor.down then
+				actor.down = false
+				table.insert(events, { kind = "getUp", actor = id })
+			end
+			if actor.side == "party" then
+				local action = state.actions[id] or { kind = "guard" }
+				state.actions[id] = nil
+				local oneMore = perform(state, actor, action, events)
+				if endCheck(state, events) then
+					return events
+				end
+				if oneMore then
+					state.phase = "oneMore"
+					state.oneMoreActor = id
+					table.insert(events, { kind = "oneMore", actor = id })
+					return events
+				end
+			else
+				local again = true
+				local guard = 0
+				while again and alive(actor) do
+					guard += 1
+					again = perform(state, actor, enemyAction(state, actor, rng), events)
+					if endCheck(state, events) then
+						return events
+					end
+					if again then
+						table.insert(events, { kind = "oneMore", actor = id })
+					end
+					if guard >= 5 then
+						break
+					end
+				end
+			end
+		end
+	end
+
+	endRound(state)
+	return events
+end
+
+-- Rush (all-out attack) is ready when every enemy left is down. The Rush item will use this.
+function BattleResolver.canRush(state: State): boolean
+	local enemies = {}
+	for _, id in state.enemyIds do
+		table.insert(enemies, state.fighters[id])
+	end
+	return CombatMath.canRush(enemies :: any)
+end
+
+return BattleResolver
