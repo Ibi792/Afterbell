@@ -19,7 +19,7 @@ local Classmates: { [string]: ClassmateDef } = {
 		look = "Bleached bob, oversized bomber, headphones around her neck, skateboard",
 		problem = "Leaves before anyone can get close, so nobody can leave her first",
 		undersideWorld = "A looping, empty after-party",
-		hangouts = { "Arcade", "Rooftop", "Skate spot" },
+		hangouts = { "Rooftop", "Arcade", "Skate spot" },
 	},
 	Theo = {
 		id = "Theo",

@@ -19,6 +19,7 @@ local defs: { [string]: Dialogue.Def } = {}
 local flags: { [Player]: Dialogue.Flags } = {}
 local sessions: { [Player]: Dialogue.Session } = {}
 local lastChoice: { [Player]: number } = {}
+local onDone: { [Player]: ((Player) -> ())? } = {} -- called when a conversation is played to the end
 local dialogueShow: RemoteEvent
 
 local function loadDefs()
@@ -65,7 +66,12 @@ local function show(player: Player, step: Dialogue.Step, notes: { string })
 	local session = step.session
 	if session.done then
 		sessions[player] = nil
+		local done = onDone[player]
+		onDone[player] = nil
 		dialogueShow:FireClient(player, nil, notes)
+		if done then
+			task.spawn(done, player)
+		end
 		return
 	end
 	sessions[player] = session
@@ -77,8 +83,29 @@ function DialogueService.isTalking(player: Player): boolean
 	return sessions[player] ~= nil
 end
 
+function DialogueService.hasFlag(player: Player, flag: string): boolean
+	local playerFlags = flags[player]
+	return playerFlags ~= nil and playerFlags[flag] == true
+end
+
+-- Copy of the player's flags (empty if not loaded).
+function DialogueService.getFlags(player: Player): Dialogue.Flags
+	local playerFlags = flags[player]
+	return if playerFlags then table.clone(playerFlags) else {}
+end
+
+function DialogueService.setFlag(player: Player, flag: string)
+	local playerFlags = flags[player]
+	if playerFlags then
+		local nextFlags = table.clone(playerFlags)
+		nextFlags[flag] = true
+		flags[player] = nextFlags
+	end
+end
+
 -- Starts a conversation. Returns false if the player is busy, not loaded, or the id is unknown.
-function DialogueService.begin(player: Player, dialogueId: string): boolean
+-- `whenDone` runs only if the player plays it to the end (not if they leave halfway).
+function DialogueService.begin(player: Player, dialogueId: string, whenDone: ((Player) -> ())?): boolean
 	local def = defs[dialogueId]
 	local playerFlags = flags[player]
 	if
@@ -89,6 +116,7 @@ function DialogueService.begin(player: Player, dialogueId: string): boolean
 	then
 		return false
 	end
+	onDone[player] = whenDone
 	local step = Dialogue.begin(def, playerFlags)
 	show(player, step, apply(player, step))
 	return true
@@ -145,6 +173,7 @@ function DialogueService.start(remotes: Folder)
 			flags[player] = nil
 			sessions[player] = nil
 			lastChoice[player] = nil
+			onDone[player] = nil
 		end,
 	})
 

@@ -2,6 +2,16 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-12 (later): After school hangouts with Juno and Theo
+
+- Theo is in! Juno and Theo now move between their hangout spots each day. Juno: Rooftop, Arcade, Skate spot. Theo: Courtyard, Sneaker shop, Basketball court. Day 1 they're on the Rooftop and in the Courtyard.
+- In After school their button says "Hang out". That plays a real hangout scene, gives Bond points (Heart makes them bigger) and moves the day on to Evening. Any other time it says "Talk" and you just get a quick chat with no time used.
+- You meet each of them first with a short intro, then hangouts unlock. Each has 2 hangout scenes so far: Juno's playlist for nobody, then her opening up about switching schools. Theo's talent show nerves, then him running his set. After that the second scene repeats for now.
+- Meeting someone plus both hangouts is enough for Bond rank 2, and rank 3 is close.
+- Every player sees classmates where they are on their own day, so a friend on Day 3 might see Juno somewhere else. The server checks you're really standing next to them.
+- Juno's intro no longer mentions the roof door, since she isn't always on the roof. The door joke is a pigeon joke now.
+- **Try it:** finish the Morning quiz, tap Next to get to After school, walk up to the Rooftop and tap "Hang out" on Juno (first time is the intro, tap again for the hangout). Watch the "Juno Bond +" notes and the day jump to Evening. Theo is out the front doors in the Courtyard. Still Studio only until the publish settings are in.
+
 ## 2026-12-12: Morning class quiz
 
 - Every Morning now opens with a pop quiz: 3 quick multiple-choice questions with big answer buttons in the bottom-right.

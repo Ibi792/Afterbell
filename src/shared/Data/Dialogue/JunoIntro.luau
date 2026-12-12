@@ -1,13 +1,13 @@
 --!strict
--- First talk with Juno Vale on the rooftop. She's friendly but always halfway out the door.
+-- First talk with Juno Vale, wherever she is hanging out that day. She's friendly but always halfway out the door.
 -- Meeting her sets the "metJuno" flag. After that she opens with a short "you again" chat
--- that gives no points, so it can't be farmed. Hangouts will add real Bond scenes later.
+-- that gives no points, so it can't be farmed. Real Bond scenes are the hangouts (Data/Hangouts).
 
 -- Format is documented in Logic/Dialogue.luau. The Lune tests check every link and effect.
 
 local JunoIntro = {
 	id = "JunoIntro",
-	title = "Up on the roof",
+	title = "The transfer kid",
 	cast = { "Juno" },
 	start = "hello",
 	starts = {
@@ -18,7 +18,7 @@ local JunoIntro = {
 			speaker = "Juno",
 			lines = {
 				"Oh. Hey. You're the transfer kid, right?",
-				"Most people never find the roof. The door sticks. You have to kick it.",
+				"Most people never find this spot. Or they find it and leave.",
 			},
 			options = {
 				{
@@ -32,18 +32,18 @@ local JunoIntro = {
 					effects = { stats = { Nerve = 1 }, bond = { Juno = 2 } },
 				},
 				{
-					text = "I kicked it. I'd like to thank the door.",
-					next = "door",
+					text = "I followed a pigeon here. Long story.",
+					next = "pigeon",
 					silly = true,
 					effects = { bond = { Juno = 3 } },
 				},
 			},
 		},
-		door = {
+		pigeon = {
 			speaker = "Juno",
 			lines = {
 				"Ha. Okay, that was actually funny.",
-				"The door didn't deserve that, though.",
+				"Tell the pigeon I said hi.",
 			},
 			next = "stay",
 		},
@@ -135,20 +135,20 @@ local JunoIntro = {
 
 		hiAgain = {
 			speaker = "Juno",
-			lines = { "Oh, you again. The roof's getting crowded.", "That was a joke. Mostly." },
+			lines = { "Oh, you again. This spot's getting crowded.", "That was a joke. Mostly." },
 			options = {
 				{ text = "Want some company?", next = "company" },
-				{ text = "I'll let you have the roof.", next = nil },
-				{ text = "I'm here to say sorry to the door.", next = "doorSorry", silly = true },
+				{ text = "I'll let you have this spot.", next = nil },
+				{ text = "I'm here to see the pigeon.", next = "pigeonHi", silly = true },
 			},
 		},
 		company = {
 			speaker = "Juno",
 			lines = { "Sure. Just for a minute." },
 		},
-		doorSorry = {
+		pigeonHi = {
 			speaker = "Juno",
-			lines = { "It accepts your apology. Barely." },
+			lines = { "The pigeon says hi. Barely." },
 		},
 	},
 }
