@@ -11,6 +11,7 @@ export type Plan = {
 	chat: string,
 	metFlag: string,
 	scenes: { string },
+	recruit: string,
 }
 
 export type Pick = {
@@ -75,6 +76,9 @@ function Hangouts.validate(
 		end
 		if dialogues[plan.chat] == nil then
 			bad(id, "chat dialogue '" .. tostring(plan.chat) .. "' is missing")
+		end
+		if dialogues[plan.recruit] == nil then
+			bad(id, "recruit dialogue '" .. tostring(plan.recruit) .. "' is missing")
 		end
 		if type(plan.metFlag) ~= "string" or plan.metFlag == "" then
 			bad(id, "missing metFlag")

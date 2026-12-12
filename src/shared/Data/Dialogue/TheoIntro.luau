@@ -77,7 +77,7 @@ local TheoIntro = {
 		bye = {
 			speaker = "Theo",
 			lines = { "Catch me after school sometime. I'm working on new material." },
-			effects = { setFlags = { "metTheo" } },
+			effects = { bond = { Theo = 2 }, setFlags = { "metTheo" } },
 		},
 
 		hiAgain = {

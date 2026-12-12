@@ -1,6 +1,7 @@
 --!strict
 -- Small Bond panel, top right: one row per classmate you've met, with their rank and a bar to the next.
--- Reads the "Bond_<id>" player attributes BondsService sets. Hidden until you've got Bond with someone.
+-- Below that, the night party list: who's joined you and their Echo.
+-- Reads the "Bond_<id>" and "Party" player attributes. Hidden until you've got Bond with someone.
 -- Placeholder styling. Colors and fonts come from Theme.
 
 local Players = game:GetService("Players")
@@ -8,6 +9,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Theme = require(script.Parent.Parent.Theme)
 
 local Bonds = require(ReplicatedStorage.Shared.Logic.Bonds)
+local Party = require(ReplicatedStorage.Shared.Logic.Party)
+local Echoes = require(ReplicatedStorage.Shared.Data.Echoes)
 local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
 local HangoutData = require(ReplicatedStorage.Shared.Data.Hangouts)
 
@@ -120,7 +123,56 @@ function BondHud.start()
 	end
 	table.sort(ids)
 
+	-- Night party section. Party rows are rebuilt whenever the list changes.
+	local PARTY_ORDER = 100
+	local partyTitle = title:Clone()
+	partyTitle.Text = "NIGHT PARTY"
+	partyTitle.Size = UDim2.new(1, 0, 0, 24)
+	partyTitle.TextYAlignment = Enum.TextYAlignment.Bottom
+	partyTitle.LayoutOrder = PARTY_ORDER
+	partyTitle.Visible = false
+	partyTitle.Parent = panel
+	local partyRows: { TextLabel } = {}
+	local partySize = 0
+
 	local rows: { [string]: Row } = {}
+	local function updateVisible()
+		local any = partySize > 0
+		for _, r in rows do
+			any = any or r.frame.Visible
+		end
+		panel.Visible = any
+	end
+
+	local function refreshParty()
+		for _, label in partyRows do
+			label:Destroy()
+		end
+		partyRows = {}
+		local party = Party.fromAttribute(player:GetAttribute("Party"))
+		partySize = #party
+		partyTitle.Visible = partySize > 0
+		for i, id in party do
+			local mate = Classmates[id]
+			if mate then
+				local echo = Echoes[mate.echo]
+				local label = Instance.new("TextLabel")
+				label.Name = "Party_" .. id
+				label.BackgroundTransparency = 1
+				label.Size = UDim2.new(1, 0, 0, 22)
+				label.LayoutOrder = PARTY_ORDER + i
+				label.Font = Theme.Fonts.Bold
+				label.TextSize = 15
+				label.TextXAlignment = Enum.TextXAlignment.Left
+				label.TextColor3 = Theme.classmateColor(id)
+				label.Text = if echo then string.format("%s + %s", id, echo.name) else id
+				label.Parent = panel
+				table.insert(partyRows, label)
+			end
+		end
+		updateVisible()
+	end
+
 	local function refresh(id: string)
 		local row = rows[id]
 		local points = player:GetAttribute("Bond_" .. id)
@@ -132,11 +184,7 @@ function BondHud.start()
 			local into, needed = Bonds.progress(points)
 			row.fill.Size = UDim2.fromScale(if needed == 0 then 1 else into / needed, 1)
 		end
-		local any = false
-		for _, r in rows do
-			any = any or r.frame.Visible
-		end
-		panel.Visible = any
+		updateVisible()
 	end
 
 	for order, id in ids do
@@ -148,6 +196,8 @@ function BondHud.start()
 	for _, id in ids do
 		refresh(id)
 	end
+	player:GetAttributeChangedSignal("Party"):Connect(refreshParty)
+	refreshParty()
 end
 
 return BondHud

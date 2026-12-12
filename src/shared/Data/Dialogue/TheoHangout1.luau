@@ -91,7 +91,7 @@ local TheoHangout1 = {
 		bye = {
 			speaker = "Theo",
 			lines = { "Thanks for listening. For real.", "Don't tell anyone I said 'for real'." },
-			effects = { bond = { Theo = 2 } },
+			effects = { bond = { Theo = 4 } },
 		},
 	},
 }

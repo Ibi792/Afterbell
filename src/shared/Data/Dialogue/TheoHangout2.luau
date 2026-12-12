@@ -88,7 +88,7 @@ local TheoHangout2 = {
 				"Maybe I don't have to be funny all the time.",
 				"Just me, trying. That's kind of scary. And kind of cool.",
 			},
-			effects = { bond = { Theo = 2 } },
+			effects = { bond = { Theo = 4 } },
 		},
 	},
 }

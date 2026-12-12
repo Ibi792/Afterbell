@@ -5,17 +5,22 @@
 --   After school (once met): a hangout scene. Bond points come from the scene (Heart bonus applies
 --   in BondsService). Finishing it marks the scene seen and moves time on to Evening.
 --   Any other time: their short chat, which never uses up time.
+-- After any talk, if Bond has reached the recruit rank and they haven't joined yet, their recruit scene
+-- plays (their Echo wakes up). When it ends, they join the night party.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Calendar = require(ReplicatedStorage.Shared.Logic.Calendar)
 local Hangouts = require(ReplicatedStorage.Shared.Logic.Hangouts)
+local Party = require(ReplicatedStorage.Shared.Logic.Party)
 local HangoutData = require(ReplicatedStorage.Shared.Data.Hangouts)
 local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
 local HubSpots = require(ReplicatedStorage.Shared.HubSpots)
 local CalendarService = require(script.Parent.CalendarService)
 local DialogueService = require(script.Parent.DialogueService)
+local BondsService = require(script.Parent.BondsService)
+local PartyService = require(script.Parent.PartyService)
 
 local HangoutService = {}
 
@@ -44,12 +49,27 @@ local function isNear(player: Player, spot: Vector3): boolean
 	return Hangouts.inRange(offset.X, math.max(0, math.abs(offset.Y) - 4), offset.Z)
 end
 
-local function finishHangout(player: Player, scene: string)
+-- Plays the recruit scene if they're ready to join. They join when it's played to the end.
+local function maybeRecruit(player: Player, classmateId: string)
+	local plan = HangoutData[classmateId]
+	if plan == nil or not PartyService.isLoaded(player) then
+		return
+	end
+	local points = BondsService.get(player, classmateId)
+	if Party.canRecruit(PartyService.get(player), classmateId, points) then
+		DialogueService.begin(player, plan.recruit, function(p: Player)
+			PartyService.add(p, classmateId)
+		end)
+	end
+end
+
+local function finishHangout(player: Player, classmateId: string, scene: string)
 	DialogueService.setFlag(player, Hangouts.seenFlag(scene))
 	local calendar = CalendarService.get(player)
 	if calendar and calendar.block == Hangouts.HANGOUT_BLOCK then
 		CalendarService.set(player, Calendar.advance(calendar))
 	end
+	maybeRecruit(player, classmateId)
 end
 
 local function onTalk(player: Player, classmateId: any)
@@ -79,10 +99,12 @@ local function onTalk(player: Player, classmateId: any)
 	if pick.isHangout then
 		local scene = pick.dialogue
 		DialogueService.begin(player, scene, function(p: Player)
-			finishHangout(p, scene)
+			finishHangout(p, classmateId, scene)
 		end)
 	else
-		DialogueService.begin(player, pick.dialogue)
+		DialogueService.begin(player, pick.dialogue, function(p: Player)
+			maybeRecruit(p, classmateId)
+		end)
 	end
 end
 

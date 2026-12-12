@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-12 (late night): Recruit moment, Echoes wake up
+
+- When your Bond with Juno or Theo hits rank 3, their Echo wakes up right after your next talk with them. Juno's headphones hum and Mixtape appears, playing her day backwards. Theo's sneakers frost over and Drip shows up mid pose.
+- At the end of the scene they join your night party. The Bond panel in the top right now has a "Night party" list under it (like "Juno + Mixtape"). It saves.
+- Each hangout now ends with a bit more Bond, so meeting someone plus their 2 hangouts gets you to rank 3. That way you can recruit both in the 5 days.
+- If you leave in the middle of the scene, it plays again next time you talk to them.
+- **Try it:** meet Juno, then hang out with her on 2 different days (After school). The Echo scene plays right after the second hangout, and "Juno + Mixtape" shows up under Night party. Studio only until the publish settings are in.
+
 ## 2026-12-12 (night): Bond panel and one theme file for the UI
 
 - New Bond panel in the top right. Once you've met Juno or Theo, they get a row with their rank and a bar that fills toward the next rank, in their color. It updates the moment you gain Bond.

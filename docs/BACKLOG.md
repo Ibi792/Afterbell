@@ -20,8 +20,8 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 - [x] **Morning class quiz.** 3 quick multiple-choice questions when Morning starts. Each right answer gives a stat point. Done when: quiz appears each Morning and awards points. Call `StatsService.gain`, then remove the dev stat taps in `StatsService`/`StatsHud`.
 - [x] **After-school hangouts.** Juno and Theo NPCs stand at one of their hangout spots. Talking to them in After school uses the block, plays a dialogue, and adds Bond points (Heart bonus applies). Done when: Bond rank rises and is saved. Already in place: `BondsService.gain` (saves, applies Heart), `DialogueService.begin(player, id)`, and `NpcService` which builds placeholder NPCs with a Talk prompt (Juno is on the rooftop any time of day as a dialogue test; make her follow the calendar and add Theo). Spot markers are in `Workspace.Hub.Spots`, and the server sets each player's `Zone` attribute. Needs real hangout dialogue files for Juno and Theo.
 - [x] **Bond panel.** Show Bond rank with Juno and Theo somewhere on the HUD (`Bond_<id>` player attributes already hold the points). Small.
-- [ ] **Recruit moment.** At Bond 3, a short scene where their Echo wakes up; they join the night party. Done when: the party list shows them.
-- [ ] **More hangout scenes.** Juno and Theo have 2 scenes each, then the last one repeats. Write 2 to 3 more each in `Data/Dialogue/` and add them to `Data/Hangouts.luau` (tests check Bond gains and links). Ideally scene 3 matches the Recruit moment.
+- [x] **Recruit moment.** At Bond 3, a short scene where their Echo wakes up; they join the night party. Done when: the party list shows them.
+- [ ] **More hangout scenes.** Juno and Theo have 2 scenes each, then the last one repeats. Write 2 to 3 more each in `Data/Dialogue/` and add them to `Data/Hangouts.luau` (tests check Bond gains and links). Recruits happen after hangout 2 now, so scene 3 onward can be "after joining" scenes.
 
 ## Slice: night phase
 

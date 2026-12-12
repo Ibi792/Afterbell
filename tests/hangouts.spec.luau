@@ -67,13 +67,15 @@ return function(t)
 	end)
 
 	t.test("validate catches missing dialogues and spots", function()
-		local plans = { Juno = { chat = "Nope", metFlag = "metJuno", scenes = { "AlsoNope" } } }
+		local plans =
+			{ Juno = { chat = "Nope", metFlag = "metJuno", scenes = { "AlsoNope" }, recruit = "Gone" } }
 		local problems = table.concat(Hangouts.validate(plans, Classmates, {}, {}), "\n")
 		t.ok(string.find(problems, "chat dialogue"), "missing chat")
 		t.ok(string.find(problems, "scene 'AlsoNope'"), "missing scene")
 		t.ok(string.find(problems, "isn't in the hub"), "missing spot")
+		t.ok(string.find(problems, "recruit dialogue"), "missing recruit scene")
 		local ghost = Hangouts.validate(
-			{ Ghost = { chat = "x", metFlag = "m", scenes = {} } },
+			{ Ghost = { chat = "x", metFlag = "m", scenes = {}, recruit = "y" } },
 			Classmates,
 			{},
 			{}
@@ -108,7 +110,7 @@ return function(t)
 	end)
 
 	t.test("hangout scenes play in order, then the last one repeats", function()
-		local plan = { chat = "Chat", metFlag = "met", scenes = { "S1", "S2" } }
+		local plan = { chat = "Chat", metFlag = "met", scenes = { "S1", "S2" }, recruit = "R" }
 		local flags = { met = true }
 		local a = Hangouts.pick(plan, "AfterSchool", flags)
 		t.eq(a.dialogue, "S1")
@@ -134,7 +136,7 @@ return function(t)
 		t.ok(not Hangouts.inRange(Hangouts.TALK_RANGE, 1, 0))
 	end)
 
-	t.test("meeting plus every hangout scene gives each classmate a Bond rank up", function()
+	t.test("meeting plus both hangout scenes reaches the recruit rank", function()
 		local dialogues = loadDialogues()
 		for id, plan in HangoutData do
 			local flags, bond = playThrough(dialogues[plan.chat], {})
@@ -148,7 +150,25 @@ return function(t)
 				t.ok((gained[id] or 0) >= 6, scene .. " gives real Bond")
 				points += gained[id] or 0
 			end
-			t.ok(Bonds.rankFor(points) >= 2, id .. " reaches at least rank 2, got " .. points)
+			-- Recruit rank in 2 hangouts, so both classmates fit in the 5 day slice (meet + 2 hangouts each).
+			t.ok(
+				Bonds.rankFor(points) >= Bonds.RECRUIT_RANK,
+				id .. " reaches the recruit rank, got " .. points
+			)
+		end
+	end)
+	t.test("each recruit scene plays through and names the classmate's Echo", function()
+		local dialogues = loadDialogues()
+		local Echoes = require("../src/shared/Data/Echoes")
+		for id, plan in HangoutData do
+			local def = dialogues[plan.recruit]
+			playThrough(def, {})
+			local echo = Echoes[Classmates[id].echo]
+			local text = ""
+			for _, node in def.nodes do
+				text ..= table.concat(node.lines, " ") .. " "
+			end
+			t.ok(string.find(text, echo.name, 1, true), plan.recruit .. " mentions " .. echo.name)
 		end
 	end)
 end

@@ -78,7 +78,7 @@ local JunoHangout2 = {
 		bye = {
 			speaker = "Juno",
 			lines = { "Okay, enough feelings for one day.", "Same spot next time. I mean it." },
-			effects = { bond = { Juno = 2 } },
+			effects = { bond = { Juno = 4 } },
 		},
 	},
 }
