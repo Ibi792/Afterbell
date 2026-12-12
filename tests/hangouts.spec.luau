@@ -121,8 +121,93 @@ return function(t)
 		t.eq(Hangouts.pick(plan, "AfterSchool", flags).dialogue, "S2")
 	end)
 
+	t.test("joined scenes wait until they've joined the party", function()
+		local plan = {
+			chat = "Chat",
+			metFlag = "met",
+			scenes = { "S1", "S2" },
+			joinedScenes = { "J1", "J2" },
+			recruit = "R",
+		}
+		local flags = { met = true }
+		t.eq(Hangouts.pick(plan, "AfterSchool", flags, true).dialogue, "S1", "early scenes still come first")
+		flags[Hangouts.seenFlag("S1")] = true
+		flags[Hangouts.seenFlag("S2")] = true
+		t.eq(Hangouts.pick(plan, "AfterSchool", flags, false).dialogue, "S2", "not joined: repeat S2")
+		t.eq(Hangouts.pick(plan, "AfterSchool", flags).dialogue, "S2", "joined defaults to false")
+		local j = Hangouts.pick(plan, "AfterSchool", flags, true)
+		t.eq(j.dialogue, "J1")
+		t.ok(j.isHangout)
+		flags[Hangouts.seenFlag("J1")] = true
+		t.eq(Hangouts.pick(plan, "AfterSchool", flags, true).dialogue, "J2")
+		flags[Hangouts.seenFlag("J2")] = true
+		t.eq(Hangouts.pick(plan, "AfterSchool", flags, true).dialogue, "J2", "last joined scene repeats")
+		t.eq(
+			Hangouts.pick(plan, "Evening", flags, true).dialogue,
+			"Chat",
+			"joined scenes are After school only"
+		)
+	end)
+
+	t.test("validate catches missing joined scenes", function()
+		local plans = {
+			Juno = { chat = "C", metFlag = "m", scenes = { "S" }, joinedScenes = { "Lost" }, recruit = "R" },
+		}
+		local problems =
+			table.concat(Hangouts.validate(plans, Classmates, { C = {}, S = {}, R = {} }, spotLabels()), "\n")
+		t.ok(string.find(problems, "joined scene 'Lost'"), problems)
+	end)
+
+	t.test("Juno and Theo each have 2 to 3 scenes after joining", function()
+		for id, plan in HangoutData do
+			local count = #(plan.joinedScenes or {})
+			t.ok(count >= 2 and count <= 3, id .. " has " .. count .. " joined scenes")
+		end
+	end)
+
+	t.test("every joined scene plays through, gives real Bond, and stays with its classmate", function()
+		local dialogues = loadDialogues()
+		for id, plan in HangoutData do
+			for _, scene in plan.joinedScenes or {} do
+				local def = dialogues[scene]
+				t.ok(def ~= nil, scene .. " exists")
+				local _, gained = playThrough(def, { [plan.metFlag] = true })
+				t.ok((gained[id] or 0) >= 6, scene .. " gives real Bond")
+				for who in gained do
+					t.eq(who, id, scene .. " only gives Bond to " .. id)
+				end
+			end
+		end
+	end)
+
+	t.test("the whole hangout run stays under the slice Bond cap", function()
+		local dialogues = loadDialogues()
+		for id, plan in HangoutData do
+			local flags = { [plan.metFlag] = true }
+			local points = 0
+			local all = table.clone(plan.scenes)
+			for _, scene in plan.joinedScenes or {} do
+				table.insert(all, scene)
+			end
+			for _, scene in all do
+				local pick = Hangouts.pick(plan, "AfterSchool", flags, true)
+				t.eq(pick.dialogue, scene, id .. " scenes play in order")
+				local gained
+				flags, gained = playThrough(dialogues[scene], flags)
+				flags[Hangouts.seenFlag(scene)] = true
+				points = Bonds.add(points, gained[id] or 0, 0)
+			end
+			t.ok(Bonds.rankFor(points) <= Bonds.SLICE_MAX_RANK, id .. " capped")
+			t.ok(Bonds.rankFor(points) > Bonds.RECRUIT_RANK, id .. " keeps growing after joining")
+		end
+	end)
+
 	t.test("seen flags are valid dialogue flag names", function()
 		for _, plan in HangoutData do
+			for _, scene in plan.joinedScenes or {} do
+				local flag = Hangouts.seenFlag(scene)
+				t.ok(Dialogue.flagsFromSave({ [flag] = true })[flag], flag)
+			end
 			for _, scene in plan.scenes do
 				local flag = Hangouts.seenFlag(scene)
 				t.ok(Dialogue.flagsFromSave({ [flag] = true })[flag], flag)

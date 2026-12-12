@@ -4,6 +4,7 @@
 -- The server checks the player is really near that classmate's spot today, then plays the right talk:
 --   After school (once met): a hangout scene. Bond points come from the scene (Heart bonus applies
 --   in BondsService). Finishing it marks the scene seen and moves time on to Evening.
+--   Later scenes ("joinedScenes") only play once they've joined your night party.
 --   Any other time: their short chat, which never uses up time.
 -- After any talk, if Bond has reached the recruit rank and they haven't joined yet, their recruit scene
 -- plays (their Echo wakes up). When it ends, they join the night party.
@@ -95,7 +96,8 @@ local function onTalk(player: Player, classmateId: any)
 		return
 	end
 
-	local pick = Hangouts.pick(plan, calendar.block, DialogueService.getFlags(player))
+	local joined = PartyService.isLoaded(player) and Party.has(PartyService.get(player), classmateId)
+	local pick = Hangouts.pick(plan, calendar.block, DialogueService.getFlags(player), joined)
 	if pick.isHangout then
 		local scene = pick.dialogue
 		DialogueService.begin(player, scene, function(p: Player)

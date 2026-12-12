@@ -1,7 +1,9 @@
 --!strict
 -- Who you can hang out with after school, and which talks play.
 -- `chat` plays outside After school (and the first time you meet them, any time). No block used.
--- `scenes` play in After school, in order, one per hangout. The last one repeats once all are seen.
+-- `scenes` play in After school, in order, one per hangout.
+-- `joinedScenes` come next, but only once they've joined your night party (so they can talk about their Echo).
+-- The last available scene repeats once all are seen.
 -- `metFlag` is set by the chat when you first meet them. Until then the chat plays instead of a hangout.
 -- `recruit` plays right after any talk with them once Bond reaches the recruit rank. When it ends they join
 -- your night party.
@@ -11,6 +13,7 @@ export type Plan = {
 	chat: string,
 	metFlag: string,
 	scenes: { string },
+	joinedScenes: { string }?,
 	recruit: string,
 }
 
@@ -19,12 +22,14 @@ local Hangouts: { [string]: Plan } = {
 		chat = "JunoIntro",
 		metFlag = "metJuno",
 		scenes = { "JunoHangout1", "JunoHangout2" },
+		joinedScenes = { "JunoHangout3", "JunoHangout4", "JunoHangout5" },
 		recruit = "JunoAwakens",
 	},
 	Theo = {
 		chat = "TheoIntro",
 		metFlag = "metTheo",
 		scenes = { "TheoHangout1", "TheoHangout2" },
+		joinedScenes = { "TheoHangout3", "TheoHangout4", "TheoHangout5" },
 		recruit = "TheoAwakens",
 	},
 }

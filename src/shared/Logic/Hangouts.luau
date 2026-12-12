@@ -11,6 +11,7 @@ export type Plan = {
 	chat: string,
 	metFlag: string,
 	scenes: { string },
+	joinedScenes: { string }?, -- only once they've joined your night party (their Echo is awake)
 	recruit: string,
 }
 
@@ -31,15 +32,29 @@ function Hangouts.spotFor(hangouts: { string }, day: number): string
 	return hangouts[index]
 end
 
--- Which talk plays when you tap them, given the time of day and your dialogue flags.
-function Hangouts.pick(plan: Plan, block: string, flags: { [string]: boolean }): Pick
+local function firstUnseen(scenes: { string }, flags: { [string]: boolean }): string?
+	for _, scene in scenes do
+		if flags[Hangouts.seenFlag(scene)] ~= true then
+			return scene
+		end
+	end
+	return nil
+end
+
+-- Which talk plays when you tap them, given the time of day, your dialogue flags, and whether they've
+-- joined your night party. Scenes play in order: `scenes` first, then `joinedScenes` once they've joined.
+-- When you've seen everything you can, the last one repeats.
+function Hangouts.pick(plan: Plan, block: string, flags: { [string]: boolean }, joined: boolean?): Pick
 	if block ~= Hangouts.HANGOUT_BLOCK or flags[plan.metFlag] ~= true then
 		return { dialogue = plan.chat, isHangout = false }
 	end
-	for _, scene in plan.scenes do
-		if flags[Hangouts.seenFlag(scene)] ~= true then
-			return { dialogue = scene, isHangout = true }
-		end
+	local scene = firstUnseen(plan.scenes, flags)
+	if scene then
+		return { dialogue = scene, isHangout = true }
+	end
+	local after = plan.joinedScenes or {}
+	if joined == true and #after > 0 then
+		return { dialogue = firstUnseen(after, flags) or after[#after], isHangout = true }
 	end
 	return { dialogue = plan.scenes[#plan.scenes], isHangout = true }
 end
@@ -90,6 +105,11 @@ function Hangouts.validate(
 				if dialogues[scene] == nil then
 					bad(id, "scene '" .. tostring(scene) .. "' is missing")
 				end
+			end
+		end
+		for _, scene in plan.joinedScenes or {} do
+			if dialogues[scene] == nil then
+				bad(id, "joined scene '" .. tostring(scene) .. "' is missing")
 			end
 		end
 	end

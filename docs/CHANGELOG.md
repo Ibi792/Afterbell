@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-12 (afternoon): More hangout scenes for Juno and Theo
+
+- Juno and Theo each have 3 new hangout scenes that unlock once they've joined your night party. Their Echoes show up in the talks now.
+- Juno: Mixtape keeps replaying the night she almost bailed, her playlist gets a second song (and a new name), she thinks about joining the art club, and she finally unpacks her last moving box.
+- Theo: Drip poses in the middle of math class, a joke flops at talent show rehearsal and he almost quits, then the day after the show.
+- Scenes 3 to 5 wait until they've joined, so nobody talks about an Echo that hasn't woken up yet. Until then scene 2 repeats like before. After scene 5 the last one repeats.
+- Bond keeps climbing through the new scenes, up to the slice cap (rank 5).
+- **Try it:** recruit Juno (meet her, then 2 hangouts), then hang out with her again the next After school. You should get "Track two" with Mixtape on loop. Studio only until the publish settings are in.
+
 ## 2026-12-12 (late night 2): World 1 enemies
 
 - First 5 enemies for the Underside, as data in `src/shared/Data/Enemies.luau`. World 1 is Juno's endless after-party, so they're party leftovers come to life: Party Popper, Wallflower, Skip Track, Ghost Guest and Punch Bowl.
