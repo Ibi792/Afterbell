@@ -167,13 +167,13 @@ function FloorGen.generate(seed: number, pieces: { [string]: { string } }, optio
 
 	-- Safe room: somewhere past the start, never the stairs. Prefer 2+ doors in.
 	local function pick(minDepth: number): Room?
-		local options = {}
+		local choices = {}
 		for _, room in rooms do
 			if room.kind == "battle" and room.depth >= minDepth then
-				table.insert(options, room)
+				table.insert(choices, room)
 			end
 		end
-		return if #options > 0 then options[rng(1, #options)] else nil
+		return if #choices > 0 then choices[rng(1, #choices)] else nil
 	end
 	local safe = (pick(2) or pick(1)) :: Room
 	safe.kind = "safe"
