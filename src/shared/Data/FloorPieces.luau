@@ -1,0 +1,35 @@
+--!strict
+-- Room pieces for Underside floors, by world and room kind. FloorGen shuffles these onto each floor.
+-- Names are placeholders for greybox rooms until Isaac's Studio maps replace them. Add or rename freely.
+--
+-- Kinds:
+--   start    where you arrive on the floor
+--   battle   ordinary rooms, enemies wander here
+--   treasure a room with a goodie in it
+--   safe     no enemies; rest and save here (one per floor)
+--   stairs   the way up (the farthest room from the start)
+
+export type Kind = "start" | "battle" | "treasure" | "safe" | "stairs"
+export type PieceSet = { [string]: { string } } -- Kind -> piece names
+
+local FloorPieces: { [string]: PieceSet } = {
+	-- World 1: the party nobody wanted to leave early from.
+	World1 = {
+		start = { "Front Door", "Coat Rack Entry" },
+		battle = {
+			"Dance Floor",
+			"Snack Table",
+			"Balloon Hall",
+			"Photo Booth",
+			"Streamer Maze",
+			"Karaoke Corner",
+			"Pizza Pile",
+			"Bounce Room",
+		},
+		treasure = { "Gift Table", "Goodie Bag Closet" },
+		safe = { "Quiet Hallway", "Backyard Bench" },
+		stairs = { "Staircase", "Spiral Stairs" },
+	},
+}
+
+return FloorPieces

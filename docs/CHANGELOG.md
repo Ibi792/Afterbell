@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-13 (night): Floor generator, under the hood
+
+- New `src/shared/Logic/FloorGen.luau` builds an Underside floor from a seed: about 9 rooms on a 5 by 5 grid, all linked by doors, with a few extra doors so it's not all dead ends.
+- Every floor has a start room, stairs (always the farthest room from the start), one safe room a couple of rooms in, one treasure room, and battle rooms for the rest.
+- Room names come from `src/shared/Data/FloorPieces.luau`. World 1 is a party: Dance Floor, Snack Table, Balloon Hall, Photo Booth, Gift Table, Quiet Hallway and so on. Rename them or add more whenever you like.
+- Same seed always gives the same floor, so co-op players will see the same layout. Tests walk 300 floors and check you can reach every room.
+- **Try it:** nothing to tap yet. The next backlog item (World 1: 3 floors + boss) turns these layouts into greybox rooms you can walk through.
+
 ## 2026-12-13 (evening, part 3): Mixtape's BPM, and all 6 Echo rules are in
 
 - **Mixtape (reverseLastEnemySkill):** Mixtape quietly records every enemy skill that lands. Juno's BPM (6 SP) plays the last one back reversed: it heals as much as it hurt. If it was a one-target hit, it heals the ally you tap. If it hit everyone, it heals everyone.
