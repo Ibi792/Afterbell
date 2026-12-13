@@ -822,4 +822,65 @@ return function(t)
 		t.eq(s.phase, "choosing")
 		t.eq(#BattleResolver.livingParty(s), 2)
 	end)
+
+	local function juno(speed)
+		local p = BattleResolver.partyMember("Juno", "Juno", Echoes.Mixtape, 1)
+		p.speed = speed
+		p.hp, p.maxHp = 100, 300
+		return p
+	end
+
+	local function healsBy(events, actor)
+		local out = {}
+		for _, e in events do
+			if e.kind == "heal" and e.actor == actor then
+				table.insert(out, e)
+			end
+		end
+		return out
+	end
+
+	t.test("Mixtape: BPM with nothing recorded fizzles and gives the SP back", function()
+		-- A party skill doesn't count: Mixtape only records enemies.
+		local s = BattleResolver.new({ dummy("b", "party", { speed = 40 }), juno(30) }, { tough("e1", 10) })
+		local sp = s.fighters.Juno.sp
+		BattleResolver.submit(s, "b", { kind = "skill", skill = "zap", target = "e1" })
+		t.ok(BattleResolver.submit(s, "Juno", { kind = "skill", skill = "bpm", target = "Juno" }))
+		local events = BattleResolver.resolve(s, lowRng)
+		t.eq(find(events, "remix", "Juno").effect, "fizzle")
+		t.eq(#healsBy(events, "Juno"), 0)
+		t.eq(s.fighters.Juno.sp, sp)
+	end)
+
+	t.test("Mixtape: BPM turns the last enemy hit into that much healing", function()
+		local s = BattleResolver.new({ juno(1) }, { tough("e1", 20) })
+		local sp = s.fighters.Juno.sp
+		BattleResolver.submit(s, "Juno", { kind = "skill", skill = "bpm", target = "Juno" })
+		local events = BattleResolver.resolve(s, lowRng)
+		local h = find(events, "hit", "e1")
+		local r = find(events, "remix", "Juno")
+		t.eq(r.effect, nil)
+		t.eq(r.skillName, "Zap")
+		local heals = healsBy(events, "Juno")
+		t.eq(#heals, 1)
+		t.eq(heals[1].amount, h.amount, "same size as the hit")
+		t.eq(s.fighters.Juno.hp, 100, "undid it")
+		t.eq(s.fighters.Juno.sp, sp - 6)
+		t.eq(s.lastEnemyHit.amount, h.amount)
+	end)
+
+	t.test("Mixtape: a recorded all-target hit heals the whole party", function()
+		local waver = dummy("e1", "enemy", { speed = 20, hp = 9999, maxHp = 9999 })
+		waver.skills = { { id = "wave", name = "Wave", element = "Volt", power = 20, target = "all" } }
+		local buddy = dummy("b", "party", { speed = 5, hp = 50, maxHp = 300 })
+		local s = BattleResolver.new({ buddy, juno(1) }, { waver })
+		BattleResolver.submit(s, "b", { kind = "guard" })
+		BattleResolver.submit(s, "Juno", { kind = "skill", skill = "bpm", target = "Juno" })
+		local events = BattleResolver.resolve(s, lowRng)
+		local heals = healsBy(events, "Juno")
+		t.eq(#heals, 2, "both healed")
+		t.eq(heals[1].amount, s.lastEnemyHit.amount)
+		t.eq(heals[2].amount, s.lastEnemyHit.amount)
+		t.eq(s.lastEnemyHit.target, "all")
+	end)
 end

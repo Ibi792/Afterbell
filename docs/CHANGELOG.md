@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-13 (evening, part 3): Mixtape's BPM, and all 6 Echo rules are in
+
+- **Mixtape (reverseLastEnemySkill):** Mixtape quietly records every enemy skill that lands. Juno's BPM (6 SP) plays the last one back reversed: it heals as much as it hurt. If it was a one-target hit, it heals the ally you tap. If it hit everyone, it heals everyone.
+- If no enemy has hit anyone yet, BPM fizzles and the SP comes back.
+- That's every Echo's signature rule working: Reverb, Bookmark, Tardy, Vandal, Mixtape and Drip.
+- **Try it:** recruit Juno, practice fight, let an enemy hit someone, then on Juno's pick tap Skill, BPM, and the hurt ally. Look for "REMIX!" and a green heal the same size as the hit.
+
 ## 2026-12-13 (evening, part 2): Bookmark's Dog-ear
 
 - **Bookmark (hpRewind):** Dog-ear (8 SP) bookmarks an ally's HP, or your own. At the end of the round, if they have less HP than when you marked them, it flips back to the mark ("REWIND +30" in gold). It even brings back a classmate who got knocked out that round.

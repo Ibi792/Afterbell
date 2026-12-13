@@ -27,6 +27,7 @@ local STYLE_COLOR = Theme.Colors.Stats.Style -- Drip's Style stacks and crits
 local STYLE_MAX = 3 -- matches BattleResolver.STYLE_MAX
 local ENCORE_COLOR = Theme.elementColor("Volt") -- Reverb's Encore
 local MARK_COLOR = Theme.elementColor("Radiant") -- Bookmark's Dog-ear
+local REMIX_COLOR = Theme.elementColor("Gale") -- Mixtape's BPM
 
 local ACTION_HEIGHT = 60
 local ACTION_WIDTH = 220
@@ -630,6 +631,11 @@ function BattleHud.start()
 				return name .. " used Encore, but nobody has used a skill yet. SP refunded."
 			end
 			return string.format("%s used Encore: %s!", name, e.skillName or "a skill")
+		elseif e.kind == "remix" then
+			if e.effect == "fizzle" then
+				return name .. " used BPM, but no enemy has hit anyone yet. SP refunded."
+			end
+			return string.format("%s plays %s backwards!", name, e.skillName or "it")
 		elseif e.kind == "rewind" then
 			local target = if e.target then fighters[e.target] else nil
 			local who = if target == nil then "" elseif target.id == "you" then "your" else target.name .. "'s"
@@ -700,6 +706,8 @@ function BattleHud.start()
 			target.marked = false
 			refreshCard(target)
 			popup(target.id, "REWIND +" .. tostring(e.amount), MARK_COLOR)
+		elseif e.kind == "remix" and e.actor then
+			popup(e.actor, if e.effect == "fizzle" then "NOTHING RECORDED" else "REMIX!", REMIX_COLOR)
 		elseif e.kind == "encore" and e.actor then
 			popup(e.actor, if e.effect == "fizzle" then "NOTHING TO REPEAT" else "ENCORE!", ENCORE_COLOR)
 		elseif e.kind == "style" and e.actor and fighters[e.actor] then

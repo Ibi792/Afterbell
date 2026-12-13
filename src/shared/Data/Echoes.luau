@@ -232,6 +232,7 @@ local Echoes: { [string]: EchoDef } = {
 				spCost = 6,
 				target = "ally",
 				unlockLevel = 1,
+				effect = "reverseLastEnemySkill",
 			},
 			{
 				id = "crossfade",

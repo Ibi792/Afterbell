@@ -32,13 +32,13 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 - [x] **Items.** Juice Box, Trail Mix and Fizzy Pop in `Data/Items.luau`, a saved bag with a starter kit, and an Item button in battle.
 - [ ] `[needs-isaac]` **Swap.** Waits on the question below about players holding more than one Echo.
 - [x] **Rush.** When `canRush`, offer the all-out attack with a pose splash and comic sound-effect text. Done when: it triggers in play.
-- [ ] **Echo rules, one per item:**
+- [x] **Echo rules, one per item:**
   - [x] Tardy: delayTurn
   - [x] Vandal: punishActed
   - [x] Drip: styleStacks
   - [x] Reverb: repeatLastSkill
   - [x] Bookmark: hpRewind
-  - [ ] Mixtape: reverseLastEnemySkill
+  - [x] Mixtape: reverseLastEnemySkill
 - [ ] **Floor generator.** `Logic/FloorGen.luau` shuffles room pieces into a connected floor from a seed. Done when: tests prove every room is reachable for 100 seeds.
 - [ ] **World 1: 3 floors + boss.** Greybox rooms, visible enemies (first hit = free turn, caught from behind = enemy free turn), a safe room per floor, boss at the top. Done when: a full run is playable.
 - [ ] **Entering the Underside.** Remove the hallway practice dummy (in `CombatService`) once this is in. "Into the Underside" button in Evening teleports to world 1; fatigue builds per floor; leaving returns to hub and advances to next day. Done when: the full day/night loop works.

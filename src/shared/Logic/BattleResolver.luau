@@ -26,6 +26,9 @@
 --        enemy, not plain Attack, items or Rush) at half power, from Reverb's side.
 --      - Bookmark (hpRewind): Dog-ear marks an ally's HP right now. When the round ends, if they're lower
 --        than that (even knocked out), their HP goes back to the mark. Never rewinds downward.
+--      - Mixtape (reverseLastEnemySkill): every enemy skill that does damage gets recorded (its biggest
+--        single hit). BPM plays it back reversed: that much healing, to the ally picked if it was a
+--        one-target skill, to the whole party if it hit everyone.
 --      - Drip (styleStacks): taking a turn (not guarding) before any enemy has moved this round gives
 --        a Style stack, up to 3. At 3, the next damaging Echo skill crits every target it hits
 --        (1.5x, knockdown, One More) and the stacks reset. Plain Attack doesn't spend them.
@@ -49,6 +52,7 @@ BattleResolver.EFFECTS = {
 	delayTurn = true,
 	repeatLastSkill = true,
 	hpRewind = true,
+	reverseLastEnemySkill = true,
 }
 BattleResolver.TURN_SECONDS = CombatMath.TURN_TIMER_SECONDS
 
@@ -98,9 +102,10 @@ export type Action = {
 
 export type Event = {
 	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore" | "rush"
-	-- | "delay" | "style" | "encore" | "mark" | "rewind" | "defeated" | "won" | "lost"
+	-- | "delay" | "style" | "encore" | "mark" | "rewind" | "remix" | "defeated" | "won" | "lost"
 	effect: string?, -- for "item": "heal" or "sp". For "delay": "now" (this round) or "next" (next round)
 	-- For "encore": "fizzle" when there was nothing to repeat (SP refunded); skillName is what got repeated
+	-- For "remix": same idea for Mixtape; skillName is the enemy skill played back
 	actor: string?,
 	target: string?,
 	skill: string?,
@@ -123,6 +128,7 @@ export type State = {
 	oneMoreActor: string?,
 	items: { [string]: number }, -- the party's bag (item id -> count)
 	lastSkill: Skill?, -- the last damage or healing skill anyone used (Reverb's Encore repeats it)
+	lastEnemyHit: { name: string, amount: number, target: string }?, -- Mixtape's recording
 	itemDefs: { [string]: any }, -- Data/Items
 }
 
@@ -643,6 +649,47 @@ local function encore(state: State, actor: Fighter, skill: Skill, action: Action
 	return applySkill(state, actor, copy, targetId, events, nil)
 end
 
+-- Mixtape: play the last enemy hit back reversed, as healing. Nothing recorded yet: fizzle, SP back.
+local function remix(state: State, actor: Fighter, skill: Skill, action: Action, events: { Event })
+	local rec = state.lastEnemyHit
+	if rec == nil then
+		actor.sp += skill.spCost or 0
+		table.insert(events, {
+			kind = "remix",
+			actor = actor.id,
+			skill = skill.id,
+			skillName = skill.name,
+			effect = "fizzle",
+		})
+		return
+	end
+	table.insert(events, { kind = "remix", actor = actor.id, skill = skill.id, skillName = rec.name })
+	local friends = if actor.side == "party" then state.partyIds else state.enemyIds
+	local targets: { Fighter } = {}
+	if rec.target == "all" then
+		for _, id in livingIds(state, friends) do
+			table.insert(targets, state.fighters[id])
+		end
+	else
+		local t = retarget(state, action.target, friends)
+		if t then
+			table.insert(targets, t)
+		end
+	end
+	for _, t in targets do
+		local before = t.hp
+		t.hp = math.min(t.maxHp, t.hp + rec.amount)
+		table.insert(events, {
+			kind = "heal",
+			actor = actor.id,
+			target = t.id,
+			skill = skill.id,
+			skillName = skill.name,
+			amount = t.hp - before,
+		})
+	end
+end
+
 -- Runs one action. Returns whether the actor earned One More.
 local function perform(state: State, actor: Fighter, action: Action, events: { Event }): boolean
 	actor.acted = true
@@ -700,6 +747,11 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 		return encore(state, actor, skill, action, events)
 	end
 
+	if skill.effect == "reverseLastEnemySkill" then
+		remix(state, actor, skill, action, events)
+		return false
+	end
+
 	-- Drip: at full Style, this Echo skill crits everything it hits and spends the stacks.
 	local crit = action.kind == "skill"
 		and actor.rule == "styleStacks"
@@ -709,7 +761,21 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 		actor.style = 0
 	end
 
+	local firstEvent = #events + 1
 	local oneMore = applySkill(state, actor, skill, action.target, events, crit)
+	if actor.side == "enemy" then
+		-- Mixtape records the enemy's biggest hit from this skill.
+		local biggest = 0
+		for i = firstEvent, #events do
+			local e = events[i]
+			if e.kind == "hit" and e.actor == actor.id and (e.amount or 0) > biggest then
+				biggest = e.amount :: number
+			end
+		end
+		if biggest > 0 then
+			state.lastEnemyHit = { name = skill.name, amount = biggest, target = skill.target }
+		end
+	end
 	if action.kind == "skill" then
 		-- Reverb can repeat this one later.
 		state.lastSkill = {
