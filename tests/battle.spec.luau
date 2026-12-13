@@ -263,10 +263,15 @@ return function(t)
 	t.test("party members come from Echo data and unlock skills by level", function()
 		local p = BattleResolver.partyMember("you", "You", Echoes.Tardy, 1)
 		t.eq(p.side, "party")
-		t.eq(#p.skills, 1, "only Chill at level 1 (Detention is a rule skill)")
+		t.eq(p.rule, "delayTurn")
+		t.eq(#p.skills, 2, "Chill and Detention at level 1")
 		t.eq(p.skills[1].id, "chill")
+		t.eq(p.skills[2].id, "detention")
+		t.eq(p.skills[2].effect, "delayTurn")
 		local later = BattleResolver.partyMember("you", "You", Echoes.Tardy, 9)
-		t.eq(#later.skills, 3)
+		t.eq(#later.skills, 4)
+		local reverb = BattleResolver.partyMember("you", "You", Echoes.Reverb, 9)
+		t.eq(#reverb.skills, 3, "Encore stays out until Reverb's rule is in")
 		t.ok(later.maxHp > p.maxHp)
 	end)
 
@@ -444,5 +449,135 @@ return function(t)
 		local events = BattleResolver.resolve(s, lowRng)
 		t.eq(s.phase, "won")
 		t.eq(events[#events].kind, "won")
+	end)
+	-- Echo rules -------------------------------------------------------------
+
+	local function order(events, ids)
+		-- The order these fighters first show up as actors in the events.
+		local seen, out = {}, {}
+		for _, e in events do
+			if e.actor and ids[e.actor] and not seen[e.actor] then
+				seen[e.actor] = true
+				table.insert(out, e.actor)
+			end
+		end
+		return table.concat(out, ",")
+	end
+
+	local function tardy(speed)
+		local p = BattleResolver.partyMember("you", "You", Echoes.Tardy, 1)
+		p.speed = speed
+		p.hp, p.maxHp = 999, 999 -- tough enough to outlast the dummies
+		return p
+	end
+
+	local everyone = { you = true, e1 = true, e2 = true }
+
+	t.test("Tardy: Detention sends an enemy that hasn't moved yet to the back of this round", function()
+		local s = BattleResolver.new({ tardy(30) }, {
+			dummy("e1", "enemy", { speed = 20, hp = 999, maxHp = 999 }),
+			dummy("e2", "enemy", { speed = 10, hp = 999, maxHp = 999 }),
+		})
+		local spBefore = s.fighters.you.sp
+		t.ok(BattleResolver.submit(s, "you", { kind = "skill", skill = "detention", target = "e1" }))
+		local events = BattleResolver.resolve(s, lowRng)
+		local d = find(events, "delay", "you")
+		t.ok(d ~= nil, "delay event")
+		t.eq(d.target, "e1")
+		t.eq(d.effect, "now")
+		t.eq(order(events, everyone), "you,e2,e1", "e1 went last instead of second")
+		t.eq(s.fighters.e1.hp, 999, "Detention does no damage")
+		t.eq(s.fighters.you.sp, spBefore - 6, "costs SP")
+		t.ok(not s.fighters.e1.delayed, "nothing carries into next round")
+
+		-- Next round is back to normal.
+		BattleResolver.submit(s, "you", { kind = "guard" })
+		events = BattleResolver.resolve(s, lowRng)
+		t.eq(order(events, everyone), "you,e1,e2")
+	end)
+
+	t.test("Tardy: Detention on an enemy that already moved makes it go last next round", function()
+		local s = BattleResolver.new({ tardy(5) }, {
+			dummy("e1", "enemy", { speed = 20, hp = 999, maxHp = 999 }),
+			dummy("e2", "enemy", { speed = 10, hp = 999, maxHp = 999 }),
+		})
+		BattleResolver.submit(s, "you", { kind = "skill", skill = "detention", target = "e1" })
+		local events = BattleResolver.resolve(s, lowRng)
+		t.eq(find(events, "delay", "you").effect, "next")
+		t.ok(s.fighters.e1.delayed, "marked for next round")
+
+		BattleResolver.submit(s, "you", { kind = "guard" })
+		events = BattleResolver.resolve(s, lowRng)
+		t.eq(order(events, { e1 = true, e2 = true }), "e2,e1", "e1 waits behind e2")
+		local lastE2, lastE1 = 0, 0
+		for i, e in events do
+			if e.kind == "hit" and e.actor == "e1" then
+				lastE1 = i
+			end
+			if e.kind == "hit" and e.actor == "e2" then
+				lastE2 = i
+			end
+		end
+		t.ok(lastE1 > lastE2, "e1 hit after e2")
+		t.ok(not s.fighters.e1.delayed, "only for one round")
+
+		BattleResolver.submit(s, "you", { kind = "guard" })
+		events = BattleResolver.resolve(s, lowRng)
+		t.eq(order(events, { e1 = true, e2 = true }), "e1,e2", "back to normal")
+	end)
+
+	t.test("Tardy: an enemy already last this round goes last next round instead", function()
+		local s = BattleResolver.new({ tardy(30) }, {
+			dummy("e1", "enemy", { speed = 20, hp = 999, maxHp = 999 }),
+			dummy("e2", "enemy", { speed = 10, hp = 999, maxHp = 999 }),
+		})
+		BattleResolver.submit(s, "you", { kind = "skill", skill = "detention", target = "e2" })
+		local events = BattleResolver.resolve(s, lowRng)
+		t.eq(find(events, "delay", "you").effect, "next")
+		t.ok(s.fighters.e2.delayed)
+	end)
+
+	t.test("Tardy: two delayed enemies keep their usual order at the back", function()
+		local s = BattleResolver.new({ tardy(5) }, {
+			dummy("e1", "enemy", { speed = 20, hp = 999, maxHp = 999 }),
+			dummy("e2", "enemy", { speed = 15, hp = 999, maxHp = 999 }),
+		})
+		s.fighters.e1.delayed = true
+		s.fighters.e2.delayed = true
+		BattleResolver.submit(s, "you", { kind = "guard" })
+		local events = BattleResolver.resolve(s, lowRng)
+		t.eq(order(events, everyone), "you,e1,e2")
+	end)
+
+	local function vandalFight(enemySpeed, echo)
+		local p = BattleResolver.partyMember("you", "You", echo or Echoes.Vandal, 1)
+		p.speed = 10
+		local s = BattleResolver.new(
+			{ p },
+			{ dummy("e1", "enemy", { speed = enemySpeed, hp = 999, maxHp = 999 }) }
+		)
+		BattleResolver.submit(s, "you", { kind = "attack", target = "e1" })
+		local events = BattleResolver.resolve(s, lowRng)
+		for _, e in events do
+			if e.kind == "hit" and e.actor == "you" then
+				return e
+			end
+		end
+		error("no hit from you")
+	end
+
+	t.test("Vandal: double damage on enemies who already acted this round", function()
+		local slowFoe = vandalFight(1) -- you go first, e1 hasn't acted
+		local fastFoe = vandalFight(20) -- e1 goes first
+		t.ok(not slowFoe.punish, "no bonus before they act")
+		t.ok(fastFoe.punish, "bonus after they act")
+		t.ok(math.abs(fastFoe.amount - slowFoe.amount * 2) <= 1, "about double")
+	end)
+
+	t.test("Vandal's bonus is only Vandal's", function()
+		local tardyHit = vandalFight(20, Echoes.Tardy)
+		local tardyFirst = vandalFight(1, Echoes.Tardy)
+		t.ok(not tardyHit.punish)
+		t.eq(tardyHit.amount, tardyFirst.amount)
 	end)
 end

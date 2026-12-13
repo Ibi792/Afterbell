@@ -33,8 +33,8 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 - [ ] `[needs-isaac]` **Swap.** Waits on the question below about players holding more than one Echo.
 - [x] **Rush.** When `canRush`, offer the all-out attack with a pose splash and comic sound-effect text. Done when: it triggers in play.
 - [ ] **Echo rules, one per item:**
-  - [ ] Tardy: delayTurn
-  - [ ] Vandal: punishActed
+  - [x] Tardy: delayTurn
+  - [x] Vandal: punishActed
   - [ ] Drip: styleStacks
   - [ ] Reverb: repeatLastSkill
   - [ ] Bookmark: hpRewind

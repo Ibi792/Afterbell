@@ -42,7 +42,12 @@ function CombatMath.computeHit(
 	attacker: Fighter,
 	defender: Fighter,
 	skill: Skill,
-	options: { variance: number?, crit: boolean?, timingHit: boolean? }?
+	options: {
+		variance: number?,
+		crit: boolean?,
+		timingHit: boolean?,
+		multiplier: number?,
+	}?
 ): HitResult
 	local opts = options or {}
 	local affinity = Elements.affinityOf(defender.affinities, skill.element)
@@ -51,6 +56,7 @@ function CombatMath.computeHit(
 	local raw = skill.power * ratio * 2
 	raw *= Elements.Multiplier[affinity]
 	raw *= opts.variance or 1
+	raw *= opts.multiplier or 1 -- Echo rule bonuses, like Vandal's double damage
 	if opts.crit then
 		raw *= CombatMath.CRIT_MULTIPLIER
 	end

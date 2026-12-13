@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-13 (late night): Tardy and Vandal rules work now
+
+- **Tardy (delayTurn):** Detention (6 SP) sends an enemy to the back of the line. If it hasn't moved yet this round it goes last ("TO THE BACK!"). If it already moved, it goes last next round instead ("LATE!", and its card says LATE until then). No damage, it's all about timing.
+- Detention now unlocks at level 1 instead of 2, since everyone is level 1 for now and it's Tardy's whole thing.
+- **Vandal (punishActed):** any hit on an enemy that already took its turn this round does double damage, with an orange "x2!" popup. Being slower than the enemy is actually good for Vandal.
+- **Try it:** pick Tardy on a fresh save, start a practice fight, tap Skill, Detention, then the enemy you want to stall. For Vandal, just Attack an enemy that moved before you and watch for "x2!".
+
 ## 2026-12-13 (later): Rush, the all-out attack
 
 - Knock every enemy down and your One More turn gets a big yellow "RUSH!" button. Tap it and the whole party piles in: an "ALL OUT RUSH!" band slams across the screen with everyone's names, and comic words (POW! BONK! KA-BLAM!) burst over the enemies.

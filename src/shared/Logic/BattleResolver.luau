@@ -18,7 +18,11 @@
 -- Items come from a shared party bag passed to new(). Read state.items after the battle for what's left.
 --   7. Rush: during a One More, if every enemy left is down, the actor can pick "rush". The whole party
 --      piles in on every enemy. It ignores resistances, then the enemies scramble back up.
--- Not in yet (later backlog items): Swap, Echo rules, timing taps, damage variance.
+--   8. Echo rules. Each party fighter carries its Echo's `rule`. In so far:
+--      - Tardy (delayTurn): Detention pushes an enemy to the back of the line. If it hasn't acted yet
+--        this round it goes last this round; if it already acted (or is already last) it goes last next round.
+--      - Vandal (punishActed): damage doubles against enemies who already acted this round.
+-- Not in yet (later backlog items): Swap, the other Echo rules, timing taps, damage variance.
 
 -- String require is the Lune path; selene only knows the Roblox one.
 -- selene: allow(incorrect_standard_library_use)
@@ -28,6 +32,13 @@ local BattleResolver = {}
 
 BattleResolver.ATTACK_POWER = 30 -- plain Attack, Physical, free
 BattleResolver.RUSH_POWER = 50 -- per party member, on every enemy
+BattleResolver.PUNISH_MULTIPLIER = 2 -- Vandal's hits on enemies who already acted
+
+-- Skill effects (Echo rules triggered by a no-damage skill) that work so far.
+-- Skills with power 0 and no working effect are left out of the battle until their rule is in.
+BattleResolver.EFFECTS = {
+	delayTurn = true,
+}
 BattleResolver.TURN_SECONDS = CombatMath.TURN_TIMER_SECONDS
 
 export type Side = "party" | "enemy"
@@ -41,6 +52,7 @@ export type Skill = {
 	power: number,
 	spCost: number?, -- enemies don't use SP
 	target: string, -- "one" | "all" | "ally" | "self"
+	effect: string?, -- an Echo rule this skill triggers instead of damage
 }
 
 export type Fighter = {
@@ -58,7 +70,9 @@ export type Fighter = {
 	skills: { Skill },
 	down: boolean,
 	guarding: boolean,
-	acted: boolean, -- acted this round (Vandal's rule will read this)
+	acted: boolean, -- acted this round (Vandal's rule reads this)
+	delayed: boolean?, -- Tardy's Detention: goes last next round
+	rule: string?, -- the Echo's signature rule, party only (Data/Echoes)
 }
 
 export type Action = {
@@ -70,8 +84,8 @@ export type Action = {
 
 export type Event = {
 	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore" | "rush"
-	-- | "defeated" | "won" | "lost"
-	effect: string?, -- for "item": "heal" or "sp"
+	-- | "delay" | "defeated" | "won" | "lost"
+	effect: string?, -- for "item": "heal" or "sp". For "delay": "now" (this round) or "next" (next round)
 	actor: string?,
 	target: string?,
 	skill: string?,
@@ -79,6 +93,7 @@ export type Event = {
 	amount: number?,
 	affinity: string?,
 	knockdown: boolean?,
+	punish: boolean?, -- for "hit": Vandal's double damage kicked in
 }
 
 export type State = {
@@ -107,12 +122,14 @@ function BattleResolver.partyStats(level: number)
 end
 
 -- A party fighter from an Echo (Data/Echoes) at a level. Skills unlock by level.
--- Skills with no power belong to Echo rules that aren't in yet, so they're left out for now.
+-- Skills with no power and no working effect belong to Echo rules that aren't in yet, so they're left out.
 function BattleResolver.partyMember(id: string, name: string, echo: any, level: number): Fighter
 	local stats = BattleResolver.partyStats(level)
 	local skills: { Skill } = {}
 	for _, skill in echo.skills do
-		if skill.unlockLevel <= level and skill.power > 0 then
+		local usable = skill.power > 0
+			or (skill.effect ~= nil and BattleResolver.EFFECTS[skill.effect] == true)
+		if skill.unlockLevel <= level and usable then
 			table.insert(skills, {
 				id = skill.id,
 				name = skill.name,
@@ -120,6 +137,7 @@ function BattleResolver.partyMember(id: string, name: string, echo: any, level: 
 				power = skill.power,
 				spCost = skill.spCost,
 				target = skill.target,
+				effect = skill.effect,
 			})
 		end
 	end
@@ -139,6 +157,8 @@ function BattleResolver.partyMember(id: string, name: string, echo: any, level: 
 		down = false,
 		guarding = false,
 		acted = false,
+		delayed = false,
+		rule = echo.rule,
 	}
 end
 
@@ -170,6 +190,7 @@ function BattleResolver.enemy(id: string, def: any): Fighter
 		down = false,
 		guarding = false,
 		acted = false,
+		delayed = false,
 	}
 end
 
@@ -362,10 +383,12 @@ end
 
 -- Applies one hit. Returns whether it was a fresh knockdown (One More).
 local function hit(actor: Fighter, target: Fighter, skill: Skill, events: { Event }): boolean
+	-- Vandal: enemies who already took their turn this round get hit twice as hard.
+	local punish = actor.rule == "punishActed" and target.side ~= actor.side and target.acted
 	local result = CombatMath.computeHit(actor :: any, target :: any, {
 		power = skill.power,
 		element = skill.element :: any,
-	})
+	}, { multiplier = if punish then BattleResolver.PUNISH_MULTIPLIER else nil })
 	target.hp = math.max(0, target.hp - result.damage)
 	if result.knockdown and target.hp > 0 then
 		target.down = true
@@ -379,6 +402,7 @@ local function hit(actor: Fighter, target: Fighter, skill: Skill, events: { Even
 		amount = result.damage,
 		affinity = result.affinity,
 		knockdown = result.knockdown and target.hp > 0,
+		punish = if punish then true else nil,
 	})
 	if target.hp == 0 then
 		target.down = false
@@ -485,6 +509,26 @@ local function rush(state: State, actor: Fighter, events: { Event })
 	end
 end
 
+-- Tardy: send the target to the back of the line. This round if it still has a turn coming
+-- (and isn't already last), otherwise first thing next round.
+local function delayTurn(state: State, actor: Fighter, skill: Skill, target: Fighter, events: { Event })
+	local pos = table.find(state.queue, target.id)
+	local now = pos ~= nil and pos < #state.queue
+	if now then
+		state.queue = CombatMath.pushToEnd(state.queue, target.id)
+	else
+		target.delayed = true
+	end
+	table.insert(events, {
+		kind = "delay",
+		actor = actor.id,
+		target = target.id,
+		skill = skill.id,
+		skillName = skill.name,
+		effect = if now then "now" else "next",
+	})
+end
+
 -- Runs one action. Returns whether the actor earned One More.
 local function perform(state: State, actor: Fighter, action: Action, events: { Event }): boolean
 	actor.acted = true
@@ -512,6 +556,14 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 	actor.sp -= cost
 	local foes = if actor.side == "party" then state.enemyIds else state.partyIds
 	local friends = if actor.side == "party" then state.partyIds else state.enemyIds
+
+	if skill.effect == "delayTurn" then
+		local target = retarget(state, action.target, foes)
+		if target then
+			delayTurn(state, actor, skill, target, events)
+		end
+		return false
+	end
 
 	if skill.target == "ally" or skill.target == "self" then
 		local target = if skill.target == "self" then actor else retarget(state, action.target, friends)
@@ -578,6 +630,18 @@ local function startRound(state: State, events: { Event })
 		end
 	end
 	state.queue = CombatMath.turnOrder(living :: any)
+	-- Anyone Tardy delayed last round goes last now, in the order they'd normally have gone.
+	local late = {}
+	for _, id in state.queue do
+		local f = state.fighters[id]
+		if f.delayed then
+			f.delayed = false
+			table.insert(late, id)
+		end
+	end
+	for _, id in late do
+		state.queue = CombatMath.pushToEnd(state.queue, id)
+	end
 end
 
 local function endRound(state: State)

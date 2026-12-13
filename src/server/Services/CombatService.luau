@@ -84,6 +84,7 @@ local function snapshot(battle: Battle, events: { BattleResolver.Event })
 				maxSp = f.maxSp,
 				down = f.down,
 				guarding = f.guarding,
+				delayed = f.delayed == true,
 				skills = skills,
 			})
 		end

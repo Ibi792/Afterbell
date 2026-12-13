@@ -21,6 +21,8 @@ local DIM = Theme.Colors.Dim
 local HP_COLOR = Theme.Colors.Right
 local WEAK_COLOR = Theme.Colors.Talk
 local ONE_MORE_COLOR = Theme.Colors.Night
+local LATE_COLOR = Theme.elementColor("Frost") -- Tardy's Detention
+local PUNISH_COLOR = Theme.elementColor("Blaze") -- Vandal's double damage
 
 local ACTION_HEIGHT = 60
 local ACTION_WIDTH = 220
@@ -43,6 +45,7 @@ type FighterView = {
 	maxSp: number,
 	down: boolean,
 	guarding: boolean,
+	delayed: boolean?,
 	skills: { SkillView },
 }
 type ItemView = { id: string, name: string, count: number, target: string, effect: string }
@@ -55,6 +58,7 @@ type Event = {
 	amount: number?,
 	affinity: string?,
 	knockdown: boolean?,
+	punish: boolean?,
 }
 type Snapshot = {
 	phase: string,
@@ -358,6 +362,8 @@ function BattleHud.start()
 			status = "DOWN"
 		elseif f.guarding then
 			status = "GUARD"
+		elseif f.delayed then
+			status = "LATE"
 		end
 		card.status.Text = status
 		card.frame.BackgroundTransparency = if f.hp <= 0 then 0.6 else 0
@@ -597,7 +603,7 @@ function BattleHud.start()
 	local function describe(e: Event): string?
 		local actor = if e.actor then fighters[e.actor] else nil
 		local name = if actor == nil then "" elseif actor.id == "you" then "You" else actor.name
-		if e.kind == "hit" or e.kind == "heal" or e.kind == "item" then
+		if e.kind == "hit" or e.kind == "heal" or e.kind == "item" or e.kind == "delay" then
 			return string.format("%s used %s!", name, e.skillName or "a skill")
 		elseif e.kind == "noItem" then
 			return name .. " reached for a snack, but the bag was empty."
@@ -635,6 +641,16 @@ function BattleHud.start()
 					popup(target.id, "Resist", DIM)
 				end)
 			end
+			if e.punish then
+				task.delay(0.3, function()
+					popup(target.id, "x2!", PUNISH_COLOR)
+				end)
+			end
+		elseif e.kind == "delay" and target then
+			-- "now": sent to the back of this round. "next": goes last next round, so it keeps a LATE tag.
+			target.delayed = e.effect == "next"
+			refreshCard(target)
+			popup(target.id, if e.effect == "next" then "LATE!" else "TO THE BACK!", LATE_COLOR)
 		elseif e.kind == "heal" and target then
 			target.hp = math.min(target.maxHp, target.hp + (e.amount or 0))
 			refreshCard(target)

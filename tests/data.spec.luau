@@ -1,6 +1,7 @@
 local Echoes = require("../src/shared/Data/Echoes")
 local Classmates = require("../src/shared/Data/Classmates")
 local Elements = require("../src/shared/Logic/Elements")
+local BattleResolver = require("../src/shared/Logic/BattleResolver")
 
 return function(t)
 	t.test("every Echo is well formed", function()
@@ -14,6 +15,13 @@ return function(t)
 				t.ok(not seen[skill.id], id .. " duplicate skill " .. skill.id)
 				seen[skill.id] = true
 				t.ok(skill.spCost >= 0 and skill.power >= 0, id .. "." .. skill.id .. " numbers")
+				if skill.effect ~= nil then
+					t.ok(
+						BattleResolver.EFFECTS[skill.effect] == true,
+						id .. "." .. skill.id .. " effect is a working rule"
+					)
+					t.eq(skill.power, 0, id .. "." .. skill.id .. " effect skills do no damage")
+				end
 			end
 		end
 	end)

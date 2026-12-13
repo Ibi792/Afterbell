@@ -10,6 +10,7 @@ export type SkillDef = {
 	spCost: number,
 	target: "one" | "all" | "ally" | "self",
 	unlockLevel: number,
+	effect: string?, -- an Echo rule this skill triggers instead of damage (see BattleResolver.EFFECTS)
 }
 
 export type EchoDef = {
@@ -181,7 +182,8 @@ local Echoes: { [string]: EchoDef } = {
 				power = 0,
 				spCost = 6,
 				target = "one",
-				unlockLevel = 2,
+				unlockLevel = 1,
+				effect = "delayTurn",
 			},
 			{
 				id = "snowday",
