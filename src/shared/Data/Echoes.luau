@@ -55,8 +55,9 @@ local Echoes: { [string]: EchoDef } = {
 				element = "Volt",
 				power = 0,
 				spCost = 10,
-				target = "self",
-				unlockLevel = 5,
+				target = "one", -- the enemy to aim a repeated attack at
+				unlockLevel = 1,
+				effect = "repeatLastSkill",
 			},
 			{
 				id = "overdrive",

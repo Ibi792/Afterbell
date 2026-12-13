@@ -36,7 +36,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
   - [x] Tardy: delayTurn
   - [x] Vandal: punishActed
   - [x] Drip: styleStacks
-  - [ ] Reverb: repeatLastSkill
+  - [x] Reverb: repeatLastSkill
   - [ ] Bookmark: hpRewind
   - [ ] Mixtape: reverseLastEnemySkill
 - [ ] **Floor generator.** `Logic/FloorGen.luau` shuffles room pieces into a connected floor from a seed. Done when: tests prove every room is reachable for 100 seeds.

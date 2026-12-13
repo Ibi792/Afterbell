@@ -2,6 +2,7 @@ local BattleResolver = require("../src/shared/Logic/BattleResolver")
 local Echoes = require("../src/shared/Data/Echoes")
 local Enemies = require("../src/shared/Data/Enemies")
 local Items = require("../src/shared/Data/Items")
+local CombatMath = require("../src/shared/Logic/CombatMath")
 
 -- Always picks the lowest choice, so enemy moves are predictable.
 local function lowRng(min, _max)
@@ -271,7 +272,7 @@ return function(t)
 		local later = BattleResolver.partyMember("you", "You", Echoes.Tardy, 9)
 		t.eq(#later.skills, 4)
 		local reverb = BattleResolver.partyMember("you", "You", Echoes.Reverb, 9)
-		t.eq(#reverb.skills, 3, "Encore stays out until Reverb's rule is in")
+		t.eq(#reverb.skills, 4, "Encore is in now that Reverb's rule works")
 		t.ok(later.maxHp > p.maxHp)
 	end)
 
@@ -673,5 +674,74 @@ return function(t)
 		local s = BattleResolver.new({ p }, { tough("e1", 10) })
 		BattleResolver.submit(s, "you", { kind = "attack", target = "e1" })
 		t.ok(find(BattleResolver.resolve(s, lowRng), "style") == nil)
+	end)
+
+	local function reverb(speed)
+		local p = BattleResolver.partyMember("you", "You", Echoes.Reverb, 1)
+		p.speed = speed
+		p.hp, p.maxHp = 999, 999
+		return p
+	end
+
+	t.test("Reverb: Encore with nothing to repeat fizzles and gives the SP back", function()
+		local s = BattleResolver.new({ reverb(30) }, { tough("e1", 10) })
+		local sp = s.fighters.you.sp
+		t.ok(BattleResolver.submit(s, "you", { kind = "skill", skill = "encore", target = "e1" }))
+		local events = BattleResolver.resolve(s, lowRng)
+		local e = find(events, "encore", "you")
+		t.ok(e ~= nil, "encore event")
+		t.eq(e.effect, "fizzle")
+		t.eq(#hitsBy(events, "you"), 0)
+		t.eq(s.fighters.you.sp, sp, "refunded")
+	end)
+
+	t.test("Reverb: Encore throws an enemy's last skill back at half power", function()
+		local s = BattleResolver.new({ reverb(1) }, { tough("e1", 20), tough("e2", 15) })
+		local sp = s.fighters.you.sp
+		BattleResolver.submit(s, "you", { kind = "skill", skill = "encore", target = "e2" })
+		local events = BattleResolver.resolve(s, lowRng) -- both enemies use Zap (power 40) first
+		local e = find(events, "encore", "you")
+		t.eq(e.effect, nil)
+		t.eq(e.skillName, "Zap")
+		local h = hitsBy(events, "you")
+		t.eq(#h, 1)
+		t.eq(h[1].target, "e2", "aimed where Reverb picked")
+		local expected =
+			CombatMath.computeHit(s.fighters.you, s.fighters.e2, { power = 20, element = "Volt" })
+		t.eq(h[1].amount, expected.damage, "half of Zap's power")
+		t.eq(s.fighters.you.sp, sp - 10, "costs 10 SP")
+	end)
+
+	t.test("Reverb: repeating an all-target skill hits every enemy", function()
+		local waver = dummy("e1", "enemy", { speed = 20, hp = 9999, maxHp = 9999 })
+		waver.skills = { { id = "wave", name = "Wave", element = "Volt", power = 20, target = "all" } }
+		local s = BattleResolver.new({ reverb(1) }, { waver, tough("e2", 15) })
+		s.fighters.e2.skills = waver.skills
+		BattleResolver.submit(s, "you", { kind = "skill", skill = "encore", target = "e1" })
+		t.eq(#hitsBy(BattleResolver.resolve(s, lowRng), "you"), 2)
+	end)
+
+	t.test("Reverb: repeating a heal patches up the most hurt ally; plain Attack isn't repeatable", function()
+		local medic = dummy("b", "party", { speed = 30, hp = 90, maxHp = 100 })
+		local you = reverb(20)
+		you.hp, you.maxHp = 40, 110
+		local s = BattleResolver.new({ medic, you }, { tough("e1", 1) })
+		BattleResolver.submit(s, "b", { kind = "skill", skill = "mend", target = "b" })
+		BattleResolver.submit(s, "you", { kind = "skill", skill = "encore", target = "e1" })
+		local events = BattleResolver.resolve(s, lowRng)
+		local heal
+		for _, e in events do
+			if e.kind == "heal" and e.actor == "you" then
+				heal = e
+			end
+		end
+		t.ok(heal ~= nil, "Encore healed")
+		t.eq(heal.target, "you", "you were the most hurt")
+		t.eq(heal.amount, 15, "half of Mend's 30")
+
+		local s2 = BattleResolver.new({ dummy("b", "party", { speed = 30 }), reverb(20) }, { tough("e1", 1) })
+		BattleResolver.submit(s2, "b", { kind = "attack", target = "e1" })
+		BattleResolver.submit(s2, "you", { kind = "skill", skill = "encore", target = "e1" })
+		t.eq(find(BattleResolver.resolve(s2, lowRng), "encore", "you").effect, "fizzle")
 	end)
 end

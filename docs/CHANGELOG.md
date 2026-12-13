@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-13 (evening): Reverb's Encore
+
+- **Reverb (repeatLastSkill):** Encore (10 SP) repeats the last skill anyone used, friend or enemy, at half power. Attacks go at the enemy you tap, or hit everyone if the original did. Heals go to whoever on your side is hurt the most.
+- Plain Attack, items and Rush don't count, only skills. If nobody has used a skill yet, Encore fizzles and you get the SP back.
+- Encore unlocks at level 1 now (was 5), same reason as Detention: it's Reverb's whole thing. It also asks you to tap an enemy now.
+- **Try it:** pick Reverb, start a practice fight, guard once so the enemies use their skills on you, then Skill, Encore, tap an enemy. Watch for "ENCORE!" and their own move coming back at them.
+
 ## 2026-12-13 (afternoon): Drip's Style stacks
 
 - **Drip (styleStacks):** when Theo takes his turn before any enemy has moved that round, he gets a Style stack ("STYLE +1", purple). His card shows STYLE 1, 2, then STYLE MAX at 3. Guarding doesn't count.

@@ -25,6 +25,7 @@ local LATE_COLOR = Theme.elementColor("Frost") -- Tardy's Detention
 local PUNISH_COLOR = Theme.elementColor("Blaze") -- Vandal's double damage
 local STYLE_COLOR = Theme.Colors.Stats.Style -- Drip's Style stacks and crits
 local STYLE_MAX = 3 -- matches BattleResolver.STYLE_MAX
+local ENCORE_COLOR = Theme.elementColor("Volt") -- Reverb's Encore
 
 local ACTION_HEIGHT = 60
 local ACTION_WIDTH = 220
@@ -614,6 +615,11 @@ function BattleHud.start()
 		local name = if actor == nil then "" elseif actor.id == "you" then "You" else actor.name
 		if e.kind == "hit" or e.kind == "heal" or e.kind == "item" or e.kind == "delay" then
 			return string.format("%s used %s!", name, e.skillName or "a skill")
+		elseif e.kind == "encore" then
+			if e.effect == "fizzle" then
+				return name .. " used Encore, but nobody has used a skill yet. SP refunded."
+			end
+			return string.format("%s used Encore: %s!", name, e.skillName or "a skill")
 		elseif e.kind == "noItem" then
 			return name .. " reached for a snack, but the bag was empty."
 		elseif e.kind == "guard" then
@@ -670,6 +676,8 @@ function BattleHud.start()
 			target.delayed = e.effect == "next"
 			refreshCard(target)
 			popup(target.id, if e.effect == "next" then "LATE!" else "TO THE BACK!", LATE_COLOR)
+		elseif e.kind == "encore" and e.actor then
+			popup(e.actor, if e.effect == "fizzle" then "NOTHING TO REPEAT" else "ENCORE!", ENCORE_COLOR)
 		elseif e.kind == "style" and e.actor and fighters[e.actor] then
 			local f = fighters[e.actor]
 			f.style = e.amount

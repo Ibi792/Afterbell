@@ -22,6 +22,8 @@
 --      - Tardy (delayTurn): Detention pushes an enemy to the back of the line. If it hasn't acted yet
 --        this round it goes last this round; if it already acted (or is already last) it goes last next round.
 --      - Vandal (punishActed): damage doubles against enemies who already acted this round.
+--      - Reverb (repeatLastSkill): Encore replays the last damage or healing skill anyone used (ally or
+--        enemy, not plain Attack, items or Rush) at half power, from Reverb's side.
 --      - Drip (styleStacks): taking a turn (not guarding) before any enemy has moved this round gives
 --        a Style stack, up to 3. At 3, the next damaging Echo skill crits every target it hits
 --        (1.5x, knockdown, One More) and the stacks reset. Plain Attack doesn't spend them.
@@ -37,11 +39,13 @@ BattleResolver.ATTACK_POWER = 30 -- plain Attack, Physical, free
 BattleResolver.RUSH_POWER = 50 -- per party member, on every enemy
 BattleResolver.PUNISH_MULTIPLIER = 2 -- Vandal's hits on enemies who already acted
 BattleResolver.STYLE_MAX = 3 -- Drip's Style stacks needed for a crit
+BattleResolver.ENCORE_SHARE = 0.5 -- Reverb's Encore repeats at this share of the original power
 
 -- Skill effects (Echo rules triggered by a no-damage skill) that work so far.
 -- Skills with power 0 and no working effect are left out of the battle until their rule is in.
 BattleResolver.EFFECTS = {
 	delayTurn = true,
+	repeatLastSkill = true,
 }
 BattleResolver.TURN_SECONDS = CombatMath.TURN_TIMER_SECONDS
 
@@ -89,8 +93,9 @@ export type Action = {
 
 export type Event = {
 	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore" | "rush"
-	-- | "delay" | "style" | "defeated" | "won" | "lost"
+	-- | "delay" | "style" | "encore" | "defeated" | "won" | "lost"
 	effect: string?, -- for "item": "heal" or "sp". For "delay": "now" (this round) or "next" (next round)
+	-- For "encore": "fizzle" when there was nothing to repeat (SP refunded); skillName is what got repeated
 	actor: string?,
 	target: string?,
 	skill: string?,
@@ -112,6 +117,7 @@ export type State = {
 	queue: { string }, -- who still acts this round
 	oneMoreActor: string?,
 	items: { [string]: number }, -- the party's bag (item id -> count)
+	lastSkill: Skill?, -- the last damage or healing skill anyone used (Reverb's Encore repeats it)
 	itemDefs: { [string]: any }, -- Data/Items
 }
 
@@ -537,6 +543,101 @@ local function delayTurn(state: State, actor: Fighter, skill: Skill, target: Fig
 	})
 end
 
+-- Uses a damage or healing skill. Returns whether the actor earned One More.
+local function applySkill(
+	state: State,
+	actor: Fighter,
+	skill: Skill,
+	targetId: string?,
+	events: { Event },
+	crit: boolean?
+): boolean
+	local foes = if actor.side == "party" then state.enemyIds else state.partyIds
+	local friends = if actor.side == "party" then state.partyIds else state.enemyIds
+
+	if skill.target == "ally" or skill.target == "self" then
+		local target = if skill.target == "self" then actor else retarget(state, targetId, friends)
+		if target then
+			local before = target.hp
+			target.hp = math.min(target.maxHp, target.hp + skill.power)
+			table.insert(events, {
+				kind = "heal",
+				actor = actor.id,
+				target = target.id,
+				skill = skill.id,
+				skillName = skill.name,
+				amount = target.hp - before,
+			})
+		end
+		return false
+	end
+
+	local oneMore = false
+	if skill.target == "all" then
+		for _, id in livingIds(state, foes) do
+			if hit(actor, state.fighters[id], skill, events, crit) then
+				oneMore = true
+			end
+		end
+	else
+		local target = retarget(state, targetId, foes)
+		if target then
+			oneMore = hit(actor, target, skill, events, crit)
+		end
+	end
+	return oneMore
+end
+
+-- The living fighter in this list who is hurt the most (lowest HP share). First one wins ties.
+local function mostHurt(state: State, ids: { string }): Fighter?
+	local best: Fighter? = nil
+	for _, id in livingIds(state, ids) do
+		local f = state.fighters[id]
+		if best == nil or f.hp / f.maxHp < best.hp / best.maxHp then
+			best = f
+		end
+	end
+	return best
+end
+
+-- Reverb: replay the last skill anyone used, at half power, from Reverb's side.
+-- Attacks go at the enemy Reverb picked (or all of them); heals go to the most hurt ally.
+-- Nothing to repeat yet: it fizzles and the SP comes back.
+local function encore(state: State, actor: Fighter, skill: Skill, action: Action, events: { Event }): boolean
+	local last = state.lastSkill
+	if last == nil then
+		actor.sp += skill.spCost or 0
+		table.insert(events, {
+			kind = "encore",
+			actor = actor.id,
+			skill = skill.id,
+			skillName = skill.name,
+			effect = "fizzle",
+		})
+		return false
+	end
+	table.insert(events, {
+		kind = "encore",
+		actor = actor.id,
+		skill = last.id,
+		skillName = last.name,
+	})
+	local copy: Skill = {
+		id = last.id,
+		name = last.name,
+		element = last.element,
+		power = math.max(1, math.floor(last.power * BattleResolver.ENCORE_SHARE)),
+		target = last.target,
+	}
+	local targetId = action.target
+	if last.target == "ally" then
+		local friends = if actor.side == "party" then state.partyIds else state.enemyIds
+		local hurt = mostHurt(state, friends)
+		targetId = if hurt then hurt.id else nil
+	end
+	return applySkill(state, actor, copy, targetId, events, nil)
+end
+
 -- Runs one action. Returns whether the actor earned One More.
 local function perform(state: State, actor: Fighter, action: Action, events: { Event }): boolean
 	actor.acted = true
@@ -563,7 +664,6 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 	end
 	actor.sp -= cost
 	local foes = if actor.side == "party" then state.enemyIds else state.partyIds
-	local friends = if actor.side == "party" then state.partyIds else state.enemyIds
 
 	if skill.effect == "delayTurn" then
 		local target = retarget(state, action.target, foes)
@@ -573,43 +673,29 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 		return false
 	end
 
-	if skill.target == "ally" or skill.target == "self" then
-		local target = if skill.target == "self" then actor else retarget(state, action.target, friends)
-		if target then
-			local before = target.hp
-			target.hp = math.min(target.maxHp, target.hp + skill.power)
-			table.insert(events, {
-				kind = "heal",
-				actor = actor.id,
-				target = target.id,
-				skill = skill.id,
-				skillName = skill.name,
-				amount = target.hp - before,
-			})
-		end
-		return false
+	if skill.effect == "repeatLastSkill" then
+		return encore(state, actor, skill, action, events)
 	end
 
 	-- Drip: at full Style, this Echo skill crits everything it hits and spends the stacks.
 	local crit = action.kind == "skill"
 		and actor.rule == "styleStacks"
+		and skill.power > 0
 		and (actor.style or 0) >= BattleResolver.STYLE_MAX
 	if crit then
 		actor.style = 0
 	end
 
-	local oneMore = false
-	if skill.target == "all" then
-		for _, id in livingIds(state, foes) do
-			if hit(actor, state.fighters[id], skill, events, crit) then
-				oneMore = true
-			end
-		end
-	else
-		local target = retarget(state, action.target, foes)
-		if target then
-			oneMore = hit(actor, target, skill, events, crit)
-		end
+	local oneMore = applySkill(state, actor, skill, action.target, events, crit)
+	if action.kind == "skill" then
+		-- Reverb can repeat this one later.
+		state.lastSkill = {
+			id = skill.id,
+			name = skill.name,
+			element = skill.element,
+			power = skill.power,
+			target = skill.target,
+		}
 	end
 	return oneMore
 end
