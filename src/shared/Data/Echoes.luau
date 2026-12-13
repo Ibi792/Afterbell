@@ -102,7 +102,8 @@ local Echoes: { [string]: EchoDef } = {
 				power = 0,
 				spCost = 8,
 				target = "ally",
-				unlockLevel = 4,
+				unlockLevel = 1,
+				effect = "hpRewind",
 			},
 			{
 				id = "epilogue",

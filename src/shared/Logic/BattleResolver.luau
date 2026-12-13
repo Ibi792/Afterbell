@@ -24,6 +24,8 @@
 --      - Vandal (punishActed): damage doubles against enemies who already acted this round.
 --      - Reverb (repeatLastSkill): Encore replays the last damage or healing skill anyone used (ally or
 --        enemy, not plain Attack, items or Rush) at half power, from Reverb's side.
+--      - Bookmark (hpRewind): Dog-ear marks an ally's HP right now. When the round ends, if they're lower
+--        than that (even knocked out), their HP goes back to the mark. Never rewinds downward.
 --      - Drip (styleStacks): taking a turn (not guarding) before any enemy has moved this round gives
 --        a Style stack, up to 3. At 3, the next damaging Echo skill crits every target it hits
 --        (1.5x, knockdown, One More) and the stacks reset. Plain Attack doesn't spend them.
@@ -46,6 +48,7 @@ BattleResolver.ENCORE_SHARE = 0.5 -- Reverb's Encore repeats at this share of th
 BattleResolver.EFFECTS = {
 	delayTurn = true,
 	repeatLastSkill = true,
+	hpRewind = true,
 }
 BattleResolver.TURN_SECONDS = CombatMath.TURN_TIMER_SECONDS
 
@@ -81,6 +84,8 @@ export type Fighter = {
 	acted: boolean, -- acted this round (Vandal's rule reads this)
 	delayed: boolean?, -- Tardy's Detention: goes last next round
 	style: number?, -- Drip's Style stacks (0 to STYLE_MAX)
+	bookmarkHp: number?, -- Bookmark's Dog-ear: HP to rewind to at round end
+	bookmarkBy: string?, -- who placed the bookmark
 	rule: string?, -- the Echo's signature rule, party only (Data/Echoes)
 }
 
@@ -93,7 +98,7 @@ export type Action = {
 
 export type Event = {
 	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore" | "rush"
-	-- | "delay" | "style" | "encore" | "defeated" | "won" | "lost"
+	-- | "delay" | "style" | "encore" | "mark" | "rewind" | "defeated" | "won" | "lost"
 	effect: string?, -- for "item": "heal" or "sp". For "delay": "now" (this round) or "next" (next round)
 	-- For "encore": "fizzle" when there was nothing to repeat (SP refunded); skillName is what got repeated
 	actor: string?,
@@ -673,6 +678,24 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 		return false
 	end
 
+	if skill.effect == "hpRewind" then
+		local friends = if actor.side == "party" then state.partyIds else state.enemyIds
+		local target = retarget(state, action.target, friends)
+		if target then
+			target.bookmarkHp = target.hp
+			target.bookmarkBy = actor.id
+			table.insert(events, {
+				kind = "mark",
+				actor = actor.id,
+				target = target.id,
+				skill = skill.id,
+				skillName = skill.name,
+				amount = target.hp,
+			})
+		end
+		return false
+	end
+
 	if skill.effect == "repeatLastSkill" then
 		return encore(state, actor, skill, action, events)
 	end
@@ -766,6 +789,29 @@ local function gainStyle(actor: Fighter, events: { Event })
 	table.insert(events, { kind = "style", actor = actor.id, amount = actor.style })
 end
 
+-- Bookmark: anyone marked this round gets their HP back if it dropped since the mark.
+local function rewindBookmarks(state: State, events: { Event })
+	for _, id in state.partyIds do
+		local f = state.fighters[id]
+		local mark = f.bookmarkHp
+		if mark ~= nil then
+			if f.hp < mark then
+				local gained = mark - f.hp
+				f.hp = mark
+				f.down = false
+				table.insert(events, {
+					kind = "rewind",
+					actor = f.bookmarkBy,
+					target = id,
+					amount = gained,
+				})
+			end
+			f.bookmarkHp = nil
+			f.bookmarkBy = nil
+		end
+	end
+end
+
 local function endRound(state: State)
 	state.round += 1
 	state.actions = {}
@@ -850,6 +896,7 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 		end
 	end
 
+	rewindBookmarks(state, events)
 	endRound(state)
 	return events
 end

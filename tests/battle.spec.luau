@@ -744,4 +744,82 @@ return function(t)
 		BattleResolver.submit(s2, "you", { kind = "skill", skill = "encore", target = "e1" })
 		t.eq(find(BattleResolver.resolve(s2, lowRng), "encore", "you").effect, "fizzle")
 	end)
+
+	local function bookmark(speed)
+		local p = BattleResolver.partyMember("you", "You", Echoes.Bookmark, 1)
+		p.speed = speed
+		return p
+	end
+
+	local function rewindOf(events, target)
+		for _, e in events do
+			if e.kind == "rewind" and e.target == target then
+				return e
+			end
+		end
+		return nil
+	end
+
+	t.test("Bookmark: Dog-ear marks HP, and damage taken after it is undone at round end", function()
+		local s = BattleResolver.new({ bookmark(30) }, { tough("e1", 10) })
+		s.fighters.you.hp = 100
+		local sp = s.fighters.you.sp
+		t.ok(BattleResolver.submit(s, "you", { kind = "skill", skill = "dogear", target = "you" }))
+		local events = BattleResolver.resolve(s, lowRng)
+		local mark = find(events, "mark", "you")
+		t.ok(mark ~= nil)
+		t.eq(mark.amount, 100)
+		local hurt = find(events, "hit", "e1")
+		t.ok(hurt ~= nil and hurt.target == "you", "e1 hit you after the mark")
+		local r = rewindOf(events, "you")
+		t.ok(r ~= nil, "rewind event")
+		t.eq(r.amount, hurt.amount)
+		t.eq(r.actor, "you")
+		t.eq(s.fighters.you.hp, 100, "back to the mark")
+		t.eq(s.fighters.you.sp, sp - 8)
+		t.eq(s.fighters.you.bookmarkHp, nil, "mark is used up")
+
+		-- Next round there's no mark, so damage sticks.
+		BattleResolver.submit(s, "you", { kind = "guard" })
+		events = BattleResolver.resolve(s, lowRng)
+		t.ok(rewindOf(events, "you") == nil)
+		t.ok(s.fighters.you.hp < 100)
+	end)
+
+	t.test("Bookmark: marking after the hit saves nothing, and it never rewinds downward", function()
+		local late = BattleResolver.new({ bookmark(1) }, { tough("e1", 10) })
+		BattleResolver.submit(late, "you", { kind = "skill", skill = "dogear", target = "you" })
+		local hpAfterHit
+		local events = BattleResolver.resolve(late, lowRng)
+		hpAfterHit = late.fighters.you.hp
+		t.ok(rewindOf(events, "you") == nil)
+		t.eq(find(events, "mark", "you").amount, hpAfterHit)
+
+		-- A medic heals you above the mark: you keep the extra HP.
+		local medic = dummy("b", "party", { speed = 5, hp = 999, maxHp = 999 })
+		local you = bookmark(30)
+		you.hp = 50
+		local s = BattleResolver.new({ medic, you }, { tough("e1", 10) })
+		BattleResolver.submit(s, "you", { kind = "skill", skill = "dogear", target = "you" })
+		BattleResolver.submit(s, "b", { kind = "skill", skill = "mend", target = "you" })
+		events = BattleResolver.resolve(s, lowRng)
+		t.ok(rewindOf(events, "you") == nil)
+		t.eq(s.fighters.you.hp, 80)
+	end)
+
+	t.test("Bookmark: a marked ally who gets knocked out comes back at the marked HP", function()
+		local buddy = dummy("b", "party", { speed = 5, hp = 40, maxHp = 100, defense = 1 })
+		local brute = dummy("e1", "enemy", { speed = 20, hp = 9999, maxHp = 9999, attack = 999 })
+		local s = BattleResolver.new({ buddy, bookmark(30) }, { brute })
+		BattleResolver.submit(s, "you", { kind = "skill", skill = "dogear", target = "b" })
+		BattleResolver.submit(s, "b", { kind = "guard" })
+		local events = BattleResolver.resolve(s, lowRng)
+		t.ok(find(events, "defeated") ~= nil, "b went down")
+		local r = rewindOf(events, "b")
+		t.ok(r ~= nil)
+		t.eq(r.amount, 40)
+		t.eq(s.fighters.b.hp, 40)
+		t.eq(s.phase, "choosing")
+		t.eq(#BattleResolver.livingParty(s), 2)
+	end)
 end

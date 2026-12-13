@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-13 (evening, part 2): Bookmark's Dog-ear
+
+- **Bookmark (hpRewind):** Dog-ear (8 SP) bookmarks an ally's HP, or your own. At the end of the round, if they have less HP than when you marked them, it flips back to the mark ("REWIND +30" in gold). It even brings back a classmate who got knocked out that round.
+- It only rewinds up. If someone heals them past the mark, they keep the extra.
+- Marked fighters show MARKED on their card until the round ends. Mark early: Bookmark should be fast enough to go before most enemies.
+- Dog-ear unlocks at level 1 now (was 4).
+- **Try it:** pick Bookmark, practice fight, Skill, Dog-ear, tap yourself. Watch the enemies hit you, then your HP pop back at the end of the round.
+
 ## 2026-12-13 (evening): Reverb's Encore
 
 - **Reverb (repeatLastSkill):** Encore (10 SP) repeats the last skill anyone used, friend or enemy, at half power. Attacks go at the enemy you tap, or hit everyone if the original did. Heals go to whoever on your side is hurt the most.

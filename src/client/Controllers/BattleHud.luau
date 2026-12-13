@@ -26,6 +26,7 @@ local PUNISH_COLOR = Theme.elementColor("Blaze") -- Vandal's double damage
 local STYLE_COLOR = Theme.Colors.Stats.Style -- Drip's Style stacks and crits
 local STYLE_MAX = 3 -- matches BattleResolver.STYLE_MAX
 local ENCORE_COLOR = Theme.elementColor("Volt") -- Reverb's Encore
+local MARK_COLOR = Theme.elementColor("Radiant") -- Bookmark's Dog-ear
 
 local ACTION_HEIGHT = 60
 local ACTION_WIDTH = 220
@@ -50,6 +51,7 @@ type FighterView = {
 	guarding: boolean,
 	delayed: boolean?,
 	style: number?, -- Drip's Style stacks
+	marked: boolean?, -- Bookmark's Dog-ear: HP rewinds at round end
 	skills: { SkillView },
 }
 type ItemView = { id: string, name: string, count: number, target: string, effect: string }
@@ -369,6 +371,8 @@ function BattleHud.start()
 			status = "GUARD"
 		elseif f.delayed then
 			status = "LATE"
+		elseif f.marked then
+			status = "MARKED"
 		elseif (f.style or 0) >= STYLE_MAX then
 			status = "STYLE MAX"
 		elseif (f.style or 0) > 0 then
@@ -613,13 +617,23 @@ function BattleHud.start()
 	local function describe(e: Event): string?
 		local actor = if e.actor then fighters[e.actor] else nil
 		local name = if actor == nil then "" elseif actor.id == "you" then "You" else actor.name
-		if e.kind == "hit" or e.kind == "heal" or e.kind == "item" or e.kind == "delay" then
+		if
+			e.kind == "hit"
+			or e.kind == "heal"
+			or e.kind == "item"
+			or e.kind == "delay"
+			or e.kind == "mark"
+		then
 			return string.format("%s used %s!", name, e.skillName or "a skill")
 		elseif e.kind == "encore" then
 			if e.effect == "fizzle" then
 				return name .. " used Encore, but nobody has used a skill yet. SP refunded."
 			end
 			return string.format("%s used Encore: %s!", name, e.skillName or "a skill")
+		elseif e.kind == "rewind" then
+			local target = if e.target then fighters[e.target] else nil
+			local who = if target == nil then "" elseif target.id == "you" then "your" else target.name .. "'s"
+			return string.format("Bookmark flips back to %s page!", who)
 		elseif e.kind == "noItem" then
 			return name .. " reached for a snack, but the bag was empty."
 		elseif e.kind == "guard" then
@@ -676,6 +690,16 @@ function BattleHud.start()
 			target.delayed = e.effect == "next"
 			refreshCard(target)
 			popup(target.id, if e.effect == "next" then "LATE!" else "TO THE BACK!", LATE_COLOR)
+		elseif e.kind == "mark" and target then
+			target.marked = true
+			refreshCard(target)
+			popup(target.id, "BOOKMARKED", MARK_COLOR)
+		elseif e.kind == "rewind" and target then
+			target.hp = math.min(target.maxHp, target.hp + (e.amount or 0))
+			target.down = false
+			target.marked = false
+			refreshCard(target)
+			popup(target.id, "REWIND +" .. tostring(e.amount), MARK_COLOR)
 		elseif e.kind == "encore" and e.actor then
 			popup(e.actor, if e.effect == "fizzle" then "NOTHING TO REPEAT" else "ENCORE!", ENCORE_COLOR)
 		elseif e.kind == "style" and e.actor and fighters[e.actor] then

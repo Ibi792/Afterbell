@@ -37,7 +37,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
   - [x] Vandal: punishActed
   - [x] Drip: styleStacks
   - [x] Reverb: repeatLastSkill
-  - [ ] Bookmark: hpRewind
+  - [x] Bookmark: hpRewind
   - [ ] Mixtape: reverseLastEnemySkill
 - [ ] **Floor generator.** `Logic/FloorGen.luau` shuffles room pieces into a connected floor from a seed. Done when: tests prove every room is reachable for 100 seeds.
 - [ ] **World 1: 3 floors + boss.** Greybox rooms, visible enemies (first hit = free turn, caught from behind = enemy free turn), a safe room per floor, boss at the top. Done when: a full run is playable.
