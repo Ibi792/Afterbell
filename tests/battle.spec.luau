@@ -580,4 +580,98 @@ return function(t)
 		t.ok(not tardyHit.punish)
 		t.eq(tardyHit.amount, tardyFirst.amount)
 	end)
+
+	local function drip(speed, level)
+		local p = BattleResolver.partyMember("Theo", "Theo", Echoes.Drip, level or 3)
+		p.speed = speed
+		p.hp, p.maxHp = 999, 999
+		p.sp, p.maxSp = 999, 999
+		return p
+	end
+
+	local function tough(id, speed)
+		return dummy(id, "enemy", { speed = speed, hp = 9999, maxHp = 9999 })
+	end
+
+	local function hitsBy(events, actor)
+		local out = {}
+		for _, e in events do
+			if e.kind == "hit" and e.actor == actor then
+				table.insert(out, e)
+			end
+		end
+		return out
+	end
+
+	t.test("Drip: moving before every enemy gives a Style stack, up to 3", function()
+		local s = BattleResolver.new({ drip(30) }, { tough("e1", 10), tough("e2", 5) })
+		t.eq(s.fighters.Theo.style, 0)
+		for round = 1, 4 do
+			BattleResolver.submit(s, "Theo", { kind = "attack", target = "e1" })
+			local events = BattleResolver.resolve(s, lowRng)
+			local st = find(events, "style", "Theo")
+			if round <= 3 then
+				t.ok(st ~= nil, "stack in round " .. round)
+				t.eq(st.amount, round)
+			else
+				t.ok(st == nil, "no event once full")
+			end
+		end
+		t.eq(s.fighters.Theo.style, BattleResolver.STYLE_MAX, "capped, and Attack doesn't spend it")
+	end)
+
+	t.test("Drip: no stack when an enemy moves first, or when guarding", function()
+		local slow = BattleResolver.new({ drip(10) }, { tough("e1", 20), tough("e2", 5) })
+		BattleResolver.submit(slow, "Theo", { kind = "attack", target = "e1" })
+		t.ok(find(BattleResolver.resolve(slow, lowRng), "style") == nil, "e1 went first")
+		t.eq(slow.fighters.Theo.style, 0)
+
+		local guard = BattleResolver.new({ drip(30) }, { tough("e1", 10) })
+		BattleResolver.submit(guard, "Theo", { kind = "guard" })
+		t.ok(find(BattleResolver.resolve(guard, lowRng), "style") == nil, "guarding isn't a move")
+		t.eq(guard.fighters.Theo.style, 0)
+	end)
+
+	t.test("Drip: at 3 stacks the next skill crits, knocks down, and spends the stacks", function()
+		local plain = BattleResolver.new({ drip(30) }, { tough("e1", 10) })
+		BattleResolver.submit(plain, "Theo", { kind = "skill", skill = "flex", target = "e1" })
+		local normal = hitsBy(BattleResolver.resolve(plain, lowRng), "Theo")[1]
+		t.ok(not normal.crit, "no crit without stacks")
+
+		local s = BattleResolver.new({ drip(30) }, { tough("e1", 10) })
+		s.fighters.Theo.style = BattleResolver.STYLE_MAX
+		BattleResolver.submit(s, "Theo", { kind = "skill", skill = "flex", target = "e1" })
+		local events = BattleResolver.resolve(s, lowRng)
+		local h = hitsBy(events, "Theo")[1]
+		t.ok(h.crit, "crit flag on the hit")
+		t.ok(h.knockdown, "crit knocks down")
+		t.ok(math.abs(h.amount - normal.amount * 1.5) <= 1, "about 1.5x damage")
+		t.eq(s.phase, "oneMore", "fresh knockdown gives One More")
+		-- Still moved before the enemy, so the spent stacks start refilling right away.
+		t.eq(find(events, "style", "Theo").amount, 1)
+		t.eq(s.fighters.Theo.style, 1)
+
+		-- The One More skill is a normal hit again.
+		BattleResolver.submit(s, "Theo", { kind = "skill", skill = "flex", target = "e1" })
+		t.ok(not hitsBy(BattleResolver.resolve(s, lowRng), "Theo")[1].crit)
+	end)
+
+	t.test("Drip: an all-target skill crits every enemy it hits", function()
+		local s = BattleResolver.new({ drip(30) }, { tough("e1", 10), tough("e2", 5) })
+		s.fighters.Theo.style = BattleResolver.STYLE_MAX
+		BattleResolver.submit(s, "Theo", { kind = "skill", skill = "coldfront" })
+		local hits = hitsBy(BattleResolver.resolve(s, lowRng), "Theo")
+		t.eq(#hits, 2)
+		for _, h in hits do
+			t.ok(h.crit and h.knockdown, h.target .. " crit and down")
+		end
+	end)
+
+	t.test("Style is only Drip's", function()
+		local p = BattleResolver.partyMember("you", "You", Echoes.Vandal, 1)
+		p.speed = 30
+		local s = BattleResolver.new({ p }, { tough("e1", 10) })
+		BattleResolver.submit(s, "you", { kind = "attack", target = "e1" })
+		t.ok(find(BattleResolver.resolve(s, lowRng), "style") == nil)
+	end)
 end

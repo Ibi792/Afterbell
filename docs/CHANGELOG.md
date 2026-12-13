@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-13 (afternoon): Drip's Style stacks
+
+- **Drip (styleStacks):** when Theo takes his turn before any enemy has moved that round, he gets a Style stack ("STYLE +1", purple). His card shows STYLE 1, 2, then STYLE MAX at 3. Guarding doesn't count.
+- At 3 stacks his next Echo skill is a crit: 1.5x damage, knocks the enemy down and gives One More, with a purple "CRIT!" popup. Cold Front crits everyone it hits. Plain Attack doesn't use up the stacks, so you can save them.
+- Drip's rule text now says "moves before the enemies" instead of "acts first", since Juno and you can be faster than him and that shouldn't block him.
+- **Try it:** recruit Theo, then do practice fights. He only beats Wallflower and Punch Bowl to the punch for now, so stacks show up in fights against those two. Get to STYLE MAX, then use Flex or Iced Out. See the new speed question in the backlog.
+
 ## 2026-12-13 (late night): Tardy and Vandal rules work now
 
 - **Tardy (delayTurn):** Detention (6 SP) sends an enemy to the back of the line. If it hasn't moved yet this round it goes last ("TO THE BACK!"). If it already moved, it goes last next round instead ("LATE!", and its card says LATE until then). No damage, it's all about timing.

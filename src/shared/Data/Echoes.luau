@@ -257,7 +257,7 @@ local Echoes: { [string]: EchoDef } = {
 		element = "Frost",
 		owner = "Theo",
 		rule = "styleStacks",
-		ruleText = "Gains a Style stack each time he acts first. At 3 stacks his next skill crits.",
+		ruleText = "Gains a Style stack each time he moves before the enemies. At 3 stacks his next skill crits.",
 		skills = {
 			{
 				id = "icedout",

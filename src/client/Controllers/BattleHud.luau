@@ -23,6 +23,8 @@ local WEAK_COLOR = Theme.Colors.Talk
 local ONE_MORE_COLOR = Theme.Colors.Night
 local LATE_COLOR = Theme.elementColor("Frost") -- Tardy's Detention
 local PUNISH_COLOR = Theme.elementColor("Blaze") -- Vandal's double damage
+local STYLE_COLOR = Theme.Colors.Stats.Style -- Drip's Style stacks and crits
+local STYLE_MAX = 3 -- matches BattleResolver.STYLE_MAX
 
 local ACTION_HEIGHT = 60
 local ACTION_WIDTH = 220
@@ -46,6 +48,7 @@ type FighterView = {
 	down: boolean,
 	guarding: boolean,
 	delayed: boolean?,
+	style: number?, -- Drip's Style stacks
 	skills: { SkillView },
 }
 type ItemView = { id: string, name: string, count: number, target: string, effect: string }
@@ -59,6 +62,7 @@ type Event = {
 	affinity: string?,
 	knockdown: boolean?,
 	punish: boolean?,
+	crit: boolean?,
 }
 type Snapshot = {
 	phase: string,
@@ -364,8 +368,13 @@ function BattleHud.start()
 			status = "GUARD"
 		elseif f.delayed then
 			status = "LATE"
+		elseif (f.style or 0) >= STYLE_MAX then
+			status = "STYLE MAX"
+		elseif (f.style or 0) > 0 then
+			status = "STYLE " .. tostring(f.style)
 		end
 		card.status.Text = status
+		card.status.TextColor3 = if string.sub(status, 1, 5) == "STYLE" then STYLE_COLOR else WEAK_COLOR
 		card.frame.BackgroundTransparency = if f.hp <= 0 then 0.6 else 0
 	end
 
@@ -646,11 +655,26 @@ function BattleHud.start()
 					popup(target.id, "x2!", PUNISH_COLOR)
 				end)
 			end
+			if e.crit then
+				task.delay(0.3, function()
+					popup(target.id, "CRIT!", STYLE_COLOR)
+				end)
+				local actor = if e.actor then fighters[e.actor] else nil
+				if actor and (actor.style or 0) > 0 then
+					actor.style = 0 -- Drip spent his stacks
+					refreshCard(actor)
+				end
+			end
 		elseif e.kind == "delay" and target then
 			-- "now": sent to the back of this round. "next": goes last next round, so it keeps a LATE tag.
 			target.delayed = e.effect == "next"
 			refreshCard(target)
 			popup(target.id, if e.effect == "next" then "LATE!" else "TO THE BACK!", LATE_COLOR)
+		elseif e.kind == "style" and e.actor and fighters[e.actor] then
+			local f = fighters[e.actor]
+			f.style = e.amount
+			refreshCard(f)
+			popup(f.id, if (e.amount or 0) >= STYLE_MAX then "STYLE MAX!" else "STYLE +1", STYLE_COLOR)
 		elseif e.kind == "heal" and target then
 			target.hp = math.min(target.maxHp, target.hp + (e.amount or 0))
 			refreshCard(target)

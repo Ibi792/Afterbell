@@ -22,6 +22,9 @@
 --      - Tardy (delayTurn): Detention pushes an enemy to the back of the line. If it hasn't acted yet
 --        this round it goes last this round; if it already acted (or is already last) it goes last next round.
 --      - Vandal (punishActed): damage doubles against enemies who already acted this round.
+--      - Drip (styleStacks): taking a turn (not guarding) before any enemy has moved this round gives
+--        a Style stack, up to 3. At 3, the next damaging Echo skill crits every target it hits
+--        (1.5x, knockdown, One More) and the stacks reset. Plain Attack doesn't spend them.
 -- Not in yet (later backlog items): Swap, the other Echo rules, timing taps, damage variance.
 
 -- String require is the Lune path; selene only knows the Roblox one.
@@ -33,6 +36,7 @@ local BattleResolver = {}
 BattleResolver.ATTACK_POWER = 30 -- plain Attack, Physical, free
 BattleResolver.RUSH_POWER = 50 -- per party member, on every enemy
 BattleResolver.PUNISH_MULTIPLIER = 2 -- Vandal's hits on enemies who already acted
+BattleResolver.STYLE_MAX = 3 -- Drip's Style stacks needed for a crit
 
 -- Skill effects (Echo rules triggered by a no-damage skill) that work so far.
 -- Skills with power 0 and no working effect are left out of the battle until their rule is in.
@@ -72,6 +76,7 @@ export type Fighter = {
 	guarding: boolean,
 	acted: boolean, -- acted this round (Vandal's rule reads this)
 	delayed: boolean?, -- Tardy's Detention: goes last next round
+	style: number?, -- Drip's Style stacks (0 to STYLE_MAX)
 	rule: string?, -- the Echo's signature rule, party only (Data/Echoes)
 }
 
@@ -84,7 +89,7 @@ export type Action = {
 
 export type Event = {
 	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore" | "rush"
-	-- | "delay" | "defeated" | "won" | "lost"
+	-- | "delay" | "style" | "defeated" | "won" | "lost"
 	effect: string?, -- for "item": "heal" or "sp". For "delay": "now" (this round) or "next" (next round)
 	actor: string?,
 	target: string?,
@@ -94,6 +99,7 @@ export type Event = {
 	affinity: string?,
 	knockdown: boolean?,
 	punish: boolean?, -- for "hit": Vandal's double damage kicked in
+	crit: boolean?, -- for "hit": a critical hit (Drip at full Style)
 }
 
 export type State = {
@@ -158,6 +164,7 @@ function BattleResolver.partyMember(id: string, name: string, echo: any, level: 
 		guarding = false,
 		acted = false,
 		delayed = false,
+		style = 0,
 		rule = echo.rule,
 	}
 end
@@ -382,13 +389,13 @@ local function endCheck(state: State, events: { Event }): boolean
 end
 
 -- Applies one hit. Returns whether it was a fresh knockdown (One More).
-local function hit(actor: Fighter, target: Fighter, skill: Skill, events: { Event }): boolean
+local function hit(actor: Fighter, target: Fighter, skill: Skill, events: { Event }, crit: boolean?): boolean
 	-- Vandal: enemies who already took their turn this round get hit twice as hard.
 	local punish = actor.rule == "punishActed" and target.side ~= actor.side and target.acted
 	local result = CombatMath.computeHit(actor :: any, target :: any, {
 		power = skill.power,
 		element = skill.element :: any,
-	}, { multiplier = if punish then BattleResolver.PUNISH_MULTIPLIER else nil })
+	}, { multiplier = if punish then BattleResolver.PUNISH_MULTIPLIER else nil, crit = crit })
 	target.hp = math.max(0, target.hp - result.damage)
 	if result.knockdown and target.hp > 0 then
 		target.down = true
@@ -403,6 +410,7 @@ local function hit(actor: Fighter, target: Fighter, skill: Skill, events: { Even
 		affinity = result.affinity,
 		knockdown = result.knockdown and target.hp > 0,
 		punish = if punish then true else nil,
+		crit = if crit then true else nil,
 	})
 	if target.hp == 0 then
 		target.down = false
@@ -582,17 +590,25 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 		return false
 	end
 
+	-- Drip: at full Style, this Echo skill crits everything it hits and spends the stacks.
+	local crit = action.kind == "skill"
+		and actor.rule == "styleStacks"
+		and (actor.style or 0) >= BattleResolver.STYLE_MAX
+	if crit then
+		actor.style = 0
+	end
+
 	local oneMore = false
 	if skill.target == "all" then
 		for _, id in livingIds(state, foes) do
-			if hit(actor, state.fighters[id], skill, events) then
+			if hit(actor, state.fighters[id], skill, events, crit) then
 				oneMore = true
 			end
 		end
 	else
 		local target = retarget(state, action.target, foes)
 		if target then
-			oneMore = hit(actor, target, skill, events)
+			oneMore = hit(actor, target, skill, events, crit)
 		end
 	end
 	return oneMore
@@ -642,6 +658,26 @@ local function startRound(state: State, events: { Event })
 	for _, id in late do
 		state.queue = CombatMath.pushToEnd(state.queue, id)
 	end
+end
+
+-- True while no enemy has taken a turn yet this round.
+local function noEnemyActed(state: State): boolean
+	for _, id in state.enemyIds do
+		if state.fighters[id].acted then
+			return false
+		end
+	end
+	return true
+end
+
+-- Drip: beat every enemy to the punch and gain a Style stack (up to STYLE_MAX).
+local function gainStyle(actor: Fighter, events: { Event })
+	local before = actor.style or 0
+	if before >= BattleResolver.STYLE_MAX then
+		return
+	end
+	actor.style = before + 1
+	table.insert(events, { kind = "style", actor = actor.id, amount = actor.style })
 end
 
 local function endRound(state: State)
@@ -694,7 +730,11 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 			if actor.side == "party" then
 				local action = state.actions[id] or { kind = "guard" }
 				state.actions[id] = nil
+				local first = noEnemyActed(state)
 				local oneMore = perform(state, actor, action, events)
+				if actor.rule == "styleStacks" and first and action.kind ~= "guard" and alive(actor) then
+					gainStyle(actor, events)
+				end
 				if endCheck(state, events) then
 					return events
 				end

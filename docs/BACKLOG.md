@@ -35,7 +35,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 - [ ] **Echo rules, one per item:**
   - [x] Tardy: delayTurn
   - [x] Vandal: punishActed
-  - [ ] Drip: styleStacks
+  - [x] Drip: styleStacks
   - [ ] Reverb: repeatLastSkill
   - [ ] Bookmark: hpRewind
   - [ ] Mixtape: reverseLastEnemySkill
@@ -54,4 +54,5 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 - [x] How does the player get their Echo? Isaac: pick one of Reverb, Bookmark, Vandal, Tardy on day 1.
 - [ ] `[needs-isaac]` Can players ever hold more than one Echo? Swap (switching Echoes mid-fight) only makes sense if so. Options: no Swap at all; unlock a second Echo later in the story; or Swap means switching which party member is up front.
 - [ ] `[needs-isaac]` How do players get more items? Proposal: enemies sometimes drop them in the Underside, plus a snack machine in the hub that costs Marks.
+- [ ] `[needs-isaac]` Drip's Style stacks only build when Theo moves before every enemy. At level 1 he has speed 11, same as you, so he only beats Wallflower (6) and Punch Bowl (8), and stacks are rare. Options: leave it (it gets better when levels are in); give Theo +4 speed so he outruns most world 1 enemies; or count "moves before at least one enemy" instead.
 - [ ] `[needs-isaac]` Maps: build in Studio and export as `.rbxm` to `assets/maps/` (see README).

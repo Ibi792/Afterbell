@@ -85,6 +85,7 @@ local function snapshot(battle: Battle, events: { BattleResolver.Event })
 				down = f.down,
 				guarding = f.guarding,
 				delayed = f.delayed == true,
+				style = f.style,
 				skills = skills,
 			})
 		end
