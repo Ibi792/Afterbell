@@ -1,5 +1,18 @@
 local Crew = require("../src/shared/Logic/Crew")
 local BattleSeats = require("../src/shared/Logic/BattleSeats")
+local BattleResolver = require("../src/shared/Logic/BattleResolver")
+local Underside = require("../src/shared/Logic/Underside")
+local Echoes = require("../src/shared/Data/Echoes")
+local Enemies = require("../src/shared/Data/Enemies")
+local FloorPieces = require("../src/shared/Data/FloorPieces")
+
+local function seeded(seed)
+	local s = seed
+	return function(min, max)
+		s = (s * 48271) % 2147483647
+		return min + s % (max - min + 1)
+	end
+end
 
 return function(t)
 	t.test("invite, accept: the inviter hosts a crew of 2", function()
@@ -101,5 +114,85 @@ return function(t)
 		BattleSeats.release(seats, 222)
 		t.eq(table.concat(BattleSeats.unowned(seats, waiting), ","), "p222", "left the game: guards")
 		t.ok(not pcall(BattleSeats.addPlayer, seats, 111), "no double seats")
+	end)
+
+	t.test("co-op: a 2-player fight with a classmate resolves, each player picking only their own", function()
+		for seed = 1, 20 do
+			local seats = BattleSeats.new()
+			local host = BattleSeats.addPlayer(seats, 111)
+			local guest = BattleSeats.addPlayer(seats, 222)
+			BattleSeats.addHelper(seats, "Juno", 111)
+			local s = BattleResolver.new({
+				BattleResolver.partyMember(host, "Host", Echoes.Vandal, 1),
+				BattleResolver.partyMember(guest, "Guest", Echoes.Tardy, 1),
+				BattleResolver.partyMember("Juno", "Juno", Echoes.Mixtape, 1),
+			}, {
+				BattleResolver.enemy("e1", Enemies.PartyPopper),
+				BattleResolver.enemy("e2", Enemies.PunchBowl),
+				BattleResolver.enemy("e3", Enemies.SkipTrack),
+			})
+			local rng = seeded(seed)
+			local acted = {}
+			local rounds = 0
+			while s.phase ~= "won" and s.phase ~= "lost" do
+				rounds += 1
+				t.ok(rounds < 60, "fight never ended")
+				-- Each player only sees and picks for their own fighters, like the server sends them.
+				for _, user in { 222, 111 } do
+					for _, id in BattleSeats.waitingFor(seats, user, BattleResolver.waitingOn(s)) do
+						t.ok(BattleSeats.controls(seats, user, id))
+						local enemies = BattleResolver.livingEnemies(s)
+						t.ok(BattleResolver.submit(s, id, { kind = "attack", target = enemies[#enemies] }))
+					end
+				end
+				t.ok(BattleResolver.ready(s), "everyone picked, so the round can go")
+				for _, e in BattleResolver.resolve(s, rng) do
+					if e.kind == "hit" then
+						acted[e.actor] = true
+					end
+				end
+			end
+			t.eq(s.phase, "won", "seed " .. seed)
+			t.ok(acted[host] and acted[guest] and acted.Juno, "all three got their hits in")
+		end
+	end)
+
+	t.test("co-op: a player who leaves mid-fight just guards and the fight carries on", function()
+		local seats = BattleSeats.new()
+		local host = BattleSeats.addPlayer(seats, 111)
+		local guest = BattleSeats.addPlayer(seats, 222)
+		local s = BattleResolver.new({
+			BattleResolver.partyMember(host, "Host", Echoes.Vandal, 1),
+			BattleResolver.partyMember(guest, "Guest", Echoes.Tardy, 1),
+		}, { BattleResolver.enemy("e1", Enemies.Wallflower) })
+		BattleSeats.release(seats, 222)
+		local waiting = BattleResolver.waitingOn(s)
+		for _, id in BattleSeats.unowned(seats, waiting) do
+			BattleResolver.submit(s, id, { kind = "guard" }) -- what CombatService does for them
+		end
+		BattleResolver.submit(s, host, { kind = "attack", target = "e1" })
+		t.ok(BattleResolver.ready(s))
+		local events = BattleResolver.resolve(s, seeded(3))
+		local guarded = false
+		for _, e in events do
+			if e.kind == "guard" and e.actor == guest then
+				guarded = true
+			end
+		end
+		t.ok(guarded)
+	end)
+
+	t.test("co-op runs size the groups for the whole crew", function()
+		local solo = Underside.new(21, 1, Enemies, FloorPieces.World1, 1)
+		local duo = Underside.new(21, 1, Enemies, FloorPieces.World1, 2)
+		local most = 0
+		for _, g in Underside.livingGroups(duo) do
+			most = math.max(most, #g.enemies)
+		end
+		for _, g in Underside.livingGroups(solo) do
+			t.eq(#g.enemies, 1)
+		end
+		t.ok(most <= 2)
+		t.eq(duo.partySize, 2)
 	end)
 end

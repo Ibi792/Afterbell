@@ -62,6 +62,8 @@ type Run = {
 	speeds: { [Player]: number },
 	battle: CombatService.Battle?,
 	over: boolean,
+	ending: boolean, -- won the boss or lost: the run is about to end, nothing new can start
+	respawns: { [Player]: RBXScriptConnection },
 }
 
 local runs: { [number]: Run } = {}
@@ -124,6 +126,10 @@ local function sendState(r: Run, notice: string?)
 end
 
 local function teleport(player: Player, pos: Vector3)
+	-- If streaming is on, load the area first so nobody drops through a floor that isn't there yet.
+	pcall(function()
+		player:RequestStreamAroundAsync(pos)
+	end)
 	local character = player.Character
 	if character then
 		character:PivotTo(CFrame.new(pos + Vector3.new(0, 4, 0)))
@@ -184,7 +190,7 @@ local function member(r: Run, player: Player): boolean
 end
 
 local function busy(r: Run): boolean
-	return r.fighting or r.over
+	return r.fighting or r.over or r.ending
 end
 
 local function onStairs(r: Run, player: Player)
@@ -366,10 +372,12 @@ startFight = function(r: Run, groupId: string, ambush: ("party" | "enemy")?)
 					if cal then
 						CalendarService.set(r.host, Calendar.clearFloor(cal))
 					end
+					r.ending = true
 					task.wait(1)
 					endRun(r, "cleared")
 				end
 			elseif phase == "lost" then
+				r.ending = true
 				task.wait(1)
 				endRun(r, "fainted")
 			end
@@ -404,6 +412,11 @@ local function sendHome(r: Run, player: Player, notice: string?)
 		h.WalkSpeed = r.speeds[player]
 	end
 	r.speeds[player] = nil
+	local respawn = r.respawns[player]
+	if respawn then
+		respawn:Disconnect()
+		r.respawns[player] = nil
+	end
 	local home = r.homes[player]
 	local character = player.Character
 	if character and home then
@@ -455,9 +468,12 @@ function UndersideService.enter(host: Player): boolean
 		return false
 	end
 	local members = { host }
+	local leftBehind = {}
 	for _, guest in crewFor(host) do
 		if guest ~= host and UndersideService.isFree(guest) then
 			table.insert(members, guest)
+		elseif guest ~= host then
+			table.insert(leftBehind, guest)
 		end
 	end
 	CalendarService.set(host, Calendar.enterUnderside(cal))
@@ -477,6 +493,8 @@ function UndersideService.enter(host: Player): boolean
 		speeds = {},
 		battle = nil,
 		over = false,
+		ending = false,
+		respawns = {},
 	}
 	runs[slot] = r
 	for _, player in members do
@@ -486,10 +504,22 @@ function UndersideService.enter(host: Player): boolean
 			r.homes[player] = character:GetPivot()
 		end
 		player:SetAttribute("InUnderside", true)
+		-- Reset or fell? Come back at this floor's start instead of waking up in the hub mid-run.
+		r.respawns[player] = player.CharacterAdded:Connect(function(newCharacter: Model)
+			newCharacter:WaitForChild("HumanoidRootPart", 5)
+			if playerRun[player] == r and not r.over and r.folder then
+				teleport(player, roomCenter(r, r.run.floor.start))
+			end
+		end)
 	end
 	buildFloor(r)
 	local who = if #members > 1 then "You and your crew step" else "You step"
-	sendState(r, who .. " into the Underside. " .. Underside.floorLabel(r.run) .. ".")
+	local missing = ""
+	for _, guest in leftBehind do
+		missing ..= " " .. guest.DisplayName .. " was busy and stayed behind."
+		stateRemote:FireClient(guest, nil, host.DisplayName .. " went into the Underside, but you were busy.")
+	end
+	sendState(r, who .. " into the Underside. " .. Underside.floorLabel(r.run) .. "." .. missing)
 	return true
 end
 
@@ -541,7 +571,8 @@ local function step(r: Run, dt: number)
 		if best and bestDist <= CONTACT_RANGE and now >= r.graceUntil then
 			local look = best.part.CFrame.LookVector
 			local to = pos - best.part.Position
-			startFight(r, groupId, Underside.contact(look.X, look.Z, to.X, to.Z))
+			local side = Underside.contact(look.X, look.Z, to.X, to.Z)
+			startFight(r, groupId, if side == "enemy" then "enemy" else nil)
 			return
 		end
 		if group.boss then

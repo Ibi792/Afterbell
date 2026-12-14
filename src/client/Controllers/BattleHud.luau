@@ -69,6 +69,7 @@ type Event = {
 	crit: boolean?,
 }
 type Snapshot = {
+	id: number, -- which battle this is
 	you: string, -- this player's own fighter id
 	phase: string,
 	round: number,
@@ -761,7 +762,17 @@ function BattleHud.start()
 	end
 
 	local function apply(s: Snapshot)
-		local fresh = snapshot == nil
+		if s.phase == "cancelled" then
+			-- The run ended under us (the host left): just close the screen.
+			gui.Enabled = false
+			ProximityPromptService.Enabled = true
+			snapshot = nil
+			clearActions()
+			banner.TextColor3 = PAPER
+			return
+		end
+		-- A new battle id means a new fight, even if the last Victory screen is still up.
+		local fresh = snapshot == nil or (snapshot :: Snapshot).id ~= s.id
 		snapshot = s
 		myId = s.you
 		if fresh then

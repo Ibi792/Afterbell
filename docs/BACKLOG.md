@@ -46,7 +46,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 ## Slice: multiplayer
 
 - [x] **Parties.** Form a party of 2 in the hub (invite by tapping a player). Done when: two test accounts can party up.
-- [ ] **Co-op runs.** Party enters the Underside together; both pick actions under the timer. Story credit only to the host. Done when: a 2-player fight resolves correctly.
+- [x] **Co-op runs.** Party enters the Underside together; both pick actions under the timer. Story credit only to the host. Done when: a 2-player fight resolves correctly.
 
 ## Questions
 

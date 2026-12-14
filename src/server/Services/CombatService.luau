@@ -50,11 +50,13 @@ export type Battle = {
 	seats: BattleSeats.Seats,
 	onEnd: ((state: BattleResolver.State, phase: string) -> ())?,
 	over: boolean,
+	id: number, -- new number per battle, so the client can tell a new fight from the last one
 }
 
 local battles: { [Player]: Battle } = {}
 local updateRemote: RemoteEvent? = nil
 local rng = Random.new()
+local nextBattleId = 0
 
 local function roll(min: number, max: number): number
 	return rng:NextInteger(min, max)
@@ -125,6 +127,7 @@ local function snapshot(battle: Battle, player: Player, events: { BattleResolver
 		return a.name < b.name
 	end)
 	return {
+		id = battle.id,
 		you = battle.seats.own[player.UserId] or "",
 		items = items,
 		phase = state.phase,
@@ -154,6 +157,10 @@ local function finish(battle: Battle, phase: string)
 	for _, player in battle.players do
 		if battles[player] == battle then
 			battles[player] = nil
+		end
+		-- Won and lost already went out with their snapshot. A cancelled fight closes the screen.
+		if phase == "cancelled" and updateRemote and player.Parent ~= nil then
+			updateRemote:FireClient(player, { id = battle.id, phase = "cancelled" })
 		end
 	end
 	if battle.onEnd then
@@ -267,7 +274,9 @@ function CombatService.startBattle(players: { Player }, enemySpecs: { EnemySpec 
 		seats = seats,
 		onEnd = opts.onEnd,
 		over = false,
+		id = nextBattleId + 1,
 	}
+	nextBattleId += 1
 	for _, player in players do
 		battles[player] = battle
 	end

@@ -2,7 +2,8 @@
 -- Teaming up with real players. Tap another player in the hub and a card asks "Team up with <name>?".
 -- If someone invites you, a card says "<name> wants to team up!" with Team up / No thanks.
 -- While you're in a crew, a small panel lists who's in it with a Leave crew button.
--- Everything sits bottom-left, out of the way of the Next button. Names and buttons only, no typing.
+-- Everything sits top center under the date, away from the thumbstick (bottom-left) and the Next button
+-- (bottom-right). The crew panel is a small chip; tap it to show Leave crew. Names and buttons only, no typing.
 -- Placeholder styling. Isaac owns the final UI look.
 
 local Players = game:GetService("Players")
@@ -92,15 +93,15 @@ function CrewHud.start()
 	local column = Instance.new("Frame")
 	column.Name = "Column"
 	column.BackgroundTransparency = 1
-	column.AnchorPoint = Vector2.new(0, 1)
-	column.Position = UDim2.new(0, 16, 1, -16)
+	column.AnchorPoint = Vector2.new(0.5, 0)
+	column.Position = UDim2.new(0.5, 0, 0, 120)
 	column.Size = UDim2.new(0, WIDTH, 0, 0)
 	column.AutomaticSize = Enum.AutomaticSize.Y
 	column.Parent = gui
 	local columnList = Instance.new("UIListLayout")
 	columnList.Padding = UDim.new(0, 8)
 	columnList.SortOrder = Enum.SortOrder.LayoutOrder
-	columnList.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	columnList.VerticalAlignment = Enum.VerticalAlignment.Top
 	columnList.Parent = column
 
 	local notice = text(column, "Notice", 16, 1)
@@ -118,10 +119,15 @@ function CrewHud.start()
 	local accept = button(incoming, "Accept", "Team up", Theme.Colors.Night, 2)
 	local decline = button(incoming, "Decline", "No thanks", Theme.Colors.Button, 3)
 
-	-- Your crew.
-	local crewPanel = card(column, "Crew", 4)
-	local crewText = text(crewPanel, "Members", 16, 1)
+	-- Your crew: a small chip. Tap it to show Leave crew (so a stray tap can't break up the crew).
+	local crewPanel = card(column, "Crew", 0)
+	local crewText = button(crewPanel, "Members", "", Theme.Colors.Night, 1)
+	crewText.TextSize = 16
 	local leave = button(crewPanel, "Leave", "Leave crew", Theme.Colors.Button, 2)
+	leave.Visible = false
+	crewText.Activated:Connect(function()
+		leave.Visible = not leave.Visible
+	end)
 
 	local target: Player? = nil
 	local noticeToken = 0
@@ -165,6 +171,7 @@ function CrewHud.start()
 		respondRemote:FireServer(false)
 	end)
 	leave.Activated:Connect(function()
+		leave.Visible = false
 		leaveRemote:FireServer()
 	end)
 

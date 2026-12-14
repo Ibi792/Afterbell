@@ -2,10 +2,21 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-14 (night): Co-op runs
+
+- If you're in a crew and either of you taps "Into the Underside", you both go. Whoever tapped it is the host for that night.
+- In fights, each player picks for their own fighter under the same 30 second timer. The host also picks for their classmates. You only see your own buttons. When it's someone else's turn to pick, you see "Waiting...".
+- Story credit only goes to the host: their day moves on, their fatigue goes up, and gifts go into their bag. The guest's calendar doesn't change at all, so joining a friend never skips your own story. Snacks in fights come from the host's bag too.
+- Enemy groups get bigger to match the crew.
+- If your crewmate is busy (in the quiz, mid-talk, still picking their Echo), they stay behind and you both get a note. A guest can tap Head home anytime and the host keeps going. If the host heads home, the night ends for both.
+- If someone leaves the game mid-fight, their fighter just guards so the fight doesn't wait on them.
+- Fixes from a review pass: bumping into an enemy face-on is a normal fight now (it was wrongly giving them a free hit). If the host disconnects mid-fight, the battle screen closes for the guest. Back-to-back fights don't get mixed up on the battle screen. If you reset mid-run, you come back at the floor's start.
+- **Try it:** Studio, Test > Clients and Servers with 2 players. Team up, play one of them to Evening, tap Into the Underside, and fight something together.
+
 ## 2026-12-14 (later): Team up with another player
 
-- Tap another player in the hub and a card pops up bottom-left: "Team up with <name>?". Tap Team up and they get "<name> wants to team up!" with Team up or No thanks. Invites run out after 30 seconds.
-- Once you're teamed up, a small panel bottom-left shows your crew (the one who invited is the host) with a Leave crew button. Crews are 2 players for now.
+- Tap another player in the hub and a card pops up at the top, under the date: "Team up with <name>?". Tap Team up and they get "<name> wants to team up!" with Team up or No thanks. Invites run out after 30 seconds.
+- Once you're teamed up, a small chip under the date shows your crew (the one who invited is the host). Tap it to get a Leave crew button. It stays off the bottom-left so it never gets in the way of the thumbstick. Crews are 2 players for now.
 - I called it a "crew" in the code and buttons so it doesn't get mixed up with your night party of classmates.
 - Only names and buttons go between players. No typing, so chat stays Roblox's filtered chat.
 - **Try it:** needs two accounts. In Studio, use Test > Clients and Servers with 2 players. Tap the other player's avatar, then accept on the other window.
