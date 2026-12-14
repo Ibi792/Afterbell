@@ -71,7 +71,7 @@ local lastEnter: { [Player]: number } = {}
 local rng = Random.new()
 
 -- Other services can veto someone joining (CrewService adds guests through `crewFor`).
-local crewFor: (host: Player) -> { Player } = function()
+local crewFor: (host: Player) -> { Player } = function(_host: Player)
 	return {}
 end
 

@@ -55,17 +55,6 @@ function Encounters.practice(
 ): { string }
 	local weak = Encounters.weakTo(enemies, world, element)
 	if #weak == 0 then
-		-- The world's boss id, or nil if it has none.
-		function Encounters.boss(enemies: { [string]: any }, world: number): string?
-			local found = nil
-			for id, def in enemies do
-				if def.world == world and def.boss and (found == nil or id < found) then
-					found = id
-				end
-			end
-			return found
-		end
-
 		return Encounters.roll(enemies, world, Encounters.PRACTICE_SIZE, rng)
 	end
 	local first = weak[rng(1, #weak)]
@@ -77,7 +66,7 @@ end
 
 -- The world's boss id, or nil if it has none.
 function Encounters.boss(enemies: { [string]: any }, world: number): string?
-	local found = nil
+	local found: string? = nil
 	for id, def in enemies do
 		if def.world == world and def.boss and (found == nil or id < found) then
 			found = id
