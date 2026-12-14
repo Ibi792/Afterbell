@@ -7,14 +7,19 @@ local function positiveWhole(n)
 end
 
 return function(t)
-	t.test("world 1 has 5 enemy types", function()
-		local count = 0
+	t.test("world 1 has 5 enemy types and 1 boss", function()
+		local count, bosses = 0, 0
 		for _, enemy in Enemies do
 			if enemy.world == 1 then
-				count += 1
+				if enemy.boss then
+					bosses += 1
+				else
+					count += 1
+				end
 			end
 		end
 		t.eq(count, 5)
+		t.eq(bosses, 1)
 	end)
 
 	t.test("every enemy is well formed", function()

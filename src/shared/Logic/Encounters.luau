@@ -5,11 +5,11 @@ local Encounters = {}
 
 Encounters.PRACTICE_SIZE = 2
 
--- Enemy ids from a world, sorted so the same rng gives the same pick everywhere.
+-- Enemy ids from a world, sorted so the same rng gives the same pick everywhere. Bosses are left out.
 function Encounters.pool(enemies: { [string]: any }, world: number): { string }
 	local ids = {}
 	for id, def in enemies do
-		if def.world == world then
+		if def.world == world and not def.boss then
 			table.insert(ids, id)
 		end
 	end
@@ -55,6 +55,17 @@ function Encounters.practice(
 ): { string }
 	local weak = Encounters.weakTo(enemies, world, element)
 	if #weak == 0 then
+		-- The world's boss id, or nil if it has none.
+		function Encounters.boss(enemies: { [string]: any }, world: number): string?
+			local found = nil
+			for id, def in enemies do
+				if def.world == world and def.boss and (found == nil or id < found) then
+					found = id
+				end
+			end
+			return found
+		end
+
 		return Encounters.roll(enemies, world, Encounters.PRACTICE_SIZE, rng)
 	end
 	local first = weak[rng(1, #weak)]
@@ -62,6 +73,17 @@ function Encounters.practice(
 		return { first, first }
 	end
 	return { first, Encounters.roll(enemies, world, 1, rng)[1] }
+end
+
+-- The world's boss id, or nil if it has none.
+function Encounters.boss(enemies: { [string]: any }, world: number): string?
+	local found = nil
+	for id, def in enemies do
+		if def.world == world and def.boss and (found == nil or id < found) then
+			found = id
+		end
+	end
+	return found
 end
 
 return Encounters

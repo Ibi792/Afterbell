@@ -1,41 +1,55 @@
 --!strict
 -- Runs battles on the server. The rules live in Logic/BattleResolver; this owns the 30 second pick timer
--- and the remotes. Solo for now (co-op comes with the multiplayer slice): the player picks for everyone
--- in their party, which is them plus classmates who've joined.
+-- and the remotes. A battle can hold one player or a whole co-op crew:
+--   - every player gets their own fighter ("p<UserId>") and picks for it (Logic/BattleSeats)
+--   - the host also brings their classmates and picks for them
+--   - the item bag is the host's (it's the host's story run)
+-- UndersideService starts battles when you bump into enemies; there's no other way in now.
 --
 -- Remotes:
---   BattleAction (client -> server): (actorId: string, action: { kind, skill?, target? })
+--   BattleAction (client -> server): (actorId: string, action: { kind, skill?, item?, target? })
 --   BattleUpdate (server -> client): a snapshot of the battle plus the events since the last update.
+--     `you` is that player's own fighter id and `waitingOn` only lists the fighters they pick for.
 --   RequestBattle (client -> server): resend the current battle, for when the UI starts late.
--- For now the only way in is the practice dummy in the hallway (2 random world 1 enemies).
--- The Underside item will call CombatService.startBattle instead and can remove the dummy.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BattleResolver = require(ReplicatedStorage.Shared.Logic.BattleResolver)
+local BattleSeats = require(ReplicatedStorage.Shared.Logic.BattleSeats)
 local Echoes = require(ReplicatedStorage.Shared.Data.Echoes)
 local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
 local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
-local Encounters = require(ReplicatedStorage.Shared.Logic.Encounters)
-local Hangouts = require(ReplicatedStorage.Shared.Logic.Hangouts)
-local HubSpots = require(ReplicatedStorage.Shared.HubSpots)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local PartyService = require(script.Parent.PartyService)
 local InventoryService = require(script.Parent.InventoryService)
 local CalendarService = require(script.Parent.CalendarService)
-local DialogueService = require(script.Parent.DialogueService)
 
 local CombatService = {}
 
-local PLAYER_ID = "you"
 local PLACEHOLDER_ECHO = "Reverb" -- only if the player somehow has no pick yet
 local LEVEL = 1 -- until Echo levels are in
+CombatService.MAX_FIGHTERS = 4 -- players plus the host's classmates
 
-type Battle = {
+export type EnemySpec = { id: string, hp: number? } -- Data/Enemies id, optional HP override (bosses)
+
+export type Options = {
+	ambush: ("party" | "enemy")?,
+	-- Called with each party fighter before the fight starts (UndersideService sets carried HP/SP here).
+	prepare: ((fighter: BattleResolver.Fighter) -> ())?,
+	-- Called once when the battle ends: phase is "won", "lost" or "cancelled".
+	onEnd: ((state: BattleResolver.State, phase: string) -> ())?,
+}
+
+export type Battle = {
 	state: BattleResolver.State,
 	deadline: number,
 	token: number, -- bumps each time the timer restarts, so old timers do nothing
+	host: Player,
+	players: { Player },
+	seats: BattleSeats.Seats,
+	onEnd: ((state: BattleResolver.State, phase: string) -> ())?,
+	over: boolean,
 }
 
 local battles: { [Player]: Battle } = {}
@@ -47,7 +61,7 @@ local function roll(min: number, max: number): number
 end
 
 -- The player's own Echo. Only player-pickable Echoes (no classmate owner) count.
-local function playerEcho(player: Player): any
+function CombatService.playerEcho(player: Player): any
 	local id = player:GetAttribute("Echo")
 	local echo = if type(id) == "string" then Echoes[id] else nil
 	if echo == nil or echo.owner ~= nil then
@@ -56,7 +70,12 @@ local function playerEcho(player: Player): any
 	return echo
 end
 
-local function snapshot(battle: Battle, events: { BattleResolver.Event })
+-- How many fighters a crew brings: everyone's own fighter plus the host's classmates, capped.
+function CombatService.partySize(host: Player, players: { Player }): number
+	return math.min(CombatService.MAX_FIGHTERS, #players + #PartyService.get(host))
+end
+
+local function snapshot(battle: Battle, player: Player, events: { BattleResolver.Event })
 	local state = battle.state
 	local fighters = {}
 	for _, list in { state.partyIds, state.enemyIds } do
@@ -106,10 +125,11 @@ local function snapshot(battle: Battle, events: { BattleResolver.Event })
 		return a.name < b.name
 	end)
 	return {
+		you = battle.seats.own[player.UserId] or "",
 		items = items,
 		phase = state.phase,
 		round = state.round,
-		waitingOn = BattleResolver.waitingOn(state),
+		waitingOn = BattleSeats.waitingFor(battle.seats, player.UserId, BattleResolver.waitingOn(state)),
 		secondsLeft = math.max(0, math.ceil(battle.deadline - os.clock())),
 		canRush = BattleResolver.canRush(state),
 		fighters = fighters,
@@ -117,36 +137,71 @@ local function snapshot(battle: Battle, events: { BattleResolver.Event })
 	}
 end
 
-local function send(player: Player, battle: Battle, events: { BattleResolver.Event })
+local function send(battle: Battle, events: { BattleResolver.Event })
 	if updateRemote then
-		updateRemote:FireClient(player, snapshot(battle, events))
+		for _, player in battle.players do
+			updateRemote:FireClient(player, snapshot(battle, player, events))
+		end
 	end
 end
 
-local startTimer: (player: Player, battle: Battle) -> ()
-
-local function resolveNow(player: Player, battle: Battle)
-	local events = BattleResolver.resolve(battle.state, roll)
-	InventoryService.set(player, battle.state.items) -- used items stay used, even if you leave mid-fight
-	local phase = battle.state.phase
-	if phase == "won" or phase == "lost" then
-		battles[player] = nil
-		battle.token += 1
-		send(player, battle, events)
+local function finish(battle: Battle, phase: string)
+	if battle.over then
 		return
 	end
-	startTimer(player, battle)
-	send(player, battle, events)
+	battle.over = true
+	battle.token += 1
+	for _, player in battle.players do
+		if battles[player] == battle then
+			battles[player] = nil
+		end
+	end
+	if battle.onEnd then
+		task.spawn(battle.onEnd, battle.state, phase)
+	end
 end
 
-startTimer = function(player: Player, battle: Battle)
+local startTimer: (battle: Battle) -> ()
+local resolveNow: (battle: Battle) -> ()
+
+-- Fighters whose player left just guard, so nobody waits on them.
+local function guardOrphans(battle: Battle)
+	for _, id in BattleSeats.unowned(battle.seats, BattleResolver.waitingOn(battle.state)) do
+		BattleResolver.submit(battle.state, id, { kind = "guard" })
+	end
+end
+
+resolveNow = function(battle: Battle)
+	if battle.over then
+		return
+	end
+	local events = BattleResolver.resolve(battle.state, roll)
+	-- Used items stay used, even if you leave mid-fight.
+	if battle.host.Parent ~= nil then
+		InventoryService.set(battle.host, battle.state.items)
+	end
+	local phase = battle.state.phase
+	if phase == "won" or phase == "lost" then
+		send(battle, events)
+		finish(battle, phase)
+		return
+	end
+	startTimer(battle)
+	send(battle, events)
+	guardOrphans(battle)
+	if BattleResolver.ready(battle.state) then
+		task.defer(resolveNow, battle)
+	end
+end
+
+startTimer = function(battle: Battle)
 	battle.token += 1
 	local token = battle.token
 	battle.deadline = os.clock() + BattleResolver.TURN_SECONDS
 	task.delay(BattleResolver.TURN_SECONDS, function()
 		-- Time's up: anyone who didn't pick guards (BattleResolver handles that).
-		if battles[player] == battle and battle.token == token then
-			resolveNow(player, battle)
+		if not battle.over and battle.token == token then
+			resolveNow(battle)
 		end
 	end)
 end
@@ -155,43 +210,93 @@ function CombatService.isInBattle(player: Player): boolean
 	return battles[player] ~= nil
 end
 
--- Starts a battle against these enemies (ids from Data/Enemies). Returns false if it can't.
-function CombatService.startBattle(player: Player, enemyIds: { string }): boolean
-	if battles[player] ~= nil or #enemyIds == 0 then
-		return false
+-- Starts a battle for these players (the first is the host) against these enemies.
+-- Returns the battle, or nil if it can't start (someone's already fighting, bad enemy id...).
+function CombatService.startBattle(players: { Player }, enemySpecs: { EnemySpec }, options: Options?): Battle?
+	local opts = options or {}
+	if #players == 0 or #enemySpecs == 0 then
+		return nil
 	end
-	local party = { BattleResolver.partyMember(PLAYER_ID, player.DisplayName, playerEcho(player), LEVEL) }
-	for _, id in PartyService.get(player) do
+	for _, player in players do
+		if battles[player] ~= nil then
+			return nil
+		end
+	end
+	local host = players[1]
+	local seats = BattleSeats.new()
+	local party = {}
+	for _, player in players do
+		local id = BattleSeats.addPlayer(seats, player.UserId)
+		table.insert(
+			party,
+			BattleResolver.partyMember(id, player.DisplayName, CombatService.playerEcho(player), LEVEL)
+		)
+	end
+	for _, id in PartyService.get(host) do
 		local mate = Classmates[id]
 		local echo = mate and Echoes[mate.echo]
-		if echo then
+		if echo and #party < CombatService.MAX_FIGHTERS then
+			BattleSeats.addHelper(seats, id, host.UserId)
 			table.insert(party, BattleResolver.partyMember(id, id, echo, LEVEL))
 		end
 	end
-	local enemies = {}
-	for i, id in enemyIds do
-		local def = Enemies[id]
-		if def == nil then
-			warn("[CombatService] unknown enemy " .. tostring(id))
-			return false
+	if opts.prepare then
+		for _, f in party do
+			opts.prepare(f)
 		end
-		table.insert(enemies, BattleResolver.enemy("e" .. i, def))
+	end
+	local enemies = {}
+	for i, spec in enemySpecs do
+		local def = Enemies[spec.id]
+		if def == nil then
+			warn("[CombatService] unknown enemy " .. tostring(spec.id))
+			return nil
+		end
+		local f = BattleResolver.enemy("e" .. i, def)
+		if spec.hp then
+			f.hp, f.maxHp = spec.hp, spec.hp
+		end
+		table.insert(enemies, f)
 	end
 	local battle: Battle = {
-		state = BattleResolver.new(party, enemies, InventoryService.get(player), Items),
+		state = BattleResolver.new(party, enemies, InventoryService.get(host), Items),
 		deadline = 0,
 		token = 0,
+		host = host,
+		players = table.clone(players),
+		seats = seats,
+		onEnd = opts.onEnd,
+		over = false,
 	}
-	battles[player] = battle
-	startTimer(player, battle)
-	send(player, battle, {})
-	return true
+	for _, player in players do
+		battles[player] = battle
+	end
+	local events = {}
+	if opts.ambush then
+		events = BattleResolver.ambush(battle.state, opts.ambush, roll)
+	end
+	if battle.state.phase == "lost" then -- an ambush can end it on the spot
+		send(battle, events)
+		finish(battle, "lost")
+		return battle
+	end
+	startTimer(battle)
+	send(battle, events)
+	return battle
+end
+
+-- Ends a battle with no winner (the run was abandoned). onEnd gets "cancelled".
+function CombatService.cancel(battle: Battle)
+	finish(battle, "cancelled")
 end
 
 local function onAction(player: Player, actorId: any, action: any)
 	local battle = battles[player]
-	if battle == nil or type(actorId) ~= "string" or type(action) ~= "table" then
+	if battle == nil or battle.over or type(actorId) ~= "string" or type(action) ~= "table" then
 		return
+	end
+	if not BattleSeats.controls(battle.seats, player.UserId, actorId) then
+		return -- not your fighter
 	end
 	-- Only copy the fields we know, as plain values.
 	local clean = {
@@ -202,59 +307,35 @@ local function onAction(player: Player, actorId: any, action: any)
 	}
 	local ok = BattleResolver.submit(battle.state, actorId, clean)
 	if not ok then
-		send(player, battle, {}) -- resend the truth so the client can fix its buttons
+		if updateRemote then
+			updateRemote:FireClient(player, snapshot(battle, player, {})) -- resend the truth
+		end
 		return
 	end
 	if BattleResolver.ready(battle.state) then
-		resolveNow(player, battle)
+		resolveNow(battle)
 	end
 end
 
-local function canPractice(player: Player): boolean
-	return battles[player] == nil
-		and player:GetAttribute("InQuiz") ~= true
-		and player:GetAttribute("NeedsEcho") ~= true
-		and not DialogueService.isTalking(player)
-end
-
--- Temporary: a dummy in the hallway that starts a practice fight.
-local function buildPracticeDummy()
-	local spot = HubSpots.position("Practice")
-	if spot == nil then
+local function onPlayerRemoving(player: Player)
+	local battle = battles[player]
+	if battle == nil then
 		return
 	end
-	local dummy = Instance.new("Part")
-	dummy.Name = "PracticeDummy"
-	dummy.Anchored = true
-	dummy.Size = Vector3.new(3, 6, 3)
-	dummy.Position = spot + Vector3.new(0, 3, 0)
-	dummy.Color = Color3.fromRGB(200, 160, 110)
-	dummy.Material = Enum.Material.Fabric
-	dummy.Parent = workspace
-
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Practice fight"
-	prompt.ObjectText = "Practice dummy"
-	prompt.HoldDuration = 0
-	prompt.MaxActivationDistance = 12
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = dummy
-	prompt.Triggered:Connect(function(player: Player)
-		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-		if root == nil or not root:IsA("BasePart") then
-			return
-		end
-		local offset = root.Position - spot
-		if not Hangouts.inRange(offset.X, math.max(0, math.abs(offset.Y) - 4), offset.Z) then
-			return
-		end
-		if canPractice(player) then
-			CombatService.startBattle(
-				player,
-				Encounters.practice(Enemies, 1, playerEcho(player).element, roll)
-			)
-		end
-	end)
+	battles[player] = nil
+	local i = table.find(battle.players, player)
+	if i then
+		table.remove(battle.players, i)
+	end
+	BattleSeats.release(battle.seats, player.UserId)
+	if #battle.players == 0 then
+		finish(battle, "cancelled")
+		return
+	end
+	guardOrphans(battle)
+	if BattleResolver.ready(battle.state) then
+		resolveNow(battle)
+	end
 end
 
 function CombatService.start(remotes: Folder)
@@ -274,22 +355,14 @@ function CombatService.start(remotes: Folder)
 	request.Parent = remotes
 	request.OnServerEvent:Connect(function(player: Player)
 		local battle = battles[player]
-		if battle then
-			send(player, battle, {})
+		if battle and updateRemote then
+			updateRemote:FireClient(player, snapshot(battle, player, {}))
 		end
 	end)
 
 	-- No moving time on mid-fight.
 	CalendarService.addAdvanceGuard(CombatService.isInBattle)
-	buildPracticeDummy()
-
-	Players.PlayerRemoving:Connect(function(player: Player)
-		local battle = battles[player]
-		if battle then
-			battle.token += 1
-			battles[player] = nil
-		end
-	end)
+	Players.PlayerRemoving:Connect(onPlayerRemoving)
 end
 
 return CombatService

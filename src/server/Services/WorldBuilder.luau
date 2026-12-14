@@ -25,7 +25,10 @@ local function material(name: string): Enum.Material
 	return if ok and value then value else Enum.Material.SmoothPlastic
 end
 
-local function makePart(spec: HubBuilder.PartSpec, parent: Instance): Part
+-- Any box spec from the pure builders (HubBuilder, UndersideBuilder).
+export type BoxSpec = { name: string, pos: { number }, size: { number }, color: { number }, material: string }
+
+function WorldBuilder.makePart(spec: BoxSpec, parent: Instance): Part
 	local part = Instance.new("Part")
 	part.Name = spec.name
 	part.Anchored = true
@@ -41,7 +44,7 @@ local function makePart(spec: HubBuilder.PartSpec, parent: Instance): Part
 end
 
 -- Floating text label. Placeholder look; easy to restyle or swap for real signs.
-local function makeSign(parent: Instance, name: string, text: string, pos: Vector3, big: boolean)
+function WorldBuilder.makeSign(parent: Instance, name: string, text: string, pos: Vector3, big: boolean): Part
 	local anchor = Instance.new("Part")
 	anchor.Name = name
 	anchor.Anchored = true
@@ -77,6 +80,7 @@ local function makeSign(parent: Instance, name: string, text: string, pos: Vecto
 	pad.PaddingLeft = UDim.new(0, 10)
 	pad.PaddingRight = UDim.new(0, 10)
 	pad.Parent = label
+	return anchor
 end
 
 local function build()
@@ -93,7 +97,7 @@ local function build()
 	end
 
 	for _, spec in HubBuilder.build(HubLayout) do
-		makePart(spec, zoneFolders[spec.zone] or hub)
+		WorldBuilder.makePart(spec, zoneFolders[spec.zone] or hub)
 	end
 
 	for _, zone in HubLayout.zones do
@@ -101,7 +105,7 @@ local function build()
 			local a = zone.area
 			local cx, cz = (a.minX + a.maxX) / 2, (a.minZ + a.maxZ) / 2
 			local y = zone.floorY + math.max(zone.wallHeight, 8) + 2
-			makeSign(zoneFolders[zone.id], "Sign", zone.label, Vector3.new(cx, y, cz), true)
+			WorldBuilder.makeSign(zoneFolders[zone.id], "Sign", zone.label, Vector3.new(cx, y, cz), true)
 		end
 	end
 
@@ -110,7 +114,7 @@ local function build()
 			local zone = HubBuilder.findZone(HubLayout, prop.zone)
 			local floor = if zone then HubBuilder.heightAt(zone, prop.x, prop.z) else 0
 			local pos = Vector3.new(prop.x, floor + (prop.lift or 0) + prop.h + 3, prop.z)
-			makeSign(zoneFolders[prop.zone] or hub, prop.name .. "Sign", prop.label, pos, false)
+			WorldBuilder.makeSign(zoneFolders[prop.zone] or hub, prop.name .. "Sign", prop.label, pos, false)
 		end
 	end
 
@@ -133,7 +137,13 @@ local function build()
 		marker:SetAttribute("Label", spot.label)
 		marker:SetAttribute("Zone", spot.zone)
 		marker.Parent = spots
-		makeSign(spots, spot.id .. "Sign", spot.label, Vector3.new(spot.x, floor + 7, spot.z), false)
+		WorldBuilder.makeSign(
+			spots,
+			spot.id .. "Sign",
+			spot.label,
+			Vector3.new(spot.x, floor + 7, spot.z),
+			false
+		)
 	end
 
 	hub.Parent = workspace

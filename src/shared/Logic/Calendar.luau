@@ -84,7 +84,11 @@ function Calendar.isSliceOver(state: State): boolean
 end
 
 function Calendar.label(state: State): string
-	return string.format("Day %d · %s", state.day, Calendar.BlockLabels[state.block])
+	local text = string.format("Day %d · %s", state.day, Calendar.BlockLabels[state.block])
+	if Calendar.isTired(state) then
+		text ..= " · Tired"
+	end
+	return text
 end
 
 return Calendar

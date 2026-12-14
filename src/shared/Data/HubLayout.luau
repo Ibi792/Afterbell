@@ -246,8 +246,6 @@ local HubLayout: HubBuilder.Layout = {
 		{ id = "Courtyard", label = "Courtyard", zone = "Street", x = 72, z = 10 },
 		{ id = "SkateSpot", label = "Skate spot", zone = "Street", x = 129, z = 4 },
 		{ id = "BasketballCourt", label = "Basketball court", zone = "Street", x = 146, z = 6 },
-		-- Not a hangout: the practice dummy (temporary, until the Underside is in).
-		{ id = "Practice", label = "Practice dummy", zone = "Hallway", x = 40, z = -4 },
 	},
 }
 

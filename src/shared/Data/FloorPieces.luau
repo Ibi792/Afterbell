@@ -8,8 +8,9 @@
 --   treasure a room with a goodie in it
 --   safe     no enemies; rest and save here (one per floor)
 --   stairs   the way up (the farthest room from the start)
+--   boss     the room at the very top where the world's boss waits
 
-export type Kind = "start" | "battle" | "treasure" | "safe" | "stairs"
+export type Kind = "start" | "battle" | "treasure" | "safe" | "stairs" | "boss"
 export type PieceSet = { [string]: { string } } -- Kind -> piece names
 
 local FloorPieces: { [string]: PieceSet } = {
@@ -29,6 +30,7 @@ local FloorPieces: { [string]: PieceSet } = {
 		treasure = { "Gift Table", "Goodie Bag Closet" },
 		safe = { "Quiet Hallway", "Backyard Bench" },
 		stairs = { "Staircase", "Spiral Stairs" },
+		boss = { "Main Stage" },
 	},
 }
 

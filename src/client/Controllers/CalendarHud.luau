@@ -21,6 +21,7 @@ function CalendarHud.start()
 	local calendarChanged = remotes:WaitForChild("CalendarChanged") :: RemoteEvent
 	local requestAdvance = remotes:WaitForChild("RequestAdvance") :: RemoteEvent
 	local requestCalendar = remotes:WaitForChild("RequestCalendar") :: RemoteEvent
+	local enterUnderside = remotes:WaitForChild("EnterUnderside") :: RemoteEvent
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "CalendarHud"
@@ -70,23 +71,58 @@ function CalendarHud.start()
 	button.Parent = gui
 	corner(button, 14)
 
+	-- Evening only: skip the Underside tonight and go straight to tomorrow.
+	local skip = Instance.new("TextButton")
+	skip.Name = "SkipButton"
+	skip.AnchorPoint = Vector2.new(1, 1)
+	skip.Position = UDim2.new(1, -20, 1, -104)
+	skip.Size = UDim2.new(0, 180, 0, 56)
+	skip.BackgroundColor3 = Theme.Colors.Button
+	skip.Font = Theme.Fonts.Bold
+	skip.TextColor3 = PAPER
+	skip.TextSize = 18
+	skip.Text = "Skip tonight ▶"
+	skip.Visible = false
+	skip.Parent = gui
+	corner(skip, 12)
+
+	local underside = false -- the big button means "Into the Underside" right now
+
 	button.Activated:Connect(function()
+		if underside then
+			enterUnderside:FireServer()
+		else
+			requestAdvance:FireServer()
+		end
+	end)
+	skip.Activated:Connect(function()
 		requestAdvance:FireServer()
 	end)
 
+	-- Down in the Underside the run has its own buttons, so the calendar's step aside.
+	local function updateVisible()
+		local away = player:GetAttribute("InUnderside") == true
+		button.Visible = not away
+		skip.Visible = not away and underside
+	end
+	player:GetAttributeChangedSignal("InUnderside"):Connect(updateVisible)
+
 	calendarChanged.OnClientEvent:Connect(function(state, text: string, canEnterUnderside: boolean)
 		label.Text = text
+		underside = false
 		if state.day > 5 then
 			button.Text = "Slice complete"
 			button.Active = false
 			button.AutoButtonColor = false
 		elseif canEnterUnderside then
+			underside = true
 			button.Text = "Into the Underside"
 			button.BackgroundColor3 = NIGHT
 		else
 			button.Text = "Next ▶"
 			button.BackgroundColor3 = ACCENT
 		end
+		updateVisible()
 	end)
 
 	requestCalendar:FireServer()

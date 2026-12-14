@@ -26,6 +26,7 @@ export type EnemyDef = {
 	skills: { EnemySkill },
 	xp: number,
 	marks: number,
+	boss: boolean?, -- the world's boss: only waits at the top of the Underside, never in normal fights
 }
 
 local Enemies: { [string]: EnemyDef } = {
@@ -124,6 +125,26 @@ local Enemies: { [string]: EnemyDef } = {
 		},
 		xp = 14,
 		marks = 10,
+	},
+	-- World 1 boss. The party can't end while the song keeps playing, so nobody ever has to leave.
+	LonelyJukebox = {
+		id = "LonelyJukebox",
+		name = "Lonely Jukebox",
+		world = 1,
+		blurb = "Plays the last song on repeat so the party never ends. It just doesn't want everyone to go.",
+		level = 4,
+		hp = 200,
+		attack = 14,
+		defense = 14,
+		speed = 9,
+		affinities = { Radiant = "weak", Frost = "weak", Volt = "resist" },
+		skills = {
+			{ id = "sameSong", name = "Same Song Again", element = "Volt", power = 32, target = "one" },
+			{ id = "bassDrop", name = "Bass Drop", element = "Physical", power = 20, target = "all" },
+		},
+		xp = 60,
+		marks = 40,
+		boss = true,
 	},
 }
 

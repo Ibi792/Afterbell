@@ -1,7 +1,7 @@
 local FloorGen = require("../src/shared/Logic/FloorGen")
 local FloorPieces = require("../src/shared/Data/FloorPieces")
 
-local KINDS = { "start", "battle", "treasure", "safe", "stairs" }
+local KINDS = { "start", "battle", "treasure", "safe", "stairs", "boss" }
 
 local function count(floor, kind)
 	local n = 0
@@ -108,7 +108,7 @@ return function(t)
 			end
 		end
 		for _, kind in KINDS do
-			for _, piece in FloorPieces.World1[kind] do
+			for _, piece in if kind == "boss" then {} else FloorPieces.World1[kind] do -- boss floors are Underside's
 				t.ok(used[piece], piece .. " never showed up")
 			end
 		end

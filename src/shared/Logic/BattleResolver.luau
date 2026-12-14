@@ -102,10 +102,11 @@ export type Action = {
 
 export type Event = {
 	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore" | "rush"
-	-- | "delay" | "style" | "encore" | "mark" | "rewind" | "remix" | "defeated" | "won" | "lost"
+	-- | "delay" | "style" | "encore" | "mark" | "rewind" | "remix" | "ambush" | "defeated" | "won" | "lost"
 	effect: string?, -- for "item": "heal" or "sp". For "delay": "now" (this round) or "next" (next round)
 	-- For "encore": "fizzle" when there was nothing to repeat (SP refunded); skillName is what got repeated
 	-- For "remix": same idea for Mixtape; skillName is the enemy skill played back
+	-- For "ambush": "party" (enemies skip round 1) or "enemy" (they got a free hit in first)
 	actor: string?,
 	target: string?,
 	skill: string?,
@@ -126,6 +127,7 @@ export type State = {
 	actions: { [string]: Action },
 	queue: { string }, -- who still acts this round
 	oneMoreActor: string?,
+	enemiesSkipRound: number?, -- the party ambushed them: enemies sit out this round
 	items: { [string]: number }, -- the party's bag (item id -> count)
 	lastSkill: Skill?, -- the last damage or healing skill anyone used (Reverb's Encore repeats it)
 	lastEnemyHit: { name: string, amount: number, target: string }?, -- Mixtape's recording
@@ -821,6 +823,17 @@ local function startRound(state: State, events: { Event })
 		end
 	end
 	state.queue = CombatMath.turnOrder(living :: any)
+	if state.enemiesSkipRound == state.round then
+		-- Ambushed: the enemies are still spinning around this round.
+		local partyOnly = {}
+		for _, id in state.queue do
+			if state.fighters[id].side == "party" then
+				table.insert(partyOnly, id)
+			end
+		end
+		state.queue = partyOnly
+		state.enemiesSkipRound = nil
+	end
 	-- Anyone Tardy delayed last round goes last now, in the order they'd normally have gone.
 	local late = {}
 	for _, id in state.queue do
@@ -964,6 +977,36 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 
 	rewindBookmarks(state, events)
 	endRound(state)
+	return events
+end
+
+-- Who got the jump, before round 1. "party": you hit first, so the enemies sit out round 1.
+-- "enemy": they caught you from behind and each gets one free move right now (no chaining One Mores).
+-- Returns the events to show before the first pick.
+function BattleResolver.ambush(state: State, side: "party" | "enemy", rng: Rng): { Event }
+	assert(state.round == 1 and state.phase == "choosing", "Ambush only before the first round")
+	local events: { Event } = { { kind = "ambush", effect = side } }
+	if side == "party" then
+		state.enemiesSkipRound = 1
+		return events
+	end
+	local living = {}
+	for _, id in BattleResolver.livingEnemies(state) do
+		table.insert(living, state.fighters[id])
+	end
+	for _, id in CombatMath.turnOrder(living :: any) do
+		local enemy = state.fighters[id]
+		if alive(enemy) then
+			perform(state, enemy, enemyAction(state, enemy, rng), events)
+			if endCheck(state, events) then
+				return events
+			end
+		end
+	end
+	for _, f in state.fighters do
+		f.acted = false
+		f.down = false -- knockdowns from the ambush don't carry into round 1
+	end
 	return events
 end
 

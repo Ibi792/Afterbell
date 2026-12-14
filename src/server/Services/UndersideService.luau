@@ -1,0 +1,631 @@
+--!strict
+-- Night runs into the Underside. The rules live in Logic/Underside (floors, groups, HP carry) and
+-- Logic/UndersideBuilder (greybox rooms); this builds the parts, moves the enemies around, starts fights
+-- and moves players in and out.
+--
+-- Flow: in the Evening the calendar HUD's "Into the Underside" button fires EnterUnderside. The host's
+-- calendar marks tonight as used, the run is built far away from the hub and everyone is moved to the
+-- start room. Bump into enemies to fight (tap Strike! first for a free turn, get caught from behind and
+-- they get one). Rest in the safe room, open the gift, take the stairs (fatigue +1 per floor).
+-- The run ends when you beat the boss, get knocked out, or tap Leave. Everyone goes back to where they
+-- were in the hub, and the host's calendar moves on to the next Morning.
+--
+-- Story credit only goes to the host: their calendar, fatigue and item finds. Guests' days don't move.
+--
+-- Remotes:
+--   EnterUnderside (client -> server)
+--   LeaveUnderside (client -> server)
+--   UndersideState (server -> client): { floor: string, host: boolean, notice: string? } or nil when out
+--   RequestUnderside (client -> server): resend the state
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Underside = require(ReplicatedStorage.Shared.Logic.Underside)
+local UndersideBuilder = require(ReplicatedStorage.Shared.Logic.UndersideBuilder)
+local Calendar = require(ReplicatedStorage.Shared.Logic.Calendar)
+local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
+local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
+local FloorPieces = require(ReplicatedStorage.Shared.Data.FloorPieces)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
+local CalendarService = require(script.Parent.CalendarService)
+local CombatService = require(script.Parent.CombatService)
+local DialogueService = require(script.Parent.DialogueService)
+local InventoryService = require(script.Parent.InventoryService)
+local WorldBuilder = require(script.Parent.WorldBuilder)
+
+local UndersideService = {}
+
+local WORLD = 1
+local ORIGIN = Vector3.new(4000, 400, 0) -- far from the hub, up in the air
+local SLOT_SPACING = 400 -- studs between runs side by side (a floor is at most 5 rooms = 220 studs)
+local TICK = 0.1 -- seconds between enemy moves
+local WANDER_SPEED = 5 -- studs per second
+local CHASE_SPEED = 11 -- a bit slower than you run (16), so you can get away
+local CHASE_RANGE = 28
+local CONTACT_RANGE = 4.5
+local STRIKE_RANGE = 10
+local GRACE = 2.5 -- seconds after a fight before enemies can bump you again
+local ENTER_COOLDOWN = 2
+
+type Run = {
+	slot: number,
+	host: Player,
+	members: { Player },
+	run: Underside.Run,
+	origin: Vector3,
+	folder: Folder?,
+	symbols: { [string]: { part: BasePart, target: Vector3 } },
+	fighting: boolean,
+	graceUntil: number,
+	homes: { [Player]: CFrame },
+	speeds: { [Player]: number },
+	battle: CombatService.Battle?,
+	over: boolean,
+}
+
+local runs: { [number]: Run } = {}
+local playerRun: { [Player]: Run } = {}
+local stateRemote: RemoteEvent
+local lastEnter: { [Player]: number } = {}
+local rng = Random.new()
+
+-- Other services can veto someone joining (CrewService adds guests through `crewFor`).
+local crewFor: (host: Player) -> { Player } = function()
+	return {}
+end
+
+function UndersideService.setCrewProvider(provider: (host: Player) -> { Player })
+	crewFor = provider
+end
+
+function UndersideService.isInRun(player: Player): boolean
+	return playerRun[player] ~= nil
+end
+
+local function root(player: Player): BasePart?
+	local character = player.Character
+	local r = character and character:FindFirstChild("HumanoidRootPart")
+	return if r and r:IsA("BasePart") then r else nil
+end
+
+local function humanoid(player: Player): Humanoid?
+	local character = player.Character
+	return character and character:FindFirstChildOfClass("Humanoid")
+end
+
+-- Not in the middle of something else (quiz, talking, Echo pick, a fight, another run).
+function UndersideService.isFree(player: Player): boolean
+	return playerRun[player] == nil
+		and not CombatService.isInBattle(player)
+		and player:GetAttribute("InQuiz") ~= true
+		and player:GetAttribute("NeedsEcho") ~= true
+		and not DialogueService.isTalking(player)
+		and root(player) ~= nil
+end
+
+local function v3(t: { number }): Vector3
+	return Vector3.new(t[1], t[2], t[3])
+end
+
+local function roomCenter(r: Run, roomId: number): Vector3
+	local room = r.run.floor.rooms[roomId]
+	return v3(UndersideBuilder.roomCenter(room, { r.origin.X, r.origin.Y, r.origin.Z }))
+end
+
+local function sendState(r: Run, notice: string?)
+	for _, player in r.members do
+		stateRemote:FireClient(player, {
+			floor = Underside.floorLabel(r.run),
+			host = player == r.host,
+			notice = notice,
+		})
+	end
+end
+
+local function teleport(player: Player, pos: Vector3)
+	local character = player.Character
+	if character then
+		character:PivotTo(CFrame.new(pos + Vector3.new(0, 4, 0)))
+	end
+end
+
+local function freeze(r: Run, on: boolean)
+	for _, player in r.members do
+		local h = humanoid(player)
+		if h then
+			if on then
+				r.speeds[player] = r.speeds[player] or h.WalkSpeed
+				h.WalkSpeed = 0
+			else
+				h.WalkSpeed = r.speeds[player] or 16
+				r.speeds[player] = nil
+			end
+		end
+	end
+end
+
+-- A random spot inside a room, away from the walls.
+local function spotIn(r: Run, roomId: number): Vector3
+	local c = roomCenter(r, roomId)
+	local reach = UndersideBuilder.ROOM / 2 - 6
+	return c + Vector3.new(rng:NextNumber(-reach, reach), 0, rng:NextNumber(-reach, reach))
+end
+
+local function prompt(parent: BasePart, action: string, object: string, range: number?): ProximityPrompt
+	local p = Instance.new("ProximityPrompt")
+	p.ActionText = action
+	p.ObjectText = object
+	p.HoldDuration = 0
+	p.MaxActivationDistance = range or 10
+	p.RequiresLineOfSight = false
+	p.Parent = parent
+	return p
+end
+
+local function prop(parent: Instance, name: string, pos: Vector3, size: Vector3, color: Color3): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored = true
+	p.Size = size
+	p.Position = pos + Vector3.new(0, size.Y / 2, 0)
+	p.Color = color
+	p.Material = Enum.Material.SmoothPlastic
+	p.Parent = parent
+	return p
+end
+
+local endRun: (r: Run, result: Underside.Result) -> ()
+local buildFloor: (r: Run) -> ()
+local startFight: (r: Run, groupId: string, ambush: ("party" | "enemy")?) -> ()
+
+local function member(r: Run, player: Player): boolean
+	return table.find(r.members, player) ~= nil
+end
+
+local function busy(r: Run): boolean
+	return r.fighting or r.over
+end
+
+local function onStairs(r: Run, player: Player)
+	if busy(r) or not member(r, player) then
+		return
+	end
+	if not Underside.climb(r.run, Enemies, FloorPieces.World1) then
+		return
+	end
+	local cal = CalendarService.get(r.host)
+	if cal then
+		CalendarService.set(r.host, Calendar.clearFloor(cal))
+	end
+	buildFloor(r)
+	sendState(r, Underside.floorLabel(r.run) .. ". You feel a little more tired.")
+end
+
+local function onRest(r: Run, player: Player)
+	if busy(r) or not member(r, player) then
+		return
+	end
+	if Underside.rest(r.run) then
+		sendState(r, "Everyone takes a breather. HP and SP are full!")
+	else
+		sendState(r, "You already rested on this floor.")
+	end
+end
+
+local function onTreasure(r: Run, player: Player, box: BasePart)
+	if busy(r) or not member(r, player) then
+		return
+	end
+	local ids = {}
+	for id in Items do
+		table.insert(ids, id)
+	end
+	local item = Underside.openTreasure(r.run, ids)
+	if item == nil then
+		return
+	end
+	box:Destroy()
+	local bag, added = Inventory.add(InventoryService.get(r.host), Items, item, 1)
+	InventoryService.set(r.host, bag)
+	local name = Items[item].name
+	sendState(
+		r,
+		if added > 0 then "Found a " .. name .. "!" else "Found a " .. name .. ", but the bag is full."
+	)
+end
+
+-- The enemy symbol for a group: a bouncy ball with a name tag and a Strike! prompt.
+local function makeSymbol(r: Run, group: Underside.Group)
+	local folder = r.folder :: Folder
+	local first = Enemies[group.enemies[1]]
+	local size = if group.boss then 9 else 4
+	local start = if group.boss then roomCenter(r, group.room) else spotIn(r, group.room)
+	local ball = Instance.new("Part")
+	ball.Name = "Enemy_" .. group.id
+	ball.Shape = Enum.PartType.Ball
+	ball.Anchored = true
+	ball.CanCollide = false
+	ball.Size = Vector3.new(size, size, size)
+	ball.Position = start + Vector3.new(0, size / 2, 0)
+	ball.Color = if group.boss then Color3.fromRGB(230, 70, 140) else Color3.fromRGB(240, 120, 60)
+	ball.Material = Enum.Material.Neon
+	ball.Parent = folder
+	local tag = if #group.enemies > 1
+		then string.format("%s +%d", first.name, #group.enemies - 1)
+		else first.name
+	-- Borrow a sign's name tag and hang it on the ball itself, so it follows the ball around.
+	local sign = WorldBuilder.makeSign(folder, "Tag", tag, ball.Position, false)
+	local gui = sign:FindFirstChildOfClass("BillboardGui")
+	if gui then
+		gui.StudsOffset = Vector3.new(0, size / 2 + 2, 0)
+		gui.Parent = ball
+	end
+	sign:Destroy()
+	local strike = prompt(ball, "Strike!", first.name, STRIKE_RANGE)
+	strike.Triggered:Connect(function(player: Player)
+		if member(r, player) and not busy(r) then
+			startFight(r, group.id, "party")
+		end
+	end)
+	r.symbols[group.id] = { part = ball, target = start }
+end
+
+buildFloor = function(r: Run)
+	if r.folder then
+		r.folder:Destroy()
+	end
+	r.symbols = {}
+	local folder = Instance.new("Folder")
+	folder.Name = "Underside" .. r.slot
+	r.folder = folder
+	local origin = { r.origin.X, r.origin.Y, r.origin.Z }
+	for _, spec in UndersideBuilder.build(r.run.floor, origin) do
+		local part = WorldBuilder.makePart(spec, folder)
+		part.Locked = true
+	end
+	for _, room in r.run.floor.rooms do
+		local c = roomCenter(r, room.id)
+		WorldBuilder.makeSign(folder, "Room" .. room.id, room.piece, c + Vector3.new(0, 14, 0), true)
+		if room.kind == "stairs" then
+			local stairs = prop(folder, "Stairs", c, Vector3.new(8, 1, 8), Color3.fromRGB(110, 170, 255))
+			prompt(stairs, "Go up", "Stairs").Triggered:Connect(function(player: Player)
+				onStairs(r, player)
+			end)
+		elseif room.kind == "safe" then
+			local bench = prop(folder, "Bench", c, Vector3.new(8, 2, 3), Color3.fromRGB(120, 210, 170))
+			prompt(bench, "Rest", "Bench").Triggered:Connect(function(player: Player)
+				onRest(r, player)
+			end)
+		elseif room.kind == "treasure" and not r.run.treasureTaken then
+			local box = prop(folder, "Gift", c, Vector3.new(3, 3, 3), Color3.fromRGB(255, 210, 80))
+			prompt(box, "Open", "Gift").Triggered:Connect(function(player: Player)
+				onTreasure(r, player, box)
+			end)
+		end
+	end
+	folder.Parent = workspace
+	for _, group in Underside.livingGroups(r.run) do
+		makeSymbol(r, group)
+	end
+	local start = roomCenter(r, r.run.floor.start)
+	for i, player in r.members do
+		teleport(player, start + Vector3.new((i - 1) * 4, 0, 0))
+	end
+	r.graceUntil = os.clock() + GRACE
+end
+
+startFight = function(r: Run, groupId: string, ambush: ("party" | "enemy")?)
+	local group = r.run.groups[groupId]
+	if busy(r) or group == nil or group.defeated then
+		return
+	end
+	local specs = {}
+	for _, id in group.enemies do
+		table.insert(specs, { id = id, hp = Underside.enemyHp(r.run, group, Enemies[id].hp) })
+	end
+	local present = {}
+	for _, player in r.members do
+		if player.Parent ~= nil and not CombatService.isInBattle(player) then
+			table.insert(present, player)
+		end
+	end
+	if #present == 0 or present[1] ~= r.host then
+		return -- the host always leads the fight
+	end
+	r.fighting = true
+	freeze(r, true)
+	local battle = CombatService.startBattle(present, specs, {
+		ambush = ambush,
+		prepare = function(f)
+			f.hp, f.sp = Underside.startingStats(r.run, f.id, f.maxHp, f.maxSp)
+		end,
+		onEnd = function(state, phase)
+			r.battle = nil
+			r.fighting = false
+			freeze(r, false)
+			if r.over then
+				return
+			end
+			if phase == "won" then
+				local list = {}
+				for _, id in state.partyIds do
+					local f = state.fighters[id]
+					table.insert(list, { id = id, hp = f.hp, sp = f.sp, maxHp = f.maxHp, maxSp = f.maxSp })
+				end
+				Underside.storeStats(r.run, list)
+				Underside.defeat(r.run, groupId)
+				local sym = r.symbols[groupId]
+				if sym then
+					sym.part:Destroy()
+					r.symbols[groupId] = nil
+				end
+				r.graceUntil = os.clock() + GRACE
+				if r.run.result == "cleared" then
+					local cal = CalendarService.get(r.host)
+					if cal then
+						CalendarService.set(r.host, Calendar.clearFloor(cal))
+					end
+					task.wait(1)
+					endRun(r, "cleared")
+				end
+			elseif phase == "lost" then
+				task.wait(1)
+				endRun(r, "fainted")
+			end
+		end,
+	})
+	if battle == nil then
+		r.fighting = false
+		freeze(r, false)
+		return
+	end
+	r.battle = battle
+end
+
+local RESULT_TEXT = {
+	cleared = "You beat the Lonely Jukebox! The music finally stops. You head home.",
+	fainted = "Knocked out... you wake up back home.",
+	left = "You slip out of the Underside and head home.",
+}
+
+-- Sends one player home without ending the run (a guest leaving, or someone who left the game).
+local function sendHome(r: Run, player: Player, notice: string?)
+	local i = table.find(r.members, player)
+	if i then
+		table.remove(r.members, i)
+	end
+	playerRun[player] = nil
+	if player.Parent == nil then
+		return
+	end
+	local h = humanoid(player)
+	if h and r.speeds[player] then
+		h.WalkSpeed = r.speeds[player]
+	end
+	r.speeds[player] = nil
+	local home = r.homes[player]
+	local character = player.Character
+	if character and home then
+		character:PivotTo(home)
+	end
+	player:SetAttribute("InUnderside", false)
+	stateRemote:FireClient(player, nil, notice)
+end
+
+endRun = function(r: Run, result: Underside.Result)
+	if r.over then
+		return
+	end
+	r.over = true
+	Underside.finish(r.run, result)
+	if r.battle then
+		CombatService.cancel(r.battle)
+		r.battle = nil
+	end
+	for _, player in table.clone(r.members) do
+		sendHome(r, player, RESULT_TEXT[result])
+	end
+	if r.folder then
+		r.folder:Destroy()
+		r.folder = nil
+	end
+	runs[r.slot] = nil
+	-- The night is over for the host: on to tomorrow morning.
+	if r.host.Parent ~= nil then
+		local cal = CalendarService.get(r.host)
+		if cal and cal.block == "Evening" then
+			CalendarService.set(r.host, Calendar.advance(cal))
+		end
+	end
+end
+
+local function freeSlot(): number
+	local slot = 1
+	while runs[slot] ~= nil do
+		slot += 1
+	end
+	return slot
+end
+
+-- Starts tonight's run for the host and whoever in their crew is free to come.
+function UndersideService.enter(host: Player): boolean
+	local cal = CalendarService.get(host)
+	if cal == nil or not Calendar.canEnterUnderside(cal) or not UndersideService.isFree(host) then
+		return false
+	end
+	local members = { host }
+	for _, guest in crewFor(host) do
+		if guest ~= host and UndersideService.isFree(guest) then
+			table.insert(members, guest)
+		end
+	end
+	CalendarService.set(host, Calendar.enterUnderside(cal))
+	local slot = freeSlot()
+	local partySize = CombatService.partySize(host, members)
+	local r: Run = {
+		slot = slot,
+		host = host,
+		members = members,
+		run = Underside.new(rng:NextInteger(1, 2 ^ 30), WORLD, Enemies, FloorPieces.World1, partySize),
+		origin = ORIGIN + Vector3.new((slot - 1) * SLOT_SPACING, 0, 0),
+		folder = nil,
+		symbols = {},
+		fighting = false,
+		graceUntil = 0,
+		homes = {},
+		speeds = {},
+		battle = nil,
+		over = false,
+	}
+	runs[slot] = r
+	for _, player in members do
+		playerRun[player] = r
+		local character = player.Character
+		if character then
+			r.homes[player] = character:GetPivot()
+		end
+		player:SetAttribute("InUnderside", true)
+	end
+	buildFloor(r)
+	local who = if #members > 1 then "You and your crew step" else "You step"
+	sendState(r, who .. " into the Underside. " .. Underside.floorLabel(r.run) .. ".")
+	return true
+end
+
+-- Leave button: the host ends the run for everyone, a guest just goes home.
+function UndersideService.leave(player: Player)
+	local r = playerRun[player]
+	if r == nil or r.fighting then
+		return
+	end
+	if player == r.host then
+		endRun(r, "left")
+	else
+		sendHome(r, player, "You head home. Your crew keeps going.")
+		sendState(r, player.DisplayName .. " headed home.")
+	end
+end
+
+-- Moves every enemy a little: wander around its room, or chase a crew member who comes close.
+local function step(r: Run, dt: number)
+	if busy(r) or r.folder == nil then
+		return
+	end
+	local now = os.clock()
+	local roots: { { player: Player, part: BasePart } } = {}
+	for _, player in r.members do
+		local rp = root(player)
+		if rp then
+			table.insert(roots, { player = player, part = rp })
+		end
+	end
+	local half = UndersideBuilder.ROOM / 2 - 3
+	for groupId, sym in r.symbols do
+		local group = r.run.groups[groupId]
+		local part = sym.part
+		local pos = part.Position
+		local center = roomCenter(r, group.room)
+		local flat = Vector3.new(pos.X, center.Y, pos.Z)
+		-- Closest crew member in the same room.
+		local best: { player: Player, part: BasePart }? = nil
+		local bestDist = CHASE_RANGE
+		for _, entry in roots do
+			local p = entry.part.Position
+			local inRoom = math.abs(p.X - center.X) <= half + 3 and math.abs(p.Z - center.Z) <= half + 3
+			local d = (Vector3.new(p.X, 0, p.Z) - Vector3.new(pos.X, 0, pos.Z)).Magnitude
+			if inRoom and d < bestDist and math.abs(p.Y - pos.Y) < 10 then
+				best, bestDist = entry, d
+			end
+		end
+		if best and bestDist <= CONTACT_RANGE and now >= r.graceUntil then
+			local look = best.part.CFrame.LookVector
+			local to = pos - best.part.Position
+			startFight(r, groupId, Underside.contact(look.X, look.Z, to.X, to.Z))
+			return
+		end
+		if group.boss then
+			continue -- the boss waits for you on the stage
+		end
+		local goal = if best
+			then Vector3.new(best.part.Position.X, center.Y, best.part.Position.Z)
+			else sym.target
+		local speed = if best then CHASE_SPEED else WANDER_SPEED
+		local delta = goal - flat
+		if delta.Magnitude < 1 then
+			if not best then
+				sym.target = spotIn(r, group.room)
+			end
+		else
+			local move = delta.Unit * math.min(delta.Magnitude, speed * dt)
+			local nextPos = flat + move
+			nextPos = Vector3.new(
+				math.clamp(nextPos.X, center.X - half, center.X + half),
+				center.Y,
+				math.clamp(nextPos.Z, center.Z - half, center.Z + half)
+			)
+			part.CFrame = CFrame.new(nextPos + Vector3.new(0, part.Size.Y / 2, 0))
+		end
+	end
+end
+
+function UndersideService.start(remotes: Folder)
+	local enter = Instance.new("RemoteEvent")
+	enter.Name = "EnterUnderside"
+	enter.Parent = remotes
+	enter.OnServerEvent:Connect(function(player: Player)
+		local now = os.clock()
+		if lastEnter[player] and now - lastEnter[player] < ENTER_COOLDOWN then
+			return
+		end
+		lastEnter[player] = now
+		UndersideService.enter(player)
+	end)
+
+	local leave = Instance.new("RemoteEvent")
+	leave.Name = "LeaveUnderside"
+	leave.Parent = remotes
+	leave.OnServerEvent:Connect(UndersideService.leave)
+
+	stateRemote = Instance.new("RemoteEvent")
+	stateRemote.Name = "UndersideState"
+	stateRemote.Parent = remotes
+
+	local request = Instance.new("RemoteEvent")
+	request.Name = "RequestUnderside"
+	request.Parent = remotes
+	request.OnServerEvent:Connect(function(player: Player)
+		local r = playerRun[player]
+		if r then
+			stateRemote:FireClient(player, { floor = Underside.floorLabel(r.run), host = player == r.host })
+		end
+	end)
+
+	-- No skipping time while you're down there.
+	CalendarService.addAdvanceGuard(UndersideService.isInRun)
+
+	Players.PlayerRemoving:Connect(function(player: Player)
+		lastEnter[player] = nil
+		local r = playerRun[player]
+		if r == nil then
+			return
+		end
+		if player == r.host then
+			endRun(r, "left")
+		else
+			sendHome(r, player)
+			sendState(r, player.DisplayName .. " left the game.")
+		end
+	end)
+
+	task.spawn(function()
+		while true do
+			local dt = task.wait(TICK)
+			for _, r in runs do
+				step(r, dt)
+			end
+		end
+	end)
+end
+
+return UndersideService

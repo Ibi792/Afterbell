@@ -6,6 +6,9 @@ return function(t)
 		t.eq(s.day, 1)
 		t.eq(s.block, "Morning")
 		t.eq(Calendar.label(s), "Day 1 · Morning")
+		local tired = table.clone(s)
+		tired.fatigue = Calendar.TIRED_THRESHOLD
+		t.eq(Calendar.label(tired), "Day 1 · Morning · Tired")
 	end)
 
 	t.test("advances through the three blocks then rolls to next day", function()

@@ -2,6 +2,18 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-14: The Underside is open (world 1, 3 floors and a boss)
+
+- **Into the Underside:** in the Evening the big button now says "Into the Underside". Tap it to go in. There's a smaller "Skip tonight" button above it if you'd rather go to bed. You get one trip per night.
+- **Floors:** 3 floors made by the floor generator, then a top floor with a safe room and the boss. Rooms are simple colored boxes with name signs (Dance Floor, Snack Table...). Purple is battle rooms, gold has a gift, green is the safe room, blue has the stairs.
+- **Enemies you can see:** glowing balls with a name tag wander their room and chase you if you get close. Tap "Strike!" before they reach you and they sit out the first round. If one bumps you from behind, they get a free hit first ("Caught from behind!"). Otherwise it's a normal fight.
+- **Between fights:** HP and SP carry over. After each win you catch your breath (a quarter of your HP back, a little SP). The bench in the safe room fills everyone up, once per floor. The gift box gives you a random snack.
+- **Boss:** the Lonely Jukebox, a jukebox that plays the last song on repeat so the party never ends. It's weak to Radiant and Frost and blocks some Volt. Beat it and the run is cleared.
+- **Going home:** win, get knocked out, or tap "Head home" (twice, so you don't do it by accident). You're back where you were in the hub, and it's the next Morning. Each set of stairs adds 1 fatigue. At 3 or more, the date says "Tired" (it doesn't do anything else yet).
+- **Smaller fights when you're alone:** day 1 is always solo, so solo runs get single enemies on floor 1 and a boss with less HP. I simulated a lot of runs: solo clears about half to most of the time even playing badly. With classmates it's almost always a clear.
+- The hallway practice dummy is gone.
+- **Try it:** play to day 1 Evening, tap "Into the Underside", then hunt for the blue stairs room. Try tapping Strike! on an enemy, then try letting one catch you from behind.
+
 ## 2026-12-13 (night): Floor generator, under the hood
 
 - New `src/shared/Logic/FloorGen.luau` builds an Underside floor from a seed: about 9 rooms on a 5 by 5 grid, all linked by doors, with a few extra doors so it's not all dead ends.

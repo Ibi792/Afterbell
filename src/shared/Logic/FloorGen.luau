@@ -17,7 +17,7 @@ FloorGen.DEFAULT_ROOMS = 9
 FloorGen.DEFAULT_GRID = 5 -- 5 x 5 cells
 FloorGen.LOOP_CHANCE = 20 -- percent chance each extra door between touching rooms gets added
 
-export type Kind = "start" | "battle" | "treasure" | "safe" | "stairs"
+export type Kind = "start" | "battle" | "treasure" | "safe" | "stairs" | "boss" -- boss: Underside's top floor only
 
 export type Room = {
 	id: number,
@@ -51,6 +51,9 @@ local function makeRng(seed: number): (min: number, max: number) -> number
 		return min + s % (max - min + 1)
 	end
 end
+
+-- The same RNG, for other modules that need repeatable rolls from a seed.
+FloorGen.rng = makeRng
 
 local DIRS = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
 

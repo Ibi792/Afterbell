@@ -69,6 +69,7 @@ type Event = {
 	crit: boolean?,
 }
 type Snapshot = {
+	you: string, -- this player's own fighter id
 	phase: string,
 	round: number,
 	waitingOn: { string },
@@ -238,6 +239,7 @@ function BattleHud.start()
 	local cards: { [string]: Card } = {}
 	local fighters: { [string]: FighterView } = {}
 	local snapshot: Snapshot? = nil
+	local myId = "" -- this player's own fighter, shown as "You"
 	local queue: { Snapshot } = {}
 	local playing = false
 	local pickQueue: { string } = {} -- party members this screen still has to pick for
@@ -416,7 +418,7 @@ function BattleHud.start()
 			name.Position = UDim2.new(0, 8, 0, 4)
 			name.Size = UDim2.new(1, -60, 0, 22)
 			name.TextTruncate = Enum.TextTruncate.AtEnd
-			name.Text = if f.id == "you" then "You" else f.name
+			name.Text = if f.id == myId then "You" else f.name
 			local status = label(frame, "Status", Theme.Fonts.Title, 14)
 			status.TextColor3 = WEAK_COLOR
 			status.AnchorPoint = Vector2.new(1, 0)
@@ -555,7 +557,7 @@ function BattleHud.start()
 				else ""
 			return
 		end
-		local who = if actor.id == "you" then "You" else actor.name
+		local who = if actor.id == myId then "You" else actor.name
 		local isOneMore = snapshot ~= nil and snapshot.phase == "oneMore"
 		banner.Text = if isOneMore then "ONE MORE! " .. who .. ", go again" else who .. ": pick an action"
 		highlight(actor.id)
@@ -617,7 +619,7 @@ function BattleHud.start()
 
 	local function describe(e: Event): string?
 		local actor = if e.actor then fighters[e.actor] else nil
-		local name = if actor == nil then "" elseif actor.id == "you" then "You" else actor.name
+		local name = if actor == nil then "" elseif actor.id == myId then "You" else actor.name
 		if
 			e.kind == "hit"
 			or e.kind == "heal"
@@ -638,8 +640,12 @@ function BattleHud.start()
 			return string.format("%s plays %s backwards!", name, e.skillName or "it")
 		elseif e.kind == "rewind" then
 			local target = if e.target then fighters[e.target] else nil
-			local who = if target == nil then "" elseif target.id == "you" then "your" else target.name .. "'s"
+			local who = if target == nil then "" elseif target.id == myId then "your" else target.name .. "'s"
 			return string.format("Bookmark flips back to %s page!", who)
+		elseif e.kind == "ambush" then
+			return if e.effect == "party"
+				then "You got the jump on them! They sit out the first round."
+				else "Caught from behind! They get a free hit."
 		elseif e.kind == "noItem" then
 			return name .. " reached for a snack, but the bag was empty."
 		elseif e.kind == "guard" then
@@ -738,7 +744,7 @@ function BattleHud.start()
 			local crew = {}
 			for _, f in fighters do
 				if f.side == "party" and f.hp > 0 then
-					table.insert(crew, if f.id == "you" then "You" else f.name)
+					table.insert(crew, if f.id == myId then "You" else f.name)
 				end
 			end
 			table.sort(crew)
@@ -757,6 +763,7 @@ function BattleHud.start()
 	local function apply(s: Snapshot)
 		local fresh = snapshot == nil
 		snapshot = s
+		myId = s.you
 		if fresh then
 			fighters = {}
 			for _, f in s.fighters do
@@ -772,7 +779,9 @@ function BattleHud.start()
 		for _, e in s.events do
 			if e.kind ~= "round" and e.kind ~= "won" and e.kind ~= "lost" then
 				playEvent(e)
-				task.wait(if e.kind == "rush" then RUSH_TIME else EVENT_TIME)
+				task.wait(
+					if e.kind == "rush" then RUSH_TIME elseif e.kind == "ambush" then 1.6 else EVENT_TIME
+				)
 			end
 		end
 		for _, f in s.fighters do
