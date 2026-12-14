@@ -11,6 +11,7 @@ export type SkillDef = {
 	target: "one" | "all" | "ally" | "self",
 	unlockLevel: number,
 	effect: string?, -- an Echo rule this skill triggers instead of damage (see BattleResolver.EFFECTS)
+	timing: boolean?, -- shows the optional timing tap ring (+20% if you nail it, see Logic/TimingTap)
 }
 
 export type EchoDef = {
@@ -39,6 +40,7 @@ local Echoes: { [string]: EchoDef } = {
 				spCost = 4,
 				target = "one",
 				unlockLevel = 1,
+				timing = true,
 			},
 			{
 				id = "feedback",
@@ -85,6 +87,7 @@ local Echoes: { [string]: EchoDef } = {
 				spCost = 4,
 				target = "one",
 				unlockLevel = 1,
+				timing = true,
 			},
 			{
 				id = "mend",
@@ -131,6 +134,7 @@ local Echoes: { [string]: EchoDef } = {
 				spCost = 4,
 				target = "one",
 				unlockLevel = 1,
+				timing = true,
 			},
 			{
 				id = "tag",
@@ -176,6 +180,7 @@ local Echoes: { [string]: EchoDef } = {
 				spCost = 4,
 				target = "one",
 				unlockLevel = 1,
+				timing = true,
 			},
 			{
 				id = "detention",
@@ -223,6 +228,7 @@ local Echoes: { [string]: EchoDef } = {
 				spCost = 4,
 				target = "one",
 				unlockLevel = 1,
+				timing = true,
 			},
 			{
 				id = "bpm",
@@ -270,6 +276,7 @@ local Echoes: { [string]: EchoDef } = {
 				spCost = 4,
 				target = "one",
 				unlockLevel = 1,
+				timing = true,
 			},
 			{
 				id = "flex",

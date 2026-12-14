@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-14 (afternoon): Timing tap
+
+- Some skills now have an optional timing tap: Zap, Glint, Spark and Chill (one per player Echo), plus Juno's Gust and Theo's Iced Out. Right after you pick one, a ring shrinks toward a circle in the middle of the screen. Tap anywhere when it lines up and that skill does 20% more damage, with a "NICE!" popup on the hit.
+- Missing or not tapping is just a normal hit, never worse. The ring goes away on its own after about a second and a half.
+- The server does the timing, not the phone, and you only get one try per pick, so it can't be spammed. It leaves extra room for lag, so a slightly late tap on a slow phone still counts.
+- Tuning lives at the top of `src/shared/Logic/TimingTap.luau` (ring speed, how early or late still counts).
+- **Try it:** go into the Underside, start a fight, tap Skill, then your first skill (Zap, Glint, Spark or Chill) and an enemy. Tap the screen when the ring hits the circle and look for NICE! on the damage.
+
 ## 2026-12-14 (late night): Echo levels
 
 - You level up now. Every won fight gives XP (each enemy has its own amount, the Lonely Jukebox gives the most). The Victory screen shows "+34 XP", and when you level up it says "Level 3!" plus any new skill you just learned.

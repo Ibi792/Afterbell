@@ -3,6 +3,8 @@
 -- This plays the events (damage numbers, WEAK, ONE MORE), then lets the player pick for each party
 -- member who's waiting: Attack, Skill or Guard. Actions that need a target ask you to tap one.
 -- The server checks every pick; this screen never decides anything.
+-- Timing tap: picking a skill marked `timing` shows a shrinking ring. Tap anywhere when it meets the
+-- circle. The server judges the tap (Logic/TimingTap); a good one shows NICE! on the hit.
 -- Phone layout (landscape): enemies across the top, party bottom-left, actions bottom-right.
 -- Placeholder styling. Isaac owns the final UI look.
 
@@ -11,6 +13,7 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Theme = require(script.Parent.Parent.Theme)
+local TimingTap = require(ReplicatedStorage.Shared.Logic.TimingTap)
 
 local BattleHud = {}
 
@@ -28,6 +31,9 @@ local STYLE_MAX = 3 -- matches BattleResolver.STYLE_MAX
 local ENCORE_COLOR = Theme.elementColor("Volt") -- Reverb's Encore
 local MARK_COLOR = Theme.elementColor("Radiant") -- Bookmark's Dog-ear
 local REMIX_COLOR = Theme.elementColor("Gale") -- Mixtape's BPM
+local TIMING_COLOR = Theme.Colors.Talk -- the timing tap ring and NICE! popup
+local RING_TARGET = 150 -- the circle you're aiming for, in pixels
+local RING_START = 3 -- the ring starts this many times bigger than the target
 
 local ACTION_HEIGHT = 60
 local ACTION_WIDTH = 220
@@ -39,7 +45,14 @@ local RUSH_TIME = 1.8 -- seconds the Rush splash stays up
 -- Comic sound-effect words that burst over the enemies during a Rush. Add or change freely.
 local RUSH_WORDS = { "POW!", "WHAM!", "BONK!", "ZING!", "KA-BLAM!", "THWACK!", "BOING!", "SPLAT!" }
 
-type SkillView = { id: string, name: string, element: string, spCost: number?, target: string }
+type SkillView = {
+	id: string,
+	name: string,
+	element: string,
+	spCost: number?,
+	target: string,
+	timing: boolean?, -- shows the timing tap ring
+}
 type FighterView = {
 	id: string,
 	name: string,
@@ -67,6 +80,7 @@ type Event = {
 	knockdown: boolean?,
 	punish: boolean?,
 	crit: boolean?,
+	timing: boolean?, -- the timing tap bonus kicked in
 }
 type Reward = { xp: number, level: number, levelUp: boolean, newSkills: { string } }
 type Snapshot = {
@@ -155,6 +169,7 @@ function BattleHud.start()
 	local updateRemote = remotes:WaitForChild("BattleUpdate") :: RemoteEvent
 	local actionRemote = remotes:WaitForChild("BattleAction") :: RemoteEvent
 	local requestRemote = remotes:WaitForChild("RequestBattle") :: RemoteEvent
+	local tapRemote = remotes:WaitForChild("BattleTap") :: RemoteEvent
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "BattleHud"
@@ -485,6 +500,98 @@ function BattleHud.start()
 		end
 	end
 
+	-- The timing tap ring. Covers the whole screen so any tap counts (big target, no aiming).
+	local ringOverlay: GuiObject? = nil
+
+	local function closeRing()
+		if ringOverlay then
+			ringOverlay:Destroy()
+			ringOverlay = nil
+		end
+	end
+
+	local function showRing(actorId: string, skillName: string)
+		closeRing()
+		local started = os.clock()
+		local overlay = Instance.new("TextButton")
+		overlay.Name = "TimingRing"
+		overlay.Text = ""
+		overlay.AutoButtonColor = false
+		overlay.BackgroundColor3 = INK
+		overlay.BackgroundTransparency = 0.55
+		overlay.Size = UDim2.fromScale(1, 1)
+		overlay.ZIndex = 20
+		overlay.Parent = gui
+		ringOverlay = overlay
+
+		local function circle(name: string, size: number, thickness: number, transparency: number): Frame
+			local c = Instance.new("Frame")
+			c.Name = name
+			c.AnchorPoint = Vector2.new(0.5, 0.5)
+			c.Position = UDim2.fromScale(0.5, 0.5)
+			c.Size = UDim2.fromOffset(size, size)
+			c.BackgroundColor3 = TIMING_COLOR
+			c.BackgroundTransparency = transparency
+			c.ZIndex = 21
+			c.Parent = overlay
+			local round = Instance.new("UICorner")
+			round.CornerRadius = UDim.new(0.5, 0)
+			round.Parent = c
+			local stroke = Instance.new("UIStroke")
+			stroke.Color = TIMING_COLOR
+			stroke.Thickness = thickness
+			stroke.Parent = c
+			return c
+		end
+		local target = circle("Target", RING_TARGET, 6, 0.75)
+		local ring = circle("Ring", RING_TARGET * RING_START, 4, 1)
+
+		local word = label(target, "Word", Theme.Fonts.Title, 34)
+		word.Size = UDim2.fromScale(1, 1)
+		word.Text = "TAP!"
+		word.TextColor3 = PAPER
+		word.TextStrokeTransparency = 0.4
+		word.ZIndex = 22
+
+		local hint = label(overlay, "Hint", Theme.Fonts.Bold, 18)
+		hint.AnchorPoint = Vector2.new(0.5, 0)
+		hint.Position = UDim2.new(0.5, 0, 0.5, RING_TARGET / 2 + 16)
+		hint.Size = UDim2.new(1, -32, 0, 26)
+		hint.Text = skillName .. ": tap when the ring hits the circle (optional)"
+		hint.TextWrapped = true
+		hint.ZIndex = 22
+
+		TweenService:Create(ring, TweenInfo.new(TimingTap.RING_SECONDS, Enum.EasingStyle.Linear), {
+			Size = UDim2.fromOffset(RING_TARGET, RING_TARGET),
+		}):Play()
+
+		local tapped = false
+		overlay.Activated:Connect(function()
+			if tapped then
+				return
+			end
+			tapped = true
+			tapRemote:FireServer(actorId)
+			-- Quick local read. The server has the final say (and gives laggy phones more room).
+			local elapsed = os.clock() - started
+			local good = elapsed >= TimingTap.RING_SECONDS - TimingTap.EARLY
+				and elapsed <= TimingTap.RING_SECONDS + TimingTap.LATE
+			word.Text = if good then "NICE!" else "OK!"
+			ring.Visible = false
+			task.delay(0.35, function()
+				if ringOverlay == overlay then
+					closeRing()
+				end
+			end)
+		end)
+		-- No tap: it just goes away. Not tapping is fine.
+		task.delay(TimingTap.WINDOW_END, function()
+			if ringOverlay == overlay and not tapped then
+				closeRing()
+			end
+		end)
+	end
+
 	local showActions: () -> ()
 
 	local function showSkills(actor: FighterView)
@@ -612,6 +719,14 @@ function BattleHud.start()
 			return
 		end
 		actionRemote:FireServer(id, { kind = kind, skill = skill, target = target, item = item })
+		local actor = fighters[id]
+		if kind == "skill" and actor then
+			for _, def in actor.skills do
+				if def.id == skill and def.timing then
+					showRing(id, def.name) -- starts now, same moment the pick goes out
+				end
+			end
+		end
 		showActions()
 	end
 
@@ -715,6 +830,11 @@ function BattleHud.start()
 					popup(target.id, "x2!", PUNISH_COLOR)
 				end)
 			end
+			if e.timing then
+				task.delay(0.2, function()
+					popup(target.id, "NICE!", TIMING_COLOR)
+				end)
+			end
 			if e.crit then
 				task.delay(0.3, function()
 					popup(target.id, "CRIT!", STYLE_COLOR)
@@ -791,6 +911,7 @@ function BattleHud.start()
 	local function apply(s: Snapshot)
 		if s.phase == "cancelled" then
 			-- The run ended under us (the host left): just close the screen.
+			closeRing()
 			gui.Enabled = false
 			ProximityPromptService.Enabled = true
 			snapshot = nil

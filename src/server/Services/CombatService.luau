@@ -11,6 +11,11 @@
 --   BattleUpdate (server -> client): a snapshot of the battle plus the events since the last update.
 --     `you` is that player's own fighter id and `waitingOn` only lists the fighters they pick for.
 --   RequestBattle (client -> server): resend the current battle, for when the UI starts late.
+--   BattleTap (client -> server): (actorId: string) the timing tap for that fighter's pick.
+--
+-- Timing tap (Logic/TimingTap): picking a skill marked `timing` opens a ring for that fighter. The client
+-- starts its ring when it sends the pick; the server times pick-arrival to tap-arrival, so lag mostly cancels.
+-- The round waits for open rings (at most TimingTap.WINDOW_END seconds), but never past the 30 second timer.
 --
 -- Levels: each player fights at their own Echo level, the host's classmates at the host's level.
 -- Winning gives every player in the fight the full XP of the enemies (LevelService). The won snapshot
@@ -21,6 +26,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BattleResolver = require(ReplicatedStorage.Shared.Logic.BattleResolver)
 local BattleSeats = require(ReplicatedStorage.Shared.Logic.BattleSeats)
+local TimingTap = require(ReplicatedStorage.Shared.Logic.TimingTap)
 local Echoes = require(ReplicatedStorage.Shared.Data.Echoes)
 local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
 local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
@@ -60,6 +66,7 @@ export type Battle = {
 	id: number, -- new number per battle, so the client can tell a new fight from the last one
 	enemyDefs: { string }, -- Data/Enemies ids, for XP
 	rewards: { [number]: Reward }, -- UserId -> what they got for winning
+	rings: TimingTap.Rings, -- timing tap rings for this pick window
 }
 
 local battles: { [Player]: Battle } = {}
@@ -101,6 +108,7 @@ local function snapshot(battle: Battle, player: Player, events: { BattleResolver
 						element = s.element,
 						spCost = s.spCost,
 						target = s.target,
+						timing = s.timing,
 					})
 				end
 			end
@@ -199,6 +207,11 @@ end
 local startTimer: (battle: Battle) -> ()
 local resolveNow: (battle: Battle) -> ()
 
+-- Everyone has picked and no timing ring is still waiting for its tap.
+local function isReady(battle: Battle): boolean
+	return BattleResolver.ready(battle.state) and not TimingTap.waiting(battle.rings, os.clock())
+end
+
 -- Fighters whose player left just guard, so nobody waits on them.
 local function guardOrphans(battle: Battle)
 	for _, id in BattleSeats.unowned(battle.seats, BattleResolver.waitingOn(battle.state)) do
@@ -227,13 +240,14 @@ resolveNow = function(battle: Battle)
 	startTimer(battle)
 	send(battle, events)
 	guardOrphans(battle)
-	if BattleResolver.ready(battle.state) then
+	if isReady(battle) then
 		task.defer(resolveNow, battle)
 	end
 end
 
 startTimer = function(battle: Battle)
 	battle.token += 1
+	battle.rings = TimingTap.new() -- fresh pick window, fresh rings
 	local token = battle.token
 	battle.deadline = os.clock() + BattleResolver.TURN_SECONDS
 	task.delay(BattleResolver.TURN_SECONDS, function()
@@ -315,6 +329,7 @@ function CombatService.startBattle(players: { Player }, enemySpecs: { EnemySpec 
 		id = nextBattleId + 1,
 		enemyDefs = enemyDefs,
 		rewards = {},
+		rings = TimingTap.new(),
 	}
 	nextBattleId += 1
 	for _, player in players do
@@ -361,7 +376,36 @@ local function onAction(player: Player, actorId: any, action: any)
 		end
 		return
 	end
-	if BattleResolver.ready(battle.state) then
+	-- A timing skill opens its ring. When the ring runs out untapped, check again so the round goes on.
+	if
+		BattleResolver.timingSkill(battle.state, actorId)
+		and TimingTap.open(battle.rings, actorId, os.clock())
+	then
+		local token = battle.token
+		task.delay(TimingTap.WINDOW_END + 0.05, function()
+			if not battle.over and battle.token == token and isReady(battle) then
+				resolveNow(battle)
+			end
+		end)
+	end
+	if isReady(battle) then
+		resolveNow(battle)
+	end
+end
+
+local function onTap(player: Player, actorId: any)
+	local battle = battles[player]
+	if battle == nil or battle.over or type(actorId) ~= "string" then
+		return
+	end
+	if not BattleSeats.controls(battle.seats, player.UserId, actorId) then
+		return
+	end
+	-- The server times it. A late, early or extra tap just closes the ring with no bonus.
+	if TimingTap.tap(battle.rings, actorId, os.clock()) == true then
+		BattleResolver.markTiming(battle.state, actorId)
+	end
+	if isReady(battle) then
 		resolveNow(battle)
 	end
 end
@@ -382,7 +426,7 @@ local function onPlayerRemoving(player: Player)
 		return
 	end
 	guardOrphans(battle)
-	if BattleResolver.ready(battle.state) then
+	if isReady(battle) then
 		resolveNow(battle)
 	end
 end
@@ -392,6 +436,11 @@ function CombatService.start(remotes: Folder)
 	actionRemote.Name = "BattleAction"
 	actionRemote.Parent = remotes
 	actionRemote.OnServerEvent:Connect(onAction)
+
+	local tapRemote = Instance.new("RemoteEvent")
+	tapRemote.Name = "BattleTap"
+	tapRemote.Parent = remotes
+	tapRemote.OnServerEvent:Connect(onTap)
 
 	local update = Instance.new("RemoteEvent")
 	update.Name = "BattleUpdate"

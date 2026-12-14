@@ -51,7 +51,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 ## Slice: progression
 
 - [x] **Echo levels.** `Logic/Levels.luau`: XP from won fights (enemy `xp` in `Data/Enemies`), level curve, cap 30, saved as its own section. Players fight at their level, classmates at the host's. Victory screen shows XP and level-ups, stats panel shows level and an XP bar.
-- [ ] **Timing tap.** The design's optional timing tap: some skills show a quick tap ring, hitting it gives +20% damage, missing it is never worse than not trying. The server decides the window and checks the tap time loosely (phones lag), so it can't be farmed. Done when: Lune tests cover the bonus math, and it shows up on at least one skill per player Echo.
+- [x] **Timing tap.** The design's optional timing tap: some skills show a quick tap ring, hitting it gives +20% damage, missing it is never worse than not trying. The server decides the window and checks the tap time loosely (phones lag), so it can't be farmed. Done when: Lune tests cover the bonus math, and it shows up on at least one skill per player Echo.
 - [ ] `[needs-isaac]` **End of the slice.** After day 5 the calendar just stops (no Next, no Underside). Needs the question below answered first.
 
 ## Questions

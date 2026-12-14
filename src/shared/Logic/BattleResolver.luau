@@ -32,7 +32,9 @@
 --      - Drip (styleStacks): taking a turn (not guarding) before any enemy has moved this round gives
 --        a Style stack, up to 3. At 3, the next damaging Echo skill crits every target it hits
 --        (1.5x, knockdown, One More) and the stacks reset. Plain Attack doesn't spend them.
--- Not in yet (later backlog items): Swap, the other Echo rules, timing taps, damage variance.
+--   9. Timing tap: skills marked `timing` show a ring on the client. CombatService judges the tap
+--      (Logic/TimingTap) and calls markTiming(). That skill's hits then do 1.2x. No tap = normal damage.
+-- Not in yet (later backlog items): Swap, damage variance.
 
 -- String require is the Lune path; selene only knows the Roblox one.
 -- selene: allow(incorrect_standard_library_use)
@@ -68,6 +70,7 @@ export type Skill = {
 	spCost: number?, -- enemies don't use SP
 	target: string, -- "one" | "all" | "ally" | "self"
 	effect: string?, -- an Echo rule this skill triggers instead of damage
+	timing: boolean?, -- shows the optional timing tap ring
 }
 
 export type Fighter = {
@@ -98,6 +101,7 @@ export type Action = {
 	skill: string?, -- skill id, for kind = "skill"
 	item: string?, -- item id, for kind = "item"
 	target: string?, -- fighter id, for single-target actions
+	timingHit: boolean?, -- the player nailed the timing tap (set by markTiming, never by the client)
 }
 
 export type Event = {
@@ -116,6 +120,7 @@ export type Event = {
 	knockdown: boolean?,
 	punish: boolean?, -- for "hit": Vandal's double damage kicked in
 	crit: boolean?, -- for "hit": a critical hit (Drip at full Style)
+	timing: boolean?, -- for "hit": the timing tap bonus kicked in
 }
 
 export type State = {
@@ -163,6 +168,7 @@ function BattleResolver.partyMember(id: string, name: string, echo: any, level: 
 				spCost = skill.spCost,
 				target = skill.target,
 				effect = skill.effect,
+				timing = if skill.timing then true else nil,
 			})
 		end
 	end
@@ -389,6 +395,33 @@ function BattleResolver.submit(state: State, actorId: string, action: any): (boo
 	return true, nil
 end
 
+-- The timing skill this fighter picked, if their pick has a timing tap. Nil otherwise.
+function BattleResolver.timingSkill(state: State, actorId: string): Skill?
+	local action = state.actions[actorId]
+	local actor = state.fighters[actorId]
+	if action == nil or actor == nil or action.kind ~= "skill" then
+		return nil
+	end
+	local skill = findSkill(actor, action.skill)
+	if skill and skill.timing and skill.power > 0 then
+		return skill
+	end
+	return nil
+end
+
+-- The player hit the timing tap for their current pick. Only works on a picked timing skill
+-- that hasn't played yet. Returns whether the bonus was set.
+function BattleResolver.markTiming(state: State, actorId: string): boolean
+	if state.phase ~= "choosing" and state.phase ~= "oneMore" then
+		return false
+	end
+	if BattleResolver.timingSkill(state, actorId) == nil then
+		return false
+	end
+	state.actions[actorId].timingHit = true
+	return true
+end
+
 function BattleResolver.ready(state: State): boolean
 	return #BattleResolver.waitingOn(state) == 0
 end
@@ -408,13 +441,24 @@ local function endCheck(state: State, events: { Event }): boolean
 end
 
 -- Applies one hit. Returns whether it was a fresh knockdown (One More).
-local function hit(actor: Fighter, target: Fighter, skill: Skill, events: { Event }, crit: boolean?): boolean
+local function hit(
+	actor: Fighter,
+	target: Fighter,
+	skill: Skill,
+	events: { Event },
+	crit: boolean?,
+	timing: boolean?
+): boolean
 	-- Vandal: enemies who already took their turn this round get hit twice as hard.
 	local punish = actor.rule == "punishActed" and target.side ~= actor.side and target.acted
 	local result = CombatMath.computeHit(actor :: any, target :: any, {
 		power = skill.power,
 		element = skill.element :: any,
-	}, { multiplier = if punish then BattleResolver.PUNISH_MULTIPLIER else nil, crit = crit })
+	}, {
+		multiplier = if punish then BattleResolver.PUNISH_MULTIPLIER else nil,
+		crit = crit,
+		timingHit = timing,
+	})
 	target.hp = math.max(0, target.hp - result.damage)
 	if result.knockdown and target.hp > 0 then
 		target.down = true
@@ -430,6 +474,7 @@ local function hit(actor: Fighter, target: Fighter, skill: Skill, events: { Even
 		knockdown = result.knockdown and target.hp > 0,
 		punish = if punish then true else nil,
 		crit = if crit then true else nil,
+		timing = if timing then true else nil,
 	})
 	if target.hp == 0 then
 		target.down = false
@@ -563,7 +608,8 @@ local function applySkill(
 	skill: Skill,
 	targetId: string?,
 	events: { Event },
-	crit: boolean?
+	crit: boolean?,
+	timing: boolean?
 ): boolean
 	local foes = if actor.side == "party" then state.enemyIds else state.partyIds
 	local friends = if actor.side == "party" then state.partyIds else state.enemyIds
@@ -588,14 +634,14 @@ local function applySkill(
 	local oneMore = false
 	if skill.target == "all" then
 		for _, id in livingIds(state, foes) do
-			if hit(actor, state.fighters[id], skill, events, crit) then
+			if hit(actor, state.fighters[id], skill, events, crit, timing) then
 				oneMore = true
 			end
 		end
 	else
 		local target = retarget(state, targetId, foes)
 		if target then
-			oneMore = hit(actor, target, skill, events, crit)
+			oneMore = hit(actor, target, skill, events, crit, timing)
 		end
 	end
 	return oneMore
@@ -764,7 +810,9 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 	end
 
 	local firstEvent = #events + 1
-	local oneMore = applySkill(state, actor, skill, action.target, events, crit)
+	-- Timing tap: only for the skill that was picked (not a fallback Attack).
+	local timing = action.kind == "skill" and action.timingHit == true and skill.timing == true
+	local oneMore = applySkill(state, actor, skill, action.target, events, crit, timing)
 	if actor.side == "enemy" then
 		-- Mixtape records the enemy's biggest hit from this skill.
 		local biggest = 0
