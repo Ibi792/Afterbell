@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-14 (later): Team up with another player
+
+- Tap another player in the hub and a card pops up bottom-left: "Team up with <name>?". Tap Team up and they get "<name> wants to team up!" with Team up or No thanks. Invites run out after 30 seconds.
+- Once you're teamed up, a small panel bottom-left shows your crew (the one who invited is the host) with a Leave crew button. Crews are 2 players for now.
+- I called it a "crew" in the code and buttons so it doesn't get mixed up with your night party of classmates.
+- Only names and buttons go between players. No typing, so chat stays Roblox's filtered chat.
+- **Try it:** needs two accounts. In Studio, use Test > Clients and Servers with 2 players. Tap the other player's avatar, then accept on the other window.
+
 ## 2026-12-14: The Underside is open (world 1, 3 floors and a boss)
 
 - **Into the Underside:** in the Evening the big button now says "Into the Underside". Tap it to go in. There's a smaller "Skip tonight" button above it if you'd rather go to bed. You get one trip per night.
