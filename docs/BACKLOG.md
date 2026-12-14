@@ -48,11 +48,19 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 - [x] **Parties.** Form a party of 2 in the hub (invite by tapping a player). Done when: two test accounts can party up.
 - [x] **Co-op runs.** Party enters the Underside together; both pick actions under the timer. Story credit only to the host. Done when: a 2-player fight resolves correctly.
 
+## Slice: progression
+
+- [x] **Echo levels.** `Logic/Levels.luau`: XP from won fights (enemy `xp` in `Data/Enemies`), level curve, cap 30, saved as its own section. Players fight at their level, classmates at the host's. Victory screen shows XP and level-ups, stats panel shows level and an XP bar.
+- [ ] **Timing tap.** The design's optional timing tap: some skills show a quick tap ring, hitting it gives +20% damage, missing it is never worse than not trying. The server decides the window and checks the tap time loosely (phones lag), so it can't be farmed. Done when: Lune tests cover the bonus math, and it shows up on at least one skill per player Echo.
+- [ ] `[needs-isaac]` **End of the slice.** After day 5 the calendar just stops (no Next, no Underside). Needs the question below answered first.
+
 ## Questions
 
 - [ ] `[needs-isaac]` Test place publishing is off: CI is green but says the Roblox publish settings are missing. Add the `ROBLOX_API_KEY` secret and the `ROBLOX_UNIVERSE_ID` / `ROBLOX_TEST_PLACE_ID` variables (README > Publishing setup).
 - [x] How does the player get their Echo? Isaac: pick one of Reverb, Bookmark, Vandal, Tardy on day 1.
 - [ ] `[needs-isaac]` Can players ever hold more than one Echo? Swap (switching Echoes mid-fight) only makes sense if so. Options: no Swap at all; unlock a second Echo later in the story; or Swap means switching which party member is up front.
 - [ ] `[needs-isaac]` How do players get more items? Proposal: enemies sometimes drop them in the Underside, plus a snack machine in the hub that costs Marks.
-- [ ] `[needs-isaac]` Drip's Style stacks only build when Theo moves before every enemy. At level 1 he has speed 11, same as you, so he only beats Wallflower (6) and Punch Bowl (8), and stacks are rare. Options: leave it (it gets better when levels are in); give Theo +4 speed so he outruns most world 1 enemies; or count "moves before at least one enemy" instead.
+- [ ] `[needs-isaac]` Drip's Style stacks only build when Theo moves before every enemy. At level 1 he has speed 11, same as you, so he only beats Wallflower (6) and Punch Bowl (8), and stacks are rare. Options: leave it (it gets better when levels are in); give Theo +4 speed so he outruns most world 1 enemies; or count "moves before at least one enemy" instead. Update with levels in: speed is 10 + level, so by level 5 (about night 2) Theo outruns every world 1 enemy except Skip Track (16), and all of them at level 7. Leaving it may be fine now.
 - [ ] `[needs-isaac]` Maps: build in Studio and export as `.rbxm` to `assets/maps/` (see README).
+- [ ] `[needs-isaac]` What happens after day 5? Options: a short "end of the demo" screen with your level and Bond ranks, then the calendar loops back to day 1 keeping levels; or keep going past day 5 with world 1 until world 2 exists.
+- [ ] `[needs-isaac]` Echo levels: crew guests get the full XP too (it isn't story progress). OK, or should XP be host-only like gifts?

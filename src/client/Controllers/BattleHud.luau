@@ -68,6 +68,7 @@ type Event = {
 	punish: boolean?,
 	crit: boolean?,
 }
+type Reward = { xp: number, level: number, levelUp: boolean, newSkills: { string } }
 type Snapshot = {
 	id: number, -- which battle this is
 	you: string, -- this player's own fighter id
@@ -78,6 +79,7 @@ type Snapshot = {
 	canRush: boolean,
 	items: { ItemView },
 	fighters: { FighterView },
+	reward: Reward?, -- only on a win: your XP and any level-up
 	events: { Event },
 }
 
@@ -201,6 +203,15 @@ function BattleHud.start()
 	banner.Position = UDim2.new(0.5, 0, 0, 46 + ENEMY_HEIGHT + 10)
 	banner.Size = UDim2.new(1, -32, 0, 30)
 	banner.TextWrapped = true
+
+	-- Under the banner after a win: "+34 XP", "Level 3! New skill: Feedback".
+	local rewardLabel = label(gui, "Reward", Theme.Fonts.Bold, 18)
+	rewardLabel.AnchorPoint = Vector2.new(0.5, 0)
+	rewardLabel.Position = UDim2.new(0.5, 0, 0, 46 + ENEMY_HEIGHT + 44)
+	rewardLabel.Size = UDim2.new(1, -32, 0, 48)
+	rewardLabel.TextWrapped = true
+	rewardLabel.TextYAlignment = Enum.TextYAlignment.Top
+	rewardLabel.Text = ""
 
 	local partyList = Instance.new("Frame")
 	partyList.Name = "Party"
@@ -604,13 +615,29 @@ function BattleHud.start()
 		showActions()
 	end
 
-	local function finish(won: boolean)
+	local function rewardText(reward: Reward?): string
+		if reward == nil then
+			return ""
+		end
+		local text = string.format("+%d XP", reward.xp)
+		if reward.levelUp then
+			text ..= string.format("\nLevel %d!", reward.level)
+			if #reward.newSkills > 0 then
+				text ..= " New skill: " .. table.concat(reward.newSkills, ", ")
+			end
+		end
+		return text
+	end
+
+	local function finish(won: boolean, reward: Reward?)
 		clearActions()
 		highlight(nil)
 		banner.Text = if won then "Victory!" else "Knocked out... you'll get them next time."
 		banner.TextColor3 = if won then WEAK_COLOR else PAPER
+		rewardLabel.Text = if won then rewardText(reward) else ""
 		timerLabel.Text = ""
 		actionButton(actions, "Continue", "Continue", Theme.Colors.Day, 1).Activated:Connect(function()
+			rewardLabel.Text = ""
 			gui.Enabled = false
 			ProximityPromptService.Enabled = true
 			snapshot = nil
@@ -776,6 +803,7 @@ function BattleHud.start()
 		snapshot = s
 		myId = s.you
 		if fresh then
+			rewardLabel.Text = ""
 			fighters = {}
 			for _, f in s.fighters do
 				fighters[f.id] = table.clone(f)
@@ -801,7 +829,7 @@ function BattleHud.start()
 		end
 		roundLabel.Text = "Round " .. s.round
 		if s.phase == "won" or s.phase == "lost" then
-			finish(s.phase == "won")
+			finish(s.phase == "won", s.reward)
 			return
 		end
 		deadline = os.clock() + s.secondsLeft

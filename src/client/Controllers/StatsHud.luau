@@ -1,5 +1,7 @@
 --!strict
--- Small social stats panel (Nerve, Heart, Style, Smarts) on the left, plus a pop-up when a stat ranks up.
+-- Small panel on the left: your Echo level with an XP bar on top, then the social stats
+-- (Nerve, Heart, Style, Smarts), plus a pop-up when a stat ranks up.
+-- The level comes from player attributes LevelService sets (Level, LevelXp, LevelNext).
 -- Placeholder styling. Isaac owns the final UI look (see docs/DESIGN.md, Art section).
 
 local Players = game:GetService("Players")
@@ -89,6 +91,66 @@ local function render(rows: { [string]: Row }, state: Stats.State)
 	end
 end
 
+-- "Lv 3" and a thin XP bar, kept in sync with the Level attributes.
+local function makeLevelRow(parent: Instance, player: Player)
+	local row = Instance.new("Frame")
+	row.Name = "Level"
+	row.BackgroundTransparency = 1
+	row.Size = UDim2.new(1, 0, 0, 28)
+	row.LayoutOrder = 0
+	row.Parent = parent
+
+	local text = Instance.new("TextLabel")
+	text.BackgroundTransparency = 1
+	text.Size = UDim2.new(1, 0, 0, 18)
+	text.Font = Theme.Fonts.Bold
+	text.TextSize = 15
+	text.TextXAlignment = Enum.TextXAlignment.Left
+	text.TextColor3 = PAPER
+	text.TextScaled = true -- shrinks a little at big numbers so it fits the panel
+	text.Parent = row
+	local maxSize = Instance.new("UITextSizeConstraint")
+	maxSize.MaxTextSize = 15
+	maxSize.Parent = text
+
+	local track = Instance.new("Frame")
+	track.Position = UDim2.new(0, 0, 0, 20)
+	track.Size = UDim2.new(1, 0, 0, 5)
+	track.BackgroundColor3 = DIM
+	track.BorderSizePixel = 0
+	track.Parent = row
+	corner(track, 3)
+
+	local fill = Instance.new("Frame")
+	fill.Size = UDim2.fromScale(0, 1)
+	fill.BackgroundColor3 = PAPER
+	fill.BorderSizePixel = 0
+	fill.Parent = track
+	corner(fill, 3)
+
+	local function refresh()
+		local level = player:GetAttribute("Level")
+		local into = player:GetAttribute("LevelXp")
+		local needed = player:GetAttribute("LevelNext")
+		if type(level) ~= "number" then
+			text.Text = "Lv 1"
+			fill.Size = UDim2.fromScale(0, 1)
+			return
+		end
+		if type(needed) == "number" and needed > 0 and type(into) == "number" then
+			text.Text = string.format("Lv %d · %d/%d XP", level, into, needed)
+			fill.Size = UDim2.fromScale(math.clamp(into / needed, 0, 1), 1)
+		else
+			text.Text = string.format("Lv %d · MAX", level)
+			fill.Size = UDim2.fromScale(1, 1)
+		end
+	end
+	for _, name in { "Level", "LevelXp", "LevelNext" } do
+		player:GetAttributeChangedSignal(name):Connect(refresh)
+	end
+	refresh()
+end
+
 local function showRankUp(gui: ScreenGui, name: Stats.StatName, rank: number)
 	local toast = Instance.new("TextLabel")
 	toast.Name = "RankUpToast"
@@ -147,6 +209,8 @@ function StatsHud.start()
 	local layout = Instance.new("UIListLayout")
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = panel
+
+	makeLevelRow(panel, player)
 
 	local rows: { [string]: Row } = {}
 	for i, name in Stats.Names do

@@ -11,6 +11,10 @@
 --   BattleUpdate (server -> client): a snapshot of the battle plus the events since the last update.
 --     `you` is that player's own fighter id and `waitingOn` only lists the fighters they pick for.
 --   RequestBattle (client -> server): resend the current battle, for when the UI starts late.
+--
+-- Levels: each player fights at their own Echo level, the host's classmates at the host's level.
+-- Winning gives every player in the fight the full XP of the enemies (LevelService). The won snapshot
+-- carries `reward = { xp, level, levelUp, newSkills }` for that player so the Victory screen can show it.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,12 +27,13 @@ local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local PartyService = require(script.Parent.PartyService)
 local InventoryService = require(script.Parent.InventoryService)
+local LevelService = require(script.Parent.LevelService)
+local Levels = require(ReplicatedStorage.Shared.Logic.Levels)
 local CalendarService = require(script.Parent.CalendarService)
 
 local CombatService = {}
 
 local PLACEHOLDER_ECHO = "Reverb" -- only if the player somehow has no pick yet
-local LEVEL = 1 -- until Echo levels are in
 CombatService.MAX_FIGHTERS = 4 -- players plus the host's classmates
 
 export type EnemySpec = { id: string, hp: number? } -- Data/Enemies id, optional HP override (bosses)
@@ -41,6 +46,8 @@ export type Options = {
 	onEnd: ((state: BattleResolver.State, phase: string) -> ())?,
 }
 
+export type Reward = { xp: number, level: number, levelUp: boolean, newSkills: { string } }
+
 export type Battle = {
 	state: BattleResolver.State,
 	deadline: number,
@@ -51,6 +58,8 @@ export type Battle = {
 	onEnd: ((state: BattleResolver.State, phase: string) -> ())?,
 	over: boolean,
 	id: number, -- new number per battle, so the client can tell a new fight from the last one
+	enemyDefs: { string }, -- Data/Enemies ids, for XP
+	rewards: { [number]: Reward }, -- UserId -> what they got for winning
 }
 
 local battles: { [Player]: Battle } = {}
@@ -137,6 +146,7 @@ local function snapshot(battle: Battle, player: Player, events: { BattleResolver
 		canRush = BattleResolver.canRush(state),
 		fighters = fighters,
 		events = events,
+		reward = battle.rewards[player.UserId],
 	}
 end
 
@@ -144,6 +154,24 @@ local function send(battle: Battle, events: { BattleResolver.Event })
 	if updateRemote then
 		for _, player in battle.players do
 			updateRemote:FireClient(player, snapshot(battle, player, events))
+		end
+	end
+end
+
+-- Hands out XP to everyone still here. Runs once, right before the won snapshot goes out.
+local function giveRewards(battle: Battle)
+	local xp = Levels.battleXp(battle.enemyDefs, Enemies)
+	for _, player in battle.players do
+		if player.Parent ~= nil then
+			local gain = LevelService.award(player, xp)
+			if gain then
+				battle.rewards[player.UserId] = {
+					xp = gain.xp,
+					level = gain.to,
+					levelUp = gain.to > gain.from,
+					newSkills = Levels.newSkills(CombatService.playerEcho(player), gain.from, gain.to),
+				}
+			end
 		end
 	end
 end
@@ -188,6 +216,9 @@ resolveNow = function(battle: Battle)
 		InventoryService.set(battle.host, battle.state.items)
 	end
 	local phase = battle.state.phase
+	if phase == "won" then
+		giveRewards(battle)
+	end
 	if phase == "won" or phase == "lost" then
 		send(battle, events)
 		finish(battle, phase)
@@ -236,7 +267,12 @@ function CombatService.startBattle(players: { Player }, enemySpecs: { EnemySpec 
 		local id = BattleSeats.addPlayer(seats, player.UserId)
 		table.insert(
 			party,
-			BattleResolver.partyMember(id, player.DisplayName, CombatService.playerEcho(player), LEVEL)
+			BattleResolver.partyMember(
+				id,
+				player.DisplayName,
+				CombatService.playerEcho(player),
+				LevelService.level(player)
+			)
 		)
 	end
 	for _, id in PartyService.get(host) do
@@ -244,7 +280,7 @@ function CombatService.startBattle(players: { Player }, enemySpecs: { EnemySpec 
 		local echo = mate and Echoes[mate.echo]
 		if echo and #party < CombatService.MAX_FIGHTERS then
 			BattleSeats.addHelper(seats, id, host.UserId)
-			table.insert(party, BattleResolver.partyMember(id, id, echo, LEVEL))
+			table.insert(party, BattleResolver.partyMember(id, id, echo, LevelService.level(host)))
 		end
 	end
 	if opts.prepare then
@@ -253,12 +289,14 @@ function CombatService.startBattle(players: { Player }, enemySpecs: { EnemySpec 
 		end
 	end
 	local enemies = {}
+	local enemyDefs = {}
 	for i, spec in enemySpecs do
 		local def = Enemies[spec.id]
 		if def == nil then
 			warn("[CombatService] unknown enemy " .. tostring(spec.id))
 			return nil
 		end
+		table.insert(enemyDefs, spec.id)
 		local f = BattleResolver.enemy("e" .. i, def)
 		if spec.hp then
 			f.hp, f.maxHp = spec.hp, spec.hp
@@ -275,6 +313,8 @@ function CombatService.startBattle(players: { Player }, enemySpecs: { EnemySpec 
 		onEnd = opts.onEnd,
 		over = false,
 		id = nextBattleId + 1,
+		enemyDefs = enemyDefs,
+		rewards = {},
 	}
 	nextBattleId += 1
 	for _, player in players do

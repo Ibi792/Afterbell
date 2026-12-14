@@ -2,6 +2,16 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-14 (late night): Echo levels
+
+- You level up now. Every won fight gives XP (each enemy has its own amount, the Lonely Jukebox gives the most). The Victory screen shows "+34 XP", and when you level up it says "Level 3!" plus any new skill you just learned.
+- Leveling makes you tougher: more HP, SP, attack, defense and speed. Some skills only unlock at higher levels (Reverb gets Feedback at level 3, for example), and those now actually show up.
+- Your classmates fight at your level, so the whole party grows together.
+- In a crew, everyone who wins gets the full XP, guests too. XP isn't story stuff, so it didn't feel right to leave the guest with nothing. Easy to change if you'd rather not.
+- The stats panel on the left has a new top row: "Lv 3 · 20/80 XP" with a small bar. Levels are saved. The cap is 30.
+- Pace: one solo night gets you to about level 3 to 5. Fighting everything for all 5 days lands around 9 to 12. The numbers are in `src/shared/Logic/Levels.luau` if you want to tweak them.
+- **Try it:** play to Evening, go into the Underside, win a fight. Check the Victory screen for XP, then look at the Lv row on the stats panel. Win 2 or 3 more and you should hit level 2 or 3.
+
 ## 2026-12-14 (night): Co-op runs
 
 - If you're in a crew and either of you taps "Into the Underside", you both go. Whoever tapped it is the host for that night.
