@@ -1,6 +1,6 @@
 --!strict
 -- The day 1 Echo pick. Players choose one of the Echoes that no classmate owns (Reverb, Bookmark,
--- Vandal, Tardy). Pure logic: EchoService saves the pick and shows the pick screen.
+-- Vandal, Tardy), not ones won from enemies. Pure logic: EchoService saves the pick and shows the pick screen.
 
 local EchoPick = {}
 
@@ -8,7 +8,7 @@ local EchoPick = {}
 function EchoPick.choices(echoes: { [string]: any }): { string }
 	local ids = {}
 	for id, echo in echoes do
-		if echo.owner == nil then
+		if echo.owner == nil and echo.joinsFrom == nil then
 			table.insert(ids, id)
 		end
 	end
@@ -21,7 +21,7 @@ function EchoPick.isPickable(echoes: { [string]: any }, id: any): boolean
 		return false
 	end
 	local echo = echoes[id]
-	return echo ~= nil and echo.owner == nil
+	return echo ~= nil and echo.owner == nil and echo.joinsFrom == nil
 end
 
 -- What the pick screen shows for each choice. Text only, no rules logic.

@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-15 (afternoon): Swap, part 1: the 6 Echoes you can win
+
+- Added the 6 world 1 Echoes you can win, as data: Fanfare (from Party Popper), Laurel (Wallflower), Shuffle (Skip Track), Wisp (Ghost Guest), Refill (Punch Bowl) and Singalong (Lonely Jukebox). Each has 4 skills and its rule idea from the concept art board. The rules aren't in battle yet.
+- New logic for the Echoes you own: each keeps its own level and XP, the one in use gets full XP and the rest get half, and a new one joins at its enemy's level. Old saves carry over (your day 1 pick at your current level).
+- New join roll: about 1 in 4 wins, one of the beaten enemies' Echoes asks to join, never one you already have. The boss always asks the first time you clear it.
+- This is all behind the scenes for now, with tests. Next up is saving it, then the join prompt on the Victory screen.
+- **Try it:** nothing new to tap yet. Start a fresh save and check the day 1 pick screen still shows only Reverb, Bookmark, Vandal and Tardy.
+
 ## 2026-12-15: Days keep going after day 5
 
 - The game no longer freezes after day 5. The Next button keeps working, days keep counting (day 6, 7, ...) and "Into the Underside" shows up every Evening, so you can keep leveling in world 1 until world 2 exists.
