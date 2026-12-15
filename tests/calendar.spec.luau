@@ -51,12 +51,32 @@ return function(t)
 		t.eq(Calendar.isTired(s), false)
 	end)
 
-	t.test("slice ends after day 5", function()
+	t.test("days keep going after day 5 and the Underside stays open", function()
 		local s = Calendar.new()
 		for _ = 1, 15 do
 			s = Calendar.advance(s)
 		end
 		t.eq(s.day, 6)
-		t.ok(Calendar.isSliceOver(s))
+		t.ok(Calendar.isPastSlice(s))
+		for _ = 1, 3 * 10 + 2 do
+			s = Calendar.advance(s)
+		end
+		t.eq(s.day, 16)
+		t.eq(s.block, "Evening")
+		t.ok(Calendar.canEnterUnderside(s))
+		s = Calendar.enterUnderside(s)
+		t.eq(Calendar.canEnterUnderside(s), false)
+		s = Calendar.advance(s)
+		t.eq(s.day, 17)
+		t.eq(s.block, "Morning")
+	end)
+
+	t.test("day 5 itself is still a story day", function()
+		local s = Calendar.new()
+		for _ = 1, 12 do
+			s = Calendar.advance(s)
+		end
+		t.eq(s.day, 5)
+		t.eq(Calendar.isPastSlice(s), false)
 	end)
 end

@@ -2,6 +2,12 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-15: Days keep going after day 5
+
+- The game no longer freezes after day 5. The Next button keeps working, days keep counting (day 6, 7, ...) and "Into the Underside" shows up every Evening, so you can keep leveling in world 1 until world 2 exists.
+- Morning quizzes keep coming (questions start repeating after day 5) and Juno and Theo keep moving between their hangout spots.
+- **Try it:** on a save that's on day 5, tap Next through Evening. You should land on Day 6 Morning with the quiz, and get the Underside button again that Evening.
+
 ## 2026-12-14 (afternoon): Timing tap
 
 - Some skills now have an optional timing tap: Zap, Glint, Spark and Chill (one per player Echo), plus Juno's Gust and Theo's Iced Out. Right after you pick one, a ring shrinks toward a circle in the middle of the screen. Tap anywhere when it lines up and that skill does 20% more damage, with a "NICE!" popup on the hit.

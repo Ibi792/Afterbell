@@ -20,7 +20,7 @@ Calendar.BlockLabels = {
 	Evening = "Evening",
 } :: { [Block]: string }
 
-Calendar.SLICE_DAYS = 5
+Calendar.SLICE_DAYS = 5 -- the demo story is 5 days, but days keep going after that (world 1 stays open)
 Calendar.FATIGUE_PER_FLOOR = 1
 Calendar.TIRED_THRESHOLD = 3 -- at or above this, tomorrow starts tired
 Calendar.OVERNIGHT_RECOVERY = 2
@@ -59,7 +59,7 @@ function Calendar.advance(state: State): State
 end
 
 function Calendar.canEnterUnderside(state: State): boolean
-	return state.block == "Evening" and not state.wentToUndersideToday and not Calendar.isSliceOver(state)
+	return state.block == "Evening" and not state.wentToUndersideToday
 end
 
 function Calendar.enterUnderside(state: State): State
@@ -79,7 +79,9 @@ function Calendar.isTired(state: State): boolean
 	return state.fatigue >= Calendar.TIRED_THRESHOLD
 end
 
-function Calendar.isSliceOver(state: State): boolean
+-- Past the 5 story days. Nothing locks: the calendar keeps going and world 1 stays open
+-- until world 2 exists. Handy for showing a "bonus days" note.
+function Calendar.isPastSlice(state: State): boolean
 	return state.day > Calendar.SLICE_DAYS
 end
 

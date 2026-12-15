@@ -71,7 +71,7 @@ local function onRequestAdvance(player: Player)
 	lastAdvance[player] = now
 
 	local state = states[player]
-	if state == nil or Calendar.isSliceOver(state) then
+	if state == nil then
 		return
 	end
 	for _, guard in advanceGuards do

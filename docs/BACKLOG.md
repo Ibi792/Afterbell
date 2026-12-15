@@ -30,7 +30,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 - [x] **CombatService core.** Server state machine: start battle, collect actions with the 30 second timer (timeout = guard), resolve by speed, apply CombatMath, knockdowns, One More, win/lose. Done when: Lune tests simulate a full fight using pure resolver logic in `Logic/BattleResolver.luau`.
 - [x] **Battle UI.** Mobile-first: action buttons in thumb reach, enemy targets tappable, HP/SP bars, damage numbers, WEAK popup. Done when: a solo fight against 2 enemies is playable on the test place.
 - [x] **Items.** Juice Box, Trail Mix and Fizzy Pop in `Data/Items.luau`, a saved bag with a starter kit, and an Item button in battle.
-- [ ] `[needs-isaac]` **Swap.** Waits on the question below about players holding more than one Echo.
+- [ ] **Swap.** Isaac: like Persona, only the main character can hold more than one Echo and switch between them in a fight (classmates keep their one Echo). New Echoes are won from enemies: sometimes after a fight, a defeated enemy's Echo asks to join you. Needs, in order: a few new joinable Echoes in `Data/` (one per world 1 enemy type, original designs), the join chance and an "owned Echoes" save section in Logic with tests, a join prompt on the Victory screen, then the Swap action in battle (uses your turn, picks from owned Echoes).
 - [x] **Rush.** When `canRush`, offer the all-out attack with a pose splash and comic sound-effect text. Done when: it triggers in play.
 - [x] **Echo rules, one per item:**
   - [x] Tardy: delayTurn
@@ -52,15 +52,15 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 
 - [x] **Echo levels.** `Logic/Levels.luau`: XP from won fights (enemy `xp` in `Data/Enemies`), level curve, cap 30, saved as its own section. Players fight at their level, classmates at the host's. Victory screen shows XP and level-ups, stats panel shows level and an XP bar.
 - [x] **Timing tap.** The design's optional timing tap: some skills show a quick tap ring, hitting it gives +20% damage, missing it is never worse than not trying. The server decides the window and checks the tap time loosely (phones lag), so it can't be farmed. Done when: Lune tests cover the bonus math, and it shows up on at least one skill per player Echo.
-- [ ] `[needs-isaac]` **End of the slice.** After day 5 the calendar just stops (no Next, no Underside). Needs the question below answered first.
+- [x] **End of the slice.** Isaac: keep going in world 1. Days keep counting past 5 and the Underside stays open every Evening until world 2 exists.
 
 ## Questions
 
 - [ ] `[needs-isaac]` Test place publishing is off: CI is green but says the Roblox publish settings are missing. Add the `ROBLOX_API_KEY` secret and the `ROBLOX_UNIVERSE_ID` / `ROBLOX_TEST_PLACE_ID` variables (README > Publishing setup).
 - [x] How does the player get their Echo? Isaac: pick one of Reverb, Bookmark, Vandal, Tardy on day 1.
-- [ ] `[needs-isaac]` Can players ever hold more than one Echo? Swap (switching Echoes mid-fight) only makes sense if so. Options: no Swap at all; unlock a second Echo later in the story; or Swap means switching which party member is up front.
+- [x] Can players ever hold more than one Echo? Isaac: yes, only the main character, like Persona. Won from enemies after fights.
 - [ ] `[needs-isaac]` How do players get more items? Proposal: enemies sometimes drop them in the Underside, plus a snack machine in the hub that costs Marks.
 - [ ] `[needs-isaac]` Drip's Style stacks only build when Theo moves before every enemy. At level 1 he has speed 11, same as you, so he only beats Wallflower (6) and Punch Bowl (8), and stacks are rare. Options: leave it (it gets better when levels are in); give Theo +4 speed so he outruns most world 1 enemies; or count "moves before at least one enemy" instead. Update with levels in: speed is 10 + level, so by level 5 (about night 2) Theo outruns every world 1 enemy except Skip Track (16), and all of them at level 7. Leaving it may be fine now.
 - [ ] `[needs-isaac]` Maps: build in Studio and export as `.rbxm` to `assets/maps/` (see README).
-- [ ] `[needs-isaac]` What happens after day 5? Options: a short "end of the demo" screen with your level and Bond ranks, then the calendar loops back to day 1 keeping levels; or keep going past day 5 with world 1 until world 2 exists.
+- [x] What happens after day 5? Isaac: keep going with world 1 until world 2 exists.
 - [ ] `[needs-isaac]` Echo levels: crew guests get the full XP too (it isn't story progress). OK, or should XP be host-only like gifts?

@@ -110,11 +110,7 @@ function CalendarHud.start()
 	calendarChanged.OnClientEvent:Connect(function(state, text: string, canEnterUnderside: boolean)
 		label.Text = text
 		underside = false
-		if state.day > 5 then
-			button.Text = "Slice complete"
-			button.Active = false
-			button.AutoButtonColor = false
-		elseif canEnterUnderside then
+		if canEnterUnderside then
 			underside = true
 			button.Text = "Into the Underside"
 			button.BackgroundColor3 = NIGHT
