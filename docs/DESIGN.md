@@ -44,7 +44,8 @@ gear (weapon, charm, cosmetic outfit), currency = Marks. Monetization: cosmetics
 - Like Persona, every Echo has a root in myth, folklore or history whose story mirrors its owner. The root shapes the silhouette, an everyday object is the costume, and the names stay original.
 - A classmate's Echo reflects their personality and problem, and changes form when they work through their arc.
 - Don't use any figure that Persona 3, 4 or 5's main casts use.
-- Only the main character can hold more than one Echo and Swap between them. New Echoes are won from enemies after fights.
+- Only the main character can hold more than one Echo and Swap between them. Swap is free, once per turn. Each Echo has its own level.
+- New Echoes are won from enemies: about a 1 in 4 chance after a win, the boss always asks on the first clear, and both crew players can get the ask.
 - Concept art canvas: https://claude.ai/artifact/UnzXK5o5nzb8w9itacvSLH
 
 ## Art direction (Isaac owns this)
