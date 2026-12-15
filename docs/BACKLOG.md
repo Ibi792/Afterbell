@@ -56,6 +56,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 
 ## Questions
 
+- [ ] `[needs-isaac]` Echo roots (see the Echo roots board on the concept art canvas): Reverb = Echo the nymph, Bookmark = Mnemosyne, Vandal = the Vandals, Tardy = Rip Van Winkle, Mixtape = Ariadne (evolves into Side B), Drip = the Greek comedy mask (evolves into Flow). OK? Ariadne is used once for a side character in a Persona 4 spin-off; keep her or switch?
 - [ ] `[needs-isaac]` Test place publishing is off: CI is green but says the Roblox publish settings are missing. Add the `ROBLOX_API_KEY` secret and the `ROBLOX_UNIVERSE_ID` / `ROBLOX_TEST_PLACE_ID` variables (README > Publishing setup).
 - [x] How does the player get their Echo? Isaac: pick one of Reverb, Bookmark, Vandal, Tardy on day 1.
 - [x] Can players ever hold more than one Echo? Isaac: yes, only the main character, like Persona. Won from enemies after fights.

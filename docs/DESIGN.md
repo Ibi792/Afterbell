@@ -39,6 +39,14 @@ Slice = 5 days, one world, 2 classmates, about 90 minutes.
 Echo level (cap 30 in slice), social stats (Nerve, Heart, Style, Smarts), Bond ranks 1 to 10 (recruit at 3, slice cap 5),
 gear (weapon, charm, cosmetic outfit), currency = Marks. Monetization: cosmetics only, later.
 
+## Echo design rules (from Isaac)
+
+- Like Persona, every Echo has a root in myth, folklore or history whose story mirrors its owner. The root shapes the silhouette, an everyday object is the costume, and the names stay original.
+- A classmate's Echo reflects their personality and problem, and changes form when they work through their arc.
+- Don't use any figure that Persona 3, 4 or 5's main casts use.
+- Only the main character can hold more than one Echo and Swap between them. New Echoes are won from enemies after fights.
+- Concept art canvas: https://claude.ai/artifact/UnzXK5o5nzb8w9itacvSLH
+
 ## Art direction (Isaac owns this)
 
 Bold angled UI, one signature color per world. Warm pastel days, saturated surreal nights.
