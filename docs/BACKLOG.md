@@ -30,7 +30,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 - [x] **CombatService core.** Server state machine: start battle, collect actions with the 30 second timer (timeout = guard), resolve by speed, apply CombatMath, knockdowns, One More, win/lose. Done when: Lune tests simulate a full fight using pure resolver logic in `Logic/BattleResolver.luau`.
 - [x] **Battle UI.** Mobile-first: action buttons in thumb reach, enemy targets tappable, HP/SP bars, damage numbers, WEAK popup. Done when: a solo fight against 2 enemies is playable on the test place.
 - [x] **Items.** Juice Box, Trail Mix and Fizzy Pop in `Data/Items.luau`, a saved bag with a starter kit, and an Item button in battle.
-- [ ] **Swap.** Isaac: like Persona, only the main character can hold more than one Echo and switch between them in a fight (classmates keep their one Echo). New Echoes are won from enemies: sometimes after a fight, a defeated enemy's Echo asks to join you. Needs, in order: a few new joinable Echoes in `Data/` (one per world 1 enemy type, original designs), the join chance and an "owned Echoes" save section in Logic with tests, a join prompt on the Victory screen, then the Swap action in battle (uses your turn, picks from owned Echoes).
+- [ ] **Swap.** Isaac: like Persona, only the main character can hold more than one Echo and switch between them in a fight (classmates keep their one Echo). New Echoes are won from enemies: sometimes after a fight, a defeated enemy's Echo asks to join you. Needs, in order: the 6 joinable Echoes in `Data/` (one per world 1 enemy type: Fanfare, Laurel, Shuffle, Wisp, Refill, Singalong; designs, roots and rule ideas on the concept art canvas, "Echoes you can win" board), the join chance and an "owned Echoes" save section in Logic with tests, a join prompt on the Victory screen, then the Swap action in battle (uses your turn, picks from owned Echoes).
 - [x] **Rush.** When `canRush`, offer the all-out attack with a pose splash and comic sound-effect text. Done when: it triggers in play.
 - [x] **Echo rules, one per item:**
   - [x] Tardy: delayTurn
@@ -56,7 +56,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 
 ## Questions
 
-- [ ] `[needs-isaac]` Echo roots (see the Echo roots board on the concept art canvas): Reverb = Echo the nymph, Bookmark = Mnemosyne, Vandal = the Vandals, Tardy = Rip Van Winkle, Mixtape = Ariadne (evolves into Side B), Drip = the Greek comedy mask (evolves into Flow). OK? Ariadne is used once for a side character in a Persona 4 spin-off; keep her or switch?
+- [ ] `[needs-isaac]` Echo roots (see the Echo roots board on the concept art canvas): Reverb = Echo the nymph, Bookmark = Mnemosyne, Vandal = the Vandals, Tardy = Rip Van Winkle, Mixtape = Ariadne (evolves into Side B), Drip = the Greek comedy mask (evolves into Flow). Also the 6 winnable Echoes on the "Echoes you can win" board. OK? Ariadne is used once for a side character in a Persona 4 spin-off; keep her or switch?
 - [ ] `[needs-isaac]` Test place publishing is off: CI is green but says the Roblox publish settings are missing. Add the `ROBLOX_API_KEY` secret and the `ROBLOX_UNIVERSE_ID` / `ROBLOX_TEST_PLACE_ID` variables (README > Publishing setup).
 - [x] How does the player get their Echo? Isaac: pick one of Reverb, Bookmark, Vandal, Tardy on day 1.
 - [x] Can players ever hold more than one Echo? Isaac: yes, only the main character, like Persona. Won from enemies after fights.
