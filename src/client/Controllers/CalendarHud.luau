@@ -107,7 +107,7 @@ function CalendarHud.start()
 	end
 	player:GetAttributeChangedSignal("InUnderside"):Connect(updateVisible)
 
-	calendarChanged.OnClientEvent:Connect(function(state, text: string, canEnterUnderside: boolean)
+	calendarChanged.OnClientEvent:Connect(function(_state, text: string, canEnterUnderside: boolean)
 		label.Text = text
 		underside = false
 		if canEnterUnderside then
