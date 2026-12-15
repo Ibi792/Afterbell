@@ -5,6 +5,7 @@
 -- XP split (Isaac's proposed default, easy to change): the Echo in use gets the full XP, the others get
 -- BENCH_SHARE of it so they don't fall too far behind. A new Echo joins at its enemy's level.
 
+-- selene: allow(incorrect_standard_library_use)
 local Levels = if script then require(script.Parent.Levels) else require("./Levels")
 
 local OwnedEchoes = {}
