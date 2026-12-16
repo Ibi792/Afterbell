@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-16 (night): Fanfare's rule works
+
+- Fanfare's rule is live: if you're using Fanfare and you take the first turn of a round, the whole party gets HYPED! and hits 10% harder for the rest of that round. That includes classmates, your crewmate and Rush.
+- Guarding doesn't count as moving first, for Fanfare or for anyone faster.
+- It stacks with Vandal's double damage. The 10% lives at the top of `src/shared/Logic/BattleResolver.luau` (`HYPE_MULTIPLIER`) if you want it punchier.
+- **Try it:** win Fanfare from a Party Popper, Swap to it at the start of a fight and Attack. If you're faster than the enemies you'll see HYPED! over the party and the hits come out a little bigger.
+
 ## 2026-12-16 (late evening): Echo Book
 
 - New "Echo Book" button in the top-right corner (it shows up after the day 1 pick). It opens a list of your Echoes with each one's level, element and rule, and an IN USE tag on the one you're using.

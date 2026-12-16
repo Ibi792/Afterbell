@@ -32,6 +32,9 @@
 --      - Drip (styleStacks): taking a turn (not guarding) before any enemy has moved this round gives
 --        a Style stack, up to 3. At 3, the next damaging Echo skill crits every target it hits
 --        (1.5x, knockdown, One More) and the stacks reset. Plain Attack doesn't spend them.
+--      - Fanfare (partyHype): if Fanfare's user takes the first turn of the round (not a guard; guards go
+--        up before anyone moves), the whole party hits HYPE_MULTIPLIER harder for the rest of that round,
+--        Rush included. Stacks with Vandal's double damage.
 --   9. Timing tap: skills marked `timing` show a ring on the client. CombatService judges the tap
 --      (Logic/TimingTap) and calls markTiming(). That skill's hits then do 1.2x. No tap = normal damage.
 --  10. Swap (main character only, Isaac: like Persona): during their pick, a fighter with `canSwap`
@@ -51,6 +54,7 @@ BattleResolver.RUSH_POWER = 50 -- per party member, on every enemy
 BattleResolver.PUNISH_MULTIPLIER = 2 -- Vandal's hits on enemies who already acted
 BattleResolver.STYLE_MAX = 3 -- Drip's Style stacks needed for a crit
 BattleResolver.ENCORE_SHARE = 0.5 -- Reverb's Encore repeats at this share of the original power
+BattleResolver.HYPE_MULTIPLIER = 1.1 -- Fanfare: the party's hits this round when it moves first
 
 -- Skill effects (Echo rules triggered by a no-damage skill) that work so far.
 -- Skills with power 0 and no working effect are left out of the battle until their rule is in.
@@ -99,6 +103,7 @@ export type Fighter = {
 	bookmarkBy: string?, -- who placed the bookmark
 	rule: string?, -- the Echo's signature rule, party only (Data/Echoes)
 	echo: string?, -- the Echo's id, party only
+	hyped: boolean?, -- Fanfare's hype is on: hits HYPE_MULTIPLIER harder this round
 	canSwap: boolean?, -- the main character: can Swap to another owned Echo mid-fight
 }
 
@@ -112,7 +117,8 @@ export type Action = {
 
 export type Event = {
 	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore" | "rush"
-	-- | "delay" | "style" | "encore" | "mark" | "rewind" | "remix" | "ambush" | "swap" | "defeated" | "won" | "lost"
+	-- | "delay" | "style" | "encore" | "mark" | "rewind" | "remix" | "ambush" | "swap" | "hype" | "defeated"
+	-- | "won" | "lost"
 	effect: string?, -- for "item": "heal" or "sp". For "delay": "now" (this round) or "next" (next round)
 	-- For "encore": "fizzle" when there was nothing to repeat (SP refunded); skillName is what got repeated
 	-- For "remix": same idea for Mixtape; skillName is the enemy skill played back
@@ -144,6 +150,7 @@ export type State = {
 	lastEnemyHit: { name: string, amount: number, target: string }?, -- Mixtape's recording
 	itemDefs: { [string]: any }, -- Data/Items
 	swapped: { [string]: boolean }, -- who already Swapped in this pick window
+	moved: boolean?, -- someone already took a (non-guard) turn this round (Fanfare reads this)
 }
 
 -- Base stats for a party member at a level. A first pass, tune freely.
@@ -498,11 +505,13 @@ local function hit(
 ): boolean
 	-- Vandal: enemies who already took their turn this round get hit twice as hard.
 	local punish = actor.rule == "punishActed" and target.side ~= actor.side and target.acted
+	local multiplier = (if punish then BattleResolver.PUNISH_MULTIPLIER else 1)
+		* (if actor.hyped then BattleResolver.HYPE_MULTIPLIER else 1)
 	local result = CombatMath.computeHit(actor :: any, target :: any, {
 		power = skill.power,
 		element = skill.element :: any,
 	}, {
-		multiplier = if punish then BattleResolver.PUNISH_MULTIPLIER else nil,
+		multiplier = if multiplier ~= 1 then multiplier else nil,
 		crit = crit,
 		timingHit = timing,
 	})
@@ -604,9 +613,12 @@ local function rush(state: State, actor: Fighter, events: { Event })
 			local plain = table.clone(enemy)
 			plain.affinities = nil
 			plain.guarding = false
-			local result = CombatMath.computeHit(state.fighters[pid] :: any, plain :: any, {
+			local member = state.fighters[pid]
+			local result = CombatMath.computeHit(member :: any, plain :: any, {
 				power = BattleResolver.RUSH_POWER,
 				element = "Physical",
+			}, {
+				multiplier = if member.hyped then BattleResolver.HYPE_MULTIPLIER else nil,
 			})
 			total += result.damage
 		end
@@ -901,9 +913,11 @@ local function startRound(state: State, events: { Event })
 		end
 	end
 	local living = {}
+	state.moved = false
 	for _, f in state.fighters do
 		f.acted = false
 		f.guarding = false
+		f.hyped = nil
 		if alive(f) then
 			table.insert(living, f)
 		end
@@ -961,6 +975,14 @@ local function gainStyle(actor: Fighter, events: { Event })
 	end
 	actor.style = before + 1
 	table.insert(events, { kind = "style", actor = actor.id, amount = actor.style })
+end
+
+-- Fanfare: it moved first, so the whole party (standing or not) hits harder for the rest of the round.
+local function hypeParty(state: State, actor: Fighter, events: { Event })
+	for _, id in state.partyIds do
+		state.fighters[id].hyped = true
+	end
+	table.insert(events, { kind = "hype", actor = actor.id })
 end
 
 -- Bookmark: anyone marked this round gets their HP back if it dropped since the mark.
@@ -1038,6 +1060,12 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 				local action = state.actions[id] or { kind = "guard" }
 				state.actions[id] = nil
 				local first = noEnemyActed(state)
+				if action.kind ~= "guard" then
+					if not state.moved and actor.rule == "partyHype" then
+						hypeParty(state, actor, events)
+					end
+					state.moved = true
+				end
 				local oneMore = perform(state, actor, action, events)
 				if actor.rule == "styleStacks" and first and action.kind ~= "guard" and alive(actor) then
 					gainStyle(actor, events)
@@ -1052,6 +1080,7 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 					return events
 				end
 			else
+				state.moved = true
 				local again = true
 				local guard = 0
 				while again and alive(actor) do

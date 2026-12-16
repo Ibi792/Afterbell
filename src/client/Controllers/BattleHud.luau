@@ -33,6 +33,7 @@ local STYLE_MAX = 3 -- matches BattleResolver.STYLE_MAX
 local ENCORE_COLOR = Theme.elementColor("Volt") -- Reverb's Encore
 local MARK_COLOR = Theme.elementColor("Radiant") -- Bookmark's Dog-ear
 local REMIX_COLOR = Theme.elementColor("Gale") -- Mixtape's BPM
+local HYPE_COLOR = Theme.elementColor("Blaze") -- Fanfare's party hype
 local TIMING_COLOR = Theme.Colors.Talk -- the timing tap ring and NICE! popup
 local RING_TARGET = 150 -- the circle you're aiming for, in pixels
 local RING_START = 3 -- the ring starts this many times bigger than the target
@@ -889,6 +890,11 @@ function BattleHud.start()
 				return name .. " used BPM, but no enemy has hit anyone yet. SP refunded."
 			end
 			return string.format("%s plays %s backwards!", name, e.skillName or "it")
+		elseif e.kind == "hype" then
+			return string.format(
+				"%s moved first! Fanfare hypes up the party: everyone hits harder this round!",
+				name
+			)
 		elseif e.kind == "swap" then
 			return string.format(
 				"%s swapped to %s! (Lv %d)",
@@ -975,6 +981,12 @@ function BattleHud.start()
 			target.marked = false
 			refreshCard(target)
 			popup(target.id, "REWIND +" .. tostring(e.amount), MARK_COLOR)
+		elseif e.kind == "hype" then
+			for id, f in fighters do
+				if f.side == "party" then
+					popup(id, "HYPED!", HYPE_COLOR)
+				end
+			end
 		elseif e.kind == "swap" and e.actor then
 			popup(e.actor, "SWAP!", Theme.Colors.Day)
 		elseif e.kind == "remix" and e.actor then

@@ -37,7 +37,13 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
   - [x] Join prompt on the Victory screen ("Fanfare wants to join you!" Yes / Not now). Each crew player rolls on their own. `LevelService.award` already returns `firstBossClear` and `LevelService.owned` has the collection; add a `LevelService.addEcho` that calls `OwnedEchoes.add`.
   - [x] Swap in battle: actions move to a 2 x 3 grid, Swap opens a picker of owned Echoes (free, once per turn, then you still act). CombatService uses the active Echo instead of the `Echo` attribute.
   - [x] Echo Book screen: found Echoes, "???" hints for the rest.
-  - [ ] Rules for the 6 won Echoes, one per item, like the starter rules: Fanfare `partyHype`, Laurel `standFirm`, Shuffle `passTheBaton`, Wisp `fadeOut`, Refill `spRefill`, Singalong `chorus`. Each can get an effect skill (power 0) once its rule works.
+  - [ ] Rules for the 6 won Echoes, one per item, like the starter rules. Each can get an effect skill (power 0) once its rule works.
+    - [x] Fanfare: partyHype
+    - [ ] Laurel: standFirm
+    - [ ] Shuffle: passTheBaton
+    - [ ] Wisp: fadeOut
+    - [ ] Refill: spRefill
+    - [ ] Singalong: chorus
 - [x] **Rush.** When `canRush`, offer the all-out attack with a pose splash and comic sound-effect text. Done when: it triggers in play.
 - [x] **Echo rules, one per item:**
   - [x] Tardy: delayTurn
