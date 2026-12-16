@@ -34,7 +34,11 @@
 --        (1.5x, knockdown, One More) and the stacks reset. Plain Attack doesn't spend them.
 --   9. Timing tap: skills marked `timing` show a ring on the client. CombatService judges the tap
 --      (Logic/TimingTap) and calls markTiming(). That skill's hits then do 1.2x. No tap = normal damage.
--- Not in yet (later backlog items): Swap, damage variance.
+--  10. Swap (main character only, Isaac: like Persona): during their pick, a fighter with `canSwap`
+--      can switch to another Echo they own with swap(). It's free, once per pick window (resolve()
+--      opens a new one), and they still pick an action after. Skills, rule and stats follow the new
+--      Echo and its level; HP and SP keep the same share of their max. Only before they've picked.
+-- Not in yet (later backlog items): damage variance.
 
 -- String require is the Lune path; selene only knows the Roblox one.
 -- selene: allow(incorrect_standard_library_use)
@@ -94,6 +98,8 @@ export type Fighter = {
 	bookmarkHp: number?, -- Bookmark's Dog-ear: HP to rewind to at round end
 	bookmarkBy: string?, -- who placed the bookmark
 	rule: string?, -- the Echo's signature rule, party only (Data/Echoes)
+	echo: string?, -- the Echo's id, party only
+	canSwap: boolean?, -- the main character: can Swap to another owned Echo mid-fight
 }
 
 export type Action = {
@@ -106,7 +112,7 @@ export type Action = {
 
 export type Event = {
 	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore" | "rush"
-	-- | "delay" | "style" | "encore" | "mark" | "rewind" | "remix" | "ambush" | "defeated" | "won" | "lost"
+	-- | "delay" | "style" | "encore" | "mark" | "rewind" | "remix" | "ambush" | "swap" | "defeated" | "won" | "lost"
 	effect: string?, -- for "item": "heal" or "sp". For "delay": "now" (this round) or "next" (next round)
 	-- For "encore": "fizzle" when there was nothing to repeat (SP refunded); skillName is what got repeated
 	-- For "remix": same idea for Mixtape; skillName is the enemy skill played back
@@ -137,6 +143,7 @@ export type State = {
 	lastSkill: Skill?, -- the last damage or healing skill anyone used (Reverb's Encore repeats it)
 	lastEnemyHit: { name: string, amount: number, target: string }?, -- Mixtape's recording
 	itemDefs: { [string]: any }, -- Data/Items
+	swapped: { [string]: boolean }, -- who already Swapped in this pick window
 }
 
 -- Base stats for a party member at a level. A first pass, tune freely.
@@ -191,6 +198,7 @@ function BattleResolver.partyMember(id: string, name: string, echo: any, level: 
 		delayed = false,
 		style = 0,
 		rule = echo.rule,
+		echo = echo.id,
 	}
 end
 
@@ -244,6 +252,7 @@ function BattleResolver.new(
 		oneMoreActor = nil,
 		items = table.clone(items or {}),
 		itemDefs = itemDefs or {},
+		swapped = {},
 	}
 	for _, f in party do
 		assert(state.fighters[f.id] == nil, "Duplicate fighter id " .. f.id)
@@ -393,6 +402,44 @@ function BattleResolver.submit(state: State, actorId: string, action: any): (boo
 		target = if action.kind ~= "guard" then action.target else nil,
 	}
 	return true, nil
+end
+
+-- Swaps a fighter to another Echo (`echo` = a Data/Echoes entry) at `level`. Returns ok, a reason when
+-- refused, and a "swap" event for the client. See rule 10 at the top.
+function BattleResolver.swap(
+	state: State,
+	actorId: string,
+	echo: any,
+	level: number
+): (boolean, string?, Event?)
+	local actor = state.fighters[actorId]
+	if actor == nil or actor.side ~= "party" or not actor.canSwap then
+		return false, "can't Swap", nil
+	end
+	if table.find(BattleResolver.waitingOn(state), actorId) == nil then
+		return false, "not picking now", nil
+	end
+	if state.swapped[actorId] then
+		return false, "already swapped this turn", nil
+	end
+	if type(echo) ~= "table" or type(echo.id) ~= "string" or echo.owner ~= nil or echo.id == actor.echo then
+		return false, "bad Echo", nil
+	end
+	local fresh = BattleResolver.partyMember(actor.id, actor.name, echo, level)
+	local hpShare = if actor.maxHp > 0 then actor.hp / actor.maxHp else 1
+	local spShare = if actor.maxSp > 0 then actor.sp / actor.maxSp else 1
+	actor.maxHp = fresh.maxHp
+	actor.maxSp = fresh.maxSp
+	actor.hp = math.clamp(math.ceil(hpShare * fresh.maxHp), 1, fresh.maxHp) -- alive stays alive
+	actor.sp = math.clamp(math.floor(spShare * fresh.maxSp + 0.5), 0, fresh.maxSp)
+	actor.attack = fresh.attack
+	actor.defense = fresh.defense
+	actor.speed = fresh.speed
+	actor.skills = fresh.skills
+	actor.rule = fresh.rule
+	actor.echo = fresh.echo
+	state.swapped[actorId] = true
+	return true, nil, { kind = "swap", actor = actorId, skillName = echo.name, amount = math.floor(level) }
 end
 
 -- The timing skill this fighter picked, if their pick has a timing tap. Nil otherwise.
@@ -954,6 +1001,7 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 	if state.phase == "won" or state.phase == "lost" then
 		return events
 	end
+	state.swapped = {} -- every pick window after this one gets a fresh Swap
 
 	if state.phase == "oneMore" then
 		local id = state.oneMoreActor :: string

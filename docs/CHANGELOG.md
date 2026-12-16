@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-16 (evening): Swap, part 4: the Swap button
+
+- The battle buttons are now a 2 x 3 grid. Attack is bottom-right under your thumb, Skill above it, Guard and Item on the left, and Swap top-left. Rush still pops up above the grid when everyone's down.
+- Swap shows up once you own 2 or more Echoes. Tap it, pick an Echo, and you switch right away with a SWAP! popup. Then you still pick your action, using the new Echo's skills.
+- It's free and works once per turn (a One More counts as a new turn). Your stats follow the new Echo's level, and your HP and SP keep the same share, so half HP stays half HP.
+- The Echo you end the fight with stays your active one, so it gets the full XP and shows on the stats panel.
+- Classmates keep their one Echo. In a crew, each player can swap their own.
+- **Try it:** say Yes to an Echo that asks to join, then start another fight. Tap Swap (top-left), pick the new Echo, and check the Skill list changed. The stats panel should show the new Echo after the fight.
+
 ## 2026-12-16 (afternoon): Swap, part 3: Echoes ask to join you
 
 - After a win, sometimes one of the beaten enemies' Echoes asks to join you. The Victory screen says "Fanfare wants to join you!" with two big buttons: Yes! and Not now. About 1 in 4 wins, and the Lonely Jukebox's Echo always asks the first time you beat it.

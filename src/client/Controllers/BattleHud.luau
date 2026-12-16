@@ -1,7 +1,9 @@
 --!strict
 -- Battle screen. The server (CombatService) sends a snapshot plus the events since last time.
 -- This plays the events (damage numbers, WEAK, ONE MORE), then lets the player pick for each party
--- member who's waiting: Attack, Skill or Guard. Actions that need a target ask you to tap one.
+-- member who's waiting, from a 2 x 3 grid: Attack, Skill, Item, Guard, Swap. Actions that need a target
+-- ask you to tap one. Swap (when you own more than one Echo) opens a picker; it's free once per turn and
+-- you still pick an action after.
 -- The server checks every pick; this screen never decides anything.
 -- Timing tap: picking a skill marked `timing` shows a shrinking ring. Tap anywhere when it meets the
 -- circle. The server judges the tap (Logic/TimingTap); a good one shows NICE! on the hit.
@@ -82,6 +84,8 @@ type Event = {
 	crit: boolean?,
 	timing: boolean?, -- the timing tap bonus kicked in
 }
+type SwapOption = { id: string, name: string, element: string, level: number }
+type SwapView = { used: boolean, options: { SwapOption } }
 type JoinAsk = { echo: string, name: string, level: number }
 type Reward = { xp: number, level: number, levelUp: boolean, newSkills: { string }, joinAsk: JoinAsk? }
 type Snapshot = {
@@ -95,6 +99,7 @@ type Snapshot = {
 	items: { ItemView },
 	fighters: { FighterView },
 	reward: Reward?, -- only on a win: your XP and any level-up
+	swap: SwapView?, -- only when you own more than one Echo
 	events: { Event },
 }
 
@@ -164,6 +169,27 @@ local function actionButton(
 	return b
 end
 
+-- The main action menu: a 2 x 3 grid with the most used buttons nearest the right thumb.
+-- Cells are { column, row }, both from 1; row 3 is the bottom.
+local GRID_GAP = 8
+local function gridButton(
+	grid: Frame,
+	name: string,
+	text: string,
+	color: Color3,
+	cell: { number }
+): TextButton
+	local b = actionButton(grid, name, text, color, 0)
+	b.Size = UDim2.new(0.5, -GRID_GAP / 2, 0, ACTION_HEIGHT)
+	b.Position = UDim2.new(
+		(cell[1] - 1) * 0.5,
+		(cell[1] - 1) * GRID_GAP / 2,
+		0,
+		(cell[2] - 1) * (ACTION_HEIGHT + GRID_GAP)
+	)
+	return b
+end
+
 function BattleHud.start()
 	local player = Players.LocalPlayer
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -172,6 +198,7 @@ function BattleHud.start()
 	local requestRemote = remotes:WaitForChild("RequestBattle") :: RemoteEvent
 	local tapRemote = remotes:WaitForChild("BattleTap") :: RemoteEvent
 	local joinRemote = remotes:WaitForChild("EchoJoinAnswer") :: RemoteEvent
+	local swapRemote = remotes:WaitForChild("BattleSwap") :: RemoteEvent
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "BattleHud"
@@ -277,7 +304,7 @@ function BattleHud.start()
 
 	local function clearActions()
 		for _, child in actions:GetChildren() do
-			if child:IsA("GuiButton") then
+			if child:IsA("GuiButton") or child.Name == "Grid" then
 				child:Destroy()
 			end
 		end
@@ -666,6 +693,32 @@ function BattleHud.start()
 		end)
 	end
 
+	-- The Echoes you can switch to. Tapping one swaps right away; then you pick an action as usual.
+	local function showSwap(actor: FighterView, options: { SwapOption })
+		clearActions()
+		banner.Text = "Swap to which Echo?"
+		highlight(actor.id)
+		for i, option in options do
+			local b = actionButton(
+				actions,
+				"Swap_" .. option.id,
+				string.format("%s  Lv %d", option.name, option.level),
+				Theme.elementColor(option.element),
+				i
+			)
+			b.TextColor3 = INK
+			b.TextSize = 19
+			b.Activated:Connect(function()
+				clearActions()
+				banner.Text = "Swapping..."
+				swapRemote:FireServer(actor.id, option.id) -- the server answers with a fresh snapshot
+			end)
+		end
+		actionButton(actions, "Back", "Back", BUTTON, 99).Activated:Connect(function()
+			showActions()
+		end)
+	end
+
 	showActions = function()
 		clearActions()
 		targeting = nil
@@ -691,20 +744,38 @@ function BattleHud.start()
 				sendPick("rush", nil, nil)
 			end)
 		end
-		actionButton(actions, "Guard", "Guard", BUTTON, 4).Activated:Connect(function()
+		local grid = Instance.new("Frame")
+		grid.Name = "Grid"
+		grid.LayoutOrder = 1
+		grid.BackgroundTransparency = 1
+		grid.Size = UDim2.new(1, 0, 0, ACTION_HEIGHT * 3 + GRID_GAP * 2)
+		grid.Parent = actions
+		gridButton(grid, "Guard", "Guard", BUTTON, { 1, 3 }).Activated:Connect(function()
 			sendPick("guard", nil, nil)
 		end)
 		if snapshot and #snapshot.items > 0 then
-			actionButton(actions, "Item", "Item", HP_COLOR, 3).Activated:Connect(function()
+			gridButton(grid, "Item", "Item", HP_COLOR, { 1, 2 }).Activated:Connect(function()
 				showItems(actor)
 			end)
 		end
 		if #actor.skills > 0 then
-			actionButton(actions, "Skill", "Skill", Theme.Colors.Night, 2).Activated:Connect(function()
+			gridButton(grid, "Skill", "Skill", Theme.Colors.Night, { 2, 2 }).Activated:Connect(function()
 				showSkills(actor)
 			end)
 		end
-		actionButton(actions, "Attack", "Attack", Theme.Colors.Wrong, 1).Activated:Connect(function()
+		local swap = if snapshot and actor.id == myId then snapshot.swap else nil
+		if swap and #swap.options > 0 then
+			local swapButton = gridButton(grid, "Swap", "Swap", Theme.Colors.Day, { 1, 1 })
+			if swap.used then
+				swapButton.AutoButtonColor = false
+				swapButton.BackgroundTransparency = 0.6
+			else
+				swapButton.Activated:Connect(function()
+					showSwap(actor, swap.options)
+				end)
+			end
+		end
+		gridButton(grid, "Attack", "Attack", Theme.Colors.Wrong, { 2, 3 }).Activated:Connect(function()
 			targeting = { kind = "attack", side = "enemy" }
 			banner.Text = "Tap an enemy"
 			highlight(actor.id)
@@ -818,6 +889,13 @@ function BattleHud.start()
 				return name .. " used BPM, but no enemy has hit anyone yet. SP refunded."
 			end
 			return string.format("%s plays %s backwards!", name, e.skillName or "it")
+		elseif e.kind == "swap" then
+			return string.format(
+				"%s swapped to %s! (Lv %d)",
+				name,
+				e.skillName or "a new Echo",
+				e.amount or 1
+			)
 		elseif e.kind == "rewind" then
 			local target = if e.target then fighters[e.target] else nil
 			local who = if target == nil then "" elseif target.id == myId then "your" else target.name .. "'s"
@@ -897,6 +975,8 @@ function BattleHud.start()
 			target.marked = false
 			refreshCard(target)
 			popup(target.id, "REWIND +" .. tostring(e.amount), MARK_COLOR)
+		elseif e.kind == "swap" and e.actor then
+			popup(e.actor, "SWAP!", Theme.Colors.Day)
 		elseif e.kind == "remix" and e.actor then
 			popup(e.actor, if e.effect == "fizzle" then "NOTHING RECORDED" else "REMIX!", REMIX_COLOR)
 		elseif e.kind == "encore" and e.actor then

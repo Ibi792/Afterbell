@@ -12,6 +12,9 @@
 --     `you` is that player's own fighter id and `waitingOn` only lists the fighters they pick for.
 --   RequestBattle (client -> server): resend the current battle, for when the UI starts late.
 --   BattleTap (client -> server): (actorId: string) the timing tap for that fighter's pick.
+--   BattleSwap (client -> server): (actorId: string, echoId: string) Swap your own fighter to another
+--     Echo you own. Free, once per pick window, and you still pick after (BattleResolver.swap).
+--     The snapshot's `swap` lists what you can switch to, only when you own more than one Echo.
 --
 -- Timing tap (Logic/TimingTap): picking a skill marked `timing` opens a ring for that fighter. The client
 -- starts its ring when it sends the pick; the server times pick-arrival to tap-arrival, so lag mostly cancels.
@@ -88,8 +91,10 @@ local function roll(min: number, max: number): number
 end
 
 -- The player's own Echo. Only player-pickable Echoes (no classmate owner) count.
+-- The player's Echo in use: the active one they own (Swap), or the day 1 pick before that loads.
 function CombatService.playerEcho(player: Player): any
-	local id = player:GetAttribute("Echo")
+	local owned = LevelService.owned(player)
+	local id = if owned then owned.active else player:GetAttribute("Echo")
 	local echo = if type(id) == "string" then Echoes[id] else nil
 	if echo == nil or echo.owner ~= nil then
 		echo = Echoes[PLACEHOLDER_ECHO]
@@ -100,6 +105,25 @@ end
 -- How many fighters a crew brings: everyone's own fighter plus the host's classmates, capped.
 function CombatService.partySize(host: Player, players: { Player }): number
 	return math.min(CombatService.MAX_FIGHTERS, #players + #PartyService.get(host))
+end
+
+-- What this player can Swap to right now (nil unless they own more than one Echo).
+local function swapView(battle: Battle, player: Player): any
+	local owned = LevelService.owned(player)
+	local you = battle.seats.own[player.UserId]
+	local fighter = if you then battle.state.fighters[you] else nil
+	if owned == nil or fighter == nil or not fighter.canSwap or OwnedEchoes.count(owned) < 2 then
+		return nil
+	end
+	local options = {}
+	for _, id in owned.order do
+		local echo = Echoes[id]
+		local lv = OwnedEchoes.levelOf(owned, id)
+		if echo and lv and id ~= fighter.echo then
+			table.insert(options, { id = id, name = echo.name, element = echo.element, level = lv.level })
+		end
+	end
+	return { used = battle.state.swapped[you :: string] == true, options = options }
 end
 
 local function snapshot(battle: Battle, player: Player, events: { BattleResolver.Event })
@@ -164,6 +188,7 @@ local function snapshot(battle: Battle, player: Player, events: { BattleResolver
 		fighters = fighters,
 		events = events,
 		reward = battle.rewards[player.UserId],
+		swap = swapView(battle, player),
 	}
 end
 
@@ -298,15 +323,14 @@ function CombatService.startBattle(players: { Player }, enemySpecs: { EnemySpec 
 	local party = {}
 	for _, player in players do
 		local id = BattleSeats.addPlayer(seats, player.UserId)
-		table.insert(
-			party,
-			BattleResolver.partyMember(
-				id,
-				player.DisplayName,
-				CombatService.playerEcho(player),
-				LevelService.level(player)
-			)
+		local member = BattleResolver.partyMember(
+			id,
+			player.DisplayName,
+			CombatService.playerEcho(player),
+			LevelService.level(player)
 		)
+		member.canSwap = LevelService.owned(player) ~= nil -- only the main character holds more than one Echo
+		table.insert(party, member)
 	end
 	for _, id in PartyService.get(host) do
 		local mate = Classmates[id]
@@ -412,6 +436,26 @@ local function onAction(player: Player, actorId: any, action: any)
 	end
 end
 
+local function onSwap(player: Player, actorId: any, echoId: any)
+	local battle = battles[player]
+	if battle == nil or battle.over or type(actorId) ~= "string" or type(echoId) ~= "string" then
+		return
+	end
+	local owned = LevelService.owned(player)
+	local lv = if owned then OwnedEchoes.levelOf(owned, echoId) else nil
+	if battle.seats.own[player.UserId] ~= actorId or lv == nil then
+		return -- only your own fighter, only to an Echo you own
+	end
+	local ok, _why, event = BattleResolver.swap(battle.state, actorId, Echoes[echoId], lv.level)
+	if ok then
+		LevelService.setActive(player, echoId)
+	end
+	-- Only the swapper gets it right away, so a crewmate mid-pick isn't interrupted. Everyone sees it next round.
+	if updateRemote then
+		updateRemote:FireClient(player, snapshot(battle, player, if event then { event } else {}))
+	end
+end
+
 local function onTap(player: Player, actorId: any)
 	local battle = battles[player]
 	if battle == nil or battle.over or type(actorId) ~= "string" then
@@ -456,6 +500,11 @@ function CombatService.start(remotes: Folder)
 	actionRemote.Name = "BattleAction"
 	actionRemote.Parent = remotes
 	actionRemote.OnServerEvent:Connect(onAction)
+
+	local swapRemote = Instance.new("RemoteEvent")
+	swapRemote.Name = "BattleSwap"
+	swapRemote.Parent = remotes
+	swapRemote.OnServerEvent:Connect(onSwap)
 
 	local tapRemote = Instance.new("RemoteEvent")
 	tapRemote.Name = "BattleTap"

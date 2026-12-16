@@ -89,6 +89,20 @@ function LevelService.addEcho(player: Player, id: string, level: number): boolea
 	return true
 end
 
+-- Switches the Echo in use (Swap in battle). It stays active after the fight, so the next XP goes to it.
+function LevelService.setActive(player: Player, id: string): boolean
+	local state = states[player]
+	if state == nil then
+		return false
+	end
+	local new, ok = OwnedEchoes.setActive(state, id)
+	if ok then
+		states[player] = new
+		publish(player, new)
+	end
+	return ok
+end
+
 local function onPlayerAdded(player: Player)
 	local saved = SaveService.load(player)
 	if player.Parent == nil then
