@@ -17,8 +17,9 @@
 -- starts its ring when it sends the pick; the server times pick-arrival to tap-arrival, so lag mostly cancels.
 -- The round waits for open rings (at most TimingTap.WINDOW_END seconds), but never past the 30 second timer.
 --
--- Levels: each player fights at their own Echo level, the host's classmates at the host's level.
--- Winning gives every player in the fight the full XP of the enemies (LevelService). The won snapshot
+-- Levels: each player fights at their active Echo's level, the host's classmates at the host's level.
+-- Winning gives every player in the fight the enemies' XP (LevelService: full to the active Echo, part to
+-- the bench) and records boss clears. The won snapshot
 -- carries `reward = { xp, level, levelUp, newSkills }` for that player so the Victory screen can show it.
 
 local Players = game:GetService("Players")
@@ -171,7 +172,8 @@ local function giveRewards(battle: Battle)
 	local xp = Levels.battleXp(battle.enemyDefs, Enemies)
 	for _, player in battle.players do
 		if player.Parent ~= nil then
-			local gain = LevelService.award(player, xp)
+			-- firstBossClear feeds EchoJoin.roll once the join prompt is in.
+			local gain, _firstBossClear = LevelService.award(player, xp, battle.enemyDefs)
 			if gain then
 				battle.rewards[player.UserId] = {
 					xp = gain.xp,

@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-16: Swap, part 2: your Echoes are saved
+
+- The Echoes you own are now saved, each with its own level and XP. Right now that's just your day 1 pick, since the join prompt comes next.
+- Old saves carry over: your pick keeps the level you already had.
+- Won fights now give XP through the new owned Echoes logic (the one in use gets it all, any others get half), and the game remembers when you first beat a world's boss so it can always ask to join that first time.
+- The stats panel now shows which Echo you're using next to the level, like "Reverb Lv 3 · 12/80 XP".
+- **Try it:** look at the top of the stats panel, it should say your Echo's name and your old level. Win a fight, then leave and rejoin: the level and XP should still be there.
+
 ## 2026-12-15 (afternoon): Swap, part 1: the 6 Echoes you can win
 
 - Added the 6 world 1 Echoes you can win, as data: Fanfare (from Party Popper), Laurel (Wallflower), Shuffle (Skip Track), Wisp (Ghost Guest), Refill (Punch Bowl) and Singalong (Lonely Jukebox). Each has 4 skills and its rule idea from the concept art board. The rules aren't in battle yet.

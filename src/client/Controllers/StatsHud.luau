@@ -1,7 +1,7 @@
 --!strict
--- Small panel on the left: your Echo level with an XP bar on top, then the social stats
+-- Small panel on the left: your active Echo's name and level with an XP bar on top, then the social stats
 -- (Nerve, Heart, Style, Smarts), plus a pop-up when a stat ranks up.
--- The level comes from player attributes LevelService sets (Level, LevelXp, LevelNext).
+-- The level comes from player attributes LevelService sets (ActiveEcho, Level, LevelXp, LevelNext).
 -- Placeholder styling. Isaac owns the final UI look (see docs/DESIGN.md, Art section).
 
 local Players = game:GetService("Players")
@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Stats = require(ReplicatedStorage.Shared.Logic.Stats)
+local Echoes = require(ReplicatedStorage.Shared.Data.Echoes)
 local Theme = require(script.Parent.Parent.Theme)
 
 local StatsHud = {}
@@ -91,7 +92,7 @@ local function render(rows: { [string]: Row }, state: Stats.State)
 	end
 end
 
--- "Lv 3" and a thin XP bar, kept in sync with the Level attributes.
+-- "Reverb Lv 3" and a thin XP bar, kept in sync with the Level attributes.
 local function makeLevelRow(parent: Instance, player: Player)
 	local row = Instance.new("Frame")
 	row.Name = "Level"
@@ -132,20 +133,23 @@ local function makeLevelRow(parent: Instance, player: Player)
 		local level = player:GetAttribute("Level")
 		local into = player:GetAttribute("LevelXp")
 		local needed = player:GetAttribute("LevelNext")
+		local activeId = player:GetAttribute("ActiveEcho")
+		local echo = if type(activeId) == "string" then Echoes[activeId] else nil
+		local prefix = if echo then echo.name .. " " else ""
 		if type(level) ~= "number" then
 			text.Text = "Lv 1"
 			fill.Size = UDim2.fromScale(0, 1)
 			return
 		end
 		if type(needed) == "number" and needed > 0 and type(into) == "number" then
-			text.Text = string.format("Lv %d · %d/%d XP", level, into, needed)
+			text.Text = string.format("%sLv %d · %d/%d XP", prefix, level, into, needed)
 			fill.Size = UDim2.fromScale(math.clamp(into / needed, 0, 1), 1)
 		else
-			text.Text = string.format("Lv %d · MAX", level)
+			text.Text = string.format("%sLv %d · MAX", prefix, level)
 			fill.Size = UDim2.fromScale(1, 1)
 		end
 	end
-	for _, name in { "Level", "LevelXp", "LevelNext" } do
+	for _, name in { "ActiveEcho", "Level", "LevelXp", "LevelNext" } do
 		player:GetAttributeChangedSignal(name):Connect(refresh)
 	end
 	refresh()

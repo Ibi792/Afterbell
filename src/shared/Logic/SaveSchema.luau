@@ -25,7 +25,8 @@ export type Blob = {
 	quiz: any?, -- Morning quiz progress, cleaned by Quiz.fromSave
 	echo: any?, -- the player's Echo id, cleaned by EchoPick.fromSave
 	items: any?, -- item bag, cleaned by Inventory.fromSave
-	level: any?, -- Echo level and XP, cleaned by Levels.fromSave
+	level: any?, -- pre-Swap single Echo level; only read to carry old saves over (OwnedEchoes.fromSave)
+	echoes: any?, -- owned Echoes, their levels and boss clears, cleaned by OwnedEchoes.fromSave
 	lock: Lock?,
 }
 

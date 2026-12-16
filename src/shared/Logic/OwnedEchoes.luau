@@ -16,6 +16,9 @@ export type State = {
 	active: string, -- the Echo in use
 	order: { string }, -- every owned id, in the order they joined (the starter first)
 	levels: { [string]: Levels.State },
+	-- Worlds whose boss this player has beaten, keyed by world number as a string ("1") so the save
+	-- stays a plain JSON object. EchoJoin.roll uses it: the boss always asks on the first clear.
+	bossClears: { [string]: boolean },
 }
 
 function OwnedEchoes.new(starter: string, level: Levels.State?): State
@@ -23,6 +26,7 @@ function OwnedEchoes.new(starter: string, level: Levels.State?): State
 		active = starter,
 		order = { starter },
 		levels = { [starter] = if level then table.clone(level) else Levels.new() },
+		bossClears = {},
 	}
 end
 
@@ -47,7 +51,39 @@ local function copy(state: State): State
 	for id, lv in state.levels do
 		levels[id] = table.clone(lv)
 	end
-	return { active = state.active, order = table.clone(state.order), levels = levels }
+	return {
+		active = state.active,
+		order = table.clone(state.order),
+		levels = levels,
+		bossClears = table.clone(state.bossClears),
+	}
+end
+
+-- True if this player has beaten the boss of `world` before.
+function OwnedEchoes.hasClearedBoss(state: State, world: number): boolean
+	return state.bossClears[tostring(world)] == true
+end
+
+-- Call after a won fight with the Data/Enemies ids beaten. Marks the worlds of any bosses in it.
+-- Returns true if this was the first clear of one of those bosses (pass that to EchoJoin.roll).
+function OwnedEchoes.recordWin(
+	state: State,
+	defeated: { string },
+	enemies: { [string]: any }
+): (State, boolean)
+	local new = copy(state)
+	local first = false
+	for _, enemyId in defeated do
+		local def = enemies[enemyId]
+		if def and def.boss and type(def.world) == "number" then
+			local key = tostring(def.world)
+			if not new.bossClears[key] then
+				new.bossClears[key] = true
+				first = true
+			end
+		end
+	end
+	return new, first
 end
 
 -- Adds a won Echo at `level` (its enemy's level). Returns false if it's already owned or unknown.
@@ -111,6 +147,13 @@ function OwnedEchoes.fromSave(raw: any, echoes: { [string]: any }, starter: stri
 	end
 	if type(raw.active) == "string" and OwnedEchoes.has(state, raw.active) then
 		state.active = raw.active
+	end
+	if type(raw.bossClears) == "table" then
+		for world, cleared in raw.bossClears do
+			if type(world) == "string" and cleared == true then
+				state.bossClears[world] = true
+			end
+		end
 	end
 	return state
 end

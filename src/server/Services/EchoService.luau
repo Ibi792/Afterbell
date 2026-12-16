@@ -11,6 +11,7 @@ local EchoPick = require(ReplicatedStorage.Shared.Logic.EchoPick)
 local Echoes = require(ReplicatedStorage.Shared.Data.Echoes)
 local SaveService = require(script.Parent.SaveService)
 local CalendarService = require(script.Parent.CalendarService)
+local LevelService = require(script.Parent.LevelService)
 
 local EchoService = {}
 
@@ -49,6 +50,7 @@ local function onPick(player: Player, id: any)
 		return
 	end
 	picks[player] = id
+	LevelService.setStarter(player, id) -- starts the owned Echoes collection (Swap)
 	mirror(player)
 	show(player)
 end

@@ -1,43 +1,75 @@
 --!strict
--- The player's Echo level (see Logic/Levels). Saved as the "level" section.
--- CombatService reads the level when a fight starts and calls award() when the party wins.
+-- The Echoes the player owns and each one's level (see Logic/OwnedEchoes and Logic/Levels).
+-- Saved as the "echoes" section. Old saves only had one "level" section; OwnedEchoes.fromSave carries it
+-- over to the day 1 pick, and the old field is left in the save untouched.
+-- CombatService reads the active Echo's level when a fight starts and calls award() when the party wins.
+-- Until the day 1 pick is made there's nothing to own yet: level() is 1 and award() does nothing.
 --
 -- The HUD reads these player attributes, so there's no remote:
---   Level (number), LevelXp (XP into this level), LevelNext (XP this level needs, 0 at the cap)
+--   ActiveEcho (Echo id), Level (number), LevelXp (XP into this level), LevelNext (XP this level needs, 0 at the cap)
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Levels = require(ReplicatedStorage.Shared.Logic.Levels)
+local OwnedEchoes = require(ReplicatedStorage.Shared.Logic.OwnedEchoes)
+local EchoPick = require(ReplicatedStorage.Shared.Logic.EchoPick)
+local Echoes = require(ReplicatedStorage.Shared.Data.Echoes)
+local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
 local SaveService = require(script.Parent.SaveService)
 
 local LevelService = {}
 
-local states: { [Player]: Levels.State } = {}
+local states: { [Player]: OwnedEchoes.State } = {}
 
-local function publish(player: Player, state: Levels.State)
-	local into, needed = Levels.progress(state)
-	player:SetAttribute("Level", state.level)
+local function publish(player: Player, state: OwnedEchoes.State)
+	local active = OwnedEchoes.activeLevel(state)
+	local into, needed = Levels.progress(active)
+	player:SetAttribute("ActiveEcho", state.active)
+	player:SetAttribute("Level", active.level)
 	player:SetAttribute("LevelXp", into)
 	player:SetAttribute("LevelNext", needed)
 end
 
--- The player's level (1 if their save hasn't loaded yet).
-function LevelService.level(player: Player): number
-	local state = states[player]
-	return if state then state.level else 1
+-- The player's owned Echoes, or nil before the day 1 pick (or before the save loads).
+function LevelService.owned(player: Player): OwnedEchoes.State?
+	return states[player]
 end
 
--- Gives XP and levels up. Returns what happened, or nil if the player's save isn't loaded.
-function LevelService.award(player: Player, xp: number): Levels.Gain?
+-- The active Echo's level (1 if there's nothing owned yet).
+function LevelService.level(player: Player): number
+	local state = states[player]
+	return if state then OwnedEchoes.activeLevel(state).level else 1
+end
+
+-- EchoService calls this when the day 1 pick is made. Builds the collection from the save, so an old
+-- single "level" still carries over.
+function LevelService.setStarter(player: Player, starter: string)
+	if states[player] ~= nil then
+		return
+	end
+	local saved = SaveService.load(player)
+	local state = OwnedEchoes.fromSave(saved.echoes, Echoes, starter, saved.level)
+	if state and player.Parent ~= nil then
+		states[player] = state
+		publish(player, state)
+	end
+end
+
+-- Gives XP after a won fight: the active Echo gets it all, the bench gets OwnedEchoes.BENCH_SHARE.
+-- Also records boss clears. Returns the active Echo's gain (nil if nothing is owned yet) and whether
+-- this was the first clear of a boss (for EchoJoin.roll).
+function LevelService.award(player: Player, xp: number, defeated: { string }): (Levels.Gain?, boolean)
 	local state = states[player]
 	if state == nil then
-		return nil
+		return nil, false
 	end
-	local nextState, gain = Levels.add(state, xp)
-	states[player] = nextState
-	publish(player, nextState)
-	return gain
+	local active = state.active
+	local afterXp, gains = OwnedEchoes.addXp(state, xp)
+	local afterWin, firstBossClear = OwnedEchoes.recordWin(afterXp, defeated, Enemies)
+	states[player] = afterWin
+	publish(player, afterWin)
+	return gains[active], firstBossClear
 end
 
 local function onPlayerAdded(player: Player)
@@ -45,15 +77,19 @@ local function onPlayerAdded(player: Player)
 	if player.Parent == nil then
 		return
 	end
-	local state = Levels.fromSave(saved.level)
-	states[player] = state
-	publish(player, state)
+	local starter = EchoPick.fromSave(saved.echo, Echoes)
+	local state = OwnedEchoes.fromSave(saved.echoes, Echoes, starter, saved.level)
+	if state then
+		states[player] = state
+		publish(player, state)
+	end
 end
 
 function LevelService.start()
-	SaveService.register("level", {
+	SaveService.register("echoes", {
 		get = function(player: Player)
-			return states[player]
+			local state = states[player]
+			return if state then OwnedEchoes.toSave(state) else nil
 		end,
 		clear = function(player: Player)
 			states[player] = nil

@@ -186,4 +186,43 @@ return function(t)
 			"already have it"
 		)
 	end)
+
+	t.test("first boss clear is tracked per world and saved", function()
+		local s = OwnedEchoes.new("Tardy")
+		t.ok(not OwnedEchoes.hasClearedBoss(s, 1))
+		local s2, first = OwnedEchoes.recordWin(s, { "PartyPopper", "Wallflower" }, Enemies)
+		t.ok(not first, "normal fights aren't boss clears")
+		t.ok(not OwnedEchoes.hasClearedBoss(s2, 1))
+		local s3, first2 = OwnedEchoes.recordWin(s2, { "LonelyJukebox" }, Enemies)
+		t.ok(first2, "first boss win")
+		t.ok(OwnedEchoes.hasClearedBoss(s3, 1))
+		t.ok(not OwnedEchoes.hasClearedBoss(s3, 2), "other worlds untouched")
+		t.ok(not OwnedEchoes.hasClearedBoss(s2, 1), "old state untouched")
+		local _, first3 = OwnedEchoes.recordWin(s3, { "LonelyJukebox" }, Enemies)
+		t.ok(not first3, "second win isn't first")
+		local _, unknown = OwnedEchoes.recordWin(s, { "Nope" }, Enemies)
+		t.ok(not unknown, "unknown ids are ignored")
+
+		local back = OwnedEchoes.fromSave(OwnedEchoes.toSave(s3), Echoes, "Tardy") :: any
+		t.ok(OwnedEchoes.hasClearedBoss(back, 1), "survives a save")
+		local junk = OwnedEchoes.fromSave(
+			{ bossClears = { [1] = true, ["2"] = "yes", ["3"] = true } },
+			Echoes,
+			"Tardy"
+		) :: any
+		t.ok(not OwnedEchoes.hasClearedBoss(junk, 1), "number keys dropped")
+		t.ok(not OwnedEchoes.hasClearedBoss(junk, 2), "non-true dropped")
+		t.ok(OwnedEchoes.hasClearedBoss(junk, 3))
+	end)
+
+	t.test("a saved collection keeps its levels over the old single level", function()
+		local s = OwnedEchoes.add(OwnedEchoes.new("Reverb"), Echoes, "Wisp", 3)
+		s = OwnedEchoes.addXp(s, 35)
+		s = OwnedEchoes.setActive(s, "Wisp")
+		local back =
+			OwnedEchoes.fromSave(OwnedEchoes.toSave(s), Echoes, "Reverb", { level = 9, xp = 0 }) :: any
+		t.eq(OwnedEchoes.levelOf(back, "Reverb").level, 2, "section wins over the old level field")
+		t.eq(back.active, "Wisp")
+		t.eq(OwnedEchoes.count(back), 2)
+	end)
 end
