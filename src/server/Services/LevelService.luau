@@ -7,6 +7,7 @@
 --
 -- The HUD reads these player attributes, so there's no remote:
 --   ActiveEcho (Echo id), Level (number), LevelXp (XP into this level), LevelNext (XP this level needs, 0 at the cap)
+--   EchoBook (every owned Echo and its level, "Reverb:3,Fanfare:2", see Logic/EchoBook)
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Levels = require(ReplicatedStorage.Shared.Logic.Levels)
 local OwnedEchoes = require(ReplicatedStorage.Shared.Logic.OwnedEchoes)
 local EchoPick = require(ReplicatedStorage.Shared.Logic.EchoPick)
+local EchoBook = require(ReplicatedStorage.Shared.Logic.EchoBook)
 local Echoes = require(ReplicatedStorage.Shared.Data.Echoes)
 local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
 local SaveService = require(script.Parent.SaveService)
@@ -29,6 +31,11 @@ local function publish(player: Player, state: OwnedEchoes.State)
 	player:SetAttribute("Level", active.level)
 	player:SetAttribute("LevelXp", into)
 	player:SetAttribute("LevelNext", needed)
+	local levels = {}
+	for id, lv in state.levels do
+		levels[id] = lv.level
+	end
+	player:SetAttribute("EchoBook", EchoBook.encode(state.order, levels))
 end
 
 -- The player's owned Echoes, or nil before the day 1 pick (or before the save loads).

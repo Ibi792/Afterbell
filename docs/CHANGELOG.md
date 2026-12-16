@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-16 (late evening): Echo Book
+
+- New "Echo Book" button in the top-right corner (it shows up after the day 1 pick). It opens a list of your Echoes with each one's level, element and rule, and an IN USE tag on the one you're using.
+- Echoes you haven't won yet show as "???" with a hint, like "Beat a Wallflower. Sometimes it asks to join." The boss's page says it always asks the first time.
+- The title counts how many you've found, like "2 / 7 found". The day 1 Echoes you didn't pick aren't in the book, since you can't get them.
+- **Try it:** tap Echo Book in the top-right. You should see your pick plus 6 "???" pages. Win an Echo, say Yes, and its page fills in.
+
 ## 2026-12-16 (evening): Swap, part 4: the Swap button
 
 - The battle buttons are now a 2 x 3 grid. Attack is bottom-right under your thumb, Skill above it, Guard and Item on the left, and Swap top-left. Rush still pops up above the grid when everyone's down.
