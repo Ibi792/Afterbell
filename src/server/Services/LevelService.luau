@@ -72,6 +72,23 @@ function LevelService.award(player: Player, xp: number, defeated: { string }): (
 	return gains[active], firstBossClear
 end
 
+-- A won Echo joins (the player said yes on the Victory screen). It goes on the bench at `level`; the
+-- active Echo doesn't change. Saves right away so a new Echo is never lost. False if already owned.
+function LevelService.addEcho(player: Player, id: string, level: number): boolean
+	local state = states[player]
+	if state == nil then
+		return false
+	end
+	local new, added = OwnedEchoes.add(state, Echoes, id, level)
+	if not added then
+		return false
+	end
+	states[player] = new
+	publish(player, new)
+	task.spawn(SaveService.save, player, false)
+	return true
+end
+
 local function onPlayerAdded(player: Player)
 	local saved = SaveService.load(player)
 	if player.Parent == nil then

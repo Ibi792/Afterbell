@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-16 (afternoon): Swap, part 3: Echoes ask to join you
+
+- After a win, sometimes one of the beaten enemies' Echoes asks to join you. The Victory screen says "Fanfare wants to join you!" with two big buttons: Yes! and Not now. About 1 in 4 wins, and the Lonely Jukebox's Echo always asks the first time you beat it.
+- Yes adds it to your Echoes at its enemy's level and saves right away. It sits on the bench for now (it gets half XP from wins) since the Swap button in battle comes next.
+- Not now is fine too, it can ask again on a later win. Echoes you already have never ask.
+- In a crew, each player gets their own roll and their own ask.
+- **Try it:** win a few fights in the Underside until an ask pops up on the Victory screen, tap Yes!, and you should see "Fanfare joined you! (Lv 2)" or similar. Beating the boss for the first time always asks.
+
 ## 2026-12-16: Swap, part 2: your Echoes are saved
 
 - The Echoes you own are now saved, each with its own level and XP. Right now that's just your day 1 pick, since the join prompt comes next.

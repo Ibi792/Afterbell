@@ -74,4 +74,33 @@ function EchoJoin.roll(
 	}
 end
 
+-- Open asks, waiting for the player's Yes / Not now on the Victory screen. One per player (UserId).
+-- Tied to the battle id, so an answer can only take the ask from that fight.
+export type Pending = { [number]: { battle: number, ask: Ask } }
+
+function EchoJoin.newPending(): Pending
+	return {}
+end
+
+-- Opens an ask. A newer win replaces an unanswered older one.
+function EchoJoin.offer(pending: Pending, userId: number, battleId: number, ask: Ask)
+	pending[userId] = { battle = battleId, ask = ask }
+end
+
+-- The player's answer (straight from the client, so anything goes). A real answer for the right battle
+-- closes the ask either way. Returns the ask only when they said yes.
+function EchoJoin.answer(pending: Pending, userId: number, battleId: any, accept: any): Ask?
+	local open = pending[userId]
+	if open == nil or type(battleId) ~= "number" or battleId ~= open.battle or type(accept) ~= "boolean" then
+		return nil
+	end
+	pending[userId] = nil
+	return if accept then open.ask else nil
+end
+
+-- Drops any open ask (the player left).
+function EchoJoin.forget(pending: Pending, userId: number)
+	pending[userId] = nil
+end
+
 return EchoJoin

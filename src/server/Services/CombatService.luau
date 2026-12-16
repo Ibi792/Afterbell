@@ -20,7 +20,11 @@
 -- Levels: each player fights at their active Echo's level, the host's classmates at the host's level.
 -- Winning gives every player in the fight the enemies' XP (LevelService: full to the active Echo, part to
 -- the bench) and records boss clears. The won snapshot
--- carries `reward = { xp, level, levelUp, newSkills }` for that player so the Victory screen can show it.
+-- carries `reward = { xp, level, levelUp, newSkills, joinAsk? }` for that player so the Victory screen can show it.
+--
+-- Echo joins (Logic/EchoJoin): on a win, each player rolls on their own. If an Echo asks, `joinAsk` is on
+-- their reward and the ask stays open until they answer with EchoJoinAnswer (client -> server):
+-- (battleId: number, accept: boolean). Yes adds it through LevelService.addEcho.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -36,6 +40,8 @@ local PartyService = require(script.Parent.PartyService)
 local InventoryService = require(script.Parent.InventoryService)
 local LevelService = require(script.Parent.LevelService)
 local Levels = require(ReplicatedStorage.Shared.Logic.Levels)
+local EchoJoin = require(ReplicatedStorage.Shared.Logic.EchoJoin)
+local OwnedEchoes = require(ReplicatedStorage.Shared.Logic.OwnedEchoes)
 local CalendarService = require(script.Parent.CalendarService)
 
 local CombatService = {}
@@ -53,7 +59,8 @@ export type Options = {
 	onEnd: ((state: BattleResolver.State, phase: string) -> ())?,
 }
 
-export type Reward = { xp: number, level: number, levelUp: boolean, newSkills: { string } }
+export type JoinAsk = { echo: string, name: string, level: number }
+export type Reward = { xp: number, level: number, levelUp: boolean, newSkills: { string }, joinAsk: JoinAsk? }
 
 export type Battle = {
 	state: BattleResolver.State,
@@ -74,6 +81,7 @@ local battles: { [Player]: Battle } = {}
 local updateRemote: RemoteEvent? = nil
 local rng = Random.new()
 local nextBattleId = 0
+local joinAsks = EchoJoin.newPending()
 
 local function roll(min: number, max: number): number
 	return rng:NextInteger(min, max)
@@ -172,14 +180,23 @@ local function giveRewards(battle: Battle)
 	local xp = Levels.battleXp(battle.enemyDefs, Enemies)
 	for _, player in battle.players do
 		if player.Parent ~= nil then
-			-- firstBossClear feeds EchoJoin.roll once the join prompt is in.
-			local gain, _firstBossClear = LevelService.award(player, xp, battle.enemyDefs)
-			if gain then
+			local gain, firstBossClear = LevelService.award(player, xp, battle.enemyDefs)
+			local owned = LevelService.owned(player)
+			if gain and owned then
+				local ask = EchoJoin.roll(battle.enemyDefs, function(id: string): boolean
+					return OwnedEchoes.has(owned, id)
+				end, firstBossClear, Echoes, Enemies, roll)
+				local joinAsk: JoinAsk? = nil
+				if ask then
+					EchoJoin.offer(joinAsks, player.UserId, battle.id, ask)
+					joinAsk = { echo = ask.echo, name = Echoes[ask.echo].name, level = ask.level }
+				end
 				battle.rewards[player.UserId] = {
 					xp = gain.xp,
 					level = gain.to,
 					levelUp = gain.to > gain.from,
 					newSkills = Levels.newSkills(CombatService.playerEcho(player), gain.from, gain.to),
+					joinAsk = joinAsk,
 				}
 			end
 		end
@@ -413,6 +430,7 @@ local function onTap(player: Player, actorId: any)
 end
 
 local function onPlayerRemoving(player: Player)
+	EchoJoin.forget(joinAsks, player.UserId)
 	local battle = battles[player]
 	if battle == nil then
 		return
@@ -457,6 +475,17 @@ function CombatService.start(remotes: Folder)
 		local battle = battles[player]
 		if battle and updateRemote then
 			updateRemote:FireClient(player, snapshot(battle, player, {}))
+		end
+	end)
+
+	-- Yes / Not now on the Victory screen's join ask.
+	local joinRemote = Instance.new("RemoteEvent")
+	joinRemote.Name = "EchoJoinAnswer"
+	joinRemote.Parent = remotes
+	joinRemote.OnServerEvent:Connect(function(player: Player, battleId: any, accept: any)
+		local ask = EchoJoin.answer(joinAsks, player.UserId, battleId, accept)
+		if ask then
+			LevelService.addEcho(player, ask.echo, ask.level)
 		end
 	end)
 

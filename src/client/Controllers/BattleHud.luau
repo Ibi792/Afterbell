@@ -82,7 +82,8 @@ type Event = {
 	crit: boolean?,
 	timing: boolean?, -- the timing tap bonus kicked in
 }
-type Reward = { xp: number, level: number, levelUp: boolean, newSkills: { string } }
+type JoinAsk = { echo: string, name: string, level: number }
+type Reward = { xp: number, level: number, levelUp: boolean, newSkills: { string }, joinAsk: JoinAsk? }
 type Snapshot = {
 	id: number, -- which battle this is
 	you: string, -- this player's own fighter id
@@ -170,6 +171,7 @@ function BattleHud.start()
 	local actionRemote = remotes:WaitForChild("BattleAction") :: RemoteEvent
 	local requestRemote = remotes:WaitForChild("RequestBattle") :: RemoteEvent
 	local tapRemote = remotes:WaitForChild("BattleTap") :: RemoteEvent
+	local joinRemote = remotes:WaitForChild("EchoJoinAnswer") :: RemoteEvent
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "BattleHud"
@@ -744,13 +746,8 @@ function BattleHud.start()
 		return text
 	end
 
-	local function finish(won: boolean, reward: Reward?)
+	local function showContinue()
 		clearActions()
-		highlight(nil)
-		banner.Text = if won then "Victory!" else "Knocked out... you'll get them next time."
-		banner.TextColor3 = if won then WEAK_COLOR else PAPER
-		rewardLabel.Text = if won then rewardText(reward) else ""
-		timerLabel.Text = ""
 		actionButton(actions, "Continue", "Continue", Theme.Colors.Day, 1).Activated:Connect(function()
 			rewardLabel.Text = ""
 			gui.Enabled = false
@@ -758,6 +755,46 @@ function BattleHud.start()
 			snapshot = nil
 			banner.TextColor3 = PAPER
 		end)
+	end
+
+	-- A beaten enemy's Echo asks to join (Swap). Yes / Not now, then the usual Continue.
+	local function showJoinAsk(battleId: number, ask: JoinAsk)
+		banner.Text = ask.name .. " wants to join you!"
+		local answered = false
+		local function answer(accept: boolean)
+			if answered then
+				return
+			end
+			answered = true
+			joinRemote:FireServer(battleId, accept)
+			banner.Text = if accept
+				then string.format("%s joined you! (Lv %d)", ask.name, ask.level)
+				else "Maybe next time, " .. ask.name .. "."
+			showContinue()
+		end
+		local yes = actionButton(actions, "JoinYes", "Yes!", WEAK_COLOR, 1)
+		yes.TextColor3 = INK
+		yes.Activated:Connect(function()
+			answer(true)
+		end)
+		actionButton(actions, "JoinNo", "Not now", BUTTON, 2).Activated:Connect(function()
+			answer(false)
+		end)
+	end
+
+	local function finish(won: boolean, reward: Reward?)
+		clearActions()
+		highlight(nil)
+		banner.Text = if won then "Victory!" else "Knocked out... you'll get them next time."
+		banner.TextColor3 = if won then WEAK_COLOR else PAPER
+		rewardLabel.Text = if won then rewardText(reward) else ""
+		timerLabel.Text = ""
+		local ask = if won and reward then reward.joinAsk else nil
+		if ask and snapshot then
+			showJoinAsk(snapshot.id, ask)
+		else
+			showContinue()
+		end
 	end
 
 	local function describe(e: Event): string?
