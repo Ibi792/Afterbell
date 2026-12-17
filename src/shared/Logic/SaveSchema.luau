@@ -29,6 +29,7 @@ export type Blob = {
 	echoes: any?, -- owned Echoes, their levels and boss clears, cleaned by OwnedEchoes.fromSave
 	marks: any?, -- the player's Marks, cleaned by Wallet.fromSave
 	gear: any?, -- owned and equipped gear, cleaned by Gear.fromSave
+	settings: any?, -- volumes and the how-to-play flag, cleaned by Settings.fromSave
 	lock: Lock?,
 }
 

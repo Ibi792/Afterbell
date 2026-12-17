@@ -95,7 +95,13 @@ Isaac: one weapon and one charm, simple stat boosts (weapon = attack, charms = H
 - [x] **Side Bond gifts.** A `gifts` map on each side Bond (rank to gear piece), since every rank already has a perk. Rosa gives Rosa's Brush and Coach Dale gives Coach's Whistle at rank 3, with a toast. Saves already past rank 3 get theirs on join.
 - [ ] `[needs-isaac]` Gifts for Ms. Okafor, Pip and Mr. Hollis too? And should Rosa's and Coach Dale's rank 3 scenes mention handing it over? Right now only the toast says so.
 
+## Slice: polish
+
+- [x] **Settings + how to play.** A Settings button (Music and Sound effects volume, 0 to 10, saved) and 5 how-to-play cards that show once on a brand new save, with a replay button in Settings. `Logic/Settings`, `Data/Tutorial`, `SettingsService` makes `Music` and `Effects` SoundGroups.
+
 ## Questions
+
+- [ ] `[needs-isaac]` Music and sound effects: the game has none yet, so the volume settings don't change anything you can hear. Want me to wire up sounds? You'd pick the tracks or effects from the Roblox Creator Store (or upload your own) and put the IDs in the backlog, and I'll hook them to the Music and Effects groups.
 
 - [x] What's next after side Bonds? Isaac: Gear. Weapon and charm, simple stat boosts, from Underside drops, a hub shop and side Bond gifts. The outfit slot waits for his art. Other ideas for later: Juno and Theo's Echo evolutions past Bond 5, world 2, a third classmate.
 

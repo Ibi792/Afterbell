@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Settings and how to play
+
+- New Settings button at the top right, next to Gear. It has Music and Sound effects volume (tap minus and plus, 0 to 10, it saves) and a How to play button.
+- How to play is 5 short cards: the day, Morning, After school, Evening and your Echo. They pop up once on a brand new save, before the Echo pick. Older saves skip them, but anyone can open them from Settings.
+- The game has no music or sounds yet, so the volume doesn't do anything you can hear for now. It's ready for when sounds go in.
+- **Try it:** tap Settings, change the volumes, rejoin and check they stuck. Then tap How to play and go through the cards. The card text is in `src/shared/Data/Tutorial.luau` if you want to change it.
+
 ## 2026-12-17: Gear, part 4 (gifts from side Bonds)
 
 - Rosa gives you Rosa's Brush (+5 attack, +4 SP) when you reach rank 3 with her.
