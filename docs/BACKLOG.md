@@ -40,7 +40,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
   - [ ] Rules for the 6 won Echoes, one per item, like the starter rules. Each can get an effect skill (power 0) once its rule works.
     - [x] Fanfare: partyHype
     - [x] Laurel: standFirm
-    - [ ] Shuffle: passTheBaton
+    - [x] Shuffle: passTheBaton
     - [ ] Wisp: fadeOut
     - [ ] Refill: spRefill
     - [ ] Singalong: chorus

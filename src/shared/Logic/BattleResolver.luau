@@ -38,6 +38,8 @@
 --      - Laurel (standFirm): its user can't be knocked down. Once a round, the first enemy hit aimed at
 --        the most hurt ally (lowest HP share, below full HP, not Laurel's user) lands on Laurel instead.
 --        That includes that ally's share of a hit-everyone skill. Laurel's guard still halves it.
+--      - Shuffle (passTheBaton): after its user takes a turn (not a guard), the teammate furthest back in
+--        line who still has a move coming (not a guard) jumps to the front of the line.
 --   9. Timing tap: skills marked `timing` show a ring on the client. CombatService judges the tap
 --      (Logic/TimingTap) and calls markTiming(). That skill's hits then do 1.2x. No tap = normal damage.
 --  10. Swap (main character only, Isaac: like Persona): during their pick, a fighter with `canSwap`
@@ -122,7 +124,7 @@ export type Action = {
 export type Event = {
 	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore" | "rush"
 	-- | "delay" | "style" | "encore" | "mark" | "rewind" | "remix" | "ambush" | "swap" | "hype" | "cover"
-	-- | "defeated" | "won" | "lost"
+	-- | "baton" | "defeated" | "won" | "lost"
 	effect: string?, -- for "item": "heal" or "sp". For "delay": "now" (this round) or "next" (next round)
 	-- For "encore": "fizzle" when there was nothing to repeat (SP refunded); skillName is what got repeated
 	-- For "remix": same idea for Mixtape; skillName is the enemy skill played back
@@ -1024,6 +1026,21 @@ local function hypeParty(state: State, actor: Fighter, events: { Event })
 	table.insert(events, { kind = "hype", actor = actor.id })
 end
 
+-- Shuffle: the teammate furthest back in line (with a real move coming) jumps to the front.
+local function passBaton(state: State, actor: Fighter, events: { Event })
+	for pos = #state.queue, 2, -1 do
+		local id = state.queue[pos]
+		local f = state.fighters[id]
+		local action = state.actions[id]
+		if f.side == "party" and id ~= actor.id and alive(f) and action and action.kind ~= "guard" then
+			table.remove(state.queue, pos)
+			table.insert(state.queue, 1, id)
+			table.insert(events, { kind = "baton", actor = actor.id, target = id })
+			return
+		end
+	end
+end
+
 -- Bookmark: anyone marked this round gets their HP back if it dropped since the mark.
 local function rewindBookmarks(state: State, events: { Event })
 	for _, id in state.partyIds do
@@ -1076,6 +1093,9 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 			if endCheck(state, events) then
 				return events
 			end
+			if actor.rule == "passTheBaton" and alive(actor) then
+				passBaton(state, actor, events)
+			end
 			if again then
 				state.phase = "oneMore"
 				state.oneMoreActor = id
@@ -1111,6 +1131,9 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 				end
 				if endCheck(state, events) then
 					return events
+				end
+				if actor.rule == "passTheBaton" and action.kind ~= "guard" and alive(actor) then
+					passBaton(state, actor, events)
 				end
 				if oneMore then
 					state.phase = "oneMore"

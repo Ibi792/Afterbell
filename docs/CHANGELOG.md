@@ -2,6 +2,12 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Shuffle's rule works
+
+- Shuffle passes the baton: after you act with Shuffle, the teammate furthest back in line jumps to the front and goes next, often before the enemies. They get a YOUR GO! popup.
+- Teammates who are guarding get skipped, since moving a guard up does nothing. If Shuffle guards, nobody gets passed.
+- **Try it:** win Shuffle from a Skip Track, Swap to it and Attack. Juno or Theo (whoever's slower) should act right after you instead of last.
+
 ## 2026-12-17: Laurel's rule works
 
 - Laurel now stands firm: once a round, if an enemy goes after your most hurt teammate (whoever has the lowest HP, as long as they aren't at full), Laurel jumps in and takes the hit instead. You'll see STAND FIRM! over you.

@@ -35,6 +35,7 @@ local MARK_COLOR = Theme.elementColor("Radiant") -- Bookmark's Dog-ear
 local REMIX_COLOR = Theme.elementColor("Gale") -- Mixtape's BPM
 local HYPE_COLOR = Theme.elementColor("Blaze") -- Fanfare's party hype
 local COVER_COLOR = Theme.elementColor("Gale") -- Laurel stepping in front of a hit
+local BATON_COLOR = Theme.elementColor("Volt") -- Shuffle passing the baton
 local TIMING_COLOR = Theme.Colors.Talk -- the timing tap ring and NICE! popup
 local RING_TARGET = 150 -- the circle you're aiming for, in pixels
 local RING_START = 3 -- the ring starts this many times bigger than the target
@@ -891,6 +892,16 @@ function BattleHud.start()
 				return name .. " used BPM, but no enemy has hit anyone yet. SP refunded."
 			end
 			return string.format("%s plays %s backwards!", name, e.skillName or "it")
+		elseif e.kind == "baton" then
+			local target = if e.target == myId
+				then "You"
+				elseif e.target and fighters[e.target] then fighters[e.target].name
+				else "A friend"
+			return string.format(
+				"Shuffle passes the baton! %s %s next.",
+				target,
+				if target == "You" then "go" else "goes"
+			)
 		elseif e.kind == "cover" then
 			local target = if e.target and fighters[e.target] then fighters[e.target].name else "a friend"
 			local verb = if name == "You" then "stand" else "stands"
@@ -986,6 +997,8 @@ function BattleHud.start()
 			target.marked = false
 			refreshCard(target)
 			popup(target.id, "REWIND +" .. tostring(e.amount), MARK_COLOR)
+		elseif e.kind == "baton" and e.target then
+			popup(e.target, "YOUR GO!", BATON_COLOR)
 		elseif e.kind == "cover" and e.actor then
 			popup(e.actor, "STAND FIRM!", COVER_COLOR)
 		elseif e.kind == "hype" then
