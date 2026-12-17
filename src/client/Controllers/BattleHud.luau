@@ -1076,11 +1076,7 @@ function BattleHud.start()
 			target.hp = math.min(target.maxHp, target.hp + (e.amount or 0))
 			refreshCard(target)
 			popup(target.id, "+" .. tostring(e.amount), HP_COLOR)
-		elseif e.kind == "chorus" and target then
-			target.sp = math.min(target.maxSp, target.sp + (e.amount or 0))
-			refreshCard(target)
-			popup(target.id, "+" .. tostring(e.amount) .. " SP", Theme.Colors.Quiz)
-		elseif e.kind == "refill" and target then
+		elseif (e.kind == "chorus" or e.kind == "refill") and target then
 			target.sp = math.min(target.maxSp, target.sp + (e.amount or 0))
 			refreshCard(target)
 			popup(target.id, "+" .. tostring(e.amount) .. " SP", Theme.Colors.Quiz)
