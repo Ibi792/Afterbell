@@ -139,6 +139,20 @@ local props: { Prop } = {
 	},
 }
 
+-- The snack machine (ShopService puts a prompt on the part named "SnackMachine"). South wall, near spawn.
+table.insert(props, {
+	name = "SnackMachine",
+	zone = "Hallway",
+	x = -10,
+	z = 6,
+	w = 5,
+	d = 2.5,
+	h = 7,
+	color = { 230, 70, 90 },
+	material = "SmoothPlastic",
+	label = "Snack machine",
+})
+
 -- Student desks: 3 rows of 4
 for row = 0, 2 do
 	for col = 0, 3 do

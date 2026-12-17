@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Snack machine
+
+- There's a red snack machine in the hallway, a few steps from where you spawn. Walk up and tap "Buy snacks".
+- It sells Juice Box (25 Marks), Fizzy Pop (35) and Trail Mix (50). Tap a snack to buy one. Each button shows how many you have, and it says FULL when you're at 9.
+- The menu shows your Marks in the top-right corner, and Close is bottom-right. Prices are in `src/shared/Data/Shop.luau` if you want to tune them.
+- For your Studio map later: any part named `SnackMachine` inside the Hub model becomes the machine.
+- **Try it:** win a couple of fights to get some Marks, come back to the hallway, tap the machine and buy a Juice Box. Your next fight's Item list should have one more.
+
 ## 2026-12-17: Marks and snack drops
 
 - You now earn Marks from every win (each enemy already had a Marks value, now it's paid out). Your total shows at the bottom of the stats panel and is saved.

@@ -23,6 +23,7 @@ local QuizService = require(script.Services.QuizService)
 local CombatService = require(script.Services.CombatService)
 local UndersideService = require(script.Services.UndersideService)
 local CrewService = require(script.Services.CrewService)
+local ShopService = require(script.Services.ShopService)
 
 WorldBuilder.start()
 CalendarService.start(remotes)
@@ -39,6 +40,7 @@ QuizService.start(remotes)
 CombatService.start(remotes)
 UndersideService.start(remotes)
 CrewService.start(remotes)
+task.spawn(ShopService.start, remotes) -- may wait for the hub map
 SaveService.start()
 
 print("[Afterbell] Server ready")

@@ -70,7 +70,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 ## Slice: items and Marks
 
 - [x] **Marks and drops.** `Logic/Wallet` (saved Marks) and `Logic/Loot` (Marks from every beaten enemy, a 1 in 5 snack drop each, bosses always). Shown on the Victory screen and the stats panel.
-- [ ] **Snack machine.** A machine in the hub hallway that sells Juice Box, Fizzy Pop and Trail Mix for Marks (`Data/Shop` prices, `Logic/Shop`). Done when: you can tap it, buy a snack, and see it in your battle bag.
+- [x] **Snack machine.** A machine in the hub hallway that sells Juice Box, Fizzy Pop and Trail Mix for Marks (`Data/Shop` prices, `Logic/Shop`). Done when: you can tap it, buy a snack, and see it in your battle bag.
 
 ## Questions
 
