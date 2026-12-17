@@ -33,6 +33,7 @@ local CombatService = require(script.Parent.CombatService)
 local DialogueService = require(script.Parent.DialogueService)
 local InventoryService = require(script.Parent.InventoryService)
 local WorldBuilder = require(script.Parent.WorldBuilder)
+local SideBondService = require(script.Parent.SideBondService)
 
 local UndersideService = {}
 
@@ -64,6 +65,7 @@ type Run = {
 	over: boolean,
 	ending: boolean, -- won the boss or lost: the run is about to end, nothing new can start
 	respawns: { [Player]: RBXScriptConnection },
+	climbs: number?, -- floors finished this run (Coach Dale's fatigue perk skips every other one)
 }
 
 local runs: { [number]: Run } = {}
@@ -193,6 +195,15 @@ local function busy(r: Run): boolean
 	return r.fighting or r.over or r.ending
 end
 
+-- A floor is done: the host gets more tired. Coach Dale's perk makes every other floor free.
+local function addFatigue(r: Run, cal: Calendar.State)
+	r.climbs = (r.climbs or 0) + 1
+	if SideBondService.hasPerk(r.host, "fatigueGuard") and (r.climbs :: number) % 2 == 1 then
+		return
+	end
+	CalendarService.set(r.host, Calendar.clearFloor(cal))
+end
+
 local function onStairs(r: Run, player: Player)
 	if busy(r) or not member(r, player) then
 		return
@@ -202,7 +213,7 @@ local function onStairs(r: Run, player: Player)
 	end
 	local cal = CalendarService.get(r.host)
 	if cal then
-		CalendarService.set(r.host, Calendar.clearFloor(cal))
+		addFatigue(r, cal)
 	end
 	buildFloor(r)
 	sendState(r, Underside.floorLabel(r.run) .. ". You feel a little more tired.")
@@ -370,7 +381,7 @@ startFight = function(r: Run, groupId: string, ambush: ("party" | "enemy")?)
 				if r.run.result == "cleared" then
 					local cal = CalendarService.get(r.host)
 					if cal then
-						CalendarService.set(r.host, Calendar.clearFloor(cal))
+						addFatigue(r, cal)
 					end
 					r.ending = true
 					task.wait(1)

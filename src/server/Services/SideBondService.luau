@@ -7,8 +7,8 @@
 --   a chat or a "not yet" (a stat gate is holding the story) never uses time.
 -- Reaching the top rank plays their finale right after the hangout.
 --
--- Perks: hasPerk() for other services (CombatService reads Color Theory and Masterpiece). Fresh Eyes is a
--- StatsService gain modifier. A title perk shows over your head for everyone (placeholder look).
+-- Perks (see SideBonds.KINDS): perkTotal() / hasPerk() for other services. Stat bonuses are a StatsService
+-- gain modifier. A title perk shows over your head for everyone (placeholder look).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -42,8 +42,14 @@ function SideBondService.ranks(player: Player): { [string]: number }
 	return out
 end
 
-function SideBondService.hasPerk(player: Player, perkId: string): boolean
-	return SideBonds.hasPerk(Defs, SideBondService.ranks(player), perkId)
+-- Everything this player has unlocked of a perk kind, added up (0 = none). See SideBonds.KINDS.
+function SideBondService.perkTotal(player: Player, kind: string, stat: string?): number
+	return SideBonds.total(Defs, SideBondService.ranks(player), kind, stat)
+end
+
+-- Whether this player has an on/off perk (quizHint, fatigueGuard).
+function SideBondService.hasPerk(player: Player, kind: string): boolean
+	return SideBondService.perkTotal(player, kind) > 0
 end
 
 local function isNear(player: Player, spot: Vector3): boolean
@@ -187,12 +193,9 @@ function SideBondService.start(remotes: Folder)
 	talk.Parent = remotes
 	talk.OnServerEvent:Connect(onTalk)
 
-	-- Rosa's Fresh Eyes: every Style gain gets a little extra.
+	-- Stat bonus perks (Rosa's Fresh Eyes and friends): every gain of that stat gets a little extra.
 	StatsService.addGainModifier(function(player: Player, stat: Stats.StatName, points: number): number
-		if stat == "Style" and SideBondService.hasPerk(player, "freshEyes") then
-			return points + SideBonds.FRESH_EYES_BONUS
-		end
-		return points
+		return points + SideBondService.perkTotal(player, "statBonus", stat)
 	end)
 
 	Players.PlayerAdded:Connect(watchPlayer)

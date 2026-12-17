@@ -17,6 +17,7 @@ local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
 local InventoryService = require(script.Parent.InventoryService)
 local WalletService = require(script.Parent.WalletService)
+local SideBondService = require(script.Parent.SideBondService)
 
 local ShopService = {}
 
@@ -27,11 +28,16 @@ local MESSAGES = {
 	["not for sale"] = "That's not in the machine.",
 }
 
-local prices = Shop.prices(ShopData)
 local machine: BasePart? = nil
+
+-- This player's prices (Pip's discount perk).
+local function pricesFor(player: Player): { [string]: number }
+	return Shop.prices(ShopData, SideBondService.perkTotal(player, "shopDiscount"))
+end
 
 local function view(player: Player)
 	local bag = InventoryService.get(player)
+	local prices = pricesFor(player)
 	local listings = {}
 	for _, l in ShopData do
 		local def = Items[l.item]
@@ -39,7 +45,7 @@ local function view(player: Player)
 			item = l.item,
 			name = def.name,
 			blurb = def.blurb,
-			price = l.price,
+			price = prices[l.item],
 			count = Inventory.count(bag, l.item),
 			max = def.maxStack,
 		})
@@ -74,7 +80,7 @@ function ShopService.start(remotes: Folder)
 			return view(player), "The machine is still waking up. Try again in a sec."
 		end
 		local ok, newMarks, newBag, reason =
-			Shop.buy(marks, InventoryService.get(player), itemId, prices, Items)
+			Shop.buy(marks, InventoryService.get(player), itemId, pricesFor(player), Items)
 		if not ok then
 			return view(player), MESSAGES[reason or ""] or "The machine says no."
 		end

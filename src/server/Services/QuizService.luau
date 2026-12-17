@@ -15,6 +15,7 @@ local CalendarService = require(script.Parent.CalendarService)
 local StatsService = require(script.Parent.StatsService)
 local DialogueService = require(script.Parent.DialogueService)
 local EchoService = require(script.Parent.EchoService)
+local SideBondService = require(script.Parent.SideBondService)
 
 local QuizService = {}
 
@@ -46,6 +47,10 @@ local function send(player: Player, feedback: Feedback?)
 	local calendar = CalendarService.get(player)
 	local p = progress[player]
 	local view = if calendar and p and active[player] then Quiz.view(bank, p, calendar.day) else nil
+	-- Ms. Okafor's quiz hint perk: grey out one wrong answer.
+	if view and calendar and p and SideBondService.hasPerk(player, "quizHint") then
+		view.hint = Quiz.hint(bank, p, calendar.day)
+	end
 	quizShow:FireClient(player, view, feedback)
 end
 

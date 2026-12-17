@@ -19,15 +19,24 @@ local SideBonds = {}
 
 SideBonds.TOP_RANK = 5 -- the finale plays here (Bonds.SLICE_MAX_RANK)
 
--- Perks the game knows how to give. Data can only use these, or a title perk (any id, with `title`).
-SideBonds.KNOWN_PERKS = {
-	freshEyes = true, -- every Style gain gets +1 point (StatsService modifier)
-	colorTheory = true, -- Echo skills cost 1 less SP in battle (BattleResolver spDiscount)
-	masterpiece = true, -- Rush hits harder (BattleResolver rushBoost)
+-- The kinds of perk the game knows how to give, and what `amount` means for each. Perks of the same kind
+-- from different people add up (SideBonds.total). Kinds marked "on/off" use no amount.
+SideBonds.KINDS = {
+	statBonus = "extra points on every gain of `stat` (StatsService)",
+	quizHint = "on/off: the Morning quiz greys out one wrong answer (QuizService)",
+	spDiscount = "SP off every Echo skill, never below 1 (BattleResolver)",
+	rushBoost = "percent more damage on your share of a Rush (BattleResolver)",
+	hpBonus = "extra max HP in battle (BattleResolver)",
+	speedBonus = "extra speed in battle (BattleResolver)",
+	timingBoost = "percent more damage when you hit a timing tap (BattleResolver)",
+	xpBonus = "percent more XP from fights (CombatService)",
+	marksBonus = "percent more Marks from fights (CombatService)",
+	dropBonus = "percentage points added to each snack drop roll (Logic/Loot)",
+	shopDiscount = "percent off at the snack machine (Logic/Shop)",
+	fatigueGuard = "on/off: every other floor you climb doesn't add fatigue (UndersideService)",
+	title = "cosmetic: `title` shows over your head",
 }
-SideBonds.FRESH_EYES_BONUS = 1 -- extra Style points per Style gain
-SideBonds.COLOR_THEORY_DISCOUNT = 1 -- SP off each skill
-SideBonds.MASTERPIECE_RUSH = 1.25 -- Rush multiplier for your share
+SideBonds.ON_OFF = { quizHint = true, fatigueGuard = true, title = true }
 SideBonds.TITLE_MAX = 24 -- characters, so it fits over a head on a phone
 
 export type Gate = {
@@ -38,10 +47,13 @@ export type Gate = {
 }
 
 export type Perk = {
-	id: string,
+	id: string, -- unique across everyone
 	name: string,
 	text: string, -- one short line for the unlock toast
-	title: string?, -- a title perk: this text shows over your head (cosmetic)
+	kind: string, -- a key of SideBonds.KINDS
+	amount: number?, -- see SideBonds.KINDS (not for on/off kinds)
+	stat: string?, -- statBonus: which stat
+	title: string?, -- title: the text shown over your head
 }
 
 export type Def = {
@@ -154,19 +166,31 @@ function SideBonds.perksAt(def: Def, rank: number): { Perk }
 	return out
 end
 
--- Whether any side Bond has unlocked `perkId`. `ranks` = side Bond id -> rank (only people you've met).
-function SideBonds.hasPerk(defs: { [string]: Def }, ranks: { [string]: number }, perkId: string): boolean
+-- Adds up every unlocked perk of `kind` (for statBonus, only ones for `stat`). On/off kinds count 1 each.
+-- `ranks` = side Bond id -> rank (only people you've met). 0 = no such perk yet.
+function SideBonds.total(
+	defs: { [string]: Def },
+	ranks: { [string]: number },
+	kind: string,
+	stat: string?
+): number
+	local sum = 0
 	for id, rank in ranks do
 		local def = defs[id]
 		if def then
 			for _, perk in SideBonds.perksAt(def, rank) do
-				if perk.id == perkId then
-					return true
+				if perk.kind == kind and (stat == nil or perk.stat == stat) then
+					sum += if SideBonds.ON_OFF[kind] then 1 else perk.amount or 0
 				end
 			end
 		end
 	end
-	return false
+	return sum
+end
+
+-- Whether an on/off perk (or any perk of `kind`) is unlocked.
+function SideBonds.has(defs: { [string]: Def }, ranks: { [string]: number }, kind: string): boolean
+	return SideBonds.total(defs, ranks, kind) > 0
 end
 
 -- The title perk text to wear, if any (the highest-rank one wins).
@@ -178,7 +202,7 @@ function SideBonds.title(defs: { [string]: Def }, ranks: { [string]: number }): 
 		if def then
 			for r = 1, rank do
 				local perk = def.perks[r]
-				if perk and perk.title and r > bestRank then
+				if perk and perk.kind == "title" and perk.title and r > bestRank then
 					best, bestRank = perk.title, r
 				end
 			end
@@ -259,12 +283,28 @@ function SideBonds.validate(
 			if rank < 1 or rank > SideBonds.TOP_RANK then
 				bad(id, "perk at rank " .. tostring(rank) .. " is out of range")
 			end
-			if perk.title ~= nil then
+			if SideBonds.KINDS[perk.kind] == nil then
+				bad(
+					id,
+					"perk '"
+						.. tostring(perk.id)
+						.. "' has a kind the game doesn't know: "
+						.. tostring(perk.kind)
+				)
+			elseif perk.kind == "title" then
 				if type(perk.title) ~= "string" or #perk.title == 0 or #perk.title > SideBonds.TITLE_MAX then
 					bad(id, "title perk needs a short title")
 				end
-			elseif not SideBonds.KNOWN_PERKS[perk.id] then
-				bad(id, "perk '" .. tostring(perk.id) .. "' isn't one the game knows")
+			elseif not SideBonds.ON_OFF[perk.kind] then
+				if type(perk.amount) ~= "number" or perk.amount <= 0 or perk.amount > 100 then
+					bad(id, "perk '" .. perk.id .. "' needs an amount from 1 to 100")
+				end
+			end
+			if perk.kind == "statBonus" and not isStat[perk.stat or ""] then
+				bad(id, "perk '" .. perk.id .. "' boosts unknown stat '" .. tostring(perk.stat) .. "'")
+			end
+			if type(perk.text) ~= "string" or #perk.text == 0 or #perk.text > 70 then
+				bad(id, "perk '" .. tostring(perk.id) .. "' needs a short text (70 characters max)")
 			end
 			if perkSeen[perk.id] then
 				bad(id, "perk '" .. perk.id .. "' is already given by " .. perkSeen[perk.id])

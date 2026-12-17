@@ -1,6 +1,10 @@
 local BattleResolver = require("../src/shared/Logic/BattleResolver")
-local SideBonds = require("../src/shared/Logic/SideBonds")
 local Echoes = require("../src/shared/Data/Echoes")
+local Loot = require("../src/shared/Logic/Loot")
+local Shop = require("../src/shared/Logic/Shop")
+local Quiz = require("../src/shared/Logic/Quiz")
+local QuizQuestions = require("../src/shared/Data/QuizQuestions")
+local Enemies = require("../src/shared/Data/Enemies")
 
 local function lowRng(min, _max)
 	return min
@@ -26,40 +30,36 @@ local function foe(id, hp)
 	}
 end
 
+local function me(perks)
+	local f = BattleResolver.partyMember("me", "Me", Echoes.Reverb, 5)
+	BattleResolver.applyPerks(f, perks or {})
+	return f
+end
+
 return function(t)
-	t.test("Color Theory: skills cost 1 less SP, never below 1", function()
-		local me = BattleResolver.partyMember("me", "Me", Echoes.Reverb, 5)
-		local zap = me.skills[1]
+	t.test("SP discount: skills cost less, never below 1", function()
+		local plain = me()
+		local zap = plain.skills[1]
 		t.ok((zap.spCost or 0) > 1, "test needs a skill that costs more than 1")
-		t.eq(BattleResolver.skillCost(me, zap), zap.spCost)
-		me.spDiscount = SideBonds.COLOR_THEORY_DISCOUNT
-		t.eq(BattleResolver.skillCost(me, zap), zap.spCost - 1)
-		t.eq(
-			BattleResolver.skillCost(
-				me,
-				{ id = "x", name = "x", element = "Volt", power = 1, spCost = 1, target = "one" }
-			),
-			1
-		)
-		t.eq(
-			BattleResolver.skillCost(
-				me,
-				{ id = "x", name = "x", element = "Volt", power = 1, target = "one" }
-			),
-			0
-		)
-		local state = BattleResolver.new({ me }, { foe("e1") }, {}, {})
+		t.eq(BattleResolver.skillCost(plain, zap), zap.spCost)
+		local cheap = me({ spDiscount = 1 })
+		t.eq(BattleResolver.skillCost(cheap, zap), zap.spCost - 1)
+		local one = { id = "x", name = "x", element = "Volt", power = 1, spCost = 1, target = "one" }
+		t.eq(BattleResolver.skillCost(cheap, one), 1)
+		local free = { id = "x", name = "x", element = "Volt", power = 1, target = "one" }
+		t.eq(BattleResolver.skillCost(cheap, free), 0)
+		local state = BattleResolver.new({ cheap }, { foe("e1") }, {}, {})
 		local before = state.fighters.me.sp
 		BattleResolver.submit(state, "me", { kind = "skill", skill = zap.id, target = "e1" })
 		BattleResolver.resolve(state, lowRng)
 		t.eq(state.fighters.me.sp, before - (zap.spCost - 1))
 	end)
 
-	t.test("Color Theory lets you cast with exactly the discounted SP", function()
-		local me = BattleResolver.partyMember("me", "Me", Echoes.Reverb, 5)
-		local zap = me.skills[1]
-		me.sp = zap.spCost - 1
-		local state = BattleResolver.new({ me }, { foe("e1") }, {}, {})
+	t.test("SP discount lets you cast with exactly the discounted SP", function()
+		local f = me()
+		local zap = f.skills[1]
+		f.sp = zap.spCost - 1
+		local state = BattleResolver.new({ f }, { foe("e1") }, {}, {})
 		t.eq(
 			BattleResolver.check(state, "me", { kind = "skill", skill = zap.id, target = "e1" }),
 			"not enough SP"
@@ -68,21 +68,28 @@ return function(t)
 		t.eq(BattleResolver.check(state, "me", { kind = "skill", skill = zap.id, target = "e1" }), nil)
 	end)
 
-	t.test("the discount stays through a Swap", function()
-		local me = BattleResolver.partyMember("me", "Me", Echoes.Reverb, 5)
-		me.canSwap = true
-		me.spDiscount = 1
-		local state = BattleResolver.new({ me }, { foe("e1") }, {}, {})
+	t.test("HP and speed bonuses add on, and survive a Swap", function()
+		local plain = me()
+		local f = me({ hpBonus = 20, speedBonus = 2 })
+		t.eq(f.maxHp, plain.maxHp + 20)
+		t.eq(f.hp, plain.hp + 20)
+		t.eq(f.speed, plain.speed + 2)
+		f.canSwap = true
+		f.spDiscount = 1
+		local state = BattleResolver.new({ f }, { foe("e1") }, {}, {})
 		t.ok(BattleResolver.swap(state, "me", Echoes.Fanfare, 5))
+		local fresh = BattleResolver.partyMember("x", "x", Echoes.Fanfare, 5)
+		t.eq(state.fighters.me.maxHp, fresh.maxHp + 20)
+		t.eq(state.fighters.me.hp, fresh.maxHp + 20, "full HP stays full")
+		t.eq(state.fighters.me.speed, fresh.speed + 2)
 		t.eq(state.fighters.me.spDiscount, 1)
 	end)
 
-	t.test("Masterpiece: your share of Rush hits harder", function()
-		local function rushTotal(boost)
-			local me = BattleResolver.partyMember("me", "Me", Echoes.Reverb, 5)
-			me.speed = 50
-			me.rushBoost = boost
-			local state = BattleResolver.new({ me }, { foe("e1") }, {}, {})
+	t.test("Rush boost: your share of Rush hits harder", function()
+		local function rushTotal(perks)
+			local f = me(perks)
+			f.speed = 50
+			local state = BattleResolver.new({ f }, { foe("e1") }, {}, {})
 			BattleResolver.submit(state, "me", { kind = "attack", target = "e1" }) -- weak: knockdown, One More
 			BattleResolver.resolve(state, lowRng)
 			t.eq(state.phase, "oneMore")
@@ -95,8 +102,74 @@ return function(t)
 			return 0
 		end
 		local plain = rushTotal(nil)
-		local boosted = rushTotal(SideBonds.MASTERPIECE_RUSH)
+		local boosted = rushTotal({ rushBoost = 25 })
 		t.ok(plain > 0)
 		t.ok(boosted > plain, string.format("boosted %d vs plain %d", boosted, plain))
+	end)
+
+	t.test("timing boost: only on hits that nailed the timing tap", function()
+		local function zapDamage(perks, tapped)
+			local f = me(perks)
+			f.speed = 50
+			local state = BattleResolver.new({ f }, { foe("e1") }, {}, {})
+			local zap = f.skills[1]
+			t.ok(zap.timing, "Reverb's first skill has a timing tap")
+			BattleResolver.submit(state, "me", { kind = "skill", skill = zap.id, target = "e1" })
+			if tapped then
+				t.ok(BattleResolver.markTiming(state, "me"))
+			end
+			for _, e in BattleResolver.resolve(state, lowRng) do
+				if e.kind == "hit" and e.actor == "me" then
+					return e.amount
+				end
+			end
+			return 0
+		end
+		t.eq(zapDamage({ timingBoost = 50 }, false), zapDamage(nil, false), "no tap, no boost")
+		t.ok(zapDamage({ timingBoost = 50 }, true) > zapDamage(nil, true), "tapped and boosted")
+	end)
+
+	t.test("XP and Marks bonuses round to whole numbers", function()
+		t.eq(Loot.withBonus(20, nil), 20)
+		t.eq(Loot.withBonus(20, 0), 20)
+		t.eq(Loot.withBonus(20, 15), 23)
+		t.eq(Loot.withBonus(7, 20), 8)
+	end)
+
+	t.test("drop bonus adds to the drop chance, never past 100", function()
+		local function always(min, max)
+			return if max == 100 then 30 else min
+		end
+		t.eq(#Loot.drops({ "Wallflower" }, Enemies, always), 0, "30 is over the normal 20")
+		t.eq(#Loot.drops({ "Wallflower" }, Enemies, always, 10), 1, "20 + 10 = 30 drops")
+		t.eq(#Loot.drops({ "LonelyJukebox" }, Enemies, lowRng, 50), 1)
+	end)
+
+	t.test("shop discount rounds and never hits 0", function()
+		t.eq(Shop.discounted(25, nil), 25)
+		t.eq(Shop.discounted(25, 20), 20)
+		t.eq(Shop.discounted(35, 20), 28)
+		t.eq(Shop.discounted(1, 50), 1)
+		t.eq(Shop.prices({ { item = "JuiceBox", price = 50 } }, 20).JuiceBox, 40)
+	end)
+
+	t.test("quiz hint always points at a wrong answer", function()
+		for seed = 1, 40 do
+			local progress = { seed = seed, day = 1, answered = 0, right = 0 }
+			for day = 1, 5 do
+				progress.day = day
+				for answered = 0, Quiz.QUESTIONS_PER_DAY - 1 do
+					progress.answered = answered
+					local q = Quiz.questionsFor(QuizQuestions, seed, day)[answered + 1]
+					local hint = Quiz.hint(QuizQuestions, progress, day)
+					t.ok(
+						hint ~= nil and hint ~= q.answer and q.options[hint] ~= nil,
+						"hint is a real wrong option"
+					)
+				end
+				progress.answered = Quiz.QUESTIONS_PER_DAY
+				t.eq(Quiz.hint(QuizQuestions, progress, day), nil, "no quiz, no hint")
+			end
+		end
 	end)
 end

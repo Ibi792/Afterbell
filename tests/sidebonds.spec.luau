@@ -51,11 +51,11 @@ local function seen(...)
 	return flags
 end
 
--- Plays a dialogue to the end. `best` = always take the option with the most Rosa Bond, else the least.
--- Returns the Rosa Bond points it gave.
-local function play(def, best)
+-- Plays a dialogue to the end. `best` = always take the option with the most Bond for `who`, else the
+-- least. Returns the Bond points it gave `who`.
+local function play(def, best, who)
 	local step = Dialogue.begin(def, {})
-	local total = step.bond.Rosa or 0
+	local total = step.bond[who] or 0
 	local guard = 0
 	while not step.session.done do
 		guard += 1
@@ -64,7 +64,7 @@ local function play(def, best)
 		if node.options then
 			local pickIndex, pickValue = 1, nil
 			for i, option in node.options do
-				local value = option.effects and option.effects.bond and option.effects.bond.Rosa or 0
+				local value = option.effects and option.effects.bond and option.effects.bond[who] or 0
 				if pickValue == nil or (best and value > pickValue) or (not best and value < pickValue) then
 					pickIndex, pickValue = i, value
 				end
@@ -73,7 +73,7 @@ local function play(def, best)
 		else
 			step = Dialogue.continue(def, step.session, step.flags)
 		end
-		total += step.bond.Rosa or 0
+		total += step.bond[who] or 0
 	end
 	return total
 end
@@ -84,9 +84,11 @@ return function(t)
 		t.eq(#problems, 0, table.concat(problems, "\n    "))
 	end)
 
-	t.test("Rosa has a perk at every rank from 2 to the top, and never romance", function()
-		for r = 2, SideBonds.TOP_RANK do
-			t.ok(rosa.perks[r] ~= nil, "perk at rank " .. r)
+	t.test("everyone has a perk at every rank from 2 to the top", function()
+		for id, def in Defs do
+			for r = 2, SideBonds.TOP_RANK do
+				t.ok(def.perks[r] ~= nil, id .. " perk at rank " .. r)
+			end
 		end
 		t.eq(SideBonds.TOP_RANK, Bonds.SLICE_MAX_RANK)
 	end)
@@ -98,13 +100,21 @@ return function(t)
 		t.eq(SideBonds.spotFor(rosa, 4), "Art corner")
 	end)
 
-	t.test("Rosa is never at the same spot as a classmate on the same day", function()
+	t.test("nobody shares a spot with anyone else on the same day", function()
 		local Hangouts = require("../src/shared/Logic/Hangouts")
-		for day = 1, 30 do
-			local spot = SideBonds.spotFor(rosa, day)
-			if spot then
-				for id, mate in Classmates do
-					t.ok(Hangouts.spotFor(mate.hangouts, day) ~= spot, string.format("day %d: %s", day, id))
+		for day = 1, 60 do
+			local taken = {}
+			for id, mate in Classmates do
+				taken[Hangouts.spotFor(mate.hangouts, day)] = id
+			end
+			for id, def in Defs do
+				local spot = SideBonds.spotFor(def, day)
+				if spot then
+					t.ok(
+						taken[spot] == nil,
+						string.format("day %d: %s and %s at %s", day, id, tostring(taken[spot]), spot)
+					)
+					taken[spot] = id
 				end
 			end
 		end
@@ -167,41 +177,51 @@ return function(t)
 	t.test("perks unlock by rank", function()
 		t.eq(#SideBonds.perksAt(rosa, 1), 0)
 		t.eq(#SideBonds.perksAt(rosa, 3), 2)
-		t.ok(not SideBonds.hasPerk(Defs, { Rosa = 2 }, "colorTheory"))
-		t.ok(SideBonds.hasPerk(Defs, { Rosa = 3 }, "colorTheory"))
-		t.ok(SideBonds.hasPerk(Defs, { Rosa = 5 }, "masterpiece"))
-		t.ok(not SideBonds.hasPerk(Defs, {}, "freshEyes"))
+		t.eq(SideBonds.total(Defs, { Rosa = 2 }, "spDiscount"), 0)
+		t.eq(SideBonds.total(Defs, { Rosa = 3 }, "spDiscount"), 1)
+		t.eq(SideBonds.total(Defs, { Rosa = 5 }, "rushBoost"), 25)
+		t.eq(SideBonds.total(Defs, { Rosa = 5 }, "statBonus", "Style"), 1)
+		t.eq(SideBonds.total(Defs, { Rosa = 5 }, "statBonus", "Smarts"), 0)
+		t.eq(SideBonds.total(Defs, {}, "statBonus", "Style"), 0)
+		t.ok(SideBonds.has(Defs, { Rosa = 4 }, "title"))
 		t.eq(SideBonds.title(Defs, { Rosa = 3 }), nil)
 		t.eq(SideBonds.title(Defs, { Rosa = 4 }), "Rosa's Muse")
 	end)
 
-	t.test("the whole story is reachable, best or worst replies", function()
+	t.test("everyone's whole story is reachable, best or worst replies", function()
 		local dialogues = loadDialogues()
-		for _, best in { true, false } do
-			local points, flags, day, hangouts = 0, {}, 1, 0
-			local finaleSeen = false
-			while not finaleSeen do
-				hangouts += 1
-				assert(hangouts < 40, "never finished")
-				local rank = Bonds.rankFor(points, Bonds.SLICE_MAX_RANK)
-				local pick = SideBonds.pick(rosa, ctx({ rank = rank, flags = flags, day = day }))
-				t.ok(pick.isHangout, "Style 5 never gets held")
-				points = Bonds.add(points, play(dialogues[pick.dialogue], best), 0)
-				flags[SideBonds.seenFlag(pick.dialogue)] = true
-				finaleSeen = pick.dialogue == rosa.finale
-				local after = Bonds.rankFor(points, Bonds.SLICE_MAX_RANK)
-				if not finaleSeen and SideBonds.finaleDue(rosa, after, flags) then
-					play(dialogues[rosa.finale], best)
-					flags[SideBonds.seenFlag(rosa.finale)] = true
-					finaleSeen = true
+		local maxed = { Style = 5, Nerve = 5, Heart = 5, Smarts = 5 }
+		for who, def in Defs do
+			for _, best in { true, false } do
+				local points, flags, day, hangouts = 0, {}, 1, 0
+				local finaleSeen = false
+				while not finaleSeen do
+					hangouts += 1
+					assert(hangouts < 40, "never finished")
+					local rank = Bonds.rankFor(points, Bonds.SLICE_MAX_RANK)
+					local pick =
+						SideBonds.pick(def, ctx({ rank = rank, flags = flags, day = day, statRanks = maxed }))
+					t.ok(pick.isHangout, who .. ": maxed stats never get held")
+					points = Bonds.add(points, play(dialogues[pick.dialogue], best, who), 0)
+					flags[SideBonds.seenFlag(pick.dialogue)] = true
+					finaleSeen = pick.dialogue == def.finale
+					local after = Bonds.rankFor(points, Bonds.SLICE_MAX_RANK)
+					if not finaleSeen and SideBonds.finaleDue(def, after, flags) then
+						play(dialogues[def.finale], best, who)
+						flags[SideBonds.seenFlag(def.finale)] = true
+						finaleSeen = true
+					end
+					day += 1
 				end
-				day += 1
-			end
-			-- Persona-ish pacing: a handful of hangouts with good replies, more with poor ones.
-			if best then
-				t.ok(hangouts >= 6 and hangouts <= 9, "best replies took " .. hangouts .. " hangouts")
-			else
-				t.ok(hangouts <= 15, "worst replies took " .. hangouts .. " hangouts")
+				-- Persona-ish pacing: a handful of hangouts with good replies, more with poor ones.
+				if best then
+					t.ok(
+						hangouts >= 6 and hangouts <= 9,
+						who .. " best replies took " .. hangouts .. " hangouts"
+					)
+				else
+					t.ok(hangouts <= 15, who .. " worst replies took " .. hangouts .. " hangouts")
+				end
 			end
 		end
 	end)
@@ -211,7 +231,7 @@ return function(t)
 		broken.story = { "RosaRank1", "Nope" }
 		broken.schedule = { false, "Moon" }
 		broken.gates = { { atRank = 0, stat = "Luck", need = 1, dialogue = "RosaNotYet" } }
-		broken.perks = { [2] = { id = "flying", name = "Fly", text = "Fly" } }
+		broken.perks = { [2] = { id = "flying", name = "Fly", text = "Fly", kind = "flying" } }
 		local problems = table.concat(
 			SideBonds.validate({ Rosa = broken }, loadDialogues(), Stats.Names, spotLabels(), Classmates),
 			"\n"
@@ -220,7 +240,7 @@ return function(t)
 		t.ok(string.find(problems, "'Nope' is missing") ~= nil, "missing scene")
 		t.ok(string.find(problems, "'Moon' isn't in the hub") ~= nil, "spot")
 		t.ok(string.find(problems, "unknown stat 'Luck'") ~= nil, "stat")
-		t.ok(string.find(problems, "'flying' isn't one the game knows") ~= nil, "perk")
+		t.ok(string.find(problems, "kind the game doesn't know") ~= nil, "perk kind")
 		local clash = SideBonds.validate(
 			{ Juno = table.clone(rosa) },
 			loadDialogues(),

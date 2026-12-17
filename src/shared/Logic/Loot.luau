@@ -23,14 +23,24 @@ function Loot.marks(defeated: { string }, enemies: { [string]: any }): number
 	return total
 end
 
--- The items that drop (item ids, maybe repeats, maybe none).
-function Loot.drops(defeated: { string }, enemies: { [string]: any }, rng: Rng): { string }
+-- `amount` plus `percent` more, rounded (side Bond XP and Marks perks).
+function Loot.withBonus(amount: number, percent: number?): number
+	if percent == nil or percent <= 0 then
+		return amount
+	end
+	return math.floor(amount * (1 + percent / 100) + 0.5)
+end
+
+-- The items that drop (item ids, maybe repeats, maybe none). `bonus` adds percentage points to every
+-- roll (side Bond perk), never past 100.
+function Loot.drops(defeated: { string }, enemies: { [string]: any }, rng: Rng, bonus: number?): { string }
 	local out = {}
 	for _, id in defeated do
 		local def = enemies[id]
 		local list = if def then def.drops else nil
 		if type(list) == "table" and #list > 0 then
 			local chance = if type(def.dropChance) == "number" then def.dropChance else Loot.DROP_CHANCE
+			chance = math.min(100, chance + (bonus or 0))
 			if rng(1, 100) <= chance then
 				table.insert(out, list[rng(1, #list)])
 			end

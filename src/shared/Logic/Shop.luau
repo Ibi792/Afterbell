@@ -10,11 +10,19 @@ local Inventory = if script then require(script.Parent.Inventory) else require("
 
 local Shop = {}
 
--- Data/Shop's list as item id -> price.
-function Shop.prices(listings: { { item: string, price: number } }): { [string]: number }
+-- A price after a percent discount (side Bond perk), rounded, never below 1.
+function Shop.discounted(price: number, percent: number?): number
+	if percent == nil or percent <= 0 then
+		return price
+	end
+	return math.max(1, math.floor(price * (100 - math.min(percent, 90)) / 100 + 0.5))
+end
+
+-- Data/Shop's list as item id -> price, after an optional percent discount.
+function Shop.prices(listings: { { item: string, price: number } }, discount: number?): { [string]: number }
 	local out = {}
 	for _, l in listings do
-		out[l.item] = l.price
+		out[l.item] = Shop.discounted(l.price, discount)
 	end
 	return out
 end

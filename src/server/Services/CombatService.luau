@@ -52,7 +52,6 @@ local OwnedEchoes = require(ReplicatedStorage.Shared.Logic.OwnedEchoes)
 local CalendarService = require(script.Parent.CalendarService)
 local WalletService = require(script.Parent.WalletService)
 local SideBondService = require(script.Parent.SideBondService)
-local SideBonds = require(ReplicatedStorage.Shared.Logic.SideBonds)
 local Loot = require(ReplicatedStorage.Shared.Logic.Loot)
 local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
 
@@ -225,7 +224,8 @@ local function giveRewards(battle: Battle)
 	local xp = Levels.battleXp(battle.enemyDefs, Enemies)
 	for _, player in battle.players do
 		if player.Parent ~= nil then
-			local gain, firstBossClear = LevelService.award(player, xp, battle.enemyDefs)
+			local myXp = Loot.withBonus(xp, SideBondService.perkTotal(player, "xpBonus"))
+			local gain, firstBossClear = LevelService.award(player, myXp, battle.enemyDefs)
 			local owned = LevelService.owned(player)
 			if gain and owned then
 				local ask = EchoJoin.roll(battle.enemyDefs, function(id: string): boolean
@@ -245,12 +245,16 @@ local function giveRewards(battle: Battle)
 				}
 			end
 			-- Marks and snack drops, for everyone in the fight.
-			local marks = Loot.marks(battle.enemyDefs, Enemies)
+			local marks = Loot.withBonus(
+				Loot.marks(battle.enemyDefs, Enemies),
+				SideBondService.perkTotal(player, "marksBonus")
+			)
 			WalletService.add(player, marks)
 			local found, full = {}, {}
 			if InventoryService.isLoaded(player) then
 				local bag = InventoryService.get(player)
-				for _, item in Loot.drops(battle.enemyDefs, Enemies, roll) do
+				local dropBonus = SideBondService.perkTotal(player, "dropBonus")
+				for _, item in Loot.drops(battle.enemyDefs, Enemies, roll, dropBonus) do
 					local added
 					bag, added = Inventory.add(bag, Items, item, 1)
 					table.insert(if added > 0 then found else full, Items[item].name)
@@ -369,13 +373,15 @@ function CombatService.startBattle(players: { Player }, enemySpecs: { EnemySpec 
 			LevelService.level(player)
 		)
 		member.canSwap = LevelService.owned(player) ~= nil -- only the main character holds more than one Echo
-		-- Side Bond perks (Rosa): cheaper skills and a stronger Rush, for your own fighter only.
-		if SideBondService.hasPerk(player, "colorTheory") then
-			member.spDiscount = SideBonds.COLOR_THEORY_DISCOUNT
-		end
-		if SideBondService.hasPerk(player, "masterpiece") then
-			member.rushBoost = SideBonds.MASTERPIECE_RUSH
-		end
+		-- Side Bond battle perks, for your own fighter only.
+		local total = SideBondService.perkTotal
+		BattleResolver.applyPerks(member, {
+			spDiscount = total(player, "spDiscount"),
+			hpBonus = total(player, "hpBonus"),
+			speedBonus = total(player, "speedBonus"),
+			rushBoost = total(player, "rushBoost"),
+			timingBoost = total(player, "timingBoost"),
+		})
 		table.insert(party, member)
 	end
 	for _, id in PartyService.get(host) do

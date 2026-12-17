@@ -42,6 +42,7 @@ export type View = {
 	prompt: string,
 	stat: Stats.StatName,
 	options: { string },
+	hint: number?, -- a wrong option to grey out (side Bond quizHint perk), set by QuizService
 }
 
 export type AnswerResult = {
@@ -179,6 +180,26 @@ function Quiz.view(bank: { Question }, progress: Progress, day: number): View?
 		stat = q.stat,
 		options = table.clone(q.options),
 	}
+end
+
+-- A wrong option of the current question to grey out (side Bond quizHint perk), or nil if no quiz.
+-- Picked from the day's seed, so it doesn't change if you reopen the quiz.
+function Quiz.hint(bank: { Question }, progress: Progress, day: number): number?
+	local today = forDay(progress, day)
+	if today.answered >= Quiz.QUESTIONS_PER_DAY then
+		return nil
+	end
+	local q = Quiz.questionsFor(bank, today.seed, day)[today.answered + 1]
+	local wrong = {}
+	for i = 1, #q.options do
+		if i ~= q.answer then
+			table.insert(wrong, i)
+		end
+	end
+	if #wrong == 0 then
+		return nil
+	end
+	return wrong[(today.seed + today.answered) % #wrong + 1]
 end
 
 -- Answers the current question. Returns nil if there's nothing to answer or the choice is junk.

@@ -54,8 +54,9 @@
 --      opens a new one), and they still pick an action after. Skills, rule and stats follow the new
 --      Echo and its level; HP and SP keep the same share of their max. Only before they've picked.
 --  11. Side Bond perks (Logic/SideBonds, set by CombatService on the player's own fighter):
---      `spDiscount` takes that much off every skill's SP cost (never below 1), and `rushBoost` multiplies
---      that fighter's share of a Rush. Both stay through a Swap.
+--      `spDiscount` takes that much off every skill's SP cost (never below 1), `rushBoost` multiplies
+--      that fighter's share of a Rush, `timingBoost` multiplies hits that nailed the timing tap, and
+--      `hpBonus` / `speedBonus` were already added to max HP and speed. All of them stay through a Swap.
 -- Not in yet (later backlog items): damage variance.
 
 -- String require is the Lune path; selene only knows the Roblox one.
@@ -128,6 +129,9 @@ export type Fighter = {
 	canSwap: boolean?, -- the main character: can Swap to another owned Echo mid-fight
 	spDiscount: number?, -- side Bond perk: SP off every skill (BattleResolver.skillCost)
 	rushBoost: number?, -- side Bond perk: this fighter's Rush share is multiplied by this
+	timingBoost: number?, -- side Bond perk: timing tap hits are multiplied by this
+	hpBonus: number?, -- side Bond perk: already in maxHp; kept so a Swap can add it back
+	speedBonus: number?, -- side Bond perk: already in speed; kept so a Swap can add it back
 }
 
 export type Action = {
@@ -321,6 +325,29 @@ function BattleResolver.livingEnemies(state: State): { string }
 	return livingIds(state, state.enemyIds)
 end
 
+-- Side Bond battle perks, as totals from SideBonds.total: SP off skills, extra max HP and speed (flat),
+-- and percent boosts for Rush and timing tap hits. Call once, when the fighter is built.
+export type Perks = {
+	spDiscount: number?,
+	hpBonus: number?,
+	speedBonus: number?,
+	rushBoost: number?, -- percent
+	timingBoost: number?, -- percent
+}
+function BattleResolver.applyPerks(f: Fighter, perks: Perks)
+	local function some(n: number?): number?
+		return if n and n > 0 then n else nil
+	end
+	f.spDiscount = some(perks.spDiscount)
+	f.hpBonus = some(perks.hpBonus)
+	f.speedBonus = some(perks.speedBonus)
+	f.maxHp += f.hpBonus or 0
+	f.hp += f.hpBonus or 0
+	f.speed += f.speedBonus or 0
+	f.rushBoost = if some(perks.rushBoost) then 1 + (perks.rushBoost :: number) / 100 else nil
+	f.timingBoost = if some(perks.timingBoost) then 1 + (perks.timingBoost :: number) / 100 else nil
+end
+
 -- What a skill really costs this fighter (side Bond discounts, never below 1 for a skill that costs SP).
 function BattleResolver.skillCost(actor: Fighter, skill: Skill): number
 	local cost = skill.spCost or 0
@@ -472,13 +499,14 @@ function BattleResolver.swap(
 	local fresh = BattleResolver.partyMember(actor.id, actor.name, echo, level)
 	local hpShare = if actor.maxHp > 0 then actor.hp / actor.maxHp else 1
 	local spShare = if actor.maxSp > 0 then actor.sp / actor.maxSp else 1
-	actor.maxHp = fresh.maxHp
+	local maxHp = fresh.maxHp + (actor.hpBonus or 0)
+	actor.maxHp = maxHp
 	actor.maxSp = fresh.maxSp
-	actor.hp = math.clamp(math.ceil(hpShare * fresh.maxHp), 1, fresh.maxHp) -- alive stays alive
+	actor.hp = math.clamp(math.ceil(hpShare * maxHp), 1, maxHp) -- alive stays alive
 	actor.sp = math.clamp(math.floor(spShare * fresh.maxSp + 0.5), 0, fresh.maxSp)
 	actor.attack = fresh.attack
 	actor.defense = fresh.defense
-	actor.speed = fresh.speed
+	actor.speed = fresh.speed + (actor.speedBonus or 0)
 	actor.skills = fresh.skills
 	actor.rule = fresh.rule
 	actor.echo = fresh.echo
@@ -544,6 +572,7 @@ local function hit(
 	local punish = actor.rule == "punishActed" and target.side ~= actor.side and target.acted
 	local multiplier = (if punish then BattleResolver.PUNISH_MULTIPLIER else 1)
 		* (if actor.hyped then BattleResolver.HYPE_MULTIPLIER else 1)
+		* (if timing then actor.timingBoost or 1 else 1)
 	local result = CombatMath.computeHit(actor :: any, target :: any, {
 		power = skill.power,
 		element = skill.element :: any,

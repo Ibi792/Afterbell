@@ -30,6 +30,7 @@ type View = {
 	prompt: string,
 	stat: string,
 	options: { string },
+	hint: number?, -- a wrong answer to grey out (Ms. Okafor's perk)
 }
 
 type Feedback = {
@@ -169,6 +170,11 @@ function QuizHud.start()
 			button.TextWrapped = true
 			button.TextColor3 = PAPER
 			button.Text = text
+			if view.hint == i then
+				-- Ms. Okafor's hint: this one's wrong. Still tappable, just faded.
+				button.BackgroundTransparency = 0.6
+				button.TextTransparency = 0.6
+			end
 			button.Parent = optionList
 			corner(button, 12)
 			button.Activated:Connect(function()
