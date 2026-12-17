@@ -2,6 +2,12 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Priya's Echo evolves too
+
+- At Bond 5 with Priya (once she's in your party), a breakthrough scene plays after your next talk, and Overtime evolves into **Day Off**.
+- Day Off keeps the Rest stacks, and every guard now also heals her for 10% of her max HP. New skill Recess hits every enemy with Radiant.
+- **Try it:** get Priya to Bond 5 (she needs a few hangouts after she joins), talk to her once, then Guard with her in a fight and watch her HP go up.
+
 ## 2026-12-17: New classmate, Priya
 
 - Priya Nand is the class president who signs up for everything. She thinks if she isn't the best at everything, people won't want her around. Her story is about learning that resting is okay.

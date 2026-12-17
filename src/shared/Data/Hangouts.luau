@@ -43,6 +43,7 @@ local Hangouts: { [string]: Plan } = {
 		scenes = { "PriyaHangout1", "PriyaHangout2" },
 		joinedScenes = { "PriyaHangout3", "PriyaHangout4", "PriyaHangout5" },
 		recruit = "PriyaAwakens",
+		breakthrough = "PriyaBreakthrough",
 	},
 }
 

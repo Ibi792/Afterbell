@@ -25,6 +25,7 @@ export type EchoDef = {
 	evolvesFrom: string?, -- a classmate's evolved form: the Echo it grows out of (Logic/Evolution)
 	playbackBoost: number?, -- reverseLastEnemySkill: playback heals this many times the recording
 	styleEasy: boolean?, -- styleStacks: a stack for moving before at least one enemy, not all of them
+	restHeal: number?, -- restStacks: each guard also heals this share of max HP (0.1 = 10%)
 	skills: { SkillDef },
 }
 
@@ -476,6 +477,65 @@ local Echoes: { [string]: EchoDef } = {
 				spCost = 16,
 				target = "one",
 				unlockLevel = 1,
+			},
+		},
+	},
+	-- Root: Atlas sets the sky down for a moment, and it turns out the sky is fine. Priya takes a day off.
+	DayOff = {
+		id = "DayOff",
+		name = "Day Off",
+		element = "Radiant",
+		owner = "Priya",
+		evolvesFrom = "Overtime",
+		rule = "restStacks",
+		restHeal = 0.1,
+		ruleText = "Guarding gives a Rest stack (up to 3) and heals Priya a little. Her next skill hits 50% harder per stack.",
+		skills = {
+			{
+				id = "highlight",
+				name = "Highlight",
+				element = "Radiant",
+				power = 40,
+				spCost = 4,
+				target = "one",
+				unlockLevel = 1,
+				timing = true,
+			},
+			{
+				id = "clipboard",
+				name = "Clipboard",
+				element = "Physical",
+				power = 55,
+				spCost = 5,
+				target = "one",
+				unlockLevel = 1,
+			},
+			{
+				id = "spotlight",
+				name = "Spotlight",
+				element = "Radiant",
+				power = 26,
+				spCost = 9,
+				target = "all",
+				unlockLevel = 3,
+			},
+			{
+				id = "recess",
+				name = "Recess",
+				element = "Radiant",
+				power = 40,
+				spCost = 14,
+				target = "all",
+				unlockLevel = 1,
+			},
+			{
+				id = "holdthesky",
+				name = "Hold the Sky",
+				element = "Radiant",
+				power = 85,
+				spCost = 15,
+				target = "one",
+				unlockLevel = 5,
 			},
 		},
 	},

@@ -37,6 +37,7 @@ local Classmates: { [string]: ClassmateDef } = {
 		id = "Priya",
 		name = "Priya Nand",
 		echo = "Overtime",
+		evolvesTo = "DayOff",
 		look = "Neat braid, blazer covered in club pins, color-coded planner, never without a clipboard",
 		problem = "Thinks she has to be the best at everything, or people won't want her around",
 		undersideWorld = "A test that never ends, where the clock only goes forward",

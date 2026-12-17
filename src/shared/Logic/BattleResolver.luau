@@ -35,6 +35,7 @@
 --      - Overtime (restStacks, Priya): every guard (a picked one or a timeout) gives a Rest stack, up to
 --        REST_MAX. Her next damaging Echo skill hits REST_POWER more per stack, and the stacks reset.
 --        Plain Attack doesn't spend them. Isaac's note: resting makes you stronger.
+--        Day Off (her evolved form, `restHeal`) also heals that share of her max HP on every guard.
 --      - Evolved forms (Logic/Evolution) keep the rule with an upgrade from their Echo data:
 --        Side B's `playbackBoost` multiplies BPM's healing, and Flow's `styleEasy` gives a stack for
 --        moving before at least one living enemy instead of before all of them.
@@ -146,6 +147,7 @@ export type Fighter = {
 	speedBonus: number?, -- side Bond perk: already in speed; kept so a Swap can add it back
 	playbackBoost: number?, -- Side B: BPM heals this many times the recording
 	styleEasy: boolean?, -- Flow: a Style stack for moving before at least one enemy
+	restHeal: number?, -- Day Off: each guard heals this share of max HP
 	attackBonus: number?, -- gear: already in attack; kept so a Swap can add it back
 	spBonus: number?, -- gear: already in maxSp; kept so a Swap can add it back
 }
@@ -254,6 +256,7 @@ function BattleResolver.partyMember(id: string, name: string, echo: any, level: 
 		echo = echo.id,
 		playbackBoost = echo.playbackBoost,
 		styleEasy = echo.styleEasy,
+		restHeal = echo.restHeal,
 	}
 end
 
@@ -965,6 +968,15 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 		if actor.rule == "restStacks" and (actor.rest or 0) < BattleResolver.REST_MAX then
 			actor.rest = (actor.rest or 0) + 1
 			table.insert(events, { kind = "rest", actor = actor.id, amount = actor.rest })
+		end
+		-- Day Off: the breather also heals a little.
+		if actor.rule == "restStacks" and actor.restHeal and actor.hp < actor.maxHp then
+			local before = actor.hp
+			actor.hp = math.min(actor.maxHp, actor.hp + math.max(1, math.floor(actor.maxHp * actor.restHeal)))
+			table.insert(
+				events,
+				{ kind = "heal", actor = actor.id, target = actor.id, amount = actor.hp - before }
+			)
 		end
 		return false
 	end

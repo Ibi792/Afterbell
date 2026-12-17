@@ -104,6 +104,7 @@ Isaac: one weapon and one charm, simple stat boosts (weapon = attack, charms = H
 Isaac: at Bond 5 (the slice's top rank), after a breakthrough scene. Same element and rule, with an upgrade and one new skill.
 
 - [x] **Side B and Flow.** `Logic/Evolution`, `SideB` and `Flow` in `Data/Echoes`, breakthrough scenes for Juno and Theo, `playbackBoost` and `styleEasy` in BattleResolver, the party panel shows the new names.
+- [x] **Day Off.** Priya's Overtime evolves at Bond 5: guarding also heals 10% of her max HP, new skill Recess hits everyone.
 
 ## Slice: third classmate
 
@@ -111,7 +112,7 @@ Isaac: at Bond 5 (the slice's top rank), after a breakthrough scene. Same elemen
 
 ## Questions
 
-- [ ] `[needs-isaac]` Priya's Echo evolution: should Overtime evolve at Bond 5 like Side B and Flow? Idea: "Day Off" (Radiant, same rule, guarding also heals her a little, new skill that hits everyone). Her Underside world idea is "a test that never ends, where the clock only goes forward", which could be world 2.
+- [x] Priya's Echo evolution. Isaac: yes, Day Off at Bond 5 (guarding also heals her 10%, new skill Recess). Her world idea, "a test that never ends", is saved for world 2.
 
 - [ ] `[needs-isaac]` Music and sound effects: the game has none yet, so the volume settings don't change anything you can hear. Want me to wire up sounds? You'd pick the tracks or effects from the Roblox Creator Store (or upload your own) and put the IDs in the backlog, and I'll hook them to the Music and Effects groups.
 

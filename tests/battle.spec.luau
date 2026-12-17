@@ -722,6 +722,38 @@ return function(t)
 		t.eq(s.fighters.Priya.restPower, nil, "boost doesn't linger")
 	end)
 
+	t.test("Day Off: guarding also heals a tenth of max HP, and it knows Recess", function()
+		local function healsBy(events, actor)
+			local out = {}
+			for _, e in events do
+				if e.kind == "heal" and e.actor == actor then
+					table.insert(out, e)
+				end
+			end
+			return out
+		end
+		local p = BattleResolver.partyMember("Priya", "Priya", Echoes.DayOff, 3)
+		p.speed = 30
+		p.hp, p.maxHp = 100, 200
+		local s = BattleResolver.new({ p }, { tough("e1", 10) })
+		BattleResolver.submit(s, "Priya", { kind = "guard" })
+		local events = BattleResolver.resolve(s, lowRng)
+		t.ok(find(events, "rest", "Priya") ~= nil, "still builds Rest")
+		t.eq(healsBy(events, "Priya")[1].amount, 20)
+		local knows = false
+		for _, skill in s.fighters.Priya.skills do
+			knows = knows or skill.id == "recess"
+		end
+		t.ok(knows, "knows Recess")
+		-- Overtime doesn't heal.
+		local o = BattleResolver.partyMember("Priya", "Priya", Echoes.Overtime, 3)
+		o.speed = 30
+		o.hp, o.maxHp = 100, 200
+		local s2 = BattleResolver.new({ o }, { tough("e1", 10) })
+		BattleResolver.submit(s2, "Priya", { kind = "guard" })
+		t.eq(#healsBy(BattleResolver.resolve(s2, lowRng), "Priya"), 0)
+	end)
+
 	t.test("Rest is only Overtime's", function()
 		local s = BattleResolver.new({ drip(30) }, { tough("e1", 10) })
 		BattleResolver.submit(s, "Theo", { kind = "guard" })
