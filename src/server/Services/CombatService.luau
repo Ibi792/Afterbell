@@ -51,6 +51,8 @@ local EchoJoin = require(ReplicatedStorage.Shared.Logic.EchoJoin)
 local OwnedEchoes = require(ReplicatedStorage.Shared.Logic.OwnedEchoes)
 local CalendarService = require(script.Parent.CalendarService)
 local WalletService = require(script.Parent.WalletService)
+local SideBondService = require(script.Parent.SideBondService)
+local SideBonds = require(ReplicatedStorage.Shared.Logic.SideBonds)
 local Loot = require(ReplicatedStorage.Shared.Logic.Loot)
 local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
 
@@ -155,7 +157,7 @@ local function snapshot(battle: Battle, player: Player, events: { BattleResolver
 						id = s.id,
 						name = s.name,
 						element = s.element,
-						spCost = s.spCost,
+						spCost = BattleResolver.skillCost(f, s), -- after side Bond discounts
 						target = s.target,
 						timing = s.timing,
 						notSelf = s.refill,
@@ -367,6 +369,13 @@ function CombatService.startBattle(players: { Player }, enemySpecs: { EnemySpec 
 			LevelService.level(player)
 		)
 		member.canSwap = LevelService.owned(player) ~= nil -- only the main character holds more than one Echo
+		-- Side Bond perks (Rosa): cheaper skills and a stronger Rush, for your own fighter only.
+		if SideBondService.hasPerk(player, "colorTheory") then
+			member.spDiscount = SideBonds.COLOR_THEORY_DISCOUNT
+		end
+		if SideBondService.hasPerk(player, "masterpiece") then
+			member.rushBoost = SideBonds.MASTERPIECE_RUSH
+		end
 		table.insert(party, member)
 	end
 	for _, id in PartyService.get(host) do

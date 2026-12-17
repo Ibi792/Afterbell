@@ -104,9 +104,9 @@ local function onAnswer(player: Player, choice: any)
 
 	local feedback: Feedback = { correct = result.correct, correctIndex = result.correctIndex }
 	if result.correct then
-		local gained = StatsService.gain(player, result.stat, 1)
-		if gained then
-			feedback.note = string.format("%s +1", result.stat)
+		local gainResult, gained = StatsService.gain(player, result.stat, 1)
+		if gainResult and gained > 0 then
+			feedback.note = string.format("%s +%d", result.stat, gained)
 		end
 	end
 	if result.done then

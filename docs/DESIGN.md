@@ -39,6 +39,16 @@ Slice = 5 days, one world, 2 classmates, about 90 minutes.
 Echo level (cap 30 in slice), social stats (Nerve, Heart, Style, Smarts), Bond ranks 1 to 10 (recruit at 3, slice cap 5),
 gear (weapon, charm, cosmetic outfit), currency = Marks. Monetization: cosmetics only, later.
 
+## Side Bonds (from Isaac)
+
+- People around school and town with their own storylines who never join the night party. Mechanics inspired by Persona's social links, but the name and characters are original.
+- Each has a stat they care about. Gates hold their story until that stat is high enough (Rosa: Style 1 to meet, Style 2 for rank 3).
+- Each rank plays one story beat. Casual hangouts fill the gaps until the next rank. The top rank (5 in the slice) is a "best friends" finale.
+- Ranks unlock perks you can feel: stat boosts, battle perks, cosmetic titles.
+- You can hang out After school, or in the Evening if you skip the Underside that night. Each person is around on certain days only.
+- Friendship only. No romance with anyone (kid friendly, and the students are kids).
+- Data: `src/shared/Data/SideBonds.luau`. First one: Rosa Quintero, art club senior who never finishes anything.
+
 ## Echo design rules (from Isaac)
 
 - Like Persona, every Echo has a root in myth, folklore or history whose story mirrors its owner. The root shapes the silhouette, an everyday object is the costume, and the names stay original.

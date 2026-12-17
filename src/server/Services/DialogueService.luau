@@ -44,9 +44,9 @@ local function apply(player: Player, step: Dialogue.Step): { string }
 	flags[player] = step.flags
 	local notes = {}
 	for stat, points in step.stats do
-		local result = StatsService.gain(player, stat :: any, points)
-		if result then
-			table.insert(notes, string.format("%s +%d", stat, points))
+		local result, gained = StatsService.gain(player, stat :: any, points)
+		if result and gained > 0 then
+			table.insert(notes, string.format("%s +%d", stat, gained))
 		end
 	end
 	for who, points in step.bond do

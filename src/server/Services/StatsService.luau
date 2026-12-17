@@ -24,16 +24,29 @@ function StatsService.get(player: Player): Stats.State?
 	return states[player]
 end
 
--- Adds points to a stat. Returns the gain result, or nil if the player isn't loaded.
-function StatsService.gain(player: Player, stat: Stats.StatName, points: number): Stats.GainResult?
+-- Perks can change gains (Rosa's Fresh Eyes adds to Style). Each modifier gets the points so far.
+local modifiers: { (Player, Stats.StatName, number) -> number } = {}
+function StatsService.addGainModifier(modifier: (Player, Stats.StatName, number) -> number)
+	table.insert(modifiers, modifier)
+end
+
+-- Adds points to a stat. Returns the gain result (nil if the player isn't loaded) and the points
+-- actually added after perks and the cap, for "+2 Style" notes.
+function StatsService.gain(player: Player, stat: Stats.StatName, points: number): (Stats.GainResult?, number)
 	local state = states[player]
 	if state == nil then
-		return nil
+		return nil, 0
+	end
+	local before = state[stat] or 0
+	if points > 0 then
+		for _, modifier in modifiers do
+			points = modifier(player, stat, points)
+		end
 	end
 	local result = Stats.gain(state, stat, points)
 	states[player] = result.state
 	publish(player, if result.rankedUp then stat else nil)
-	return result
+	return result, (result.state[stat] or 0) - before
 end
 
 local function onPlayerAdded(player: Player)

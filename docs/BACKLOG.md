@@ -72,6 +72,16 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 - [x] **Marks and drops.** `Logic/Wallet` (saved Marks) and `Logic/Loot` (Marks from every beaten enemy, a 1 in 5 snack drop each, bosses always). Shown on the Victory screen and the stats panel.
 - [x] **Snack machine.** A machine in the hub hallway that sells Juice Box, Fizzy Pop and Trail Mix for Marks (`Data/Shop` prices, `Logic/Shop`). Done when: you can tap it, buy a snack, and see it in your battle bag.
 
+## Slice: side Bonds
+
+Isaac: people with their own storylines outside the party, a stat they care about, and perks as you rank up. Friendship only (no romance). Hang out After school or in an Evening you skip the Underside.
+
+- [x] **System + Rosa.** `Logic/SideBonds` (schedules, stat gates, one story beat per rank, casual hangouts, finale at rank 5, perks), `SideBondService`, Rosa's 11 scenes, Art corner spot, Bond panel rows and perk toasts. Rosa's perks: Fresh Eyes (+1 Style per Style gain), Color Theory (skills cost 1 less SP), Rosa's Muse title, Masterpiece (Rush +25%).
+- [ ] **Ms. Okafor, librarian** (Smarts gate). Perk ideas: a quiz hint that hides one wrong answer, bonus XP. Story: about to retire, worried the library gets forgotten.
+- [ ] **Coach Dale, gym coach** (Nerve gate). Perk ideas: extra HP in the Underside, slower fatigue. Story: pushes too hard, learning to cheer instead of yell.
+- [ ] **Pip, lost and found kid** (Heart gate). Perk ideas: better snack drops, snack machine discount. Story: a younger kid who feels invisible.
+- [ ] **Mr. Hollis, arcade owner** (no gate). Perk idea: bonus Marks from fights. Story: TBD.
+
 ## Questions
 
 - [x] Swap details. Isaac: Swap is free, once per turn (then you still act). Each Echo has its own level. About a 1 in 4 chance an enemy's Echo asks to join after a win, and the boss always asks the first time. Both crew players can get the ask.
@@ -83,4 +93,6 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 - [ ] `[needs-isaac]` Drip's Style stacks only build when Theo moves before every enemy. At level 1 he has speed 11, same as you, so he only beats Wallflower (6) and Punch Bowl (8), and stacks are rare. Options: leave it (it gets better when levels are in); give Theo +4 speed so he outruns most world 1 enemies; or count "moves before at least one enemy" instead. Update with levels in: speed is 10 + level, so by level 5 (about night 2) Theo outruns every world 1 enemy except Skip Track (16), and all of them at level 7. Leaving it may be fine now.
 - [ ] `[needs-isaac]` Maps: build in Studio and export as `.rbxm` to `assets/maps/` (see README).
 - [x] What happens after day 5? Isaac: keep going with world 1 until world 2 exists.
+- [ ] `[needs-isaac]` Rosa's cosmetic perk is a title over your head ("Rosa's Muse") for now. Real outfits need your art. Want a wardrobe system (outfits unlocked by side Bonds, cosmetic only) on the backlog?
+- [ ] `[needs-isaac]` Which side Bond next? Backlog order is Okafor, Dale, Pip, Hollis. Reorder freely.
 - [ ] `[needs-isaac]` Echo levels: crew guests get the full XP too (it isn't story progress). OK, or should XP be host-only like gifts?

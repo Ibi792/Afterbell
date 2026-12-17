@@ -53,6 +53,9 @@
 --      can switch to another Echo they own with swap(). It's free, once per pick window (resolve()
 --      opens a new one), and they still pick an action after. Skills, rule and stats follow the new
 --      Echo and its level; HP and SP keep the same share of their max. Only before they've picked.
+--  11. Side Bond perks (Logic/SideBonds, set by CombatService on the player's own fighter):
+--      `spDiscount` takes that much off every skill's SP cost (never below 1), and `rushBoost` multiplies
+--      that fighter's share of a Rush. Both stay through a Swap.
 -- Not in yet (later backlog items): damage variance.
 
 -- String require is the Lune path; selene only knows the Roblox one.
@@ -123,6 +126,8 @@ export type Fighter = {
 	faded: boolean?, -- Wisp faded out: enemies can't pick it until its next turn
 	joinedIn: boolean?, -- took a real turn (not a guard) this round (Singalong reads this)
 	canSwap: boolean?, -- the main character: can Swap to another owned Echo mid-fight
+	spDiscount: number?, -- side Bond perk: SP off every skill (BattleResolver.skillCost)
+	rushBoost: number?, -- side Bond perk: this fighter's Rush share is multiplied by this
 }
 
 export type Action = {
@@ -316,6 +321,15 @@ function BattleResolver.livingEnemies(state: State): { string }
 	return livingIds(state, state.enemyIds)
 end
 
+-- What a skill really costs this fighter (side Bond discounts, never below 1 for a skill that costs SP).
+function BattleResolver.skillCost(actor: Fighter, skill: Skill): number
+	local cost = skill.spCost or 0
+	if cost <= 0 then
+		return 0
+	end
+	return math.max(1, cost - (actor.spDiscount or 0))
+end
+
 local function findSkill(f: Fighter, skillId: string?): Skill?
 	for _, skill in f.skills do
 		if skill.id == skillId then
@@ -404,7 +418,7 @@ function BattleResolver.check(state: State, actorId: string, action: any): strin
 	if skill == nil then
 		return "unknown skill"
 	end
-	if actor.sp < (skill.spCost or 0) then
+	if actor.sp < BattleResolver.skillCost(actor, skill) then
 		return "not enough SP"
 	end
 	if skill.target == "one" and (target == nil or target.side ~= "enemy" or not alive(target)) then
@@ -646,7 +660,9 @@ local function rush(state: State, actor: Fighter, events: { Event })
 				power = BattleResolver.RUSH_POWER,
 				element = "Physical",
 			}, {
-				multiplier = if member.hyped then BattleResolver.HYPE_MULTIPLIER else nil,
+				multiplier = if member.hyped or member.rushBoost
+					then (if member.hyped then BattleResolver.HYPE_MULTIPLIER else 1) * (member.rushBoost or 1)
+					else nil,
 			})
 			total += result.damage
 		end
@@ -741,7 +757,7 @@ local function applySkill(
 			end
 		end
 		if target == nil then
-			actor.sp += skill.spCost or 0 -- nobody to give it to: SP back
+			actor.sp += BattleResolver.skillCost(actor, skill) -- nobody to give it to: SP back
 			return false
 		end
 		local t = target :: Fighter
@@ -810,7 +826,7 @@ end
 local function encore(state: State, actor: Fighter, skill: Skill, action: Action, events: { Event }): boolean
 	local last = state.lastSkill
 	if last == nil then
-		actor.sp += skill.spCost or 0
+		actor.sp += BattleResolver.skillCost(actor, skill)
 		table.insert(events, {
 			kind = "encore",
 			actor = actor.id,
@@ -846,7 +862,7 @@ end
 local function remix(state: State, actor: Fighter, skill: Skill, action: Action, events: { Event })
 	local rec = state.lastEnemyHit
 	if rec == nil then
-		actor.sp += skill.spCost or 0
+		actor.sp += BattleResolver.skillCost(actor, skill)
 		table.insert(events, {
 			kind = "remix",
 			actor = actor.id,
@@ -901,7 +917,7 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 	if skill == nil then
 		return false
 	end
-	local cost = skill.spCost or 0
+	local cost = BattleResolver.skillCost(actor, skill)
 	if actor.sp < cost then
 		-- Ran out of SP since picking (can't happen yet, but keep it safe): fall back to Attack.
 		skill = attackSkill()

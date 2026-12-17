@@ -1,5 +1,6 @@
 --!strict
--- Owns each player's Bond points with classmates on the server. Saved as the "bonds" section.
+-- Owns each player's Bond points with classmates and side Bonds (Data/SideBonds) on the server.
+-- Saved as the "bonds" section.
 -- Dialogue (and later hangouts) call BondsService.gain. Heart rank boosts every gain.
 -- Current points are mirrored to player attributes ("Bond_Juno") so UI can read them later.
 
@@ -9,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Bonds = require(ReplicatedStorage.Shared.Logic.Bonds)
 local Stats = require(ReplicatedStorage.Shared.Logic.Stats)
 local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
+local SideBondDefs = require(ReplicatedStorage.Shared.Data.SideBonds)
 local SaveService = require(script.Parent.SaveService)
 local StatsService = require(script.Parent.StatsService)
 
@@ -24,6 +26,11 @@ export type GainResult = {
 
 local states: { [Player]: { [string]: number } } = {}
 
+-- Classmates and side Bonds both have Bond points.
+local function isBondId(id: any): boolean
+	return type(id) == "string" and (Classmates[id] ~= nil or SideBondDefs[id] ~= nil)
+end
+
 local function mirror(player: Player, id: string, points: number)
 	player:SetAttribute("Bond_" .. id, points)
 end
@@ -36,7 +43,7 @@ end
 -- Adds Bond points with a classmate. Returns nil if the player isn't loaded or the id is unknown.
 function BondsService.gain(player: Player, id: string, basePoints: number): GainResult?
 	local state = states[player]
-	if state == nil or Classmates[id] == nil then
+	if state == nil or not isBondId(id) then
 		return nil
 	end
 	local stats = StatsService.get(player)
@@ -62,7 +69,7 @@ local function onPlayerAdded(player: Player)
 	local state = {}
 	if type(saved.bonds) == "table" then
 		for id, points in saved.bonds do
-			if Classmates[id] ~= nil and type(points) == "number" then
+			if isBondId(id) and type(points) == "number" then
 				state[id] = points
 			end
 		end

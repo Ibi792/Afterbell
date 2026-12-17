@@ -25,6 +25,9 @@ SideBonds.KNOWN_PERKS = {
 	colorTheory = true, -- Echo skills cost 1 less SP in battle (BattleResolver spDiscount)
 	masterpiece = true, -- Rush hits harder (BattleResolver rushBoost)
 }
+SideBonds.FRESH_EYES_BONUS = 1 -- extra Style points per Style gain
+SideBonds.COLOR_THEORY_DISCOUNT = 1 -- SP off each skill
+SideBonds.MASTERPIECE_RUSH = 1.25 -- Rush multiplier for your share
 SideBonds.TITLE_MAX = 24 -- characters, so it fits over a head on a phone
 
 export type Gate = {

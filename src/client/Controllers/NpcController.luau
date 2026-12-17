@@ -3,6 +3,9 @@
 -- arcade for you and on the roof for a friend on a different day. Each classmate stands at the
 -- hangout spot for your day. The prompt says "Hang out" in After school and "Talk" otherwise.
 -- Tapping asks the server (HangoutService), which checks you're really there.
+-- Side Bonds (Data/SideBonds, like Rosa) are drawn the same way at their spot for your day, and hidden on
+-- their days off. Their prompt says "Hang out" in After school and in an Evening you haven't spent in the
+-- Underside. Tapping one asks SideBondService.
 -- Placeholder block figures. Isaac owns the final look.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +13,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Hangouts = require(ReplicatedStorage.Shared.Logic.Hangouts)
 local HangoutData = require(ReplicatedStorage.Shared.Data.Hangouts)
 local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
+local SideBonds = require(ReplicatedStorage.Shared.Logic.SideBonds)
+local SideBondDefs = require(ReplicatedStorage.Shared.Data.SideBonds)
 local HubSpots = require(ReplicatedStorage.Shared.HubSpots)
 local Theme = require(script.Parent.Parent.Theme)
 
@@ -44,12 +49,10 @@ local function part(
 	return p
 end
 
--- Builds a figure at the origin. place() moves it to a spot.
-local function build(id: string, folder: Instance, talkTo: RemoteEvent): Npc
-	local mate = Classmates[id]
+-- Builds a figure at the origin. place() moves it to a spot. `onTalk` runs when the prompt is tapped.
+local function build(id: string, displayName: string, color: Color3, folder: Instance, onTalk: () -> ()): Npc
 	local model = Instance.new("Model")
 	model.Name = id
-	local color = Theme.classmateColor(id)
 	local body = part(model, "Body", Vector3.new(2, 3, 1), CFrame.new(0, 2.5, 0), color)
 	part(model, "Legs", Vector3.new(2, 1.6, 1), CFrame.new(0, 0.8, 0), Theme.Colors.NpcLegs)
 	part(
@@ -75,36 +78,35 @@ local function build(id: string, folder: Instance, talkTo: RemoteEvent): Npc
 	label.TextScaled = true
 	label.TextColor3 = Theme.Colors.NpcName
 	label.TextStrokeTransparency = 0.3
-	label.Text = mate.name
+	label.Text = displayName
 	label.Parent = tag
 
 	-- ProximityPrompt shows a big tap button on phones.
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Talk"
-	prompt.ObjectText = mate.name
+	prompt.ObjectText = displayName
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = 10
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = body
-	prompt.Triggered:Connect(function()
-		talkTo:FireServer(id)
-	end)
+	prompt.Triggered:Connect(onTalk)
 
 	model.Parent = folder
 	return { model = model, prompt = prompt }
 end
 
--- Moves a classmate to today's spot, a little off the spot sign, facing the middle of the map.
-local function place(npc: Npc, id: string, day: number)
-	local mate = Classmates[id]
-	local spotId = HubSpots.idFor(Hangouts.spotFor(mate.hangouts, day))
+-- Moves a figure to a spot label, a little off the spot sign, facing the middle of the map.
+-- No spot (a side Bond's day off): the figure is taken out of the world.
+local function place(npc: Npc, folder: Instance, label: string?)
+	local spotId = if label then HubSpots.idFor(label) else nil
 	local floor = if spotId then HubSpots.position(spotId) else nil
 	if floor == nil then
-		warn("[NpcController] No spot for", id, "on day", day)
+		npc.model.Parent = nil
 		return
 	end
 	local base = CFrame.lookAt(floor + Vector3.new(0, 0, -3), Vector3.new(0, floor.Y, 0))
 	npc.model:PivotTo(base)
+	npc.model.Parent = folder
 end
 
 function NpcController.start()
@@ -116,24 +118,45 @@ function NpcController.start()
 	folder.Name = "Classmates"
 	folder.Parent = workspace
 
+	local sideTalk = remotes:WaitForChild("SideTalk") :: RemoteEvent
+
 	local npcs: { [string]: Npc } = {}
 	for id in HangoutData do
-		npcs[id] = build(id, folder, talkTo)
+		npcs[id] = build(id, Classmates[id].name, Theme.classmateColor(id), folder, function()
+			talkTo:FireServer(id)
+		end)
+	end
+	local sideNpcs: { [string]: Npc } = {}
+	for id, def in SideBondDefs do
+		local c = def.color
+		sideNpcs[id] = build(id, def.name, Color3.fromRGB(c[1], c[2], c[3]), folder, function()
+			sideTalk:FireServer(id)
+		end)
+		sideNpcs[id].model.Parent = nil -- until we know the day
 	end
 
 	local shownDay = -1
-	calendarChanged.OnClientEvent:Connect(function(state: { day: number, block: string })
-		if state.day ~= shownDay then
-			shownDay = state.day
-			for id, npc in npcs do
-				place(npc, id, state.day)
+	calendarChanged.OnClientEvent:Connect(
+		function(state: { day: number, block: string, wentToUndersideToday: boolean })
+			if state.day ~= shownDay then
+				shownDay = state.day
+				for id, npc in npcs do
+					place(npc, folder, Hangouts.spotFor(Classmates[id].hangouts, state.day))
+				end
+				for id, npc in sideNpcs do
+					place(npc, folder, SideBonds.spotFor(SideBondDefs[id], state.day))
+				end
+			end
+			local hangout = state.block == Hangouts.HANGOUT_BLOCK
+			for _, npc in npcs do
+				npc.prompt.ActionText = if hangout then "Hang out" else "Talk"
+			end
+			local free = SideBonds.isFreeTime(state.block, state.wentToUndersideToday == true)
+			for _, npc in sideNpcs do
+				npc.prompt.ActionText = if free then "Hang out" else "Talk"
 			end
 		end
-		local hangout = state.block == Hangouts.HANGOUT_BLOCK
-		for _, npc in npcs do
-			npc.prompt.ActionText = if hangout then "Hang out" else "Talk"
-		end
-	end)
+	)
 
 	-- CalendarHud already asks for the calendar once it's ready; ask again in case we missed it.
 	local requestCalendar = remotes:WaitForChild("RequestCalendar") :: RemoteEvent

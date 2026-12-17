@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Side Bonds, starting with Rosa
+
+- New: side Bonds. These are people with their own storylines who never join the night party. Each one cares about a social stat, has their own story told one rank at a time, and gives you perks as you get closer. The top rank is a "best friends" scene.
+- First up is Rosa Quintero, the art club senior who never finishes anything. She's in the Art corner of Classroom 2-B on day 1, the Courtyard on day 2, and off on day 3, then it repeats.
+- She won't open up until your Style is rank 1. Her rank 3 story waits for Style 2.
+- Hang out with her After school, or in the Evening if you skip the Underside that night. Talking to her in the Morning is just a quick hello.
+- Her perks: rank 2 gives +1 extra Style every time you gain Style. Rank 3 makes your Echo skills cost 1 less SP. Rank 4 gives you a "Rosa's Muse" title over your head. Rank 5 makes Rush hit 25% harder. A toast pops up when you unlock each one.
+- **Try it:** get Style to rank 1 (Style answers in the morning quiz, or Style choices in talks), then on day 1 go to the Art corner in the classroom After school and tap Rosa. She shows up in the Bond panel after you meet.
+
 ## 2026-12-17: Snack machine
 
 - There's a red snack machine in the hallway, a few steps from where you spawn. Walk up and tap "Buy snacks".

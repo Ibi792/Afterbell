@@ -1,11 +1,14 @@
 --!strict
 -- Small Bond panel, top right: one row per classmate you've met, with their rank and a bar to the next.
 -- Below that, the night party list: who's joined you and their Echo.
+-- Side Bonds (Data/SideBonds, like Rosa) get rows too, after the classmates, and a toast pops when a
+-- new rank unlocks one of their perks.
 -- Reads the "Bond_<id>" and "Party" player attributes. Hidden until you've got Bond with someone.
 -- Placeholder styling. Colors and fonts come from Theme.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 local Theme = require(script.Parent.Parent.Theme)
 
 local Bonds = require(ReplicatedStorage.Shared.Logic.Bonds)
@@ -13,6 +16,8 @@ local Party = require(ReplicatedStorage.Shared.Logic.Party)
 local Echoes = require(ReplicatedStorage.Shared.Data.Echoes)
 local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
 local HangoutData = require(ReplicatedStorage.Shared.Data.Hangouts)
+local SideBonds = require(ReplicatedStorage.Shared.Logic.SideBonds)
+local SideBondDefs = require(ReplicatedStorage.Shared.Data.SideBonds)
 
 local BondHud = {}
 
@@ -25,8 +30,7 @@ type Row = {
 	fill: Frame,
 }
 
-local function makeRow(parent: Instance, id: string, order: number): Row
-	local color = Theme.classmateColor(id)
+local function makeRow(parent: Instance, id: string, displayName: string, color: Color3, order: number): Row
 	local frame = Instance.new("Frame")
 	frame.Name = id
 	frame.BackgroundTransparency = 1
@@ -42,7 +46,7 @@ local function makeRow(parent: Instance, id: string, order: number): Row
 	name.TextSize = 15
 	name.TextXAlignment = Enum.TextXAlignment.Left
 	name.TextColor3 = Theme.Colors.Paper
-	name.Text = Classmates[id].name
+	name.Text = displayName
 	name.Parent = frame
 
 	local rank = Instance.new("TextLabel")
@@ -72,6 +76,38 @@ local function makeRow(parent: Instance, id: string, order: number): Row
 	Theme.corner(fill, 3)
 
 	return { frame = frame, rank = rank, fill = fill }
+end
+
+-- "New perk from Rosa" toast. Top center, above dialogue, so it shows mid-conversation.
+local function showPerk(gui: ScreenGui, who: string, perk: SideBonds.Perk, color: Color3)
+	local toast = Instance.new("TextLabel")
+	toast.Name = "PerkToast"
+	toast.AnchorPoint = Vector2.new(0.5, 0)
+	toast.Position = UDim2.new(0.5, 0, 0, 70)
+	toast.Size = UDim2.new(0, 340, 0, 84)
+	toast.BackgroundColor3 = color
+	toast.Rotation = -2
+	toast.Font = Theme.Fonts.Bold
+	toast.TextColor3 = Theme.Colors.Ink
+	toast.TextSize = 17
+	toast.TextWrapped = true
+	toast.Text = string.format("New perk from %s: %s!\n%s", who, perk.name, perk.text)
+	toast.Parent = gui
+	Theme.corner(toast, 12)
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 12)
+	pad.PaddingRight = UDim.new(0, 12)
+	pad.Parent = toast
+
+	local fade = TweenService:Create(
+		toast,
+		TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 3.5),
+		{ BackgroundTransparency = 1, TextTransparency = 1 }
+	)
+	fade.Completed:Connect(function()
+		toast:Destroy()
+	end)
+	fade:Play()
 end
 
 function BondHud.start()
@@ -122,6 +158,18 @@ function BondHud.start()
 		table.insert(ids, id)
 	end
 	table.sort(ids)
+	local sideIds = {}
+	for id in SideBondDefs do
+		table.insert(sideIds, id)
+	end
+	table.sort(sideIds)
+
+	-- Perk toasts sit above dialogue and the battle screen.
+	local toastGui = Instance.new("ScreenGui")
+	toastGui.Name = "PerkToasts"
+	toastGui.ResetOnSpawn = false
+	toastGui.DisplayOrder = 50
+	toastGui.Parent = player:WaitForChild("PlayerGui")
 
 	-- Night party section. Party rows are rebuilt whenever the list changes.
 	local PARTY_ORDER = 100
@@ -188,12 +236,38 @@ function BondHud.start()
 	end
 
 	for order, id in ids do
-		rows[id] = makeRow(panel, id, order)
+		rows[id] = makeRow(panel, id, Classmates[id].name, Theme.classmateColor(id), order)
 		player:GetAttributeChangedSignal("Bond_" .. id):Connect(function()
 			refresh(id)
 		end)
 	end
 	for _, id in ids do
+		refresh(id)
+	end
+
+	-- Side Bonds: rows after the classmates, and a toast for each perk a new rank unlocks.
+	for i, id in sideIds do
+		local def = SideBondDefs[id]
+		local color = Color3.fromRGB(def.color[1], def.color[2], def.color[3])
+		rows[id] = makeRow(panel, id, def.name, color, #ids + i)
+		local function currentRank(): number?
+			local points = player:GetAttribute("Bond_" .. id)
+			return if type(points) == "number" then Bonds.rankFor(points, Bonds.SLICE_MAX_RANK) else nil
+		end
+		local lastRank = currentRank() -- nil until the save loads, so loading never toasts
+		player:GetAttributeChangedSignal("Bond_" .. id):Connect(function()
+			refresh(id)
+			local rank = currentRank()
+			if rank and lastRank and rank > lastRank then
+				for r = lastRank + 1, rank do
+					local perk = def.perks[r]
+					if perk then
+						showPerk(toastGui, string.split(def.name, " ")[1], perk, color)
+					end
+				end
+			end
+			lastRank = rank
+		end)
 		refresh(id)
 	end
 	player:GetAttributeChangedSignal("Party"):Connect(refreshParty)
