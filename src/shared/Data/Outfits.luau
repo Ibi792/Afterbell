@@ -68,6 +68,15 @@ local Outfits: { Outfit } = {
 		color = { 250, 250, 245 },
 		trim = { 220, 70, 60 },
 	},
+	{
+		id = "SafetyOrange",
+		name = "Safety Orange Scarf",
+		blurb = "From Grandpa Joe. Bright enough that every car slows down to say hi.",
+		from = "Joe",
+		rank = 5,
+		color = { 255, 140, 30 },
+		trim = { 240, 240, 200 },
+	},
 }
 
 return Outfits

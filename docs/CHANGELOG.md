@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: New side Bond, Grandpa Joe
+
+- Grandpa Joe is the crossing guard on the street, just outside the hallway. He's waved at kids for forty years, but goes home to a quiet house since his grandkids moved across the country. His story is about helping him stay close to them (yes, there's an emoji lesson).
+- No stat needed to meet him. He's at the Crosswalk three days out of four.
+- Perks: rank 2 gives 15% more Marks. Rank 3 is the cool one: in fights, enemy cards show "Weak to Frost" and so on. Rank 4 gives +15 max HP, and rank 5 the Crosswalk Hero title.
+- He gives you his lucky Stop Sign at rank 3 (+6 attack), and the Safety Orange Scarf at his finale.
+- **Try it:** walk out of the hallway onto the street After school on day 1 and tap Grandpa Joe by the crosswalk.
+
 ## 2026-12-17: New side Bond, Mrs. Lim
 
 - Mrs. Lim is the lunch lady. She's cooked for the school for twenty years and dreams of her own noodle stand like her grandmother had, but she thinks it's too late to start. Her story ends at the school fair.

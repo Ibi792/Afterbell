@@ -160,6 +160,16 @@ local Gear: { [string]: GearDef } = {
 		rare = false,
 		gift = true,
 	},
+	StopSign = {
+		id = "StopSign",
+		name = "Stop Sign",
+		blurb = "+6 attack. A gift from Grandpa Joe. Enemies have to stop. It's the law.",
+		slot = "weapon",
+		bonus = { attack = 6 },
+		price = nil,
+		rare = false,
+		gift = true,
+	},
 }
 
 return Gear

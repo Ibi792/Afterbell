@@ -100,6 +100,16 @@ return function(t)
 		t.eq(state.fighters.me.sp, fresh.maxSp + 6, "full SP stays full")
 	end)
 
+	t.test("Look Both Ways: weaknesses read nicely, nothing when there are none", function()
+		local f = foe("e1")
+		f.affinities = { Frost = "weak", Blaze = "weak", Volt = "resist" }
+		t.eq(BattleResolver.weaknesses(f), "Blaze, Frost")
+		f.affinities = { Volt = "resist" }
+		t.eq(BattleResolver.weaknesses(f), nil)
+		f.affinities = nil
+		t.eq(BattleResolver.weaknesses(f), nil)
+	end)
+
 	t.test("Home Cooking: snacks restore 25% more", function()
 		local Items = require("../src/shared/Data/Items")
 		local function healed(perks)

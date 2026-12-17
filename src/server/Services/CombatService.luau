@@ -152,6 +152,7 @@ end
 local function snapshot(battle: Battle, player: Player, events: { BattleResolver.Event })
 	local state = battle.state
 	local fighters = {}
+	local scout = SideBondService.hasPerk(player, "scout") -- Grandpa Joe: see enemy weaknesses
 	for _, list in { state.partyIds, state.enemyIds } do
 		for _, id in list do
 			local f = state.fighters[id]
@@ -183,6 +184,7 @@ local function snapshot(battle: Battle, player: Player, events: { BattleResolver
 				style = f.style,
 				marked = f.bookmarkHp ~= nil,
 				faded = f.faded == true,
+				weak = if scout and f.side == "enemy" then BattleResolver.weaknesses(f) else nil,
 				skills = skills,
 			})
 		end

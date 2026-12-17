@@ -62,6 +62,7 @@ gear (weapon, charm, cosmetic outfit), currency = Marks. Monetization: cosmetics
   - Pip Alvarez (Heart), a first-year at the lost and found who feels invisible.
   - Mr. Hollis (no gate), the arcade owner whose arcade is going quiet.
   - Mrs. Lim (Nerve), the lunch lady who dreams of her own noodle stand but thinks it's too late.
+  - Grandpa Joe (no gate), the crossing guard who's lonely since his grandkids moved away.
 
 ## Echo design rules (from Isaac)
 

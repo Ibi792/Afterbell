@@ -305,6 +305,51 @@ local Defs: { [string]: SideBonds.Def } = {
 			},
 		},
 	},
+	Joe = {
+		id = "Joe",
+		name = "Grandpa Joe",
+		role = "Crossing guard",
+		look = "Bright orange vest, a giant stop sign, a cap with pins from every place he's been",
+		problem = "Waves at every kid all day, then goes home to a quiet house since his grandkids moved away",
+		color = { 255, 150, 40 },
+		schedule = { "Crosswalk", "Crosswalk", "Crosswalk", false },
+		chat = "JoeChat",
+		intro = "JoeIntro",
+		story = { "JoeRank1", "JoeRank2", "JoeRank3", "JoeRank4" },
+		casual = { "JoeWaves", "JoeStories" },
+		finale = "JoeFinale",
+		gates = {},
+		gifts = { [3] = "StopSign" }, -- Data/Gear
+		perks = {
+			[2] = {
+				id = "spareChange",
+				name = "Spare Change",
+				text = "You get 15% more Marks from fights.",
+				kind = "marksBonus",
+				amount = 15,
+			},
+			[3] = {
+				id = "lookBothWays",
+				name = "Look Both Ways",
+				text = "In fights, enemy cards show what they're weak to.",
+				kind = "scout",
+			},
+			[4] = {
+				id = "brightVest",
+				name = "Bright Vest",
+				text = "You start every fight with 15 more max HP.",
+				kind = "hpBonus",
+				amount = 15,
+			},
+			[5] = {
+				id = "joeTitle",
+				name = "Crosswalk Hero",
+				text = "You get the title Crosswalk Hero over your head.",
+				kind = "title",
+				title = "Crosswalk Hero",
+			},
+		},
+	},
 }
 
 return Defs

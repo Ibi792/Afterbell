@@ -295,6 +295,7 @@ local HubLayout: HubBuilder.Layout = {
 		{ id = "CouncilTable", label = "Council table", zone = "Classroom", x = -17, z = -35 }, -- Priya
 		{ id = "NoticeBoard", label = "Notice board", zone = "Hallway", x = -26, z = -3 }, -- Priya
 		{ id = "LunchCounter", label = "Lunch counter", zone = "Hallway", x = 46, z = 3 }, -- Mrs. Lim
+		{ id = "Crosswalk", label = "Crosswalk", zone = "Street", x = 66, z = -10 }, -- Grandpa Joe
 		{ id = "BasketballCourt", label = "Basketball court", zone = "Street", x = 146, z = 6 },
 	},
 }

@@ -74,6 +74,7 @@ type FighterView = {
 	style: number?, -- Drip's Style stacks
 	marked: boolean?, -- Bookmark's Dog-ear: HP rewinds at round end
 	faded: boolean?, -- Wisp faded out: enemies can't pick it until its next turn
+	weak: string?, -- Grandpa Joe's scout perk: "Frost, Blaze"
 	skills: { SkillView },
 }
 type ItemView = { id: string, name: string, count: number, target: string, effect: string }
@@ -124,6 +125,7 @@ type Card = {
 	hpFill: Frame,
 	spFill: Frame?,
 	status: TextLabel,
+	weak: TextLabel?, -- enemies only: Grandpa Joe's scout perk
 	numbers: TextLabel?,
 }
 
@@ -460,6 +462,9 @@ function BattleHud.start()
 		elseif (f.style or 0) > 0 then
 			status = "STYLE " .. tostring(f.style)
 		end
+		if card.weak then
+			card.weak.Text = if f.weak then "Weak to " .. f.weak else ""
+		end
 		card.status.Text = status
 		card.status.TextColor3 = if string.sub(status, 1, 5) == "STYLE" then STYLE_COLOR else WEAK_COLOR
 		card.frame.BackgroundTransparency = if f.hp <= 0 then 0.6 else 0
@@ -509,7 +514,19 @@ function BattleHud.start()
 				enemyOrder += 1
 				frame.LayoutOrder = enemyOrder
 				frame.Size = UDim2.fromOffset(ENEMY_WIDTH, ENEMY_HEIGHT)
-				card = { frame = frame, hpFill = bar(frame, ENEMY_HEIGHT - 20, HP_COLOR), status = status }
+				local weak = label(frame, "Weak", Theme.Fonts.Body, 12)
+				weak.TextColor3 = INK
+				weak.TextXAlignment = Enum.TextXAlignment.Left
+				weak.Position = UDim2.new(0, 8, 0, 26)
+				weak.Size = UDim2.new(1, -16, 0, 14)
+				weak.TextTruncate = Enum.TextTruncate.AtEnd
+				weak.Text = ""
+				card = {
+					frame = frame,
+					hpFill = bar(frame, ENEMY_HEIGHT - 20, HP_COLOR),
+					status = status,
+					weak = weak,
+				}
 				frame.Parent = enemyRow
 			else
 				partyOrder += 1

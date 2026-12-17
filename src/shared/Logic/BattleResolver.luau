@@ -397,6 +397,18 @@ function BattleResolver.applyPerks(f: Fighter, perks: Perks)
 	f.timingBoost = if some(perks.timingBoost) then 1 + (perks.timingBoost :: number) / 100 else nil
 end
 
+-- A fighter's weaknesses as "Frost, Blaze" (sorted), or nil if none (Grandpa Joe's scout perk).
+function BattleResolver.weaknesses(f: Fighter): string?
+	local out = {}
+	for element, kind in f.affinities or {} do
+		if kind == "weak" then
+			table.insert(out, element)
+		end
+	end
+	table.sort(out)
+	return if #out > 0 then table.concat(out, ", ") else nil
+end
+
 -- What a skill really costs this fighter (side Bond discounts, never below 1 for a skill that costs SP).
 function BattleResolver.skillCost(actor: Fighter, skill: Skill): number
 	local cost = skill.spCost or 0
