@@ -39,6 +39,12 @@ Slice = 5 days, one world, 2 classmates, about 90 minutes.
 Echo level (cap 30 in slice), social stats (Nerve, Heart, Style, Smarts), Bond ranks 1 to 10 (recruit at 3, slice cap 5),
 gear (weapon, charm, cosmetic outfit), currency = Marks. Monetization: cosmetics only, later.
 
+## Gear (from Isaac)
+
+- One weapon and one charm, simple stat boosts: weapons add attack, charms add HP, SP or speed. You own one of each piece.
+- From Underside drops (about 1 in 12 per won fight, a rare piece on a boss's first clear), the hub gear stand (Marks), and side Bond gifts.
+- Data: `src/shared/Data/Gear.luau`. The cosmetic outfit slot waits for Isaac's art.
+
 ## Side Bonds (from Isaac)
 
 - People around school and town with their own storylines who never join the night party. Mechanics inspired by Persona's social links, but the name and characters are original.

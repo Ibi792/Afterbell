@@ -71,6 +71,7 @@ export type Def = {
 	finale: string,
 	gates: { Gate },
 	perks: { [number]: Perk }, -- rank -> what it unlocks
+	gifts: { [number]: string }?, -- rank -> a Data/Gear id (a `gift` piece) they give you
 }
 
 export type Pick = {
@@ -161,6 +162,20 @@ function SideBonds.perksAt(def: Def, rank: number): { Perk }
 		local perk = def.perks[r]
 		if perk then
 			table.insert(out, perk)
+		end
+	end
+	return out
+end
+
+-- Every gear gift (Data/Gear ids) they've given by `rank`, lowest rank first.
+function SideBonds.giftsAt(def: Def, rank: number): { string }
+	local out = {}
+	local gifts = def.gifts
+	if gifts then
+		for r = 1, rank do
+			if gifts[r] then
+				table.insert(out, gifts[r])
+			end
 		end
 	end
 	return out

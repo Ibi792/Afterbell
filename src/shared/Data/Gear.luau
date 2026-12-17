@@ -2,7 +2,8 @@
 -- Gear: one weapon and one charm per player, simple stat boosts. Numbers are a first pass, tune freely.
 -- slot: "weapon" or "charm". bonus: what it adds to your fighter while equipped.
 -- price: Marks at the hub gear stand, or nil if it can't be bought (drops and gifts only).
--- rare: true = boss drops and gifts only, never a normal enemy drop.
+-- rare: true = boss drops only (first clear of a world boss), never a normal enemy drop.
+-- gift: true = a side Bond gives it (Data/SideBonds `gifts`). Never sold, never dropped.
 -- For scale at level 1: attack 14, max HP 110, max SP 28, speed 11.
 
 export type Bonus = {
@@ -20,6 +21,7 @@ export type GearDef = {
 	bonus: Bonus,
 	price: number?,
 	rare: boolean,
+	gift: boolean?,
 }
 
 local Gear: { [string]: GearDef } = {
@@ -96,6 +98,27 @@ local Gear: { [string]: GearDef } = {
 		bonus = { maxHp = 40 },
 		price = nil,
 		rare = true,
+	},
+	-- Side Bond gifts
+	RosasBrush = {
+		id = "RosasBrush",
+		name = "Rosa's Brush",
+		blurb = "+5 attack, +4 SP. A gift from Rosa. Still a little paint on it.",
+		slot = "weapon",
+		bonus = { attack = 5, maxSp = 4 },
+		price = nil,
+		rare = false,
+		gift = true,
+	},
+	CoachWhistle = {
+		id = "CoachWhistle",
+		name = "Coach's Whistle",
+		blurb = "+20 max HP, +2 speed. A gift from Coach Dale. Please don't blow it indoors.",
+		slot = "charm",
+		bonus = { maxHp = 20, speed = 2 },
+		price = nil,
+		rare = false,
+		gift = true,
 	},
 }
 

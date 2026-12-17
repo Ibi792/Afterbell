@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Gear, part 4 (gifts from side Bonds)
+
+- Rosa gives you Rosa's Brush (+5 attack, +4 SP) when you reach rank 3 with her.
+- Coach Dale gives you Coach's Whistle (+20 max HP, +2 speed) at rank 3.
+- A second toast pops under the perk toast when it happens. If your save is already past rank 3 with either of them, the gift just shows up in your Gear when you join.
+- Gifts are never sold and never drop.
+- **Try it:** if you already have Rosa or Coach Dale at rank 3, open Gear and the piece should be there. Otherwise rank one of them up and watch for the gift toast.
+
 ## 2026-12-17: Gear, part 3 (the gear stand)
 
 - There's a teal gear stand in the hallway, just left of the snack machine. Tap "Buy gear".

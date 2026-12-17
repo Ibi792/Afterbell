@@ -24,6 +24,7 @@ local BondsService = require(script.Parent.BondsService)
 local CalendarService = require(script.Parent.CalendarService)
 local DialogueService = require(script.Parent.DialogueService)
 local StatsService = require(script.Parent.StatsService)
+local GearService = require(script.Parent.GearService)
 
 local SideBondService = {}
 
@@ -172,6 +173,17 @@ local function showTitle(player: Player)
 	((tag :: BillboardGui):FindFirstChild("Title") :: TextLabel).Text = title
 end
 
+-- Gear gifts (Data/SideBonds `gifts`): gives every gift for their rank that you don't have yet.
+-- Safe to call any time: you only ever own one of each piece. The client toasts the rank-up itself.
+local function giveGifts(player: Player, id: string)
+	local def = Defs[id]
+	if def and GearService.get(player) ~= nil then
+		for _, gearId in SideBonds.giftsAt(def, rankOf(player, id)) do
+			GearService.give(player, gearId)
+		end
+	end
+end
+
 local function watchPlayer(player: Player)
 	player.CharacterAdded:Connect(function(character: Model)
 		character:WaitForChild("Head", 10)
@@ -180,11 +192,23 @@ local function watchPlayer(player: Player)
 	for id in Defs do
 		player:GetAttributeChangedSignal("Bond_" .. id):Connect(function()
 			showTitle(player)
+			giveGifts(player, id)
 		end)
 	end
 	if player.Character then
 		showTitle(player)
 	end
+	-- Catch up on gifts once their gear has loaded (saves from before gifts existed, or a rank-up
+	-- that landed while gear was still loading).
+	task.spawn(function()
+		local deadline = os.clock() + 60
+		while player.Parent ~= nil and GearService.get(player) == nil and os.clock() < deadline do
+			task.wait(1)
+		end
+		for id in Defs do
+			giveGifts(player, id)
+		end
+	end)
 end
 
 function SideBondService.start(remotes: Folder)

@@ -1,5 +1,7 @@
 local Gear = require("../src/shared/Logic/Gear")
 local GearData = require("../src/shared/Data/Gear")
+local SideBondDefs = require("../src/shared/Data/SideBonds")
+local SideBonds = require("../src/shared/Logic/SideBonds")
 
 local STATS = { attack = true, maxHp = true, maxSp = true, speed = true }
 
@@ -135,6 +137,45 @@ return function(t)
 		t.eq(select(4, Gear.buy(5, Gear.new(), GearData, "FoamBat")), "not enough Marks")
 		t.eq(select(4, Gear.buy(9999, Gear.new(), GearData, "Megaphone")), "not for sale")
 		t.eq(select(4, Gear.buy(9999, Gear.new(), GearData, "Nope")), "not for sale")
+	end)
+
+	t.test("side Bond gifts are real gift pieces, and every gift piece has a giver", function()
+		local given = {}
+		for id, def in SideBondDefs do
+			for rank, gearId in def.gifts or {} do
+				local piece = GearData[gearId]
+				t.ok(piece ~= nil, id .. " gives unknown gear " .. gearId)
+				t.ok(piece.gift == true, gearId .. " is marked as a gift")
+				t.ok(rank >= 1 and rank <= SideBonds.TOP_RANK, id .. " gift rank")
+				t.ok(not given[gearId], gearId .. " is only given once")
+				given[gearId] = true
+			end
+		end
+		for id, def in GearData do
+			if def.gift then
+				t.ok(given[id], id .. " has someone who gives it")
+				t.ok(def.price == nil and not def.rare, id .. " gifts aren't sold or boss drops")
+			end
+		end
+	end)
+
+	t.test("giftsAt lists gifts up to a rank", function()
+		local rosa = SideBondDefs.Rosa
+		t.eq(#SideBonds.giftsAt(rosa, 2), 0)
+		t.eq(SideBonds.giftsAt(rosa, 3)[1], "RosasBrush")
+		t.eq(#SideBonds.giftsAt(rosa, 5), 1)
+		t.eq(#SideBonds.giftsAt(SideBondDefs.Hollis, 5), 0, "no gifts field is fine")
+	end)
+
+	t.test("gifts never drop and aren't sold", function()
+		local onlyGiftsLeft = function(gid)
+			return not GearData[gid].gift
+		end
+		local hit = function(min, _max)
+			return min
+		end
+		t.eq(require("../src/shared/Logic/Loot").gear(GearData, onlyGiftsLeft, true, hit), nil)
+		t.eq(select(4, Gear.buy(9999, Gear.new(), GearData, "RosasBrush")), "not for sale")
 	end)
 
 	t.test("save round trip", function()

@@ -29,6 +29,7 @@ local Defs: { [string]: SideBonds.Def } = {
 			{ atRank = 0, stat = "Style", need = 1, dialogue = "RosaNotYet" },
 			{ atRank = 3, stat = "Style", need = 2, dialogue = "RosaSketchbookShy" },
 		},
+		gifts = { [3] = "RosasBrush" }, -- Data/Gear
 		perks = {
 			[2] = {
 				id = "freshEyes",
@@ -126,6 +127,7 @@ local Defs: { [string]: SideBonds.Def } = {
 			{ atRank = 0, stat = "Nerve", need = 1, dialogue = "DaleNotYet" },
 			{ atRank = 3, stat = "Nerve", need = 2, dialogue = "DaleWhistleShy" },
 		},
+		gifts = { [3] = "CoachWhistle" }, -- Data/Gear
 		perks = {
 			[2] = {
 				id = "pepTalk",

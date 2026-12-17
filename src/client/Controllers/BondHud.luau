@@ -16,8 +16,8 @@ local Party = require(ReplicatedStorage.Shared.Logic.Party)
 local Echoes = require(ReplicatedStorage.Shared.Data.Echoes)
 local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
 local HangoutData = require(ReplicatedStorage.Shared.Data.Hangouts)
-local SideBonds = require(ReplicatedStorage.Shared.Logic.SideBonds)
 local SideBondDefs = require(ReplicatedStorage.Shared.Data.SideBonds)
+local GearData = require(ReplicatedStorage.Shared.Data.Gear)
 
 local BondHud = {}
 
@@ -79,11 +79,12 @@ local function makeRow(parent: Instance, id: string, displayName: string, color:
 end
 
 -- "New perk from Rosa" toast. Top center, above dialogue, so it shows mid-conversation.
-local function showPerk(gui: ScreenGui, who: string, perk: SideBonds.Perk, color: Color3)
+-- `row` stacks toasts that pop together (a perk and a gift at the same rank).
+local function showToast(gui: ScreenGui, message: string, color: Color3, row: number)
 	local toast = Instance.new("TextLabel")
 	toast.Name = "PerkToast"
 	toast.AnchorPoint = Vector2.new(0.5, 0)
-	toast.Position = UDim2.new(0.5, 0, 0, 70)
+	toast.Position = UDim2.new(0.5, 0, 0, 70 + row * 92)
 	toast.Size = UDim2.new(0, 340, 0, 84)
 	toast.BackgroundColor3 = color
 	toast.Rotation = -2
@@ -91,7 +92,7 @@ local function showPerk(gui: ScreenGui, who: string, perk: SideBonds.Perk, color
 	toast.TextColor3 = Theme.Colors.Ink
 	toast.TextSize = 17
 	toast.TextWrapped = true
-	toast.Text = string.format("New perk from %s: %s!\n%s", who, perk.name, perk.text)
+	toast.Text = message
 	toast.Parent = gui
 	Theme.corner(toast, 12)
 	local pad = Instance.new("UIPadding")
@@ -277,10 +278,24 @@ function BondHud.start()
 			refresh(id)
 			local rank = currentRank()
 			if rank and lastRank and rank > lastRank then
+				local who = string.split(def.name, " ")[1]
 				for r = lastRank + 1, rank do
+					local row = 0
 					local perk = def.perks[r]
 					if perk then
-						showPerk(toastGui, string.split(def.name, " ")[1], perk, color)
+						local message = string.format("New perk from %s: %s!\n%s", who, perk.name, perk.text)
+						showToast(toastGui, message, color, row)
+						row += 1
+					end
+					local gift = if def.gifts then def.gifts[r] else nil
+					local piece = if gift then GearData[gift] else nil
+					if piece then
+						local message = string.format(
+							"%s gave you the %s!\nPut it on from the Gear button.",
+							who,
+							piece.name
+						)
+						showToast(toastGui, message, color, row)
 					end
 				end
 			end
