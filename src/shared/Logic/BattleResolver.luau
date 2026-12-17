@@ -397,7 +397,7 @@ end
 -- What a skill really costs this fighter (side Bond discounts, never below 1 for a skill that costs SP).
 function BattleResolver.skillCost(actor: Fighter, skill: Skill): number
 	local cost = skill.spCost or 0
-	if cost <= 0 or actor.summitFree then
+	if cost <= 0 or (actor.summitFree and actor.rule == "summit") then
 		return 0
 	end
 	return math.max(1, cost - (actor.spDiscount or 0))
@@ -557,6 +557,7 @@ function BattleResolver.swap(
 	actor.skills = fresh.skills
 	actor.rule = fresh.rule
 	actor.echo = fresh.echo
+	actor.summitFree = nil -- Summit's free turn belongs to Summit
 	state.swapped[actorId] = true
 	return true, nil, { kind = "swap", actor = actorId, skillName = echo.name, amount = math.floor(level) }
 end
@@ -775,11 +776,15 @@ local function rush(state: State, actor: Fighter, events: { Event })
 				power = BattleResolver.RUSH_POWER,
 				element = "Physical",
 			}, {
-				multiplier = if member.hyped or member.rushBoost
-					then (if member.hyped then BattleResolver.HYPE_MULTIPLIER else 1) * (member.rushBoost or 1)
-					else nil,
+				multiplier = (if member.hyped then BattleResolver.HYPE_MULTIPLIER else 1)
+					* (member.rushBoost or 1)
+					* (1 + BattleResolver.UPSWING_STEP * (state.upswing or 0)),
 			})
 			total += result.damage
+			-- Upswing: the user's share of a Rush counts as a landed hit.
+			if member.rule == "upswing" and result.damage > 0 then
+				state.upswing = math.min(BattleResolver.UPSWING_MAX, (state.upswing or 0) + 1)
+			end
 		end
 		enemy.hp = math.max(0, enemy.hp - total)
 		enemy.down = false
@@ -1048,10 +1053,12 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 		return false
 	end
 	local cost = BattleResolver.skillCost(actor, skill)
+	local fellBack = false
 	if actor.sp < cost then
 		-- Ran out of SP since picking (can't happen yet, but keep it safe): fall back to Attack.
 		skill = attackSkill()
 		cost = 0
+		fellBack = true
 	end
 	actor.sp -= cost
 	local foes = if actor.side == "party" then state.enemyIds else state.partyIds
@@ -1093,6 +1100,7 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 
 	-- Drip: at full Style, this Echo skill crits everything it hits and spends the stacks.
 	local crit = action.kind == "skill"
+		and not fellBack
 		and actor.rule == "styleStacks"
 		and skill.power > 0
 		and (actor.style or 0) >= BattleResolver.STYLE_MAX
@@ -1100,13 +1108,20 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 		actor.style = 0
 	end
 	-- Eureka: the first damaging Echo skill of the fight crits.
-	if action.kind == "skill" and actor.rule == "eureka" and skill.power > 0 and not actor.eurekaUsed then
+	if
+		action.kind == "skill"
+		and not fellBack
+		and actor.rule == "eureka"
+		and skill.power > 0
+		and not actor.eurekaUsed
+	then
 		actor.eurekaUsed = true
 		crit = true
 	end
 
 	-- Overtime: a rested skill hits harder and spends the stacks.
 	local rested = action.kind == "skill"
+		and not fellBack
 		and actor.rule == "restStacks"
 		and skill.power > 0
 		and (actor.rest or 0) > 0
@@ -1401,9 +1416,7 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 				end
 				local oneMore = perform(state, actor, action, events)
 				-- Summit: a guard makes the next real turn's skills free; taking that turn uses it up.
-				if actor.rule == "summit" then
-					actor.summitFree = action.kind == "guard" or nil
-				end
+				actor.summitFree = (actor.rule == "summit" and action.kind == "guard") or nil
 				if actor.rule == "styleStacks" and early and action.kind ~= "guard" and alive(actor) then
 					gainStyle(actor, events)
 				end

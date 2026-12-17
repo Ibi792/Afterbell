@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Battle fixes from a code review
+
+- Fixed: guarding with Summit and then Swapping to another Echo made every skill free for the rest of the fight. Now Summit's free turn stays with Summit.
+- Upswing's stacks now boost Rush too, and the Upswing user's share of a Rush counts as a hit.
+- Safety fix: if a skill ever falls back to a plain Attack (not enough SP), it no longer uses up Eureka's crit, Drip's Style or Priya's Rest.
+- **Try it:** with Summit, Guard, then Swap and use a skill. It should cost SP.
+
 ## 2026-12-17: 6 new Echoes to win in world 2
 
 - **Eureka** (from Pop Quiz, Volt): your first skill in every fight is a guaranteed crit.

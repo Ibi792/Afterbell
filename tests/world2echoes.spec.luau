@@ -215,6 +215,37 @@ return function(t)
 		t.eq(s.fighters.p.sp, sp - 4, "back to normal")
 	end)
 
+	t.test("Summit's free turn doesn't follow you into a Swap", function()
+		local me = BattleResolver.partyMember("me", "Me", Echoes.Summit, 10)
+		me.speed = 30
+		me.canSwap = true
+		local s = BattleResolver.new({ me }, { foe("e1", 1) }, {}, {})
+		round(s, { me = { kind = "guard" } })
+		t.ok(s.fighters.me.summitFree)
+		t.ok(BattleResolver.swap(s, "me", Echoes.Fanfare, 10))
+		t.eq(s.fighters.me.summitFree, nil, "cleared by the Swap")
+		local skill = s.fighters.me.skills[1]
+		t.ok(BattleResolver.skillCost(s.fighters.me, skill) > 0, "Fanfare pays SP again")
+	end)
+
+	t.test("Upswing also boosts Rush", function()
+		local function rushTotal(steps)
+			local s = BattleResolver.new({ dummy("p", "party", { speed = 30 }) }, { foe("e1", 1) }, {}, {})
+			s.upswing = steps
+			s.fighters.e1.down = true
+			s.phase = "oneMore"
+			s.oneMoreActor = "p"
+			BattleResolver.submit(s, "p", { kind = "rush" })
+			for _, e in BattleResolver.resolve(s, lowRng) do
+				if e.kind == "hit" and e.skill == "rush" then
+					return e.amount
+				end
+			end
+			return 0
+		end
+		t.ok(rushTotal(5) > rushTotal(0), "stacks count in a Rush")
+	end)
+
 	t.test("world 2 Echoes join from world 2 enemies", function()
 		local Enemies = require("../src/shared/Data/Enemies")
 		for _, id in { "Eureka", "SecondDraft", "Snooze", "Shush", "Upswing", "Summit" } do
