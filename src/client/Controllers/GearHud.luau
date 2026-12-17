@@ -10,6 +10,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Gear = require(ReplicatedStorage.Shared.Logic.Gear)
 local GearData = require(ReplicatedStorage.Shared.Data.Gear)
+local Outfits = require(ReplicatedStorage.Shared.Data.Outfits)
+local Wardrobe = require(ReplicatedStorage.Shared.Logic.Wardrobe)
 local Theme = require(script.Parent.Parent.Theme)
 
 local GearHud = {}
@@ -38,7 +40,7 @@ local function text(parent: Instance, name: string, font: Enum.Font, size: numbe
 end
 
 local function slotName(slot: string): string
-	return if slot == "weapon" then "Weapon" else "Charm"
+	return if slot == "weapon" then "Weapon" elseif slot == "outfit" then "Outfit" else "Charm"
 end
 
 -- One tappable card for an owned piece.
@@ -88,6 +90,7 @@ function GearHud.start()
 	local player = Players.LocalPlayer
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local tapRemote = remotes:WaitForChild("GearTap") :: RemoteEvent
+	local outfitRemote = remotes:WaitForChild("OutfitTap") :: RemoteEvent
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "GearHud"
@@ -195,10 +198,13 @@ function GearHud.start()
 		local charm: string? = if type(charmAttr) == "string" then charmAttr else nil
 		local weaponDef = if weapon then GearData[weapon] else nil
 		local charmDef = if charm then GearData[charm] else nil
+		local outfitAttr = player:GetAttribute("Outfit")
+		local outfit = if type(outfitAttr) == "string" then Wardrobe.find(Outfits, outfitAttr) else nil
 		summary.Text = string.format(
-			"Weapon: %s     Charm: %s\nIn fights: %s",
+			"Weapon: %s   Charm: %s\nOutfit: %s   In fights: %s",
 			if weaponDef then weaponDef.name else "none",
 			if charmDef then charmDef.name else "none",
+			if outfit then outfit.name else "none",
 			bonusText(weapon, charm)
 		)
 
@@ -226,7 +232,24 @@ function GearHud.start()
 				tapRemote:FireServer(id)
 			end)
 		end
-		empty.Visible = #defs == 0
+		-- Outfits (cosmetic, from side Bonds) after the gear.
+		local unlocked = {}
+		local rawUnlocked = player:GetAttribute("OutfitsUnlocked")
+		if type(rawUnlocked) == "string" then
+			for id in string.gmatch(rawUnlocked, "[^,]+") do
+				local o = Wardrobe.find(Outfits, id)
+				if o then
+					table.insert(unlocked, o)
+				end
+			end
+		end
+		for i, o in unlocked do
+			local fake = { id = o.id, name = o.name, blurb = o.blurb, slot = "outfit" }
+			card(list, fake, outfit ~= nil and outfit.id == o.id, #defs + i, function(id)
+				outfitRemote:FireServer(id)
+			end)
+		end
+		empty.Visible = #defs == 0 and #unlocked == 0
 	end
 
 	open.Activated:Connect(function()
@@ -237,7 +260,7 @@ function GearHud.start()
 		overlay.Visible = false
 		render()
 	end)
-	for _, name in { "EchoBook", "GearOwned", "Weapon", "Charm" } do
+	for _, name in { "EchoBook", "GearOwned", "Weapon", "Charm", "Outfit", "OutfitsUnlocked" } do
 		player:GetAttributeChangedSignal(name):Connect(render)
 	end
 	render()

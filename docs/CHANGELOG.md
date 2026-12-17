@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Outfits from side Bonds
+
+- New: outfits. Each side Bond gives you one: Rosa at rank 4, and Ms. Okafor, Coach Dale, Pip and Mr. Hollis at their best-friends finale (rank 5). A toast pops when you unlock one.
+- For now every outfit is a colored scarf on your avatar (a band plus a stripe down the front) that everyone can see. Your art can replace it later, and the colors are in `src/shared/Data/Outfits.luau`.
+- Outfits show up in the Gear screen under your gear. Tap one to wear it, and tap again to take it off. It saves.
+- Cosmetic only. They're never sold.
+- **Try it:** get Rosa to rank 4, open Gear, tap the Paint Splatter Scarf and look at your avatar.
+
 ## 2026-12-17: Battle fixes from a code review
 
 - Fixed: guarding with Summit and then Swapping to another Echo made every skill free for the rest of the fight. Now Summit's free turn stays with Summit.

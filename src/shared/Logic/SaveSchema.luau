@@ -30,6 +30,7 @@ export type Blob = {
 	marks: any?, -- the player's Marks, cleaned by Wallet.fromSave
 	gear: any?, -- owned and equipped gear, cleaned by Gear.fromSave
 	settings: any?, -- volumes and the how-to-play flag, cleaned by Settings.fromSave
+	outfit: any?, -- the outfit id you chose ("" = none), checked by Wardrobe.worn
 	lock: Lock?,
 }
 

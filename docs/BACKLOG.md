@@ -117,9 +117,15 @@ Isaac: built from Priya's problem. A school where the test never ends and the cl
 - [x] **Enemies.** Pop Quiz, Red Pen, Late Bell, Overdue Book, Grade Curve, and the boss The Final Exam in `Data/Enemies` (world 2, levels 6 to 10).
 - [x] **Priya is busy until the world 1 boss.** Isaac: like a Persona link, no Bond at all until then. `unlockAfterBoss` on classmates, `Party.unlocked`, and her "swamped" talk (`busy` in Data/Hangouts) is all that plays, with no points and no time used.
 - [x] **World pick.** `Data/Worlds` (names are placeholders), `Underside.openWorlds`, the server checks the pick, and "Into the Underside" shows a world picker once world 2 is open. World 2 uses world 1's room pieces until the greybox step.
-- [ ] `[needs-isaac]` World names: world 1 is "The After-Party" and world 2 "The Endless Exam" for now (Data/Worlds). Rename freely.
+- [x] World names. Isaac: keep "The After-Party" (world 1) and "The Endless Exam" (world 2).
 - [x] **World 2 greybox.** `FloorPieces.World2` (Desk Rows, Locker Maze, Exam Hall and friends) and per-world colors in `UndersideBuilder.Palettes` (chalkboard green and gold for world 2).
 - [x] **World 2 Echoes.** Isaac approved the pitch. Eureka (Pop Quiz), Second Draft (Red Pen), Snooze (Late Bell), Shush (Overdue Book), Upswing (Grade Curve) and Summit (The Final Exam), each with a working rule.
+
+## Slice: wardrobe
+
+Isaac: cosmetic outfits unlocked by side Bonds, simple color swaps until his art is ready. Cosmetic only, never sold.
+
+- [x] **Outfits.** `Data/Outfits` (a placeholder scarf piece in a color per outfit), `Logic/Wardrobe` (what's unlocked, what's worn, saved), `OutfitService` puts the piece on your avatar for everyone to see, and an Outfits section in the Gear screen. Rosa's unlocks at rank 4, everyone else's at their finale (rank 5). Done when: ranking up unlocks an outfit and wearing it shows on your avatar.
 
 ## Questions
 
@@ -130,7 +136,7 @@ Isaac: built from Priya's problem. A school where the test never ends and the cl
 - [x] What's next after side Bonds? Isaac: Gear. Weapon and charm, simple stat boosts, from Underside drops, a hub shop and side Bond gifts. The outfit slot waits for his art. Other ideas for later: Juno and Theo's Echo evolutions past Bond 5, world 2, a third classmate.
 
 - [x] Swap details. Isaac: Swap is free, once per turn (then you still act). Each Echo has its own level. About a 1 in 4 chance an enemy's Echo asks to join after a win, and the boss always asks the first time. Both crew players can get the ask.
-- [ ] `[needs-isaac]` Echo roots (see the Echo roots board on the concept art canvas): Reverb = Echo the nymph, Bookmark = Mnemosyne, Vandal = the Vandals, Tardy = Rip Van Winkle, Mixtape = Ariadne (evolves into Side B), Drip = the Greek comedy mask (evolves into Flow). Also the 6 winnable Echoes on the "Echoes you can win" board. OK? Ariadne is used once for a side character in a Persona 4 spin-off; keep her or switch?
+- [x] Echo roots. Isaac: keep Ariadne for Mixtape (and Side B). No other changes asked for.
 - [ ] `[needs-isaac]` Test place publishing is off: CI is green but says the Roblox publish settings are missing. Add the `ROBLOX_API_KEY` secret and the `ROBLOX_UNIVERSE_ID` / `ROBLOX_TEST_PLACE_ID` variables (README > Publishing setup).
 - [x] How does the player get their Echo? Isaac: pick one of Reverb, Bookmark, Vandal, Tardy on day 1.
 - [x] Can players ever hold more than one Echo? Isaac: yes, only the main character, like Persona. Won from enemies after fights.
@@ -138,5 +144,5 @@ Isaac: built from Priya's problem. A school where the test never ends and the cl
 - [x] Drip's Style stacks only build when Theo moves before every enemy. Isaac: keep Drip as is, and Flow (his evolved form) builds a stack for moving before at least one enemy.
 - [ ] `[needs-isaac]` Maps: build in Studio and export as `.rbxm` to `assets/maps/` (see README).
 - [x] What happens after day 5? Isaac: keep going with world 1 until world 2 exists.
-- [ ] `[needs-isaac]` Rosa's cosmetic perk is a title over your head ("Rosa's Muse") for now. Real outfits need your art. Want a wardrobe system (outfits unlocked by side Bonds, cosmetic only) on the backlog?
-- [ ] `[needs-isaac]` Echo levels: crew guests get the full XP too (it isn't story progress). OK, or should XP be host-only like gifts?
+- [x] Wardrobe. Isaac: yes, with simple color swaps until his art is ready. See Slice: wardrobe.
+- [x] Echo levels for crew guests. Isaac: keep full XP for guests. Story credit stays host only.

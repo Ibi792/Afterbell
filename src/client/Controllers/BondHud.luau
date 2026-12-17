@@ -18,6 +18,7 @@ local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
 local HangoutData = require(ReplicatedStorage.Shared.Data.Hangouts)
 local SideBondDefs = require(ReplicatedStorage.Shared.Data.SideBonds)
 local GearData = require(ReplicatedStorage.Shared.Data.Gear)
+local Outfits = require(ReplicatedStorage.Shared.Data.Outfits)
 local Evolution = require(ReplicatedStorage.Shared.Logic.Evolution)
 
 local BondHud = {}
@@ -287,6 +288,17 @@ function BondHud.start()
 						local message = string.format("New perk from %s: %s!\n%s", who, perk.name, perk.text)
 						showToast(toastGui, message, color, row)
 						row += 1
+					end
+					for _, outfit in Outfits do
+						if outfit.from == id and outfit.rank == r then
+							local message = string.format(
+								"New outfit from %s: %s!\nWear it from the Gear button.",
+								who,
+								outfit.name
+							)
+							showToast(toastGui, message, color, row)
+							row += 1
+						end
 					end
 					local gift = if def.gifts then def.gifts[r] else nil
 					local piece = if gift then GearData[gift] else nil

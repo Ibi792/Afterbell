@@ -43,7 +43,8 @@ gear (weapon, charm, cosmetic outfit), currency = Marks. Monetization: cosmetics
 
 - One weapon and one charm, simple stat boosts: weapons add attack, charms add HP, SP or speed. You own one of each piece.
 - From Underside drops (about 1 in 12 per won fight, a rare piece on a boss's first clear), the hub gear stand (Marks), and side Bond gifts.
-- Data: `src/shared/Data/Gear.luau`. The cosmetic outfit slot waits for Isaac's art.
+- Data: `src/shared/Data/Gear.luau`.
+- Outfits (cosmetic only, never sold): one from each side Bond (Rosa at rank 4, the rest at their finale). Placeholder colored scarves until Isaac's art. `src/shared/Data/Outfits.luau`.
 
 ## Side Bonds (from Isaac)
 
