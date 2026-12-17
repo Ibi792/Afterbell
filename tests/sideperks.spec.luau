@@ -110,6 +110,24 @@ return function(t)
 		t.eq(BattleResolver.weaknesses(f), nil)
 	end)
 
+	t.test("Robot Buddy: a small extra hit after each real turn, not after a guard", function()
+		local function robotHits(action)
+			local f = me({ robotBuddy = 8 })
+			f.speed = 99
+			local state = BattleResolver.new({ f }, { foe("e1") }, {}, {})
+			BattleResolver.submit(state, "me", action)
+			local amount = nil
+			for _, e in BattleResolver.resolve(state, lowRng) do
+				if e.kind == "hit" and e.skill == "robot" then
+					amount = e.amount
+				end
+			end
+			return amount
+		end
+		t.eq(robotHits({ kind = "attack", target = "e1" }), 8)
+		t.eq(robotHits({ kind = "guard" }), nil)
+	end)
+
 	t.test("Home Cooking: snacks restore 25% more", function()
 		local Items = require("../src/shared/Data/Items")
 		local function healed(perks)

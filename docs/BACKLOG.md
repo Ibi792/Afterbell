@@ -84,6 +84,7 @@ Isaac: people with their own storylines outside the party, a stat they care abou
 - [x] **Mr. Hollis, arcade owner** (no gate, Arcade counter on the street, there every day). Perks: 20% more Marks, timing taps do 10% more, +2 speed in fights, Arcade Legend title.
 - [x] **Mrs. Lim, lunch lady** (Nerve gate, Lunch counter in the hallway, off every third day). Perks: +1 Nerve per Nerve gain, snacks restore 25% more in fights, a free Juice Box every morning, Lunch Legend title. Gift: Big Ladle. Outfit: Checkered Scarf.
 - [x] **Grandpa Joe, crossing guard** (no gate, Crosswalk on the street, off every fourth day). Perks: 15% more Marks, enemy cards show their weaknesses, +15 max HP in fights, Crosswalk Hero title. Gift: Stop Sign. Outfit: Safety Orange Scarf.
+- [x] **Dex Rivera, robot builder** (Smarts gate, Robot table in the classroom, off every second day of three). Perks: +1 Smarts per Smarts gain, Robot Buddy (8 extra damage after each real turn), 10% more XP, Bot Boss title. Gift: Circuit Band. Outfit: Circuit Scarf.
 - [ ] `[needs-isaac]` More side Bonds? Ideas welcome. Each one is now a data entry, about 11 short scenes, and a hub spot.
 
 ## Slice: gear

@@ -63,6 +63,7 @@ gear (weapon, charm, cosmetic outfit), currency = Marks. Monetization: cosmetics
   - Mr. Hollis (no gate), the arcade owner whose arcade is going quiet.
   - Mrs. Lim (Nerve), the lunch lady who dreams of her own noodle stand but thinks it's too late.
   - Grandpa Joe (no gate), the crossing guard who's lonely since his grandkids moved away.
+  - Dex Rivera (Smarts), a first-year who builds robots alone because he's scared people will laugh at his ideas.
 
 ## Echo design rules (from Isaac)
 

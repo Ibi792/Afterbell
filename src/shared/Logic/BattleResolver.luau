@@ -165,6 +165,7 @@ export type Fighter = {
 	summitFree: boolean?, -- Summit: guarded last turn, so skills are free
 	attackBonus: number?, -- gear: already in attack; kept so a Swap can add it back
 	itemBoost: number?, -- Mrs. Lim: snacks this fighter uses restore this many times as much
+	robotBuddy: number?, -- Dex: flat damage the robot adds after each real turn
 	spBonus: number?, -- gear: already in maxSp; kept so a Swap can add it back
 }
 
@@ -374,6 +375,7 @@ export type Perks = {
 	attackBonus: number?, -- gear
 	spBonus: number?, -- gear: extra max SP
 	itemBoost: number?, -- percent more from snacks (Mrs. Lim)
+	robotBuddy: number?, -- flat extra damage after each real turn (Dex)
 	rushBoost: number?, -- percent
 	timingBoost: number?, -- percent
 }
@@ -387,6 +389,7 @@ function BattleResolver.applyPerks(f: Fighter, perks: Perks)
 	f.maxHp += f.hpBonus or 0
 	f.hp += f.hpBonus or 0
 	f.speed += f.speedBonus or 0
+	f.robotBuddy = some(perks.robotBuddy)
 	f.itemBoost = if some(perks.itemBoost) then 1 + (perks.itemBoost :: number) / 100 else nil
 	f.attackBonus = some(perks.attackBonus)
 	f.spBonus = some(perks.spBonus)
@@ -1434,6 +1437,29 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 				actor.summitFree = (actor.rule == "summit" and action.kind == "guard") or nil
 				if actor.rule == "styleStacks" and early and action.kind ~= "guard" and alive(actor) then
 					gainStyle(actor, events)
+				end
+				-- Dex's Robot Buddy: a small extra hit after each real turn (flat damage, no affinities).
+				if actor.robotBuddy and action.kind ~= "guard" and alive(actor) then
+					local living = livingIds(state, state.enemyIds)
+					local foe = if #living > 0 then state.fighters[living[1]] else nil
+					if foe then
+						local amount = math.min(foe.hp, actor.robotBuddy)
+						foe.hp -= amount
+						table.insert(events, {
+							kind = "hit",
+							actor = actor.id,
+							target = foe.id,
+							skill = "robot",
+							skillName = "Robot Buddy",
+							amount = amount,
+							affinity = "normal",
+							knockdown = false,
+						})
+						if foe.hp == 0 then
+							foe.down = false
+							table.insert(events, { kind = "defeated", target = foe.id })
+						end
+					end
 				end
 				if endCheck(state, events) then
 					return events

@@ -36,6 +36,7 @@ SideBonds.KINDS = {
 	fatigueGuard = "on/off: every other floor you climb doesn't add fatigue (UndersideService)",
 	itemBoost = "percent more HP or SP from snacks you use in battle (BattleResolver)",
 	dailySnack = "on/off: a free Juice Box every Morning, if your bag has room (SideBondService)",
+	robotBuddy = "flat damage a little robot adds to the first enemy after each of your real turns (BattleResolver)",
 	scout = "on/off: enemy cards in battle show what they're weak to (CombatService snapshot)",
 	title = "cosmetic: `title` shows over your head",
 }

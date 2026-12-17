@@ -33,7 +33,7 @@ return function(t)
 		t.eq(
 			#Wardrobe.unlocked(
 				Outfits,
-				{ Rosa = 5, Okafor = 5, Dale = 5, Pip = 5, Hollis = 5, Lim = 5, Joe = 5 }
+				{ Rosa = 5, Okafor = 5, Dale = 5, Pip = 5, Hollis = 5, Lim = 5, Joe = 5, Dex = 5 }
 			),
 			#Outfits
 		)

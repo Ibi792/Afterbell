@@ -77,6 +77,15 @@ local Outfits: { Outfit } = {
 		color = { 255, 140, 30 },
 		trim = { 240, 240, 200 },
 	},
+	{
+		id = "Circuit",
+		name = "Circuit Scarf",
+		blurb = "From Dex. He sewed little copper lines on it. Doesn't do anything. Looks amazing.",
+		from = "Dex",
+		rank = 5,
+		color = { 30, 70, 60 },
+		trim = { 230, 160, 60 },
+	},
 }
 
 return Outfits

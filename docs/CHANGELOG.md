@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: New side Bond, Dex
+
+- Dex Rivera is a first-year who builds robots alone after school, with his tiny robot Bolt. At his old school people laughed at his ideas, so he stopped sharing them. His story goes from the high-five robot all the way to the science fair.
+- He cares about Smarts. You need Smarts rank 1 to keep up with him, and rank 2 to help him prep for science club at rank 3.
+- He's at the Robot table on the right side of Classroom 2-B on days 1 and 3, then it repeats.
+- Perks: rank 2 extra Smarts. Rank 3 Robot Buddy: after each of your turns in a fight (not guards), Bolt zaps an enemy for 8. Rank 4 gives 10% more XP, and rank 5 the Bot Boss title.
+- He gives you a Circuit Band at rank 3 (+2 speed, +6 SP), and the Circuit Scarf at his finale.
+- **Try it:** with Smarts rank 1, go to the right side of the classroom After school on day 1 and tap Dex.
+
 ## 2026-12-17: New side Bond, Grandpa Joe
 
 - Grandpa Joe is the crossing guard on the street, just outside the hallway. He's waved at kids for forty years, but goes home to a quiet house since his grandkids moved across the country. His story is about helping him stay close to them (yes, there's an emoji lesson).

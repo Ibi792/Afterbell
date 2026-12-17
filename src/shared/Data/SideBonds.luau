@@ -350,6 +350,56 @@ local Defs: { [string]: SideBonds.Def } = {
 			},
 		},
 	},
+	Dex = {
+		id = "Dex",
+		name = "Dex Rivera",
+		role = "First-year robot builder",
+		look = "Goggles pushed up on his head, a hoodie full of screwdrivers, a tiny wobbly robot named Bolt",
+		problem = "Builds robots alone after school because he's scared people will laugh at his ideas",
+		color = { 90, 200, 230 },
+		schedule = { "Robot table", false, "Robot table" },
+		chat = "DexChat",
+		intro = "DexIntro",
+		story = { "DexRank1", "DexRank2", "DexRank3", "DexRank4" },
+		casual = { "DexTinker", "DexBoltWalk" },
+		finale = "DexFinale",
+		gates = {
+			{ atRank = 0, stat = "Smarts", need = 1, dialogue = "DexNotYet" },
+			{ atRank = 3, stat = "Smarts", need = 2, dialogue = "DexNotYetClub" },
+		},
+		gifts = { [3] = "CircuitBracelet" }, -- Data/Gear
+		perks = {
+			[2] = {
+				id = "brainstormer",
+				name = "Brainstormer",
+				text = "Every time you gain Smarts, you get 1 extra point.",
+				kind = "statBonus",
+				stat = "Smarts",
+				amount = 1,
+			},
+			[3] = {
+				id = "robotBuddy",
+				name = "Robot Buddy",
+				text = "After each of your turns in a fight, Bolt zaps an enemy for 8.",
+				kind = "robotBuddy",
+				amount = 8,
+			},
+			[4] = {
+				id = "debugMode",
+				name = "Debug Mode",
+				text = "You get 10% more XP from fights.",
+				kind = "xpBonus",
+				amount = 10,
+			},
+			[5] = {
+				id = "dexTitle",
+				name = "Bot Boss",
+				text = "You get the title Bot Boss over your head.",
+				kind = "title",
+				title = "Bot Boss",
+			},
+		},
+	},
 }
 
 return Defs

@@ -170,6 +170,16 @@ local Gear: { [string]: GearDef } = {
 		rare = false,
 		gift = true,
 	},
+	CircuitBracelet = {
+		id = "CircuitBracelet",
+		name = "Circuit Band",
+		blurb = "+2 speed, +6 max SP. A gift from Dex. The little light blinks when you're brave.",
+		slot = "charm",
+		bonus = { speed = 2, maxSp = 6 },
+		price = nil,
+		rare = false,
+		gift = true,
+	},
 }
 
 return Gear

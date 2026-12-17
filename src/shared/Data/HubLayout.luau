@@ -167,6 +167,20 @@ table.insert(props, {
 	label = "Student council",
 })
 
+-- Dex's robot table against the classroom's east wall (his "Robot table" spot is in front of it).
+table.insert(props, {
+	name = "RobotTable",
+	zone = "Classroom",
+	x = 22.5,
+	z = -20,
+	w = 2,
+	d = 5,
+	h = 3,
+	color = { 120, 130, 140 },
+	material = "Metal",
+	label = "Robot table",
+})
+
 -- The gear stand (GearService puts a prompt on the part named "GearStand"). Next to the snack machine.
 table.insert(props, {
 	name = "GearStand",
@@ -296,6 +310,7 @@ local HubLayout: HubBuilder.Layout = {
 		{ id = "NoticeBoard", label = "Notice board", zone = "Hallway", x = -26, z = -3 }, -- Priya
 		{ id = "LunchCounter", label = "Lunch counter", zone = "Hallway", x = 46, z = 3 }, -- Mrs. Lim
 		{ id = "Crosswalk", label = "Crosswalk", zone = "Street", x = 66, z = -10 }, -- Grandpa Joe
+		{ id = "RobotTable", label = "Robot table", zone = "Classroom", x = 19.5, z = -20 }, -- Dex
 		{ id = "BasketballCourt", label = "Basketball court", zone = "Street", x = 146, z = 6 },
 	},
 }
