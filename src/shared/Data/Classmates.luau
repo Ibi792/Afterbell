@@ -33,6 +33,15 @@ local Classmates: { [string]: ClassmateDef } = {
 		undersideWorld = "A stage where the crowd never stops judging",
 		hangouts = { "Courtyard", "Sneaker shop", "Basketball court" },
 	},
+	Priya = {
+		id = "Priya",
+		name = "Priya Nand",
+		echo = "Overtime",
+		look = "Neat braid, blazer covered in club pins, color-coded planner, never without a clipboard",
+		problem = "Thinks she has to be the best at everything, or people won't want her around",
+		undersideWorld = "A test that never ends, where the clock only goes forward",
+		hangouts = { "Council table", "Notice board", "Rooftop" },
+	},
 }
 
 return Classmates

@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: New classmate, Priya
+
+- Priya Nand is the class president who signs up for everything. She thinks if she isn't the best at everything, people won't want her around. Her story is about learning that resting is okay.
+- Her Echo is **Overtime** (Radiant). Every time she guards, she gets a Rest stack (up to 3), and her next skill hits 50% harder per stack. So letting her guard a couple of turns and then hitting with Hold the Sky is the big move.
+- Where she hangs out: day 1 the Council table (back corner of Classroom 2-B), day 2 the Notice board in the hallway, day 3 the Rooftop, then it repeats. She never shares a spot with Juno or Theo.
+- She joins after her intro and 2 hangouts, same as Juno and Theo, then has 3 more scenes.
+- **Try it:** on day 1 After school, go to the back left corner of the classroom and tap Priya. In a fight, have her Guard twice, watch for "REST +1", then use a skill and see the big number.
+
 ## 2026-12-17: Juno and Theo's Echoes evolve
 
 - Once Juno or Theo is in your night party and your Bond with them hits rank 5, a short breakthrough scene plays after your next talk with them. Their Echo evolves when it ends.

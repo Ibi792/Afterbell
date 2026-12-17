@@ -105,7 +105,13 @@ Isaac: at Bond 5 (the slice's top rank), after a breakthrough scene. Same elemen
 
 - [x] **Side B and Flow.** `Logic/Evolution`, `SideB` and `Flow` in `Data/Echoes`, breakthrough scenes for Juno and Theo, `playbackBoost` and `styleEasy` in BattleResolver, the party panel shows the new names.
 
+## Slice: third classmate
+
+- [x] **Priya Nand.** Class president who thinks she has to be the best at everything. Echo Overtime (Radiant, root Atlas): guarding builds Rest stacks, and her next skill hits 50% harder per stack. Intro, 5 hangouts, recruit scene, new Council table and Notice board spots.
+
 ## Questions
+
+- [ ] `[needs-isaac]` Priya's Echo evolution: should Overtime evolve at Bond 5 like Side B and Flow? Idea: "Day Off" (Radiant, same rule, guarding also heals her a little, new skill that hits everyone). Her Underside world idea is "a test that never ends, where the clock only goes forward", which could be world 2.
 
 - [ ] `[needs-isaac]` Music and sound effects: the game has none yet, so the volume settings don't change anything you can hear. Want me to wire up sounds? You'd pick the tracks or effects from the Roblox Creator Store (or upload your own) and put the IDs in the backlog, and I'll hook them to the Music and Effects groups.
 

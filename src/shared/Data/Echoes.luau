@@ -311,6 +311,54 @@ local Echoes: { [string]: EchoDef } = {
 			},
 		},
 	},
+	-- Root: Atlas, who held up the whole sky by himself. Priya learns she can set some of it down.
+	Overtime = {
+		id = "Overtime",
+		name = "Overtime",
+		element = "Radiant",
+		owner = "Priya",
+		rule = "restStacks",
+		ruleText = "Every time Priya guards she gets a Rest stack (up to 3). Her next skill hits 50% harder per stack.",
+		skills = {
+			{
+				id = "highlight",
+				name = "Highlight",
+				element = "Radiant",
+				power = 40,
+				spCost = 4,
+				target = "one",
+				unlockLevel = 1,
+				timing = true,
+			},
+			{
+				id = "clipboard",
+				name = "Clipboard",
+				element = "Physical",
+				power = 55,
+				spCost = 5,
+				target = "one",
+				unlockLevel = 1,
+			},
+			{
+				id = "spotlight",
+				name = "Spotlight",
+				element = "Radiant",
+				power = 26,
+				spCost = 9,
+				target = "all",
+				unlockLevel = 3,
+			},
+			{
+				id = "holdthesky",
+				name = "Hold the Sky",
+				element = "Radiant",
+				power = 85,
+				spCost = 15,
+				target = "one",
+				unlockLevel = 5,
+			},
+		},
+	},
 	-- Evolved classmate Echoes (Logic/Evolution). They take over at Bond 5, after the breakthrough scene.
 	-- Root: Ariadne's thread, followed all the way out. Juno learns to stay instead of leaving first.
 	SideB = {

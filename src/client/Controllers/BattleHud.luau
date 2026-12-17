@@ -1076,6 +1076,9 @@ function BattleHud.start()
 			f.style = e.amount
 			refreshCard(f)
 			popup(f.id, if (e.amount or 0) >= STYLE_MAX then "STYLE MAX!" else "STYLE +1", STYLE_COLOR)
+		elseif e.kind == "rest" and e.actor then
+			-- Overtime: guarding built a Rest stack (her next skill hits harder).
+			popup(e.actor, if (e.amount or 0) >= 3 then "FULLY RESTED!" else "REST +1", STYLE_COLOR)
 		elseif e.kind == "heal" and target then
 			target.hp = math.min(target.maxHp, target.hp + (e.amount or 0))
 			refreshCard(target)

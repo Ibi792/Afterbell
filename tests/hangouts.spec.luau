@@ -215,6 +215,21 @@ return function(t)
 		end
 	end)
 
+	t.test("no two classmates share a spot on the same day", function()
+		local Classmates = require("../src/shared/Data/Classmates")
+		for day = 1, 30 do
+			local taken = {}
+			for id, mate in Classmates do
+				local spot = Hangouts.spotFor(mate.hangouts, day)
+				t.ok(
+					taken[spot] == nil,
+					string.format("day %d: %s and %s at %s", day, id, tostring(taken[spot]), spot)
+				)
+				taken[spot] = id
+			end
+		end
+	end)
+
 	t.test("range check", function()
 		t.ok(Hangouts.inRange(3, 0, 4))
 		t.ok(Hangouts.inRange(0, 0, Hangouts.TALK_RANGE))

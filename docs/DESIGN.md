@@ -20,7 +20,7 @@ a spirit partner with one weird signature rule. Persona calendar + JoJo-flavored
 | Co-op turns | Everyone picks at once, 30 second timer, timeout = guard |
 | Protagonist | Player's avatar. 2 to 3 dialogue options, mostly reflective, about 1 in 4 silly |
 | Platform | Mobile first |
-| Slice classmates | Juno Vale (Mixtape, Gale) and Theo Banks (Drip, Frost) |
+| Classmates | Juno Vale (Mixtape, Gale), Theo Banks (Drip, Frost), Priya Nand (Overtime, Radiant) |
 
 ## Core loop
 

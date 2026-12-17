@@ -37,6 +37,13 @@ local Hangouts: { [string]: Plan } = {
 		recruit = "TheoAwakens",
 		breakthrough = "TheoBreakthrough",
 	},
+	Priya = {
+		chat = "PriyaIntro",
+		metFlag = "metPriya",
+		scenes = { "PriyaHangout1", "PriyaHangout2" },
+		joinedScenes = { "PriyaHangout3", "PriyaHangout4", "PriyaHangout5" },
+		recruit = "PriyaAwakens",
+	},
 }
 
 return Hangouts

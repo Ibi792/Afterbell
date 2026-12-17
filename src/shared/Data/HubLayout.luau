@@ -153,6 +153,20 @@ table.insert(props, {
 	label = "Snack machine",
 })
 
+-- Priya's student council table, back corner of the classroom (her "Council table" spot is in front of it).
+table.insert(props, {
+	name = "CouncilTable",
+	zone = "Classroom",
+	x = -17,
+	z = -38.5,
+	w = 6,
+	d = 2,
+	h = 3,
+	color = { 70, 90, 160 },
+	material = "Wood",
+	label = "Student council",
+})
+
 -- The gear stand (GearService puts a prompt on the part named "GearStand"). Next to the snack machine.
 table.insert(props, {
 	name = "GearStand",
@@ -278,6 +292,8 @@ local HubLayout: HubBuilder.Layout = {
 		{ id = "LostAndFound", label = "Lost and found", zone = "Hallway", x = 32, z = 3 }, -- Pip
 		{ id = "ArcadeCounter", label = "Arcade counter", zone = "Street", x = 100, z = 4 }, -- Mr. Hollis
 		{ id = "SkateSpot", label = "Skate spot", zone = "Street", x = 129, z = 4 },
+		{ id = "CouncilTable", label = "Council table", zone = "Classroom", x = -17, z = -35 }, -- Priya
+		{ id = "NoticeBoard", label = "Notice board", zone = "Hallway", x = -26, z = -3 }, -- Priya
 		{ id = "BasketballCourt", label = "Basketball court", zone = "Street", x = 146, z = 6 },
 	},
 }

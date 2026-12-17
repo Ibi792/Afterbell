@@ -689,6 +689,45 @@ return function(t)
 		t.ok(find(BattleResolver.resolve(slow, lowRng), "style") == nil, "last to move")
 	end)
 
+	t.test("Overtime: guarding builds Rest, the next skill spends it for more damage", function()
+		local function priya()
+			local p = BattleResolver.partyMember("Priya", "Priya", Echoes.Overtime, 3)
+			p.speed = 30
+			p.hp, p.maxHp = 999, 999
+			p.sp, p.maxSp = 999, 999
+			return p
+		end
+		local plain = BattleResolver.new({ priya() }, { tough("e1", 10) })
+		BattleResolver.submit(plain, "Priya", { kind = "skill", skill = "clipboard", target = "e1" })
+		local normal = hitsBy(BattleResolver.resolve(plain, lowRng), "Priya")[1].amount
+
+		local s = BattleResolver.new({ priya() }, { tough("e1", 10) })
+		for round = 1, 4 do
+			BattleResolver.submit(s, "Priya", { kind = "guard" })
+			local rest = find(BattleResolver.resolve(s, lowRng), "rest", "Priya")
+			if round <= BattleResolver.REST_MAX then
+				t.eq(rest.amount, round, "stack in round " .. round)
+			else
+				t.ok(rest == nil, "capped")
+			end
+		end
+		t.eq(s.fighters.Priya.rest, BattleResolver.REST_MAX)
+		BattleResolver.submit(s, "Priya", { kind = "attack", target = "e1" })
+		BattleResolver.resolve(s, lowRng)
+		t.eq(s.fighters.Priya.rest, BattleResolver.REST_MAX, "plain Attack doesn't spend Rest")
+		BattleResolver.submit(s, "Priya", { kind = "skill", skill = "clipboard", target = "e1" })
+		local rested = hitsBy(BattleResolver.resolve(s, lowRng), "Priya")[1].amount
+		t.ok(rested > normal * 2, string.format("rested %d vs normal %d", rested, normal))
+		t.eq(s.fighters.Priya.rest, 0, "spent")
+		t.eq(s.fighters.Priya.restPower, nil, "boost doesn't linger")
+	end)
+
+	t.test("Rest is only Overtime's", function()
+		local s = BattleResolver.new({ drip(30) }, { tough("e1", 10) })
+		BattleResolver.submit(s, "Theo", { kind = "guard" })
+		t.ok(find(BattleResolver.resolve(s, lowRng), "rest") == nil)
+	end)
+
 	t.test("Style is only Drip's", function()
 		local p = BattleResolver.partyMember("you", "You", Echoes.Vandal, 1)
 		p.speed = 30

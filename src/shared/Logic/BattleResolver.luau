@@ -32,6 +32,9 @@
 --      - Drip (styleStacks): taking a turn (not guarding) before any enemy has moved this round gives
 --        a Style stack, up to 3. At 3, the next damaging Echo skill crits every target it hits
 --        (1.5x, knockdown, One More) and the stacks reset. Plain Attack doesn't spend them.
+--      - Overtime (restStacks, Priya): every guard (a picked one or a timeout) gives a Rest stack, up to
+--        REST_MAX. Her next damaging Echo skill hits REST_POWER more per stack, and the stacks reset.
+--        Plain Attack doesn't spend them. Isaac's note: resting makes you stronger.
 --      - Evolved forms (Logic/Evolution) keep the rule with an upgrade from their Echo data:
 --        Side B's `playbackBoost` multiplies BPM's healing, and Flow's `styleEasy` gives a stack for
 --        moving before at least one living enemy instead of before all of them.
@@ -74,6 +77,8 @@ BattleResolver.ATTACK_POWER = 30 -- plain Attack, Physical, free
 BattleResolver.RUSH_POWER = 50 -- per party member, on every enemy
 BattleResolver.PUNISH_MULTIPLIER = 2 -- Vandal's hits on enemies who already acted
 BattleResolver.STYLE_MAX = 3 -- Drip's Style stacks needed for a crit
+BattleResolver.REST_MAX = 3 -- Overtime's Rest stacks
+BattleResolver.REST_POWER = 0.5 -- extra damage per Rest stack on her next skill
 BattleResolver.ENCORE_SHARE = 0.5 -- Reverb's Encore repeats at this share of the original power
 BattleResolver.HYPE_MULTIPLIER = 1.1 -- Fanfare: the party's hits this round when it moves first
 BattleResolver.SP_REFILL_SHARE = 0.25 -- Refill: SP given = this share of the ally skill's power (Sip 45 -> 11)
@@ -123,6 +128,8 @@ export type Fighter = {
 	acted: boolean, -- acted this round (Vandal's rule reads this)
 	delayed: boolean?, -- Tardy's Detention: goes last next round
 	style: number?, -- Drip's Style stacks (0 to STYLE_MAX)
+	rest: number?, -- Overtime's Rest stacks (0 to REST_MAX)
+	restPower: number?, -- set only while a rested skill is landing
 	bookmarkHp: number?, -- Bookmark's Dog-ear: HP to rewind to at round end
 	bookmarkBy: string?, -- who placed the bookmark
 	rule: string?, -- the Echo's signature rule, party only (Data/Echoes)
@@ -153,7 +160,7 @@ export type Action = {
 
 export type Event = {
 	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore" | "rush"
-	-- | "delay" | "style" | "encore" | "mark" | "rewind" | "remix" | "ambush" | "swap" | "hype" | "cover"
+	-- | "delay" | "style" | "rest" | "encore" | "mark" | "rewind" | "remix" | "ambush" | "swap" | "hype" | "cover"
 	-- | "baton" | "fade" | "refill" | "chorus" | "defeated" | "won" | "lost"
 	effect: string?, -- for "item": "heal" or "sp". For "delay": "now" (this round) or "next" (next round)
 	-- For "encore": "fizzle" when there was nothing to repeat (SP refunded); skillName is what got repeated
@@ -242,6 +249,7 @@ function BattleResolver.partyMember(id: string, name: string, echo: any, level: 
 		acted = false,
 		delayed = false,
 		style = 0,
+		rest = 0,
 		rule = echo.rule,
 		echo = echo.id,
 		playbackBoost = echo.playbackBoost,
@@ -592,6 +600,7 @@ local function hit(
 	local multiplier = (if punish then BattleResolver.PUNISH_MULTIPLIER else 1)
 		* (if actor.hyped then BattleResolver.HYPE_MULTIPLIER else 1)
 		* (if timing then actor.timingBoost or 1 else 1)
+		* (actor.restPower or 1)
 	local result = CombatMath.computeHit(actor :: any, target :: any, {
 		power = skill.power,
 		element = skill.element :: any,
@@ -952,6 +961,11 @@ end
 local function perform(state: State, actor: Fighter, action: Action, events: { Event }): boolean
 	actor.acted = true
 	if action.kind == "guard" then
+		-- Overtime: taking a breather builds a Rest stack.
+		if actor.rule == "restStacks" and (actor.rest or 0) < BattleResolver.REST_MAX then
+			actor.rest = (actor.rest or 0) + 1
+			table.insert(events, { kind = "rest", actor = actor.id, amount = actor.rest })
+		end
 		return false
 	end
 	if action.kind == "item" then
@@ -1019,10 +1033,21 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 		actor.style = 0
 	end
 
+	-- Overtime: a rested skill hits harder and spends the stacks.
+	local rested = action.kind == "skill"
+		and actor.rule == "restStacks"
+		and skill.power > 0
+		and (actor.rest or 0) > 0
+	if rested then
+		actor.restPower = 1 + BattleResolver.REST_POWER * (actor.rest :: number)
+		actor.rest = 0
+	end
+
 	local firstEvent = #events + 1
 	-- Timing tap: only for the skill that was picked (not a fallback Attack).
 	local timing = action.kind == "skill" and action.timingHit == true and skill.timing == true
 	local oneMore = applySkill(state, actor, skill, action.target, events, crit, timing)
+	actor.restPower = nil
 	if actor.side == "enemy" then
 		-- Mixtape records the enemy's biggest hit from this skill.
 		local biggest = 0

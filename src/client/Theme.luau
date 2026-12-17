@@ -40,6 +40,7 @@ Theme.Colors = {
 	Classmates = {
 		Juno = Color3.fromRGB(255, 200, 90),
 		Theo = Color3.fromRGB(110, 200, 160),
+		Priya = Color3.fromRGB(120, 150, 255),
 	} :: { [string]: Color3 },
 	ClassmateFallback = Color3.fromRGB(200, 200, 220),
 
