@@ -99,6 +99,12 @@ Isaac: one weapon and one charm, simple stat boosts (weapon = attack, charms = H
 
 - [x] **Settings + how to play.** A Settings button (Music and Sound effects volume, 0 to 10, saved) and 5 how-to-play cards that show once on a brand new save, with a replay button in Settings. `Logic/Settings`, `Data/Tutorial`, `SettingsService` makes `Music` and `Effects` SoundGroups.
 
+## Slice: Echo evolutions
+
+Isaac: at Bond 5 (the slice's top rank), after a breakthrough scene. Same element and rule, with an upgrade and one new skill.
+
+- [x] **Side B and Flow.** `Logic/Evolution`, `SideB` and `Flow` in `Data/Echoes`, breakthrough scenes for Juno and Theo, `playbackBoost` and `styleEasy` in BattleResolver, the party panel shows the new names.
+
 ## Questions
 
 - [ ] `[needs-isaac]` Music and sound effects: the game has none yet, so the volume settings don't change anything you can hear. Want me to wire up sounds? You'd pick the tracks or effects from the Roblox Creator Store (or upload your own) and put the IDs in the backlog, and I'll hook them to the Music and Effects groups.
@@ -111,7 +117,7 @@ Isaac: one weapon and one charm, simple stat boosts (weapon = attack, charms = H
 - [x] How does the player get their Echo? Isaac: pick one of Reverb, Bookmark, Vandal, Tardy on day 1.
 - [x] Can players ever hold more than one Echo? Isaac: yes, only the main character, like Persona. Won from enemies after fights.
 - [x] How do players get more items? Isaac: go with the proposal, enemies sometimes drop them in the Underside, plus a snack machine in the hub that costs Marks.
-- [ ] `[needs-isaac]` Drip's Style stacks only build when Theo moves before every enemy. At level 1 he has speed 11, same as you, so he only beats Wallflower (6) and Punch Bowl (8), and stacks are rare. Options: leave it (it gets better when levels are in); give Theo +4 speed so he outruns most world 1 enemies; or count "moves before at least one enemy" instead. Update with levels in: speed is 10 + level, so by level 5 (about night 2) Theo outruns every world 1 enemy except Skip Track (16), and all of them at level 7. Leaving it may be fine now.
+- [x] Drip's Style stacks only build when Theo moves before every enemy. Isaac: keep Drip as is, and Flow (his evolved form) builds a stack for moving before at least one enemy.
 - [ ] `[needs-isaac]` Maps: build in Studio and export as `.rbxm` to `assets/maps/` (see README).
 - [x] What happens after day 5? Isaac: keep going with world 1 until world 2 exists.
 - [ ] `[needs-isaac]` Rosa's cosmetic perk is a title over your head ("Rosa's Muse") for now. Real outfits need your art. Want a wardrobe system (outfits unlocked by side Bonds, cosmetic only) on the backlog?

@@ -8,6 +8,8 @@
 --   Any other time: their short chat, which never uses up time.
 -- After any talk, if Bond has reached the recruit rank and they haven't joined yet, their recruit scene
 -- plays (their Echo wakes up). When it ends, they join the night party.
+-- Once they've joined and Bond reaches rank 5, their breakthrough scene plays after any talk instead, and
+-- when it ends their Echo evolves (Logic/Evolution). The "Evolved" player attribute lists who has.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,11 +17,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Calendar = require(ReplicatedStorage.Shared.Logic.Calendar)
 local Hangouts = require(ReplicatedStorage.Shared.Logic.Hangouts)
 local Party = require(ReplicatedStorage.Shared.Logic.Party)
+local Evolution = require(ReplicatedStorage.Shared.Logic.Evolution)
+local Dialogue = require(ReplicatedStorage.Shared.Logic.Dialogue)
 local HangoutData = require(ReplicatedStorage.Shared.Data.Hangouts)
 local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
 local HubSpots = require(ReplicatedStorage.Shared.HubSpots)
 local CalendarService = require(script.Parent.CalendarService)
 local DialogueService = require(script.Parent.DialogueService)
+local SaveService = require(script.Parent.SaveService)
 local BondsService = require(script.Parent.BondsService)
 local PartyService = require(script.Parent.PartyService)
 
@@ -64,13 +69,36 @@ local function maybeRecruit(player: Player, classmateId: string)
 	end
 end
 
+-- Plays the breakthrough scene if they're ready to evolve. Their Echo evolves when it's played to the end.
+local function maybeEvolve(player: Player, classmateId: string)
+	local plan = HangoutData[classmateId]
+	local mate = Classmates[classmateId]
+	if plan == nil or plan.breakthrough == nil or not PartyService.isLoaded(player) then
+		return
+	end
+	local joined = Party.has(PartyService.get(player), classmateId)
+	local points = BondsService.get(player, classmateId)
+	if Evolution.ready(mate, joined, points, DialogueService.getFlags(player)) then
+		DialogueService.begin(player, plan.breakthrough, function(p: Player)
+			DialogueService.setFlag(p, Evolution.flag(classmateId))
+			p:SetAttribute("Evolved", Evolution.encode(Classmates, DialogueService.getFlags(p)))
+		end)
+	end
+end
+
+-- After any talk: recruit them, or evolve their Echo, whichever they're ready for.
+local function afterTalk(player: Player, classmateId: string)
+	maybeRecruit(player, classmateId)
+	maybeEvolve(player, classmateId)
+end
+
 local function finishHangout(player: Player, classmateId: string, scene: string)
 	DialogueService.setFlag(player, Hangouts.seenFlag(scene))
 	local calendar = CalendarService.get(player)
 	if calendar and calendar.block == Hangouts.HANGOUT_BLOCK then
 		CalendarService.set(player, Calendar.advance(calendar))
 	end
-	maybeRecruit(player, classmateId)
+	afterTalk(player, classmateId)
 end
 
 local function onTalk(player: Player, classmateId: any)
@@ -105,7 +133,7 @@ local function onTalk(player: Player, classmateId: any)
 		end)
 	else
 		DialogueService.begin(player, pick.dialogue, function(p: Player)
-			maybeRecruit(p, classmateId)
+			afterTalk(p, classmateId)
 		end)
 	end
 end
@@ -119,6 +147,18 @@ function HangoutService.start(remotes: Folder)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		lastTalk[player] = nil
 	end)
+
+	-- Who has evolved, for the party panel. Read straight from the save's dialogue flags.
+	local function onPlayerAdded(player: Player)
+		local saved = SaveService.load(player)
+		if player.Parent ~= nil then
+			player:SetAttribute("Evolved", Evolution.encode(Classmates, Dialogue.flagsFromSave(saved.flags)))
+		end
+	end
+	Players.PlayerAdded:Connect(onPlayerAdded)
+	for _, player in Players:GetPlayers() do
+		task.spawn(onPlayerAdded, player)
+	end
 end
 
 return HangoutService

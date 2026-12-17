@@ -18,6 +18,7 @@ local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
 local HangoutData = require(ReplicatedStorage.Shared.Data.Hangouts)
 local SideBondDefs = require(ReplicatedStorage.Shared.Data.SideBonds)
 local GearData = require(ReplicatedStorage.Shared.Data.Gear)
+local Evolution = require(ReplicatedStorage.Shared.Logic.Evolution)
 
 local BondHud = {}
 
@@ -222,7 +223,7 @@ function BondHud.start()
 		for i, id in party do
 			local mate = Classmates[id]
 			if mate then
-				local echo = Echoes[mate.echo]
+				local echo = Echoes[Evolution.echoFor(mate, Evolution.decode(player:GetAttribute("Evolved")))]
 				local label = Instance.new("TextLabel")
 				label.Name = "Party_" .. id
 				label.BackgroundTransparency = 1
@@ -304,6 +305,7 @@ function BondHud.start()
 		refresh(id)
 	end
 	player:GetAttributeChangedSignal("Party"):Connect(refreshParty)
+	player:GetAttributeChangedSignal("Evolved"):Connect(refreshParty)
 	refreshParty()
 end
 

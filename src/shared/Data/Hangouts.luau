@@ -7,6 +7,8 @@
 -- `metFlag` is set by the chat when you first meet them. Until then the chat plays instead of a hangout.
 -- `recruit` plays right after any talk with them once Bond reaches the recruit rank. When it ends they join
 -- your night party.
+-- `breakthrough` plays right after any talk once they've joined and Bond reaches rank 5. When it ends,
+-- their Echo evolves (Logic/Evolution).
 -- Where they stand each day comes from their `hangouts` list in Data/Classmates.
 
 export type Plan = {
@@ -15,6 +17,7 @@ export type Plan = {
 	scenes: { string },
 	joinedScenes: { string }?,
 	recruit: string,
+	breakthrough: string?,
 }
 
 local Hangouts: { [string]: Plan } = {
@@ -24,6 +27,7 @@ local Hangouts: { [string]: Plan } = {
 		scenes = { "JunoHangout1", "JunoHangout2" },
 		joinedScenes = { "JunoHangout3", "JunoHangout4", "JunoHangout5" },
 		recruit = "JunoAwakens",
+		breakthrough = "JunoBreakthrough",
 	},
 	Theo = {
 		chat = "TheoIntro",
@@ -31,6 +35,7 @@ local Hangouts: { [string]: Plan } = {
 		scenes = { "TheoHangout1", "TheoHangout2" },
 		joinedScenes = { "TheoHangout3", "TheoHangout4", "TheoHangout5" },
 		recruit = "TheoAwakens",
+		breakthrough = "TheoBreakthrough",
 	},
 }
 

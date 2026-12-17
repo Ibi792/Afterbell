@@ -68,6 +68,7 @@ gear (weapon, charm, cosmetic outfit), currency = Marks. Monetization: cosmetics
 - Don't use any figure that Persona 3, 4 or 5's main casts use.
 - Only the main character can hold more than one Echo and Swap between them. Swap is free, once per turn. Each Echo has its own level.
 - New Echoes are won from enemies: about a 1 in 4 chance after a win, the boss always asks on the first clear, and both crew players can get the ask.
+- Classmate Echoes evolve at Bond 5 after a breakthrough scene: Mixtape into Side B (playback heals 1.5x and costs less, new skill Long Way Home), Drip into Flow (Style stacks for moving before at least one enemy, new skill Real Talk). Same element and rule.
 - Concept art canvas: https://claude.ai/artifact/UnzXK5o5nzb8w9itacvSLH
 
 ## Art direction (Isaac owns this)

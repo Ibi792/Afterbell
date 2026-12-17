@@ -53,6 +53,8 @@ local CalendarService = require(script.Parent.CalendarService)
 local WalletService = require(script.Parent.WalletService)
 local SideBondService = require(script.Parent.SideBondService)
 local GearService = require(script.Parent.GearService)
+local DialogueService = require(script.Parent.DialogueService)
+local Evolution = require(ReplicatedStorage.Shared.Logic.Evolution)
 local Gear = require(ReplicatedStorage.Shared.Logic.Gear)
 local GearData = require(ReplicatedStorage.Shared.Data.Gear)
 local Loot = require(ReplicatedStorage.Shared.Logic.Loot)
@@ -405,7 +407,7 @@ function CombatService.startBattle(players: { Player }, enemySpecs: { EnemySpec 
 	end
 	for _, id in PartyService.get(host) do
 		local mate = Classmates[id]
-		local echo = mate and Echoes[mate.echo]
+		local echo = mate and Echoes[Evolution.echoFor(mate, DialogueService.getFlags(host))]
 		if echo and #party < CombatService.MAX_FIGHTERS then
 			BattleSeats.addHelper(seats, id, host.UserId)
 			table.insert(party, BattleResolver.partyMember(id, id, echo, LevelService.level(host)))

@@ -32,6 +32,9 @@
 --      - Drip (styleStacks): taking a turn (not guarding) before any enemy has moved this round gives
 --        a Style stack, up to 3. At 3, the next damaging Echo skill crits every target it hits
 --        (1.5x, knockdown, One More) and the stacks reset. Plain Attack doesn't spend them.
+--      - Evolved forms (Logic/Evolution) keep the rule with an upgrade from their Echo data:
+--        Side B's `playbackBoost` multiplies BPM's healing, and Flow's `styleEasy` gives a stack for
+--        moving before at least one living enemy instead of before all of them.
 --      - Fanfare (partyHype): if Fanfare's user takes the first turn of the round (not a guard; guards go
 --        up before anyone moves), the whole party hits HYPE_MULTIPLIER harder for the rest of that round,
 --        Rush included. Stacks with Vandal's double damage.
@@ -134,6 +137,8 @@ export type Fighter = {
 	timingBoost: number?, -- side Bond perk: timing tap hits are multiplied by this
 	hpBonus: number?, -- side Bond perk: already in maxHp; kept so a Swap can add it back
 	speedBonus: number?, -- side Bond perk: already in speed; kept so a Swap can add it back
+	playbackBoost: number?, -- Side B: BPM heals this many times the recording
+	styleEasy: boolean?, -- Flow: a Style stack for moving before at least one enemy
 	attackBonus: number?, -- gear: already in attack; kept so a Swap can add it back
 	spBonus: number?, -- gear: already in maxSp; kept so a Swap can add it back
 }
@@ -239,6 +244,8 @@ function BattleResolver.partyMember(id: string, name: string, echo: any, level: 
 		style = 0,
 		rule = echo.rule,
 		echo = echo.id,
+		playbackBoost = echo.playbackBoost,
+		styleEasy = echo.styleEasy,
 	}
 end
 
@@ -926,9 +933,10 @@ local function remix(state: State, actor: Fighter, skill: Skill, action: Action,
 			table.insert(targets, t)
 		end
 	end
+	local amount = math.floor(rec.amount * (actor.playbackBoost or 1) + 0.5)
 	for _, t in targets do
 		local before = t.hp
-		t.hp = math.min(t.maxHp, t.hp + rec.amount)
+		t.hp = math.min(t.maxHp, t.hp + amount)
 		table.insert(events, {
 			kind = "heal",
 			actor = actor.id,
@@ -1122,6 +1130,17 @@ local function noEnemyActed(state: State): boolean
 	return true
 end
 
+-- Flow: at least one living enemy hasn't moved yet this round.
+local function someEnemyStillToAct(state: State): boolean
+	for _, id in state.enemyIds do
+		local f = state.fighters[id]
+		if alive(f) and not f.acted then
+			return true
+		end
+	end
+	return false
+end
+
 -- Drip: beat every enemy to the punch and gain a Style stack (up to STYLE_MAX).
 local function gainStyle(actor: Fighter, events: { Event })
 	local before = actor.style or 0
@@ -1269,6 +1288,7 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 				local action = state.actions[id] or { kind = "guard" }
 				state.actions[id] = nil
 				local first = noEnemyActed(state)
+				local early = first or (actor.styleEasy == true and someEnemyStillToAct(state))
 				if action.kind ~= "guard" then
 					actor.joinedIn = true
 					if not state.moved and actor.rule == "partyHype" then
@@ -1277,7 +1297,7 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 					state.moved = true
 				end
 				local oneMore = perform(state, actor, action, events)
-				if actor.rule == "styleStacks" and first and action.kind ~= "guard" and alive(actor) then
+				if actor.rule == "styleStacks" and early and action.kind ~= "guard" and alive(actor) then
 					gainStyle(actor, events)
 				end
 				if endCheck(state, events) then

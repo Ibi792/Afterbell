@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Juno and Theo's Echoes evolve
+
+- Once Juno or Theo is in your night party and your Bond with them hits rank 5, a short breakthrough scene plays after your next talk with them. Their Echo evolves when it ends.
+- **Side B** (Juno's Mixtape): BPM's healing playback is 1.5 times as strong and costs 4 SP instead of 6. New skill Long Way Home hits every enemy with Gale.
+- **Flow** (Theo's Drip): he gets a Style stack for moving before at least one enemy, not all of them, so his crits come way more often. New skill Real Talk is a big Frost hit on one enemy.
+- The party panel shows the new Echo names, and they fight with the new forms right away.
+- **Try it:** if Juno or Theo is already at Bond 5, just talk to them once (any time of day) and the scene plays. Then go into the Underside and look for Long Way Home or Real Talk in their skills.
+
 ## 2026-12-17: Settings and how to play
 
 - New Settings button at the top right, next to Gear. It has Music and Sound effects volume (tap minus and plus, 0 to 10, it saves) and a How to play button.

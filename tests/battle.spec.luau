@@ -668,6 +668,27 @@ return function(t)
 		end
 	end)
 
+	t.test("Flow: a stack for moving before at least one enemy", function()
+		local function flow(speed)
+			local p = BattleResolver.partyMember("Theo", "Theo", Echoes.Flow, 3)
+			p.speed = speed
+			p.hp, p.maxHp = 999, 999
+			return p
+		end
+		-- Between the two enemies: Drip gets nothing, Flow gets a stack.
+		local d = BattleResolver.new({ drip(10) }, { tough("e1", 20), tough("e2", 5) })
+		BattleResolver.submit(d, "Theo", { kind = "attack", target = "e1" })
+		t.ok(find(BattleResolver.resolve(d, lowRng), "style") == nil, "Drip needs to beat everyone")
+		local f = BattleResolver.new({ flow(10) }, { tough("e1", 20), tough("e2", 5) })
+		BattleResolver.submit(f, "Theo", { kind = "attack", target = "e1" })
+		t.ok(find(BattleResolver.resolve(f, lowRng), "style", "Theo") ~= nil, "Flow beat e2")
+		t.eq(f.fighters.Theo.style, 1)
+		-- Slower than every enemy: still nothing.
+		local slow = BattleResolver.new({ flow(1) }, { tough("e1", 20), tough("e2", 5) })
+		BattleResolver.submit(slow, "Theo", { kind = "attack", target = "e1" })
+		t.ok(find(BattleResolver.resolve(slow, lowRng), "style") == nil, "last to move")
+	end)
+
 	t.test("Style is only Drip's", function()
 		local p = BattleResolver.partyMember("you", "You", Echoes.Vandal, 1)
 		p.speed = 30
@@ -867,6 +888,25 @@ return function(t)
 		t.eq(s.fighters.Juno.hp, 100, "undid it")
 		t.eq(s.fighters.Juno.sp, sp - 6)
 		t.eq(s.lastEnemyHit.amount, h.amount)
+	end)
+
+	t.test("Side B: BPM heals 1.5x the recording and costs 4 SP", function()
+		local p = BattleResolver.partyMember("Juno", "Juno", Echoes.SideB, 1)
+		p.speed = 1
+		p.hp, p.maxHp = 100, 300
+		local s = BattleResolver.new({ p }, { tough("e1", 20) })
+		local sp = s.fighters.Juno.sp
+		BattleResolver.submit(s, "Juno", { kind = "skill", skill = "bpm", target = "Juno" })
+		local events = BattleResolver.resolve(s, lowRng)
+		local h = find(events, "hit", "e1")
+		local heals = healsBy(events, "Juno")
+		t.eq(heals[1].amount, math.floor(h.amount * 1.5 + 0.5))
+		t.eq(s.fighters.Juno.sp, sp - 4)
+		local names = {}
+		for _, skill in s.fighters.Juno.skills do
+			names[skill.id] = true
+		end
+		t.ok(names.longwayhome, "knows Long Way Home")
 	end)
 
 	t.test("Mixtape: a recorded all-target hit heals the whole party", function()
