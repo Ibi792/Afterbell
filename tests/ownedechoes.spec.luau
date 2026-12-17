@@ -14,10 +14,10 @@ local function scripted(values)
 end
 
 return function(t)
-	t.test("every world 1 enemy has exactly one Echo you can win", function()
+	t.test("every world 1 and 2 enemy has exactly one Echo you can win", function()
 		local count = 0
 		for id, def in Enemies do
-			if def.world == 1 then
+			if def.world == 1 or def.world == 2 then
 				local found = 0
 				for _, echo in Echoes do
 					if echo.joinsFrom == id then
@@ -28,7 +28,7 @@ return function(t)
 				count += 1
 			end
 		end
-		t.eq(count, 6)
+		t.eq(count, 12)
 	end)
 
 	t.test("won Echoes point at real enemies, have no owner, and stay off the pick screen", function()

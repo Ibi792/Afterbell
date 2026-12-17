@@ -119,7 +119,7 @@ Isaac: built from Priya's problem. A school where the test never ends and the cl
 - [x] **World pick.** `Data/Worlds` (names are placeholders), `Underside.openWorlds`, the server checks the pick, and "Into the Underside" shows a world picker once world 2 is open. World 2 uses world 1's room pieces until the greybox step.
 - [ ] `[needs-isaac]` World names: world 1 is "The After-Party" and world 2 "The Endless Exam" for now (Data/Worlds). Rename freely.
 - [x] **World 2 greybox.** `FloorPieces.World2` (Desk Rows, Locker Maze, Exam Hall and friends) and per-world colors in `UndersideBuilder.Palettes` (chalkboard green and gold for world 2).
-- [ ] **World 2 Echoes.** 6 winnable Echoes from the world 2 enemies, each with a myth root and a rule (one per item, like world 1). Pitch them to Isaac first. `[needs-isaac]` for the list.
+- [x] **World 2 Echoes.** Isaac approved the pitch. Eureka (Pop Quiz), Second Draft (Red Pen), Snooze (Late Bell), Shush (Overdue Book), Upswing (Grade Curve) and Summit (The Final Exam), each with a working rule.
 
 ## Questions
 

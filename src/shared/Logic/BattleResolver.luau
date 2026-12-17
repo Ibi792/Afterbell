@@ -36,6 +36,15 @@
 --        REST_MAX. Her next damaging Echo skill hits REST_POWER more per stack, and the stacks reset.
 --        Plain Attack doesn't spend them. Isaac's note: resting makes you stronger.
 --        Day Off (her evolved form, `restHeal`) also heals that share of her max HP on every guard.
+--      World 2 winnable Echoes (Isaac approved the pitch):
+--      - Eureka (eureka): its user's first damaging Echo skill each fight crits.
+--      - Second Draft (secondDraft): once per fight, while its user is up, the first party member who
+--        would be knocked out stays up at 1 HP.
+--      - Snooze (snooze): its user always moves last in the round, and hits SNOOZE_MULTIPLIER harder.
+--      - Shush (hush): while its user is up, enemy hit-everyone skills do SHUSH_MULTIPLIER damage to the party.
+--      - Upswing (upswing): every hit its user lands on an enemy adds UPSWING_STEP to the whole party's
+--        damage for the rest of the fight, up to UPSWING_MAX steps.
+--      - Summit (summit): after its user guards, their skills cost no SP until they take a real turn.
 --      - Evolved forms (Logic/Evolution) keep the rule with an upgrade from their Echo data:
 --        Side B's `playbackBoost` multiplies BPM's healing, and Flow's `styleEasy` gives a stack for
 --        moving before at least one living enemy instead of before all of them.
@@ -79,6 +88,10 @@ BattleResolver.RUSH_POWER = 50 -- per party member, on every enemy
 BattleResolver.PUNISH_MULTIPLIER = 2 -- Vandal's hits on enemies who already acted
 BattleResolver.STYLE_MAX = 3 -- Drip's Style stacks needed for a crit
 BattleResolver.REST_MAX = 3 -- Overtime's Rest stacks
+BattleResolver.SNOOZE_MULTIPLIER = 1.4 -- Snooze: moves last, hits harder
+BattleResolver.SHUSH_MULTIPLIER = 0.7 -- Shush: enemy hit-everyone skills on the party
+BattleResolver.UPSWING_STEP = 0.05 -- Upswing: party damage per landed hit
+BattleResolver.UPSWING_MAX = 5 -- Upswing: steps (so up to +25%)
 BattleResolver.REST_POWER = 0.5 -- extra damage per Rest stack on her next skill
 BattleResolver.ENCORE_SHARE = 0.5 -- Reverb's Encore repeats at this share of the original power
 BattleResolver.HYPE_MULTIPLIER = 1.1 -- Fanfare: the party's hits this round when it moves first
@@ -148,6 +161,8 @@ export type Fighter = {
 	playbackBoost: number?, -- Side B: BPM heals this many times the recording
 	styleEasy: boolean?, -- Flow: a Style stack for moving before at least one enemy
 	restHeal: number?, -- Day Off: each guard heals this share of max HP
+	eurekaUsed: boolean?, -- Eureka: the free crit is spent this fight
+	summitFree: boolean?, -- Summit: guarded last turn, so skills are free
 	attackBonus: number?, -- gear: already in attack; kept so a Swap can add it back
 	spBonus: number?, -- gear: already in maxSp; kept so a Swap can add it back
 }
@@ -182,6 +197,8 @@ export type Event = {
 }
 
 export type State = {
+	upswing: number?, -- Upswing: steps of party damage built up this fight
+	draftUsed: boolean?, -- Second Draft: the 1 HP save is spent this fight
 	fighters: { [string]: Fighter },
 	partyIds: { string },
 	enemyIds: { string },
@@ -380,7 +397,7 @@ end
 -- What a skill really costs this fighter (side Bond discounts, never below 1 for a skill that costs SP).
 function BattleResolver.skillCost(actor: Fighter, skill: Skill): number
 	local cost = skill.spCost or 0
-	if cost <= 0 then
+	if cost <= 0 or actor.summitFree then
 		return 0
 	end
 	return math.max(1, cost - (actor.spDiscount or 0))
@@ -590,7 +607,19 @@ local function endCheck(state: State, events: { Event }): boolean
 end
 
 -- Applies one hit. Returns whether it was a fresh knockdown (One More).
+-- Whether a living party member has this Echo rule (party-wide rules like Shush and Second Draft).
+local function partyHasRule(state: State, rule: string): Fighter?
+	for _, id in state.partyIds do
+		local f = state.fighters[id]
+		if f.rule == rule and f.hp > 0 then
+			return f
+		end
+	end
+	return nil
+end
+
 local function hit(
+	state: State,
 	actor: Fighter,
 	target: Fighter,
 	skill: Skill,
@@ -604,6 +633,15 @@ local function hit(
 		* (if actor.hyped then BattleResolver.HYPE_MULTIPLIER else 1)
 		* (if timing then actor.timingBoost or 1 else 1)
 		* (actor.restPower or 1)
+		* (if actor.rule == "snooze" then BattleResolver.SNOOZE_MULTIPLIER else 1)
+		* (if actor.side == "party" then 1 + BattleResolver.UPSWING_STEP * (state.upswing or 0) else 1)
+		* (
+			if actor.side == "enemy"
+					and skill.target == "all"
+					and partyHasRule(state, "hush")
+				then BattleResolver.SHUSH_MULTIPLIER
+				else 1
+		)
 	local result = CombatMath.computeHit(actor :: any, target :: any, {
 		power = skill.power,
 		element = skill.element :: any,
@@ -613,6 +651,20 @@ local function hit(
 		timingHit = timing,
 	})
 	target.hp = math.max(0, target.hp - result.damage)
+	-- Second Draft: once per fight, the first party member who'd be knocked out hangs on at 1 HP.
+	local saver = if target.hp == 0
+			and target.side == "party"
+			and not state.draftUsed
+		then partyHasRule(state, "secondDraft") or (if target.rule == "secondDraft" then target else nil)
+		else nil
+	if saver then
+		target.hp = 1
+		state.draftUsed = true
+	end
+	-- Upswing: each landed hit on an enemy lifts the whole party's damage a little.
+	if actor.rule == "upswing" and target.side ~= actor.side and result.damage > 0 then
+		state.upswing = math.min(BattleResolver.UPSWING_MAX, (state.upswing or 0) + 1)
+	end
 	-- Laurel: rooted to the spot, so its user never gets knocked down (and gives no One More).
 	if target.rule == "standFirm" then
 		result.knockdown = false
@@ -634,6 +686,9 @@ local function hit(
 		crit = if crit then true else nil,
 		timing = if timing then true else nil,
 	})
+	if saver then
+		table.insert(events, { kind = "secondDraft", actor = saver.id, target = target.id })
+	end
 	if target.hp == 0 then
 		target.down = false
 		table.insert(events, { kind = "defeated", target = target.id })
@@ -855,14 +910,14 @@ local function applySkill(
 	if skill.target == "all" then
 		for _, id in livingIds(state, foes) do
 			local target = cover(state, actor, state.fighters[id], events)
-			if hit(actor, target, skill, events, crit, timing) then
+			if hit(state, actor, target, skill, events, crit, timing) then
 				oneMore = true
 			end
 		end
 	else
 		local target = retarget(state, targetId, foes)
 		if target then
-			oneMore = hit(actor, cover(state, actor, target, events), skill, events, crit, timing)
+			oneMore = hit(state, actor, cover(state, actor, target, events), skill, events, crit, timing)
 		end
 	end
 	return oneMore
@@ -1044,6 +1099,11 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 	if crit then
 		actor.style = 0
 	end
+	-- Eureka: the first damaging Echo skill of the fight crits.
+	if action.kind == "skill" and actor.rule == "eureka" and skill.power > 0 and not actor.eurekaUsed then
+		actor.eurekaUsed = true
+		crit = true
+	end
 
 	-- Overtime: a rested skill hits harder and spends the stacks.
 	local rested = action.kind == "skill"
@@ -1154,6 +1214,12 @@ local function startRound(state: State, events: { Event })
 	end
 	for _, id in late do
 		state.queue = CombatMath.pushToEnd(state.queue, id)
+	end
+	-- Snooze always goes last (after anyone Tardy delayed).
+	for _, id in table.clone(state.queue) do
+		if state.fighters[id].rule == "snooze" then
+			state.queue = CombatMath.pushToEnd(state.queue, id)
+		end
 	end
 end
 
@@ -1334,6 +1400,10 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 					state.moved = true
 				end
 				local oneMore = perform(state, actor, action, events)
+				-- Summit: a guard makes the next real turn's skills free; taking that turn uses it up.
+				if actor.rule == "summit" then
+					actor.summitFree = action.kind == "guard" or nil
+				end
 				if actor.rule == "styleStacks" and early and action.kind ~= "guard" and alive(actor) then
 					gainStyle(actor, events)
 				end

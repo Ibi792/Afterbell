@@ -1076,6 +1076,13 @@ function BattleHud.start()
 			f.style = e.amount
 			refreshCard(f)
 			popup(f.id, if (e.amount or 0) >= STYLE_MAX then "STYLE MAX!" else "STYLE +1", STYLE_COLOR)
+		elseif e.kind == "secondDraft" and e.target then
+			-- Second Draft: someone who'd have been knocked out hangs on at 1 HP.
+			if target then
+				target.hp = 1
+				refreshCard(target)
+			end
+			popup(e.target, "SECOND DRAFT!", STYLE_COLOR)
 		elseif e.kind == "rest" and e.actor then
 			-- Overtime: guarding built a Rest stack (her next skill hits harder).
 			popup(e.actor, if (e.amount or 0) >= 3 then "FULLY RESTED!" else "REST +1", STYLE_COLOR)

@@ -21,12 +21,19 @@ return function(t)
 		t.eq(#order, 1, "only the first good Reverb")
 	end)
 
-	t.test("a fresh save: your pick, then 6 ??? pages", function()
+	t.test("a fresh save: your pick, then a ??? page per winnable Echo", function()
+		local winnable = 0
+		for _, echo in Echoes do
+			if echo.joinsFrom ~= nil then
+				winnable += 1
+			end
+		end
+		t.eq(winnable, 12, "6 per world")
 		local pages = EchoBook.entries({ "Vandal" }, { Vandal = 1 }, "Vandal", Echoes, Enemies)
-		t.eq(#pages, 7)
+		t.eq(#pages, 1 + winnable)
 		t.eq(pages[1].name, "Vandal")
 		t.ok(pages[1].found and pages[1].active)
-		for i = 2, 7 do
+		for i = 2, #pages do
 			t.eq(pages[i].name, "???")
 			t.ok(not pages[i].found)
 			t.ok(pages[i].hint ~= nil and #pages[i].hint > 0)
@@ -34,7 +41,7 @@ return function(t)
 		end
 		local found, total = EchoBook.count(pages)
 		t.eq(found, 1)
-		t.eq(total, 7)
+		t.eq(total, 1 + winnable)
 	end)
 
 	t.test("the other day 1 picks and classmates' Echoes stay out", function()
@@ -47,7 +54,7 @@ return function(t)
 		end
 	end)
 
-	t.test("winnable pages go by enemy level, the boss last", function()
+	t.test("winnable pages go by enemy level, the newest world's boss last", function()
 		local pages = EchoBook.entries({ "Reverb" }, { Reverb = 1 }, "Reverb", Echoes, Enemies)
 		local last = 0
 		for i = 2, #pages do
@@ -55,7 +62,7 @@ return function(t)
 			t.ok(lv >= last, "sorted")
 			last = lv
 		end
-		t.eq(pages[#pages].id, "Singalong")
+		t.eq(pages[#pages].id, "Summit")
 		t.ok(string.find(pages[#pages].hint :: string, "always") ~= nil, "boss hint")
 	end)
 

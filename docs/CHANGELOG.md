@@ -2,6 +2,17 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: 6 new Echoes to win in world 2
+
+- **Eureka** (from Pop Quiz, Volt): your first skill in every fight is a guaranteed crit.
+- **Second Draft** (from Red Pen, Blaze): once per fight, the first ally who would get knocked out stays up with 1 HP. Look for "SECOND DRAFT!".
+- **Snooze** (from Late Bell, Gale): always moves last, but hits 40% harder.
+- **Shush** (from Overdue Book, Void): enemy hit-everyone attacks do 30% less to your party.
+- **Upswing** (from Grade Curve, Radiant): every hit it lands makes the whole party hit 5% harder for the rest of the fight, up to 25%.
+- **Summit** (from The Final Exam, Frost): after you guard, your skills cost no SP on your next turn. Beat The Final Exam the first time and Summit always asks to join.
+- They join the same way as world 1's: about 1 in 4 after a win. The Echo Book shows 12 ??? pages now.
+- **Try it:** win a few world 2 fights, say yes when an Echo asks to join, then Swap to it in a fight.
+
 ## 2026-12-17: World 2 gets its own look
 
 - World 2's rooms are chalkboard green with gold for treasure and the boss room, so you can tell right away which world you're in. World 1 keeps its purple and pink.
