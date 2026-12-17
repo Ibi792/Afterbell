@@ -40,6 +40,9 @@
 --        That includes that ally's share of a hit-everyone skill. Laurel's guard still halves it.
 --      - Shuffle (passTheBaton): after its user takes a turn (not a guard), the teammate furthest back in
 --        line who still has a move coming (not a guard) jumps to the front of the line.
+--      - Wisp (fadeOut): after its user takes a turn (not a guard), enemies can't pick it as a target until
+--        its next turn comes up (even into next round). Hit-everyone skills still reach it. If everyone
+--        left standing has faded, enemies pick from all of them as normal.
 --   9. Timing tap: skills marked `timing` show a ring on the client. CombatService judges the tap
 --      (Logic/TimingTap) and calls markTiming(). That skill's hits then do 1.2x. No tap = normal damage.
 --  10. Swap (main character only, Isaac: like Persona): during their pick, a fighter with `canSwap`
@@ -110,6 +113,7 @@ export type Fighter = {
 	echo: string?, -- the Echo's id, party only
 	hyped: boolean?, -- Fanfare's hype is on: hits HYPE_MULTIPLIER harder this round
 	covered: boolean?, -- Laurel already stepped in front of a hit this round
+	faded: boolean?, -- Wisp faded out: enemies can't pick it until its next turn
 	canSwap: boolean?, -- the main character: can Swap to another owned Echo mid-fight
 }
 
@@ -124,7 +128,7 @@ export type Action = {
 export type Event = {
 	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore" | "rush"
 	-- | "delay" | "style" | "encore" | "mark" | "rewind" | "remix" | "ambush" | "swap" | "hype" | "cover"
-	-- | "baton" | "defeated" | "won" | "lost"
+	-- | "baton" | "fade" | "defeated" | "won" | "lost"
 	effect: string?, -- for "item": "heal" or "sp". For "delay": "now" (this round) or "next" (next round)
 	-- For "encore": "fizzle" when there was nothing to repeat (SP refunded); skillName is what got repeated
 	-- For "remix": same idea for Mixtape; skillName is the enemy skill played back
@@ -938,10 +942,20 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 	return oneMore
 end
 
--- An enemy's pick: a random skill on a random living party member.
+-- An enemy's pick: a random skill on a random living party member. Wisp's faded users are skipped
+-- unless nobody else is left.
 local function enemyAction(state: State, enemy: Fighter, rng: Rng): Action
 	local skill = enemy.skills[rng(1, #enemy.skills)]
-	local targets = BattleResolver.livingParty(state)
+	local living = BattleResolver.livingParty(state)
+	local targets = {}
+	for _, id in living do
+		if not state.fighters[id].faded then
+			table.insert(targets, id)
+		end
+	end
+	if #targets == 0 then
+		targets = living
+	end
 	local target = if #targets > 0 then targets[rng(1, #targets)] else nil
 	return { kind = "skill", skill = skill.id, target = target }
 end
@@ -1026,6 +1040,12 @@ local function hypeParty(state: State, actor: Fighter, events: { Event })
 	table.insert(events, { kind = "hype", actor = actor.id })
 end
 
+-- Wisp: after a real move, fade out until its next turn.
+local function fadeOut(actor: Fighter, events: { Event })
+	actor.faded = true
+	table.insert(events, { kind = "fade", actor = actor.id })
+end
+
 -- Shuffle: the teammate furthest back in line (with a real move coming) jumps to the front.
 local function passBaton(state: State, actor: Fighter, events: { Event })
 	for pos = #state.queue, 2, -1 do
@@ -1096,6 +1116,9 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 			if actor.rule == "passTheBaton" and alive(actor) then
 				passBaton(state, actor, events)
 			end
+			if actor.rule == "fadeOut" and alive(actor) then
+				fadeOut(actor, events)
+			end
 			if again then
 				state.phase = "oneMore"
 				state.oneMoreActor = id
@@ -1116,6 +1139,7 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 				table.insert(events, { kind = "getUp", actor = id })
 			end
 			if actor.side == "party" then
+				actor.faded = nil -- Wisp: its next turn is here, so it's back in sight
 				local action = state.actions[id] or { kind = "guard" }
 				state.actions[id] = nil
 				local first = noEnemyActed(state)
@@ -1134,6 +1158,9 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 				end
 				if actor.rule == "passTheBaton" and action.kind ~= "guard" and alive(actor) then
 					passBaton(state, actor, events)
+				end
+				if actor.rule == "fadeOut" and action.kind ~= "guard" and alive(actor) then
+					fadeOut(actor, events)
 				end
 				if oneMore then
 					state.phase = "oneMore"

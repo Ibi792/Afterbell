@@ -2,6 +2,12 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Wisp's rule works
+
+- Wisp fades out: after you act with Wisp, enemies can't pick you as a target until your next turn. Your card says FADED while it lasts. If you're slower than the enemies, that carries into the next round, so slow Wisp is actually good.
+- Hit-everyone attacks still reach you, and guarding doesn't fade you. If you're the only one left standing, enemies can still find you.
+- **Try it:** win Wisp from a Ghost Guest, Swap to it and Attack. You should see FADED, and the next single-target enemy hits go to Juno or Theo instead.
+
 ## 2026-12-17: Shuffle's rule works
 
 - Shuffle passes the baton: after you act with Shuffle, the teammate furthest back in line jumps to the front and goes next, often before the enemies. They get a YOUR GO! popup.

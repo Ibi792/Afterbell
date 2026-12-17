@@ -36,6 +36,7 @@ local REMIX_COLOR = Theme.elementColor("Gale") -- Mixtape's BPM
 local HYPE_COLOR = Theme.elementColor("Blaze") -- Fanfare's party hype
 local COVER_COLOR = Theme.elementColor("Gale") -- Laurel stepping in front of a hit
 local BATON_COLOR = Theme.elementColor("Volt") -- Shuffle passing the baton
+local FADE_COLOR = Theme.elementColor("Void") -- Wisp fading out
 local TIMING_COLOR = Theme.Colors.Talk -- the timing tap ring and NICE! popup
 local RING_TARGET = 150 -- the circle you're aiming for, in pixels
 local RING_START = 3 -- the ring starts this many times bigger than the target
@@ -71,6 +72,7 @@ type FighterView = {
 	delayed: boolean?,
 	style: number?, -- Drip's Style stacks
 	marked: boolean?, -- Bookmark's Dog-ear: HP rewinds at round end
+	faded: boolean?, -- Wisp faded out: enemies can't pick it until its next turn
 	skills: { SkillView },
 }
 type ItemView = { id: string, name: string, count: number, target: string, effect: string }
@@ -435,6 +437,8 @@ function BattleHud.start()
 			status = "LATE"
 		elseif f.marked then
 			status = "MARKED"
+		elseif f.faded then
+			status = "FADED"
 		elseif (f.style or 0) >= STYLE_MAX then
 			status = "STYLE MAX"
 		elseif (f.style or 0) > 0 then
@@ -892,6 +896,13 @@ function BattleHud.start()
 				return name .. " used BPM, but no enemy has hit anyone yet. SP refunded."
 			end
 			return string.format("%s plays %s backwards!", name, e.skillName or "it")
+		elseif e.kind == "fade" then
+			return string.format(
+				"%s fade%s out! Enemies can't find %s for now.",
+				name,
+				if name == "You" then "" else "s",
+				if name == "You" then "you" else "them"
+			)
 		elseif e.kind == "baton" then
 			local target = if e.target == myId
 				then "You"
@@ -997,6 +1008,10 @@ function BattleHud.start()
 			target.marked = false
 			refreshCard(target)
 			popup(target.id, "REWIND +" .. tostring(e.amount), MARK_COLOR)
+		elseif e.kind == "fade" and e.actor and fighters[e.actor] then
+			fighters[e.actor].faded = true
+			refreshCard(fighters[e.actor])
+			popup(e.actor, "FADED", FADE_COLOR)
 		elseif e.kind == "baton" and e.target then
 			popup(e.target, "YOUR GO!", BATON_COLOR)
 		elseif e.kind == "cover" and e.actor then

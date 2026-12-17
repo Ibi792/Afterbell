@@ -158,6 +158,7 @@ local function snapshot(battle: Battle, player: Player, events: { BattleResolver
 				delayed = f.delayed == true,
 				style = f.style,
 				marked = f.bookmarkHp ~= nil,
+				faded = f.faded == true,
 				skills = skills,
 			})
 		end
