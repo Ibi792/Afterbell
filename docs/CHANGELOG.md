@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Gear, part 1 (slots and the Gear screen)
+
+- New: gear. You get one weapon slot and one charm slot. Weapons add attack. Charms add HP, SP or speed. There are 8 pieces so far, like the Foam Bat, Giant Ruler, Lucky Eraser and Gold Star (all in `src/shared/Data/Gear.luau` if you want to tune the numbers).
+- There's a Gear button next to the Echo Book. It shows what you have on, what it adds in fights, and every piece you own. Tap a piece to put it on, and tap it again to take it off.
+- Gear bonuses stay when you Swap Echoes mid-fight.
+- You can't get any gear yet. Drops and a gear stand come next, so for now the screen says "No gear yet".
+- **Try it:** tap Gear in the top right after picking your Echo. It should open, say "No gear yet", and Close should work.
+
 ## 2026-12-17: Four more side Bonds
 
 Everyone in the side Bonds backlog is in now. Each has their own story over 5 ranks, a stat they care about, perks, and a "best friends" ending.

@@ -84,14 +84,19 @@ Isaac: people with their own storylines outside the party, a stat they care abou
 - [x] **Mr. Hollis, arcade owner** (no gate, Arcade counter on the street, there every day). Perks: 20% more Marks, timing taps do 10% more, +2 speed in fights, Arcade Legend title.
 - [ ] `[needs-isaac]` More side Bonds? Ideas welcome. Each one is now a data entry, about 11 short scenes, and a hub spot.
 
+## Slice: gear
+
+Isaac: one weapon and one charm, simple stat boosts (weapon = attack, charms = HP, SP or speed). From Underside drops, a hub gear stand for Marks, and side Bond gifts. You own one of each piece. Outfits wait for Isaac's art.
+
+- [x] **Gear data + logic + save.** `Data/Gear` (8 pieces, prices, `rare` for boss and gift only), `Logic/Gear` (owned, slots, equip, totals), `GearService` saving the `gear` section.
+- [x] **Gear in fights + equip screen.** CombatService adds `GearService.totals` to the player's fighter. A Gear button on the HUD opens a screen with the two slots and your owned pieces (tap to equip, tap again to take off). Done when: equipping the Foam Bat raises your attack in battle.
+- [ ] **Gear drops.** `Logic/Loot` gives a 1 in 12 chance of a non-rare piece you don't own per won fight, and the world boss gives a rare piece on its first clear. Shown on the Victory screen. Done when: Lune tests cover the rolls and a drop lands in your gear.
+- [ ] **Gear stand.** A stand next to the snack machine sells pieces with a `price`. Owned pieces show OWNED. Done when: you can buy the Foam Bat and equip it.
+- [ ] **Side Bond gifts.** A `gift` perk kind in `SideBonds.KINDS` that gives a gear piece at a rank. Add one gift each for a couple of side Bonds (new gift pieces, not sold). Done when: ranking up gives the piece and a toast.
+
 ## Questions
 
-- [ ] `[needs-isaac]` **The backlog is empty.** Everything not waiting on you is done (as of Dec 17), so nightly runs have nothing to build. What's next? Some options from the design doc, pick any or add your own:
-  - **Gear.** The design lists weapon, charm and cosmetic outfit slots, but nothing says what gear does. Need: where it comes from (drops, snack machine, side Bond perks), and roughly what a weapon and a charm change (attack, HP, element resist?).
-  - **Juno and Theo past Bond 5.** Their Echoes are meant to change form when they work through their arc (Mixtape into Side B, Drip into Flow). That needs the arc beats and the bond rank it happens at.
-  - **World 2.** Which student's problem it's built from, its signature color, and its enemies. Then the "Days keep counting in world 1" rule can end.
-  - **Third classmate** to recruit, so a crew of 4 fits the 1 to 4 player runs.
-  - Small polish while you decide: an in-game settings button (music and sound volume), or a short first-day tutorial popup.
+- [x] What's next after side Bonds? Isaac: Gear. Weapon and charm, simple stat boosts, from Underside drops, a hub shop and side Bond gifts. The outfit slot waits for his art. Other ideas for later: Juno and Theo's Echo evolutions past Bond 5, world 2, a third classmate.
 
 - [x] Swap details. Isaac: Swap is free, once per turn (then you still act). Each Echo has its own level. About a 1 in 4 chance an enemy's Echo asks to join after a win, and the boss always asks the first time. Both crew players can get the ask.
 - [ ] `[needs-isaac]` Echo roots (see the Echo roots board on the concept art canvas): Reverb = Echo the nymph, Bookmark = Mnemosyne, Vandal = the Vandals, Tardy = Rip Van Winkle, Mixtape = Ariadne (evolves into Side B), Drip = the Greek comedy mask (evolves into Flow). Also the 6 winnable Echoes on the "Echoes you can win" board. OK? Ariadne is used once for a side character in a Persona 4 spin-off; keep her or switch?

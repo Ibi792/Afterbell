@@ -52,6 +52,7 @@ local OwnedEchoes = require(ReplicatedStorage.Shared.Logic.OwnedEchoes)
 local CalendarService = require(script.Parent.CalendarService)
 local WalletService = require(script.Parent.WalletService)
 local SideBondService = require(script.Parent.SideBondService)
+local GearService = require(script.Parent.GearService)
 local Loot = require(ReplicatedStorage.Shared.Logic.Loot)
 local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
 
@@ -373,12 +374,15 @@ function CombatService.startBattle(players: { Player }, enemySpecs: { EnemySpec 
 			LevelService.level(player)
 		)
 		member.canSwap = LevelService.owned(player) ~= nil -- only the main character holds more than one Echo
-		-- Side Bond battle perks, for your own fighter only.
+		-- Side Bond battle perks and equipped gear, for your own fighter only.
 		local total = SideBondService.perkTotal
+		local gear = GearService.totals(player)
 		BattleResolver.applyPerks(member, {
 			spDiscount = total(player, "spDiscount"),
-			hpBonus = total(player, "hpBonus"),
-			speedBonus = total(player, "speedBonus"),
+			hpBonus = total(player, "hpBonus") + gear.maxHp,
+			speedBonus = total(player, "speedBonus") + gear.speed,
+			attackBonus = gear.attack,
+			spBonus = gear.maxSp,
 			rushBoost = total(player, "rushBoost"),
 			timingBoost = total(player, "timingBoost"),
 		})

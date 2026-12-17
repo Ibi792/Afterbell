@@ -1,0 +1,122 @@
+local Gear = require("../src/shared/Logic/Gear")
+local GearData = require("../src/shared/Data/Gear")
+
+local STATS = { attack = true, maxHp = true, maxSp = true, speed = true }
+
+return function(t)
+	t.test("every gear piece is well formed and fits a phone card", function()
+		local weapons, charms = 0, 0
+		for id, def in GearData do
+			t.eq(def.id, id, "id matches key")
+			t.ok(def.slot == "weapon" or def.slot == "charm", id .. " slot")
+			t.ok(#def.name <= 16, id .. " name fits a button")
+			t.ok(#def.blurb <= 80, id .. " blurb fits")
+			t.ok(type(def.rare) == "boolean", id .. " rare")
+			t.ok(def.price == nil or def.price > 0, id .. " price")
+			t.ok(not (def.rare and def.price), id .. " rare gear isn't sold")
+			local any = false
+			for stat, amount in def.bonus do
+				t.ok(STATS[stat], id .. " unknown stat " .. tostring(stat))
+				t.ok(amount > 0, id .. " bonus is positive")
+				any = true
+			end
+			t.ok(any, id .. " gives something")
+			if def.slot == "weapon" then
+				weapons += 1
+			else
+				charms += 1
+			end
+		end
+		t.ok(weapons >= 2 and charms >= 2, "at least 2 of each slot")
+	end)
+
+	t.test("new and junk saves own nothing", function()
+		local fresh = Gear.fromSave(nil, GearData)
+		t.eq(next(fresh.owned), nil)
+		t.eq(fresh.weapon, nil)
+		t.eq(next(Gear.fromSave("junk", GearData).owned), nil)
+	end)
+
+	t.test("saves are cleaned", function()
+		local state = Gear.fromSave({
+			owned = { FoamBat = true, Nope = true, LuckyEraser = true, GiantRuler = "yes" },
+			weapon = "GiantRuler", -- not owned
+			charm = "FoamBat", -- wrong slot
+		}, GearData)
+		t.ok(Gear.owns(state, "FoamBat"))
+		t.ok(Gear.owns(state, "LuckyEraser"))
+		t.ok(not Gear.owns(state, "Nope"))
+		t.ok(not Gear.owns(state, "GiantRuler"))
+		t.eq(state.weapon, nil)
+		t.eq(state.charm, nil)
+		local good = Gear.fromSave({ owned = { FoamBat = true }, weapon = "FoamBat" }, GearData)
+		t.eq(good.weapon, "FoamBat")
+	end)
+
+	t.test("give adds a piece once", function()
+		local state, isNew = Gear.give(Gear.new(), GearData, "FoamBat")
+		t.ok(isNew)
+		local again, newAgain = Gear.give(state, GearData, "FoamBat")
+		t.ok(not newAgain)
+		t.eq(again, state)
+		local _, unknown = Gear.give(state, GearData, "Nope")
+		t.ok(not unknown)
+	end)
+
+	t.test("equip needs ownership and fills the right slot", function()
+		local state = Gear.give(Gear.new(), GearData, "FoamBat")
+		t.eq(Gear.equip(state, GearData, "GiantRuler"), nil, "not owned")
+		t.eq(Gear.equip(state, GearData, "Nope"), nil, "unknown")
+		local equipped = Gear.equip(state, GearData, "FoamBat")
+		t.ok(equipped)
+		t.eq((equipped :: any).weapon, "FoamBat")
+		t.eq(state.weapon, nil, "original unchanged")
+		local swapped = Gear.give(equipped :: any, GearData, "GiantRuler")
+		swapped = Gear.equip(swapped, GearData, "GiantRuler") :: any
+		t.eq(swapped.weapon, "GiantRuler", "replaces the old weapon")
+		t.eq(Gear.unequip(swapped, "weapon").weapon, nil)
+		t.eq(Gear.unequip(swapped, "hat").weapon, "GiantRuler")
+	end)
+
+	t.test("totals add both slots", function()
+		t.eq(Gear.totals(Gear.new(), GearData).attack, 0)
+		local state = Gear.give(Gear.new(), GearData, "BubbleWand")
+		state = Gear.give(state, GearData, "GlowBracelet")
+		state = Gear.equip(state, GearData, "BubbleWand") :: any
+		state = Gear.equip(state, GearData, "GlowBracelet") :: any
+		local totals = Gear.totals(state, GearData)
+		t.eq(totals.attack, 3)
+		t.eq(totals.maxSp, 10)
+		t.eq(totals.maxHp, 0)
+		t.eq(totals.speed, 0)
+	end)
+
+	t.test("toggle equips, then takes off", function()
+		local state = Gear.give(Gear.new(), GearData, "FoamBat")
+		t.eq(Gear.toggle(state, GearData, "GiantRuler"), nil, "not owned")
+		local on = Gear.toggle(state, GearData, "FoamBat") :: any
+		t.eq(on.weapon, "FoamBat")
+		local off = Gear.toggle(on, GearData, "FoamBat") :: any
+		t.eq(off.weapon, nil)
+		t.ok(Gear.owns(off, "FoamBat"), "still owned")
+	end)
+
+	t.test("encode and decode the owned list", function()
+		local state = Gear.give(Gear.new(), GearData, "LuckyEraser")
+		state = Gear.give(state, GearData, "FoamBat")
+		t.eq(Gear.encode(state), "FoamBat,LuckyEraser")
+		t.eq(Gear.encode(Gear.new()), "")
+		local back = Gear.decode("FoamBat,LuckyEraser")
+		t.ok(back.FoamBat and back.LuckyEraser)
+		t.eq(next(Gear.decode("")), nil)
+		t.eq(next(Gear.decode(nil)), nil)
+	end)
+
+	t.test("save round trip", function()
+		local state = Gear.give(Gear.new(), GearData, "LuckyEraser")
+		state = Gear.equip(state, GearData, "LuckyEraser") :: any
+		local back = Gear.fromSave(Gear.toSave(state), GearData)
+		t.ok(Gear.owns(back, "LuckyEraser"))
+		t.eq(back.charm, "LuckyEraser")
+	end)
+end

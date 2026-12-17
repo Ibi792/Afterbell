@@ -57,6 +57,8 @@
 --      `spDiscount` takes that much off every skill's SP cost (never below 1), `rushBoost` multiplies
 --      that fighter's share of a Rush, `timingBoost` multiplies hits that nailed the timing tap, and
 --      `hpBonus` / `speedBonus` were already added to max HP and speed. All of them stay through a Swap.
+--  12. Gear (Logic/Gear): CombatService folds the equipped weapon and charm into the same flat
+--      bonuses (`attackBonus`, `spBonus`, `hpBonus`, `speedBonus`), so they also stay through a Swap.
 -- Not in yet (later backlog items): damage variance.
 
 -- String require is the Lune path; selene only knows the Roblox one.
@@ -132,6 +134,8 @@ export type Fighter = {
 	timingBoost: number?, -- side Bond perk: timing tap hits are multiplied by this
 	hpBonus: number?, -- side Bond perk: already in maxHp; kept so a Swap can add it back
 	speedBonus: number?, -- side Bond perk: already in speed; kept so a Swap can add it back
+	attackBonus: number?, -- gear: already in attack; kept so a Swap can add it back
+	spBonus: number?, -- gear: already in maxSp; kept so a Swap can add it back
 }
 
 export type Action = {
@@ -331,6 +335,8 @@ export type Perks = {
 	spDiscount: number?,
 	hpBonus: number?,
 	speedBonus: number?,
+	attackBonus: number?, -- gear
+	spBonus: number?, -- gear: extra max SP
 	rushBoost: number?, -- percent
 	timingBoost: number?, -- percent
 }
@@ -344,6 +350,11 @@ function BattleResolver.applyPerks(f: Fighter, perks: Perks)
 	f.maxHp += f.hpBonus or 0
 	f.hp += f.hpBonus or 0
 	f.speed += f.speedBonus or 0
+	f.attackBonus = some(perks.attackBonus)
+	f.spBonus = some(perks.spBonus)
+	f.attack += f.attackBonus or 0
+	f.maxSp += f.spBonus or 0
+	f.sp += f.spBonus or 0
 	f.rushBoost = if some(perks.rushBoost) then 1 + (perks.rushBoost :: number) / 100 else nil
 	f.timingBoost = if some(perks.timingBoost) then 1 + (perks.timingBoost :: number) / 100 else nil
 end
@@ -501,10 +512,11 @@ function BattleResolver.swap(
 	local spShare = if actor.maxSp > 0 then actor.sp / actor.maxSp else 1
 	local maxHp = fresh.maxHp + (actor.hpBonus or 0)
 	actor.maxHp = maxHp
-	actor.maxSp = fresh.maxSp
+	local maxSp = fresh.maxSp + (actor.spBonus or 0)
+	actor.maxSp = maxSp
 	actor.hp = math.clamp(math.ceil(hpShare * maxHp), 1, maxHp) -- alive stays alive
-	actor.sp = math.clamp(math.floor(spShare * fresh.maxSp + 0.5), 0, fresh.maxSp)
-	actor.attack = fresh.attack
+	actor.sp = math.clamp(math.floor(spShare * maxSp + 0.5), 0, maxSp)
+	actor.attack = fresh.attack + (actor.attackBonus or 0)
 	actor.defense = fresh.defense
 	actor.speed = fresh.speed + (actor.speedBonus or 0)
 	actor.skills = fresh.skills
