@@ -906,6 +906,12 @@ function BattleHud.start()
 				return name .. " used BPM, but no enemy has hit anyone yet. SP refunded."
 			end
 			return string.format("%s plays %s backwards!", name, e.skillName or "it")
+		elseif e.kind == "chorus" then
+			local target = if e.target == myId
+				then "you"
+				elseif e.target and fighters[e.target] then fighters[e.target].name
+				else "a friend"
+			return string.format("Singalong's chorus gives %s %d SP for joining in!", target, e.amount or 0)
 		elseif e.kind == "fade" then
 			return string.format(
 				"%s fade%s out! Enemies can't find %s for now.",
@@ -1047,6 +1053,10 @@ function BattleHud.start()
 			target.hp = math.min(target.maxHp, target.hp + (e.amount or 0))
 			refreshCard(target)
 			popup(target.id, "+" .. tostring(e.amount), HP_COLOR)
+		elseif e.kind == "chorus" and target then
+			target.sp = math.min(target.maxSp, target.sp + (e.amount or 0))
+			refreshCard(target)
+			popup(target.id, "+" .. tostring(e.amount) .. " SP", Theme.Colors.Quiz)
 		elseif e.kind == "refill" and target then
 			target.sp = math.min(target.maxSp, target.sp + (e.amount or 0))
 			refreshCard(target)

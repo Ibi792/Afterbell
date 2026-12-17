@@ -45,6 +45,8 @@
 --        left standing has faded, enemies pick from all of them as normal.
 --      - Refill (spRefill): its ally skills (Sip) give SP instead of HP, SP_REFILL_SHARE of the skill's
 --        power. Only on a friend, never on Refill's user, so it can't top itself up.
+--      - Singalong (chorus): when a round ends with Singalong's user standing, every party member who took
+--        a turn that round (not a guard) and is still standing gets CHORUS_SP back. Once per member.
 --   9. Timing tap: skills marked `timing` show a ring on the client. CombatService judges the tap
 --      (Logic/TimingTap) and calls markTiming(). That skill's hits then do 1.2x. No tap = normal damage.
 --  10. Swap (main character only, Isaac: like Persona): during their pick, a fighter with `canSwap`
@@ -66,6 +68,7 @@ BattleResolver.STYLE_MAX = 3 -- Drip's Style stacks needed for a crit
 BattleResolver.ENCORE_SHARE = 0.5 -- Reverb's Encore repeats at this share of the original power
 BattleResolver.HYPE_MULTIPLIER = 1.1 -- Fanfare: the party's hits this round when it moves first
 BattleResolver.SP_REFILL_SHARE = 0.25 -- Refill: SP given = this share of the ally skill's power (Sip 45 -> 11)
+BattleResolver.CHORUS_SP = 3 -- Singalong: SP back at round end for each ally who took a turn
 
 -- Skill effects (Echo rules triggered by a no-damage skill) that work so far.
 -- Skills with power 0 and no working effect are left out of the battle until their rule is in.
@@ -118,6 +121,7 @@ export type Fighter = {
 	hyped: boolean?, -- Fanfare's hype is on: hits HYPE_MULTIPLIER harder this round
 	covered: boolean?, -- Laurel already stepped in front of a hit this round
 	faded: boolean?, -- Wisp faded out: enemies can't pick it until its next turn
+	joinedIn: boolean?, -- took a real turn (not a guard) this round (Singalong reads this)
 	canSwap: boolean?, -- the main character: can Swap to another owned Echo mid-fight
 }
 
@@ -132,7 +136,7 @@ export type Action = {
 export type Event = {
 	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore" | "rush"
 	-- | "delay" | "style" | "encore" | "mark" | "rewind" | "remix" | "ambush" | "swap" | "hype" | "cover"
-	-- | "baton" | "fade" | "refill" | "defeated" | "won" | "lost"
+	-- | "baton" | "fade" | "refill" | "chorus" | "defeated" | "won" | "lost"
 	effect: string?, -- for "item": "heal" or "sp". For "delay": "now" (this round) or "next" (next round)
 	-- For "encore": "fizzle" when there was nothing to repeat (SP refunded); skillName is what got repeated
 	-- For "remix": same idea for Mixtape; skillName is the enemy skill played back
@@ -1011,6 +1015,7 @@ local function startRound(state: State, events: { Event })
 		f.guarding = false
 		f.hyped = nil
 		f.covered = nil
+		f.joinedIn = nil
 		if alive(f) then
 			table.insert(living, f)
 		end
@@ -1099,6 +1104,31 @@ local function passBaton(state: State, actor: Fighter, events: { Event })
 	end
 end
 
+-- Singalong: everyone who joined in this round gets a little SP back. One singer is enough.
+local function chorus(state: State, events: { Event })
+	local singer: Fighter? = nil
+	for _, id in BattleResolver.livingParty(state) do
+		if state.fighters[id].rule == "chorus" then
+			singer = state.fighters[id]
+			break
+		end
+	end
+	if singer == nil then
+		return
+	end
+	for _, id in BattleResolver.livingParty(state) do
+		local f = state.fighters[id]
+		if f.joinedIn and f.sp < f.maxSp then
+			local before = f.sp
+			f.sp = math.min(f.maxSp, f.sp + BattleResolver.CHORUS_SP)
+			table.insert(
+				events,
+				{ kind = "chorus", actor = (singer :: Fighter).id, target = id, amount = f.sp - before }
+			)
+		end
+	end
+end
+
 -- Bookmark: anyone marked this round gets their HP back if it dropped since the mark.
 local function rewindBookmarks(state: State, events: { Event })
 	for _, id in state.partyIds do
@@ -1147,6 +1177,7 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 		state.phase = "choosing"
 		local actor = state.fighters[id]
 		if alive(actor) and action.kind ~= "guard" then
+			actor.joinedIn = true
 			local again = perform(state, actor, action, events)
 			if endCheck(state, events) then
 				return events
@@ -1182,6 +1213,7 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 				state.actions[id] = nil
 				local first = noEnemyActed(state)
 				if action.kind ~= "guard" then
+					actor.joinedIn = true
 					if not state.moved and actor.rule == "partyHype" then
 						hypeParty(state, actor, events)
 					end
@@ -1228,6 +1260,7 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 	end
 
 	rewindBookmarks(state, events)
+	chorus(state, events)
 	endRound(state)
 	return events
 end

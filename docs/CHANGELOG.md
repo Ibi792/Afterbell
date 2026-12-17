@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Singalong's rule works (all 6 won Echoes done)
+
+- Singalong leads a chorus: at the end of every round, if Singalong is still standing, everyone in the party who did something that round (anything but Guard) gets 3 SP back. That includes you.
+- Guarding sits out the song. Singalong itself can guard and still lead it.
+- That's the last of the 6 Echoes you can win, so the whole Swap feature is done.
+- **Try it:** beat the Lonely Jukebox (its Echo always asks the first time), say Yes, Swap to Singalong and Attack. At the end of the round you should see "+3 SP" pop on everyone who attacked.
+
 ## 2026-12-17: Refill's rule works
 
 - Refill's Sip (unlocks at level 2) now gives a friend SP instead of HP: 11 SP for 6 of yours. It's for keeping Juno and Theo casting skills.

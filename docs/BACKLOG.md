@@ -30,20 +30,20 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 - [x] **CombatService core.** Server state machine: start battle, collect actions with the 30 second timer (timeout = guard), resolve by speed, apply CombatMath, knockdowns, One More, win/lose. Done when: Lune tests simulate a full fight using pure resolver logic in `Logic/BattleResolver.luau`.
 - [x] **Battle UI.** Mobile-first: action buttons in thumb reach, enemy targets tappable, HP/SP bars, damage numbers, WEAK popup. Done when: a solo fight against 2 enemies is playable on the test place.
 - [x] **Items.** Juice Box, Trail Mix and Fizzy Pop in `Data/Items.luau`, a saved bag with a starter kit, and an Item button in battle.
-- [ ] **Swap.** Isaac: like Persona, only the main character can hold more than one Echo and switch between them in a fight (classmates keep their one Echo). New Echoes are won from enemies: sometimes after a fight, a defeated enemy's Echo asks to join you. Swap is free, once per turn, then you still act. Steps, in order:
+- [x] **Swap.** Isaac: like Persona, only the main character can hold more than one Echo and switch between them in a fight (classmates keep their one Echo). New Echoes are won from enemies: sometimes after a fight, a defeated enemy's Echo asks to join you. Swap is free, once per turn, then you still act. Steps, in order:
   - [x] The 6 joinable Echoes in `Data/Echoes.luau` (`joinsFrom` = the enemy id; kept off the day 1 pick screen).
   - [x] `Logic/OwnedEchoes.luau` (owned list, active Echo, per-Echo level and XP, active gets full XP and the rest get `BENCH_SHARE` = half, joins at its enemy's level, old-save carry-over) and `Logic/EchoJoin.luau` (1 in 4 roll, boss always asks on first clear, skips owned ones), with tests.
   - [x] Save it: an `echoes` section in SaveSchema cleaned by `OwnedEchoes.fromSave` (starter = the `echo` pick, old `level` section carries over). LevelService gives XP through `OwnedEchoes.addXp`, and the stats panel shows the active Echo's level. Track first boss clear per world for `EchoJoin.roll`.
   - [x] Join prompt on the Victory screen ("Fanfare wants to join you!" Yes / Not now). Each crew player rolls on their own. `LevelService.award` already returns `firstBossClear` and `LevelService.owned` has the collection; add a `LevelService.addEcho` that calls `OwnedEchoes.add`.
   - [x] Swap in battle: actions move to a 2 x 3 grid, Swap opens a picker of owned Echoes (free, once per turn, then you still act). CombatService uses the active Echo instead of the `Echo` attribute.
   - [x] Echo Book screen: found Echoes, "???" hints for the rest.
-  - [ ] Rules for the 6 won Echoes, one per item, like the starter rules. Each can get an effect skill (power 0) once its rule works.
+  - [x] Rules for the 6 won Echoes, one per item, like the starter rules. Each can get an effect skill (power 0) once its rule works.
     - [x] Fanfare: partyHype
     - [x] Laurel: standFirm
     - [x] Shuffle: passTheBaton
     - [x] Wisp: fadeOut
     - [x] Refill: spRefill
-    - [ ] Singalong: chorus
+    - [x] Singalong: chorus
 - [x] **Rush.** When `canRush`, offer the all-out attack with a pose splash and comic sound-effect text. Done when: it triggers in play.
 - [x] **Echo rules, one per item:**
   - [x] Tardy: delayTurn
