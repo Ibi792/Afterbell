@@ -121,7 +121,7 @@ return function(t)
 		-- Rough model: about 5 battle rooms per floor, 3 floors, plus the boss, with average enemies.
 		local total, count = 0, 0
 		for _, def in Enemies do
-			if not def.boss then
+			if not def.boss and def.world == 1 then
 				total += def.xp
 				count += 1
 			end

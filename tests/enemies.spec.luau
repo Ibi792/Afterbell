@@ -111,4 +111,40 @@ return function(t)
 		end
 		t.ok(n >= 4, "at least 4 different weaknesses, got " .. n)
 	end)
+	t.test("world 2 has 5 enemy types and 1 boss, tougher than world 1", function()
+		local normal, bosses, w1Max = 0, 0, 0
+		for _, e in Enemies do
+			if e.world == 1 then
+				w1Max = math.max(w1Max, e.level)
+			end
+		end
+		for id, e in Enemies do
+			if e.world == 2 then
+				if e.boss then
+					bosses += 1
+					t.eq(e.dropChance, 100, id .. " boss always drops")
+				else
+					normal += 1
+				end
+				t.ok(e.level > w1Max, id .. " is above world 1's levels")
+			end
+		end
+		t.eq(normal, 5)
+		t.eq(bosses, 1)
+	end)
+
+	t.test("world 2 weaknesses cover several elements", function()
+		local seen, count = {}, 0
+		for _, e in Enemies do
+			if e.world == 2 then
+				for element, kind in e.affinities do
+					if kind == "weak" and not seen[element] then
+						seen[element] = true
+						count += 1
+					end
+				end
+			end
+		end
+		t.ok(count >= 5, "at least 5 different weaknesses, got " .. count)
+	end)
 end
