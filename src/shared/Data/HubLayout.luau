@@ -252,12 +252,13 @@ local HubLayout: HubBuilder.Layout = {
 
 	props = props,
 
-	-- Hangout spots. Names match the hangouts in Data/Classmates.
+	-- Hangout spots. Names match the hangouts in Data/Classmates and the schedules in Data/SideBonds.
 	spots = {
 		{ id = "Rooftop", label = "Rooftop", zone = "Rooftop", x = -112, z = 11 },
 		{ id = "Arcade", label = "Arcade", zone = "Street", x = 88, z = -3 },
 		{ id = "SneakerShop", label = "Sneaker shop", zone = "Street", x = 112, z = -3 },
 		{ id = "Courtyard", label = "Courtyard", zone = "Street", x = 72, z = 10 },
+		{ id = "ArtCorner", label = "Art corner", zone = "Classroom", x = 18, z = -34 }, -- Rosa (side Bond)
 		{ id = "SkateSpot", label = "Skate spot", zone = "Street", x = 129, z = 4 },
 		{ id = "BasketballCourt", label = "Basketball court", zone = "Street", x = 146, z = 6 },
 	},

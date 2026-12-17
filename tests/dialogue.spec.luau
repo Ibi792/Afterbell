@@ -2,6 +2,13 @@ local fs = require("@lune/fs")
 
 local Dialogue = require("../src/shared/Logic/Dialogue")
 local Classmates = require("../src/shared/Data/Classmates")
+local SideBondDefs = require("../src/shared/Data/SideBonds")
+
+-- Everyone who can get Bond points or speak: classmates and side Bonds.
+local bondTargets = table.clone(Classmates) :: { [string]: any }
+for id, def in SideBondDefs do
+	bondTargets[id] = def
+end
 
 local DIALOGUE_DIR = "src/shared/Data/Dialogue"
 
@@ -72,7 +79,7 @@ return function(t)
 
 	t.test("every dialogue file is valid (links, options, lengths, effects)", function()
 		for name, def in loadAll() do
-			local problems = Dialogue.validate(def, Classmates)
+			local problems = Dialogue.validate(def, bondTargets)
 			t.eq(#problems, 0, name .. " problems:\n    " .. table.concat(problems, "\n    "))
 			t.eq(def.id, name, "id matches file name")
 		end
@@ -81,14 +88,22 @@ return function(t)
 	t.test("about 1 in 4 options is silly in every dialogue", function()
 		for name, def in loadAll() do
 			local share = Dialogue.sillyShare(def)
-			t.ok(share >= 0.15 and share <= 0.4, string.format("%s silly share %.2f", name, share))
+			local hasOptions = false
+			for _, node in def.nodes do
+				hasOptions = hasOptions or node.options ~= nil
+			end
+			-- Short "not yet" and chat talks have no choices at all, so they're skipped.
+			t.ok(
+				not hasOptions or share >= 0.15 and share <= 0.4,
+				string.format("%s silly share %.2f", name, share)
+			)
 		end
 	end)
 
-	t.test("every speaker is a classmate or the narrator", function()
+	t.test("every speaker is a classmate, a side Bond or the narrator", function()
 		for name, def in loadAll() do
 			for _, who in def.cast do
-				t.ok(Classmates[who] ~= nil or who == "Narrator", name .. " cast " .. who)
+				t.ok(bondTargets[who] ~= nil or who == "Narrator", name .. " cast " .. who)
 			end
 		end
 	end)
