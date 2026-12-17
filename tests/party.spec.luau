@@ -46,7 +46,7 @@ return function(t)
 		t.eq(#Party.fromAttribute(""), 0)
 		t.eq(#Party.fromAttribute(nil), 0)
 	end)
-	t.test("some recruits wait for a world boss", function()
+	t.test("some classmates are busy until a world boss is beaten", function()
 		local Classmates = require("../src/shared/Data/Classmates")
 		local never = function()
 			return false
@@ -54,11 +54,11 @@ return function(t)
 		local always = function()
 			return true
 		end
-		t.ok(Party.recruitUnlocked(Classmates.Juno, never), "Juno has no lock")
-		t.ok(not Party.recruitUnlocked(Classmates.Priya, never), "Priya waits")
-		t.ok(Party.recruitUnlocked(Classmates.Priya, always), "after the boss")
+		t.ok(Party.unlocked(Classmates.Juno, never), "Juno has no lock")
+		t.ok(not Party.unlocked(Classmates.Priya, never), "Priya waits")
+		t.ok(Party.unlocked(Classmates.Priya, always), "after the boss")
 		t.ok(
-			Party.recruitUnlocked(Classmates.Priya, function(world)
+			Party.unlocked(Classmates.Priya, function(world)
 				return world == 1
 			end),
 			"world 1 boss is the one"

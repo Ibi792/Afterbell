@@ -25,10 +25,10 @@ function Party.canRecruit(state: State, id: string, bondPoints: number): boolean
 	return not Party.has(state, id) and #state < Party.MAX_MEMBERS and Bonds.isRecruited(bondPoints)
 end
 
--- Whether their recruit is unlocked: some classmates wait until you've beaten a world's boss
--- (Data/Classmates `recruitAfterBoss`). `cleared(world)` says if you have.
-function Party.recruitUnlocked(mate: any, cleared: (number) -> boolean): boolean
-	return mate == nil or mate.recruitAfterBoss == nil or cleared(mate.recruitAfterBoss)
+-- Whether you can hang out with them yet: some classmates are too busy until you've beaten a world's
+-- boss (Data/Classmates `unlockAfterBoss`). `cleared(world)` says if you have.
+function Party.unlocked(mate: any, cleared: (number) -> boolean): boolean
+	return mate == nil or mate.unlockAfterBoss == nil or cleared(mate.unlockAfterBoss)
 end
 
 -- Adds a classmate. Does nothing if they're already in or the party is full.

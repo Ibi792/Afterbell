@@ -9,8 +9,8 @@
 -- your night party.
 -- `breakthrough` plays right after any talk once they've joined and Bond reaches rank 5. When it ends,
 -- their Echo evolves (Logic/Evolution).
--- `recruitHeld` plays after a hangout when Bond is high enough but the recruit is still locked
--- (Data/Classmates `recruitAfterBoss`).
+-- `busy` is all that plays while they're locked (Data/Classmates `unlockAfterBoss`): no meeting, no
+-- points, no time used. Isaac: like a Persona link that opens with the story.
 -- Where they stand each day comes from their `hangouts` list in Data/Classmates.
 
 export type Plan = {
@@ -20,7 +20,7 @@ export type Plan = {
 	joinedScenes: { string }?,
 	recruit: string,
 	breakthrough: string?,
-	recruitHeld: string?,
+	busy: string?,
 }
 
 local Hangouts: { [string]: Plan } = {
@@ -47,7 +47,7 @@ local Hangouts: { [string]: Plan } = {
 		joinedScenes = { "PriyaHangout3", "PriyaHangout4", "PriyaHangout5" },
 		recruit = "PriyaAwakens",
 		breakthrough = "PriyaBreakthrough",
-		recruitHeld = "PriyaNotYet",
+		busy = "PriyaBusy",
 	},
 }
 

@@ -115,7 +115,7 @@ Isaac: at Bond 5 (the slice's top rank), after a breakthrough scene. Same elemen
 Isaac: built from Priya's problem. A school where the test never ends and the clocks only go forward. Chalkboard green and gold-star yellow. Opens after beating the world 1 boss; then the Evening button lets you pick a world. Priya can't be recruited until the world 1 boss is beaten either.
 
 - [x] **Enemies.** Pop Quiz, Red Pen, Late Bell, Overdue Book, Grade Curve, and the boss The Final Exam in `Data/Enemies` (world 2, levels 6 to 10).
-- [x] **Priya waits for the world 1 boss.** `recruitAfterBoss` on classmates, `Party.recruitUnlocked`, and a short "not yet" scene after hangouts while she's held.
+- [x] **Priya is busy until the world 1 boss.** Isaac: like a Persona link, no Bond at all until then. `unlockAfterBoss` on classmates, `Party.unlocked`, and her "swamped" talk (`busy` in Data/Hangouts) is all that plays, with no points and no time used.
 - [x] **World pick.** `Data/Worlds` (names are placeholders), `Underside.openWorlds`, the server checks the pick, and "Into the Underside" shows a world picker once world 2 is open. World 2 uses world 1's room pieces until the greybox step.
 - [ ] `[needs-isaac]` World names: world 1 is "The After-Party" and world 2 "The Endless Exam" for now (Data/Worlds). Rename freely.
 - [ ] **World 2 greybox.** Its own room colors (chalkboard green, gold) and the Final Exam at the top. Done when: a full world 2 run is playable.

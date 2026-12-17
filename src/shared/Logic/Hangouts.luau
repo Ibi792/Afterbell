@@ -14,7 +14,7 @@ export type Plan = {
 	joinedScenes: { string }?, -- only once they've joined your night party (their Echo is awake)
 	recruit: string,
 	breakthrough: string?, -- plays after any talk at Bond 5 once they've joined; their Echo evolves
-	recruitHeld: string?, -- after a hangout, if Bond is high enough but their recruit is still locked
+	busy: string?, -- plays instead of everything while they're locked (Data/Classmates `unlockAfterBoss`)
 }
 
 export type Pick = {
@@ -46,7 +46,17 @@ end
 -- Which talk plays when you tap them, given the time of day, your dialogue flags, and whether they've
 -- joined your night party. Scenes play in order: `scenes` first, then `joinedScenes` once they've joined.
 -- When you've seen everything you can, the last one repeats.
-function Hangouts.pick(plan: Plan, block: string, flags: { [string]: boolean }, joined: boolean?): Pick
+-- `locked` = they're too busy for now: only their busy talk plays (no meeting, no points, no time used).
+function Hangouts.pick(
+	plan: Plan,
+	block: string,
+	flags: { [string]: boolean },
+	joined: boolean?,
+	locked: boolean?
+): Pick
+	if locked and plan.busy then
+		return { dialogue = plan.busy, isHangout = false }
+	end
 	if block ~= Hangouts.HANGOUT_BLOCK or flags[plan.metFlag] ~= true then
 		return { dialogue = plan.chat, isHangout = false }
 	end
@@ -97,8 +107,8 @@ function Hangouts.validate(
 		if dialogues[plan.recruit] == nil then
 			bad(id, "recruit dialogue '" .. tostring(plan.recruit) .. "' is missing")
 		end
-		if plan.recruitHeld ~= nil and dialogues[plan.recruitHeld] == nil then
-			bad(id, "recruitHeld dialogue '" .. tostring(plan.recruitHeld) .. "' is missing")
+		if plan.busy ~= nil and dialogues[plan.busy] == nil then
+			bad(id, "busy dialogue '" .. tostring(plan.busy) .. "' is missing")
 		end
 		if plan.breakthrough ~= nil and dialogues[plan.breakthrough] == nil then
 			bad(id, "breakthrough dialogue '" .. tostring(plan.breakthrough) .. "' is missing")

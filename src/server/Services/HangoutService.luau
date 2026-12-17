@@ -65,19 +65,15 @@ local function bossCleared(player: Player): (number) -> boolean
 end
 
 -- Plays the recruit scene if they're ready to join. They join when it's played to the end.
--- If they're ready but locked (recruitAfterBoss), their "not yet" talk plays instead, after hangouts only.
-local function maybeRecruit(player: Player, classmateId: string, afterHangout: boolean?)
+local function maybeRecruit(player: Player, classmateId: string)
 	local plan = HangoutData[classmateId]
 	if plan == nil or not PartyService.isLoaded(player) then
 		return
 	end
 	local points = BondsService.get(player, classmateId)
 	if Party.canRecruit(PartyService.get(player), classmateId, points) then
-		if not Party.recruitUnlocked(Classmates[classmateId], bossCleared(player)) then
-			if afterHangout and plan.recruitHeld then
-				DialogueService.begin(player, plan.recruitHeld)
-			end
-			return
+		if not Party.unlocked(Classmates[classmateId], bossCleared(player)) then
+			return -- safety net: a locked classmate never gets Bond, but don't recruit early either
 		end
 		DialogueService.begin(player, plan.recruit, function(p: Player)
 			PartyService.add(p, classmateId)
@@ -103,8 +99,8 @@ local function maybeEvolve(player: Player, classmateId: string)
 end
 
 -- After any talk: recruit them, or evolve their Echo, whichever they're ready for.
-local function afterTalk(player: Player, classmateId: string, afterHangout: boolean?)
-	maybeRecruit(player, classmateId, afterHangout)
+local function afterTalk(player: Player, classmateId: string)
+	maybeRecruit(player, classmateId)
 	maybeEvolve(player, classmateId)
 end
 
@@ -114,7 +110,7 @@ local function finishHangout(player: Player, classmateId: string, scene: string)
 	if calendar and calendar.block == Hangouts.HANGOUT_BLOCK then
 		CalendarService.set(player, Calendar.advance(calendar))
 	end
-	afterTalk(player, classmateId, true)
+	afterTalk(player, classmateId)
 end
 
 local function onTalk(player: Player, classmateId: any)
@@ -141,7 +137,13 @@ local function onTalk(player: Player, classmateId: any)
 	end
 
 	local joined = PartyService.isLoaded(player) and Party.has(PartyService.get(player), classmateId)
-	local pick = Hangouts.pick(plan, calendar.block, DialogueService.getFlags(player), joined)
+	-- Busy until a world boss is beaten (Priya). Anyone who already joined stays available.
+	local locked = not joined and not Party.unlocked(Classmates[classmateId], bossCleared(player))
+	local pick = Hangouts.pick(plan, calendar.block, DialogueService.getFlags(player), joined, locked)
+	if locked then
+		DialogueService.begin(player, pick.dialogue)
+		return
+	end
 	if pick.isHangout then
 		local scene = pick.dialogue
 		DialogueService.begin(player, scene, function(p: Player)

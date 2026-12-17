@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Priya is busy until the Jukebox is beaten
+
+- Changed from the last update: before you beat the Lonely Jukebox, Priya is too swamped to hang out at all. Tapping her plays a quick "sorry, can't talk" with no Bond points, and it doesn't use up your After school.
+- Once the Jukebox is beaten, her intro and hangouts open like normal.
+- If she already joined on your test save, she stays and works like before.
+- **Try it:** on a save that hasn't beaten the Jukebox, tap Priya at the Council table on day 1. She should brush you off and the time shouldn't move.
+
 ## 2026-12-17: Pick your world
 
 - Once you've beaten the Lonely Jukebox, "Into the Underside" opens a picker: World 1 (The After-Party) or World 2 (The Endless Exam). Before that it works like always.

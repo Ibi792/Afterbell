@@ -230,6 +230,21 @@ return function(t)
 		end
 	end)
 
+	t.test("a locked classmate only plays their busy talk", function()
+		local priya = HangoutData.Priya
+		t.ok(priya.busy ~= nil, "Priya has a busy talk")
+		for _, block in { "Morning", "AfterSchool", "Evening" } do
+			local pick = Hangouts.pick(priya, block, { [priya.metFlag] = true }, false, true)
+			t.eq(pick.dialogue, priya.busy, block)
+			t.eq(pick.isHangout, false, "uses no time")
+		end
+		local open = Hangouts.pick(priya, "AfterSchool", {}, false, false)
+		t.eq(open.dialogue, priya.chat, "unlocked: normal intro")
+		local dialogues = loadDialogues()
+		local _, gained = playThrough(dialogues[priya.busy], {})
+		t.eq(gained.Priya or 0, 0, "busy talk gives no Bond")
+	end)
+
 	t.test("range check", function()
 		t.ok(Hangouts.inRange(3, 0, 4))
 		t.ok(Hangouts.inRange(0, 0, Hangouts.TALK_RANGE))

@@ -6,7 +6,7 @@ export type ClassmateDef = {
 	name: string,
 	echo: string,
 	evolvesTo: string?, -- their Echo's evolved form (Data/Echoes), at Bond 5 (Logic/Evolution)
-	recruitAfterBoss: number?, -- can't join until you've beaten this world's boss (Isaac: Priya, world 1)
+	unlockAfterBoss: number?, -- too busy to hang out until you've beaten this world's boss (Isaac: Priya, world 1)
 	look: string,
 	problem: string,
 	undersideWorld: string,
@@ -39,7 +39,7 @@ local Classmates: { [string]: ClassmateDef } = {
 		name = "Priya Nand",
 		echo = "Overtime",
 		evolvesTo = "DayOff",
-		recruitAfterBoss = 1, -- Isaac: she joins after the Lonely Jukebox. Her world is world 2.
+		unlockAfterBoss = 1, -- Isaac: busy until the Lonely Jukebox is beaten, like a Persona link. Her world is world 2.
 		look = "Neat braid, blazer covered in club pins, color-coded planner, never without a clipboard",
 		problem = "Thinks she has to be the best at everything, or people won't want her around",
 		undersideWorld = "A test that never ends, where the clock only goes forward",
