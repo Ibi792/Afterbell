@@ -130,6 +130,13 @@ Isaac: cosmetic outfits unlocked by side Bonds, simple color swaps until his art
 
 - [x] **Outfits.** `Data/Outfits` (a placeholder scarf piece in a color per outfit), `Logic/Wardrobe` (what's unlocked, what's worn, saved), `OutfitService` puts the piece on your avatar for everyone to see, and an Outfits section in the Gear screen. Rosa's unlocks at rank 4, everyone else's at their finale (rank 5). Done when: ranking up unlocks an outfit and wearing it shows on your avatar.
 
+## Slice: world 3, The Big Stage
+
+Isaac: built from Theo's problem. A theater where the show never ends and the crowd never stops judging. Velvet red and spotlight white. Opens after The Final Exam.
+
+- [x] **Enemies, world entry, rooms and colors.** Spotlight Hog, Heckler, Applause Sign, Mic Feedback, Stage Fright and the boss The Critic (levels 11 to 15). `FloorPieces.World3`, palette 3, and a third rare gear piece (Golden Mic).
+- [ ] **World 3 Echoes.** 6 winnable Echoes from the world 3 enemies. Pitch them to Isaac first.
+
 ## Questions
 
 - [x] Priya's Echo evolution. Isaac: yes, Day Off at Bond 5 (guarding also heals her 10%, new skill Recess). Her world idea, "a test that never ends", is saved for world 2.

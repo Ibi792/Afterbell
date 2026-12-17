@@ -147,4 +147,24 @@ return function(t)
 		end
 		t.ok(count >= 5, "at least 5 different weaknesses, got " .. count)
 	end)
+	t.test("world 3 has 5 enemy types and 1 boss, tougher than world 2", function()
+		local normal, bosses, w2Max = 0, 0, 0
+		for _, e in Enemies do
+			if e.world == 2 then
+				w2Max = math.max(w2Max, e.level)
+			end
+		end
+		for id, e in Enemies do
+			if e.world == 3 then
+				if e.boss then
+					bosses += 1
+				else
+					normal += 1
+				end
+				t.ok(e.level > w2Max, id .. " is above world 2's levels")
+			end
+		end
+		t.eq(normal, 5)
+		t.eq(bosses, 1)
+	end)
 end

@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: World 3, The Big Stage
+
+- Beat The Final Exam and World 3 shows up in the Evening picker. It's a theater from Theo's problem, where the show never ends and the crowd never stops judging. Velvet red rooms, a white spotlight boss room.
+- Enemies: Spotlight Hog, Heckler, Applause Sign, Mic Feedback, Stage Fright (a nervous curtain), and the boss The Critic. Tuned for about level 11 to 15.
+- Beating The Critic the first time gives a new rare piece, the Golden Mic (+8 attack).
+- **Try it:** on a save that has beaten The Final Exam, pick World 3 in the Evening.
+
 ## 2026-12-17: New side Bond, Dex
 
 - Dex Rivera is a first-year who builds robots alone after school, with his tiny robot Bolt. At his old school people laughed at his ideas, so he stopped sharing them. His story goes from the high-five robot all the way to the science fair.

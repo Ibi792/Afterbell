@@ -54,6 +54,18 @@ UndersideBuilder.Palettes = {
 			boss = { 240, 200, 40 },
 		},
 	},
+	-- World 3, the Big Stage: velvet curtain red and spotlight white.
+	[3] = {
+		wall = { 110, 20, 35 },
+		floor = {
+			start = { 70, 30, 40 },
+			battle = { 150, 30, 50 },
+			treasure = { 240, 200, 90 },
+			safe = { 90, 110, 160 },
+			stairs = { 200, 190, 180 },
+			boss = { 245, 240, 230 },
+		},
+	},
 } :: { [number]: Palette }
 UndersideBuilder.Colors = UndersideBuilder.Palettes[1] -- the default (world 1)
 

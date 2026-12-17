@@ -50,6 +50,24 @@ local FloorPieces: { [string]: PieceSet } = {
 		stairs = { "Up Staircase", "Fire Stairs" },
 		boss = { "Exam Hall" },
 	},
+	-- World 3: the show that never ends. A theater where every room has an audience.
+	World3 = {
+		start = { "Stage Door", "Ticket Booth" },
+		battle = {
+			"Orchestra Pit",
+			"Prop Closet",
+			"Costume Racks",
+			"Balcony Seats",
+			"Trapdoor Hall",
+			"Lighting Rig",
+			"Rehearsal Room",
+			"Velvet Hallway",
+		},
+		treasure = { "Flower Bouquet Table", "Star Dressing Room" },
+		safe = { "Green Room", "Quiet Wings" },
+		stairs = { "Spiral Catwalk", "Backstage Stairs" },
+		boss = { "Main Stage Spotlight" },
+	},
 }
 
 return FloorPieces

@@ -99,6 +99,15 @@ local Gear: { [string]: GearDef } = {
 		price = nil,
 		rare = true,
 	},
+	GoldenMic = {
+		id = "GoldenMic",
+		name = "Golden Mic",
+		blurb = "+8 attack. From The Big Stage. Your voice, loud and clear.",
+		slot = "weapon",
+		bonus = { attack = 8 },
+		price = nil,
+		rare = true,
+	},
 	-- Side Bond gifts
 	RosasBrush = {
 		id = "RosasBrush",

@@ -13,6 +13,7 @@ export type World = {
 local Worlds: { World } = {
 	{ id = 1, name = "The After-Party", from = "Juno", pieces = "World1" },
 	{ id = 2, name = "The Endless Exam", from = "Priya", pieces = "World2" },
+	{ id = 3, name = "The Big Stage", from = "Theo", pieces = "World3" },
 }
 
 return Worlds

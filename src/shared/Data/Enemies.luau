@@ -1,6 +1,7 @@
 --!strict
 -- Enemies by world. World 1 is the Underside that comes from Juno's problem: a looping, empty after-party.
--- World 2 (further down) comes from Priya's: an exam that never ends.
+-- World 2 (further down) comes from Priya's: an exam that never ends. World 3 comes from Theo's: a stage
+-- where the crowd never stops judging.
 -- Cartoon party leftovers that came to life. Nothing scary, nothing gross.
 -- Stats are a first pass for CombatMath (attack vs defense, speed sets turn order). Tune freely.
 -- Affinities: anything not listed is "normal". Every enemy has at least one weakness (tests check).
@@ -279,6 +280,127 @@ local Enemies: { [string]: EnemyDef } = {
 		},
 		xp = 160,
 		marks = 90,
+		drops = { "TrailMix" },
+		dropChance = 100,
+		boss = true,
+	},
+
+	-- World 3: The Big Stage, from Theo's problem. A theater where the show never ends and the crowd never
+	-- stops judging. Velvet curtain red and spotlight white. Silly theater props that take it all too seriously.
+	-- Tuned for about levels 11 to 15. Opens after The Final Exam (Isaac).
+	SpotlightHog = {
+		id = "SpotlightHog",
+		name = "Spotlight Hog",
+		world = 3,
+		blurb = "A stage light that wants ALL the attention. Very bright. Very rude.",
+		level = 11,
+		hp = 120,
+		attack = 25,
+		defense = 20,
+		speed = 18,
+		affinities = { Void = "weak", Radiant = "null" },
+		skills = {
+			{ id = "hogTheLight", name = "Hog the Light", element = "Radiant", power = 42, target = "one" },
+			{ id = "glare", name = "Glare", element = "Radiant", power = 28, target = "all" },
+		},
+		xp = 34,
+		marks = 22,
+		drops = { "FizzyPop", "JuiceBox" },
+	},
+	Heckler = {
+		id = "Heckler",
+		name = "Heckler",
+		world = 3,
+		blurb = "A grumpy balcony seat that shouts 'BOOO!' at everything. Even nice things.",
+		level = 11,
+		hp = 130,
+		attack = 26,
+		defense = 20,
+		speed = 20,
+		affinities = { Radiant = "weak", Void = "resist" },
+		skills = {
+			{ id = "boo", name = "BOOO!", element = "Void", power = 40, target = "one" },
+			{ id = "booChorus", name = "Boo Chorus", element = "Void", power = 26, target = "all" },
+		},
+		xp = 34,
+		marks = 22,
+		drops = { "JuiceBox", "TrailMix" },
+	},
+	ApplauseSign = {
+		id = "ApplauseSign",
+		name = "Applause Sign",
+		world = 3,
+		blurb = "Only lights up when you're perfect. Hasn't lit up in years.",
+		level = 12,
+		hp = 125,
+		attack = 24,
+		defense = 22,
+		speed = 16,
+		affinities = { Frost = "weak", Volt = "resist" },
+		skills = {
+			{ id = "clapBack", name = "Clap Back", element = "Volt", power = 40, target = "one" },
+			{ id = "standingOvation", name = "Standing O", element = "Physical", power = 30, target = "all" },
+		},
+		xp = 36,
+		marks = 24,
+		drops = { "FizzyPop", "TrailMix" },
+	},
+	MicFeedback = {
+		id = "MicFeedback",
+		name = "Mic Feedback",
+		world = 3,
+		blurb = "A microphone that screeches every time someone tries to speak up.",
+		level = 13,
+		hp = 115,
+		attack = 27,
+		defense = 18,
+		speed = 26,
+		affinities = { Physical = "weak", Gale = "resist" },
+		skills = {
+			{ id = "screech", name = "Screech", element = "Gale", power = 44, target = "one" },
+			{ id = "whine", name = "Whine", element = "Gale", power = 26, target = "all" },
+		},
+		xp = 38,
+		marks = 24,
+		drops = { "JuiceBox", "FizzyPop" },
+	},
+	StageFright = {
+		id = "StageFright",
+		name = "Stage Fright",
+		world = 3,
+		blurb = "A nervous curtain that trembles so hard it can't open. Not mean, just scared.",
+		level = 13,
+		hp = 160,
+		attack = 25,
+		defense = 24,
+		speed = 12,
+		affinities = { Blaze = "weak", Frost = "resist" },
+		skills = {
+			{ id = "trembleWrap", name = "Tremble Wrap", element = "Physical", power = 42, target = "one" },
+			{ id = "curtainCall", name = "Curtain Call", element = "Frost", power = 26, target = "all" },
+		},
+		xp = 40,
+		marks = 26,
+		drops = { "TrailMix", "JuiceBox" },
+	},
+	-- World 3 boss. It scores every move, so nobody can ever just have fun on stage.
+	TheCritic = {
+		id = "TheCritic",
+		name = "The Critic",
+		world = 3,
+		blurb = "Giant opera glasses holding a scorecard. Has never given anyone a ten. Not once.",
+		level = 15,
+		hp = 700,
+		attack = 28,
+		defense = 24,
+		speed = 14,
+		affinities = { Gale = "weak", Blaze = "weak", Radiant = "resist" },
+		skills = {
+			{ id = "lowScore", name = "Low Score", element = "Void", power = 46, target = "one" },
+			{ id = "bigReview", name = "Bad Review", element = "Physical", power = 30, target = "all" },
+		},
+		xp = 260,
+		marks = 140,
 		drops = { "TrailMix" },
 		dropChance = 100,
 		boss = true,
