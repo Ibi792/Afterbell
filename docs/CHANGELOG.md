@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Pick your world
+
+- Once you've beaten the Lonely Jukebox, "Into the Underside" opens a picker: World 1 (The After-Party) or World 2 (The Endless Exam). Before that it works like always.
+- World 2 has its own enemies (Pop Quiz, Red Pen and friends) and The Final Exam at the top. Its rooms still look like world 1 for now. Its own colors come next.
+- World 2 is tuned for about level 6 to 10, so expect it to hit harder.
+- Beating The Final Exam the first time gives the other rare gear piece.
+- **Try it:** on a save that has beaten the Jukebox, tap "Into the Underside" in the Evening and pick World 2. Back closes the picker.
+
 ## 2026-12-17: World 2 enemies, and Priya waits for the Jukebox
 
 - Priya can't join your night party until you've beaten the Lonely Jukebox (the world 1 boss). You can still meet her and hang out. If your Bond is high enough before then, her clipboard glows after a hangout as a hint.

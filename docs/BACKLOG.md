@@ -116,7 +116,8 @@ Isaac: built from Priya's problem. A school where the test never ends and the cl
 
 - [x] **Enemies.** Pop Quiz, Red Pen, Late Bell, Overdue Book, Grade Curve, and the boss The Final Exam in `Data/Enemies` (world 2, levels 6 to 10).
 - [x] **Priya waits for the world 1 boss.** `recruitAfterBoss` on classmates, `Party.recruitUnlocked`, and a short "not yet" scene after hangouts while she's held.
-- [ ] **World pick.** `Logic/Underside` runs take a world. Once the world 1 boss is cleared, "Into the Underside" asks which world (two big buttons). Done when: Lune tests cover the unlock and a run in world 2 only meets world 2 enemies.
+- [x] **World pick.** `Data/Worlds` (names are placeholders), `Underside.openWorlds`, the server checks the pick, and "Into the Underside" shows a world picker once world 2 is open. World 2 uses world 1's room pieces until the greybox step.
+- [ ] `[needs-isaac]` World names: world 1 is "The After-Party" and world 2 "The Endless Exam" for now (Data/Worlds). Rename freely.
 - [ ] **World 2 greybox.** Its own room colors (chalkboard green, gold) and the Final Exam at the top. Done when: a full world 2 run is playable.
 - [ ] **World 2 Echoes.** 6 winnable Echoes from the world 2 enemies, each with a myth root and a rule (one per item, like world 1). Pitch them to Isaac first. `[needs-isaac]` for the list.
 

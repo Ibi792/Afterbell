@@ -122,6 +122,25 @@ local function fillFloor(run: Run, enemies: { [string]: any }, pieces: { [string
 	end
 end
 
+-- Which worlds you can go into: world 1 always, and each next world once the boss of the world before it
+-- is beaten (`cleared(world)`). `worlds` is Data/Worlds, in order.
+function Underside.openWorlds(worlds: { any }, cleared: (number) -> boolean): { number }
+	local out = {}
+	for i, w in worlds do
+		if i == 1 or cleared(worlds[i - 1].id) then
+			table.insert(out, w.id)
+		else
+			break
+		end
+	end
+	return out
+end
+
+-- Whether `world` is one of the open ones (the server checks a client's pick with this).
+function Underside.isOpen(worlds: { any }, cleared: (number) -> boolean, world: any): boolean
+	return table.find(Underside.openWorlds(worlds, cleared), world) ~= nil
+end
+
 function Underside.new(
 	seed: number,
 	world: number,

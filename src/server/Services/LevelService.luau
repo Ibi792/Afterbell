@@ -18,6 +18,8 @@ local EchoPick = require(ReplicatedStorage.Shared.Logic.EchoPick)
 local EchoBook = require(ReplicatedStorage.Shared.Logic.EchoBook)
 local Echoes = require(ReplicatedStorage.Shared.Data.Echoes)
 local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
+local Worlds = require(ReplicatedStorage.Shared.Data.Worlds)
+local Underside = require(ReplicatedStorage.Shared.Logic.Underside)
 local SaveService = require(script.Parent.SaveService)
 
 local LevelService = {}
@@ -36,6 +38,10 @@ local function publish(player: Player, state: OwnedEchoes.State)
 		levels[id] = lv.level
 	end
 	player:SetAttribute("EchoBook", EchoBook.encode(state.order, levels))
+	-- How many Underside worlds are open (the Evening button shows a world picker past 1).
+	player:SetAttribute("WorldsOpen", #Underside.openWorlds(Worlds, function(world: number): boolean
+		return OwnedEchoes.hasClearedBoss(state, world)
+	end))
 end
 
 -- The player's owned Echoes, or nil before the day 1 pick (or before the save loads).

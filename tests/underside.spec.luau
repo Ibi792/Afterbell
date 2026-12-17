@@ -251,4 +251,48 @@ return function(t)
 		t.eq(s.round, 1)
 		t.ok(not s.fighters.e1.acted and not s.fighters.e2.acted, "acted resets for round 1")
 	end)
+	t.test("worlds open one boss at a time", function()
+		local Worlds = require("../src/shared/Data/Worlds")
+		local none = function()
+			return false
+		end
+		local w1 = function(w)
+			return w == 1
+		end
+		t.eq(#Underside.openWorlds(Worlds, none), 1)
+		t.eq(Underside.openWorlds(Worlds, w1)[2], 2)
+		t.ok(not Underside.isOpen(Worlds, none, 2), "world 2 locked")
+		t.ok(Underside.isOpen(Worlds, w1, 2), "world 2 open after the world 1 boss")
+		t.ok(not Underside.isOpen(Worlds, w1, 3), "no world 3")
+		t.ok(not Underside.isOpen(Worlds, w1, "2"), "junk from a client")
+	end)
+
+	t.test("every world has enemies, a boss and real floor pieces", function()
+		local Worlds = require("../src/shared/Data/Worlds")
+		local Enemies = require("../src/shared/Data/Enemies")
+		local FloorPieces = require("../src/shared/Data/FloorPieces")
+		local Encounters = require("../src/shared/Logic/Encounters")
+		for i, w in Worlds do
+			t.eq(w.id, i, "worlds are in order")
+			t.ok(#Encounters.pool(Enemies, w.id) >= 3, w.name .. " has enemies")
+			t.ok(Encounters.boss(Enemies, w.id) ~= nil, w.name .. " has a boss")
+			t.ok(FloorPieces[w.pieces] ~= nil, w.name .. " pieces")
+		end
+	end)
+
+	t.test("a world 2 run only meets world 2 enemies", function()
+		local Enemies = require("../src/shared/Data/Enemies")
+		local FloorPieces = require("../src/shared/Data/FloorPieces")
+		local met = 0
+		for seed = 1, 20 do
+			local run = Underside.new(seed, 2, Enemies, FloorPieces.World1, 1)
+			for _, group in run.groups do
+				for _, id in group.enemies do
+					t.eq(Enemies[id].world, 2, "seed " .. seed .. " met " .. id)
+					met += 1
+				end
+			end
+		end
+		t.ok(met > 0, "met some enemies")
+	end)
 end

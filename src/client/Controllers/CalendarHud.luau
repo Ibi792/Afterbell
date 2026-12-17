@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Theme = require(script.Parent.Parent.Theme)
+local Worlds = require(game:GetService("ReplicatedStorage").Shared.Data.Worlds)
 
 local CalendarHud = {}
 
@@ -88,9 +89,77 @@ function CalendarHud.start()
 
 	local underside = false -- the big button means "Into the Underside" right now
 
+	-- World picker: once a second world is open, "Into the Underside" asks which one. Big buttons stacked
+	-- up from the bottom-right, newest world on top, Back at the bottom under your thumb.
+	local picker = Instance.new("Frame")
+	picker.Name = "WorldPicker"
+	picker.AnchorPoint = Vector2.new(1, 1)
+	picker.Position = UDim2.new(1, -20, 1, -20)
+	picker.Size = UDim2.new(0, 260, 0, 0)
+	picker.AutomaticSize = Enum.AutomaticSize.Y
+	picker.BackgroundTransparency = 1
+	picker.Visible = false
+	picker.Parent = gui
+	local pickerLayout = Instance.new("UIListLayout")
+	pickerLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	pickerLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	pickerLayout.Padding = UDim.new(0, 8)
+	pickerLayout.Parent = picker
+
+	local function pickerButton(name: string, text: string, color: Color3, order: number): TextButton
+		local b = Instance.new("TextButton")
+		b.Name = name
+		b.LayoutOrder = order
+		b.Size = UDim2.new(1, 0, 0, 64)
+		b.BackgroundColor3 = color
+		b.Font = Theme.Fonts.Bold
+		b.TextColor3 = PAPER
+		b.TextSize = 20
+		b.TextWrapped = true
+		b.Text = text
+		b.Parent = picker
+		corner(b, 14)
+		return b
+	end
+
+	local function closePicker()
+		picker.Visible = false
+		local away = player:GetAttribute("InUnderside") == true
+		button.Visible = not away
+		skip.Visible = not away and underside
+	end
+
+	local function openPicker(open: number)
+		for _, child in picker:GetChildren() do
+			if child:IsA("TextButton") then
+				child:Destroy()
+			end
+		end
+		for i = 1, math.min(open, #Worlds) do
+			local w = Worlds[i]
+			local b =
+				pickerButton("World" .. w.id, string.format("World %d: %s", w.id, w.name), NIGHT, 100 - i)
+			b.Activated:Connect(function()
+				closePicker()
+				enterUnderside:FireServer(w.id)
+			end)
+		end
+		local back = pickerButton("Back", "Back", Theme.Colors.Button, 200)
+		back.Size = UDim2.new(1, 0, 0, 56)
+		back.Activated:Connect(closePicker)
+		button.Visible = false
+		skip.Visible = false
+		picker.Visible = true
+	end
+
 	button.Activated:Connect(function()
 		if underside then
-			enterUnderside:FireServer()
+			local open = player:GetAttribute("WorldsOpen")
+			if type(open) == "number" and open > 1 then
+				openPicker(open)
+			else
+				enterUnderside:FireServer(1)
+			end
 		else
 			requestAdvance:FireServer()
 		end
@@ -102,14 +171,18 @@ function CalendarHud.start()
 	-- Down in the Underside the run has its own buttons, so the calendar's step aside.
 	local function updateVisible()
 		local away = player:GetAttribute("InUnderside") == true
-		button.Visible = not away
-		skip.Visible = not away and underside
+		if away then
+			picker.Visible = false
+		end
+		button.Visible = not away and not picker.Visible
+		skip.Visible = not away and underside and not picker.Visible
 	end
 	player:GetAttributeChangedSignal("InUnderside"):Connect(updateVisible)
 
 	calendarChanged.OnClientEvent:Connect(function(_state, text: string, canEnterUnderside: boolean)
 		label.Text = text
 		underside = false
+		picker.Visible = false
 		if canEnterUnderside then
 			underside = true
 			button.Text = "Into the Underside"

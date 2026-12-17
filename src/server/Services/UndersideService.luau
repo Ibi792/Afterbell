@@ -27,6 +27,9 @@ local Calendar = require(ReplicatedStorage.Shared.Logic.Calendar)
 local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
 local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
 local FloorPieces = require(ReplicatedStorage.Shared.Data.FloorPieces)
+local Worlds = require(ReplicatedStorage.Shared.Data.Worlds)
+local OwnedEchoes = require(ReplicatedStorage.Shared.Logic.OwnedEchoes)
+local LevelService = require(script.Parent.LevelService)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local CalendarService = require(script.Parent.CalendarService)
 local CombatService = require(script.Parent.CombatService)
@@ -37,7 +40,6 @@ local SideBondService = require(script.Parent.SideBondService)
 
 local UndersideService = {}
 
-local WORLD = 1
 local ORIGIN = Vector3.new(4000, 400, 0) -- far from the hub, up in the air
 local SLOT_SPACING = 400 -- studs between runs side by side (a floor is at most 5 rooms = 220 studs)
 local TICK = 0.1 -- seconds between enemy moves
@@ -472,12 +474,22 @@ local function freeSlot(): number
 	return slot
 end
 
--- Starts tonight's run for the host and whoever in their crew is free to come.
-function UndersideService.enter(host: Player): boolean
+-- Starts tonight's run for the host and whoever in their crew is free to come, in `world` (default 1).
+-- The host must have beaten the boss of the world before it (Data/Worlds, Underside.openWorlds).
+function UndersideService.enter(host: Player, world: any?): boolean
 	local cal = CalendarService.get(host)
 	if cal == nil or not Calendar.canEnterUnderside(cal) or not UndersideService.isFree(host) then
 		return false
 	end
+	local pick = if world == nil then 1 else world
+	local owned = LevelService.owned(host)
+	local cleared = function(w: number): boolean
+		return owned ~= nil and OwnedEchoes.hasClearedBoss(owned, w)
+	end
+	if not Underside.isOpen(Worlds, cleared, pick) then
+		return false
+	end
+	local worldDef = Worlds[pick :: number]
 	local members = { host }
 	local leftBehind = {}
 	for _, guest in crewFor(host) do
@@ -494,7 +506,13 @@ function UndersideService.enter(host: Player): boolean
 		slot = slot,
 		host = host,
 		members = members,
-		run = Underside.new(rng:NextInteger(1, 2 ^ 30), WORLD, Enemies, FloorPieces.World1, partySize),
+		run = Underside.new(
+			rng:NextInteger(1, 2 ^ 30),
+			worldDef.id,
+			Enemies,
+			FloorPieces[worldDef.pieces],
+			partySize
+		),
 		origin = ORIGIN + Vector3.new((slot - 1) * SLOT_SPACING, 0, 0),
 		folder = nil,
 		symbols = {},
@@ -615,13 +633,13 @@ function UndersideService.start(remotes: Folder)
 	local enter = Instance.new("RemoteEvent")
 	enter.Name = "EnterUnderside"
 	enter.Parent = remotes
-	enter.OnServerEvent:Connect(function(player: Player)
+	enter.OnServerEvent:Connect(function(player: Player, world: any)
 		local now = os.clock()
 		if lastEnter[player] and now - lastEnter[player] < ENTER_COOLDOWN then
 			return
 		end
 		lastEnter[player] = now
-		UndersideService.enter(player)
+		UndersideService.enter(player, world)
 	end)
 
 	local leave = Instance.new("RemoteEvent")
