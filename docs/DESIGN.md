@@ -47,7 +47,13 @@ gear (weapon, charm, cosmetic outfit), currency = Marks. Monetization: cosmetics
 - Ranks unlock perks you can feel: stat boosts, battle perks, cosmetic titles.
 - You can hang out After school, or in the Evening if you skip the Underside that night. Each person is around on certain days only.
 - Friendship only. No romance with anyone (kid friendly, and the students are kids).
-- Data: `src/shared/Data/SideBonds.luau`. First one: Rosa Quintero, art club senior who never finishes anything.
+- Data: `src/shared/Data/SideBonds.luau`. Perks are data too: a kind from `SideBonds.KINDS` plus an amount.
+- The cast so far:
+  - Rosa Quintero (Style), art club senior who never finishes anything.
+  - Ms. Okafor (Smarts), the librarian, about to retire and worried the library gets forgotten.
+  - Coach Dale (Nerve), the gym coach who yells too much.
+  - Pip Alvarez (Heart), a first-year at the lost and found who feels invisible.
+  - Mr. Hollis (no gate), the arcade owner whose arcade is going quiet.
 
 ## Echo design rules (from Isaac)
 

@@ -2,6 +2,18 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Four more side Bonds
+
+Everyone in the side Bonds backlog is in now. Each has their own story over 5 ranks, a stat they care about, perks, and a "best friends" ending.
+
+- **Ms. Okafor**, the librarian (needs Smarts). She's at the Book cart in the hallway, off on days 2, 5, 8 and so on. She's retiring and scared the library gets forgotten. Perks: extra Smarts, the morning quiz greys out one wrong answer, 15% more XP, and a Library Legend title.
+- **Coach Dale**, the gym coach (needs Nerve). He's at the Bleachers on the street, off on days 1, 4, 7 and so on. He yells too much and wonders why nobody comes to practice. Perks: extra Nerve, +20 max HP in fights, every other Underside floor doesn't make you tired, and a Team Captain title.
+- **Pip Alvarez**, the first-year at the Lost and found in the hallway (needs Heart). Off on days 3, 6, 9 and so on. Pip feels invisible. Perks: extra Heart, snacks drop more often, 20% off at the snack machine, and a Pip's Hero title.
+- **Mr. Hollis**, who owns the arcade (no stat needed). He's at the Arcade counter on the street every day, and his arcade keeps getting quieter. Perks: 20% more Marks, timing taps hit 10% harder, +2 speed, and an Arcade Legend title.
+- Nobody ever stands at the same spot on the same day as anyone else.
+- The Bond panel scrolls now once it gets tall, so it never covers the Next button.
+- **Try it:** on day 1 After school, Pip is at the Lost and found and Ms. Okafor is at the Book cart, both in the hallway near spawn. Mr. Hollis is at the arcade every day. If someone says "not yet", raise the stat they mention.
+
 ## 2026-12-17: Side Bonds, starting with Rosa
 
 - New: side Bonds. These are people with their own storylines who never join the night party. Each one cares about a social stat, has their own story told one rank at a time, and gives you perks as you get closer. The top rank is a "best friends" scene.

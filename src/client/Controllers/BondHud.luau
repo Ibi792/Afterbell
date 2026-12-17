@@ -119,12 +119,18 @@ function BondHud.start()
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	-- Top right, so it stays clear of the stats on the left and the thumbstick and buttons at the bottom.
-	local panel = Instance.new("Frame")
+	-- It scrolls once it gets taller than about 40% of the screen (lots of Bonds), so it never runs into
+	-- the Next button in the bottom-right.
+	local panel = Instance.new("ScrollingFrame")
 	panel.Name = "BondPanel"
 	panel.AnchorPoint = Vector2.new(1, 0)
 	panel.Position = UDim2.new(1, -12, 0, 84)
 	panel.Size = UDim2.new(0, PANEL_WIDTH, 0, 0)
-	panel.AutomaticSize = Enum.AutomaticSize.Y
+	panel.CanvasSize = UDim2.new(0, 0, 0, 0)
+	panel.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	panel.ScrollingDirection = Enum.ScrollingDirection.Y
+	panel.ScrollBarThickness = 4
+	panel.BorderSizePixel = 0
 	panel.BackgroundColor3 = Theme.Colors.Ink
 	panel.BackgroundTransparency = 0.15
 	panel.Visible = false
@@ -141,6 +147,18 @@ function BondHud.start()
 	local layout = Instance.new("UIListLayout")
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = panel
+
+	local function fitHeight()
+		local camera = workspace.CurrentCamera
+		local screen = if camera then camera.ViewportSize.Y else 600
+		local want = layout.AbsoluteContentSize.Y + 8 -- plus padding
+		panel.Size = UDim2.new(0, PANEL_WIDTH, 0, math.min(want, math.max(120, screen * 0.4)))
+	end
+	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitHeight)
+	if workspace.CurrentCamera then
+		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitHeight)
+	end
+	fitHeight()
 
 	local title = Instance.new("TextLabel")
 	title.BackgroundTransparency = 1

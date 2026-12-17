@@ -259,6 +259,10 @@ local HubLayout: HubBuilder.Layout = {
 		{ id = "SneakerShop", label = "Sneaker shop", zone = "Street", x = 112, z = -3 },
 		{ id = "Courtyard", label = "Courtyard", zone = "Street", x = 72, z = 10 },
 		{ id = "ArtCorner", label = "Art corner", zone = "Classroom", x = 18, z = -34 }, -- Rosa (side Bond)
+		{ id = "BookCart", label = "Book cart", zone = "Hallway", x = -36, z = 3 }, -- Ms. Okafor
+		{ id = "Bleachers", label = "Bleachers", zone = "Street", x = 146, z = -10 }, -- Coach Dale
+		{ id = "LostAndFound", label = "Lost and found", zone = "Hallway", x = 32, z = 3 }, -- Pip
+		{ id = "ArcadeCounter", label = "Arcade counter", zone = "Street", x = 100, z = 4 }, -- Mr. Hollis
 		{ id = "SkateSpot", label = "Skate spot", zone = "Street", x = 129, z = 4 },
 		{ id = "BasketballCourt", label = "Basketball court", zone = "Street", x = 146, z = 6 },
 	},

@@ -77,10 +77,12 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 Isaac: people with their own storylines outside the party, a stat they care about, and perks as you rank up. Friendship only (no romance). Hang out After school or in an Evening you skip the Underside.
 
 - [x] **System + Rosa.** `Logic/SideBonds` (schedules, stat gates, one story beat per rank, casual hangouts, finale at rank 5, perks), `SideBondService`, Rosa's 11 scenes, Art corner spot, Bond panel rows and perk toasts. Rosa's perks: Fresh Eyes (+1 Style per Style gain), Color Theory (skills cost 1 less SP), Rosa's Muse title, Masterpiece (Rush +25%).
-- [ ] **Ms. Okafor, librarian** (Smarts gate). Perk ideas: a quiz hint that hides one wrong answer, bonus XP. Story: about to retire, worried the library gets forgotten.
-- [ ] **Coach Dale, gym coach** (Nerve gate). Perk ideas: extra HP in the Underside, slower fatigue. Story: pushes too hard, learning to cheer instead of yell.
-- [ ] **Pip, lost and found kid** (Heart gate). Perk ideas: better snack drops, snack machine discount. Story: a younger kid who feels invisible.
-- [ ] **Mr. Hollis, arcade owner** (no gate). Perk idea: bonus Marks from fights. Story: TBD.
+- [x] **Perks as data.** Each perk is a kind (`SideBonds.KINDS`) plus an amount, so new characters mostly need data and scenes.
+- [x] **Ms. Okafor, librarian** (Smarts gate, Book cart in the hallway). Perks: +1 Smarts per Smarts gain, quiz hint, 15% more XP, Library Legend title.
+- [x] **Coach Dale, gym coach** (Nerve gate, Bleachers on the street). Perks: +1 Nerve per Nerve gain, +20 max HP in fights, every other Underside floor is free of fatigue, Team Captain title.
+- [x] **Pip, lost and found kid** (Heart gate, Lost and found in the hallway). Perks: +1 Heart per Heart gain, +10% snack drop chance, 20% off snacks, Pip's Hero title.
+- [x] **Mr. Hollis, arcade owner** (no gate, Arcade counter on the street, there every day). Perks: 20% more Marks, timing taps do 10% more, +2 speed in fights, Arcade Legend title.
+- [ ] `[needs-isaac]` More side Bonds? Ideas welcome. Each one is now a data entry, about 11 short scenes, and a hub spot.
 
 ## Questions
 
@@ -94,5 +96,4 @@ Isaac: people with their own storylines outside the party, a stat they care abou
 - [ ] `[needs-isaac]` Maps: build in Studio and export as `.rbxm` to `assets/maps/` (see README).
 - [x] What happens after day 5? Isaac: keep going with world 1 until world 2 exists.
 - [ ] `[needs-isaac]` Rosa's cosmetic perk is a title over your head ("Rosa's Muse") for now. Real outfits need your art. Want a wardrobe system (outfits unlocked by side Bonds, cosmetic only) on the backlog?
-- [ ] `[needs-isaac]` Which side Bond next? Backlog order is Okafor, Dale, Pip, Hollis. Reorder freely.
 - [ ] `[needs-isaac]` Echo levels: crew guests get the full XP too (it isn't story progress). OK, or should XP be host-only like gifts?
