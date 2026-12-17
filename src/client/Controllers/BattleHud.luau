@@ -93,7 +93,16 @@ type Event = {
 type SwapOption = { id: string, name: string, element: string, level: number }
 type SwapView = { used: boolean, options: { SwapOption } }
 type JoinAsk = { echo: string, name: string, level: number }
-type Reward = { xp: number, level: number, levelUp: boolean, newSkills: { string }, joinAsk: JoinAsk? }
+type Reward = {
+	xp: number,
+	level: number,
+	levelUp: boolean,
+	newSkills: { string },
+	joinAsk: JoinAsk?,
+	marks: number?,
+	drops: { string }?,
+	bagFull: { string }?,
+}
 type Snapshot = {
 	id: number, -- which battle this is
 	you: string, -- this player's own fighter id
@@ -258,7 +267,12 @@ function BattleHud.start()
 	local rewardLabel = label(gui, "Reward", Theme.Fonts.Bold, 18)
 	rewardLabel.AnchorPoint = Vector2.new(0.5, 0)
 	rewardLabel.Position = UDim2.new(0.5, 0, 0, 46 + ENEMY_HEIGHT + 44)
-	rewardLabel.Size = UDim2.new(1, -32, 0, 48)
+	rewardLabel.Size = UDim2.new(1, -32, 0, 56)
+	rewardLabel.TextScaled = true -- shrinks a little when there's XP, Marks, snacks and a level up to show
+	local rewardMax = Instance.new("UITextSizeConstraint")
+	rewardMax.MaxTextSize = 18
+	rewardMax.MinTextSize = 12
+	rewardMax.Parent = rewardLabel
 	rewardLabel.TextWrapped = true
 	rewardLabel.TextYAlignment = Enum.TextYAlignment.Top
 	rewardLabel.Text = ""
@@ -824,6 +838,15 @@ function BattleHud.start()
 			return ""
 		end
 		local text = string.format("+%d XP", reward.xp)
+		if reward.marks and reward.marks > 0 then
+			text ..= string.format(" · +%d Marks", reward.marks)
+		end
+		if reward.drops and #reward.drops > 0 then
+			text ..= "\nFound: " .. table.concat(reward.drops, ", ")
+		end
+		if reward.bagFull and #reward.bagFull > 0 then
+			text ..= "\nBag full, left behind: " .. table.concat(reward.bagFull, ", ")
+		end
 		if reward.levelUp then
 			text ..= string.format("\nLevel %d!", reward.level)
 			if #reward.newSkills > 0 then

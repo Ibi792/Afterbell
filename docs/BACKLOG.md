@@ -67,6 +67,11 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 - [x] **Timing tap.** The design's optional timing tap: some skills show a quick tap ring, hitting it gives +20% damage, missing it is never worse than not trying. The server decides the window and checks the tap time loosely (phones lag), so it can't be farmed. Done when: Lune tests cover the bonus math, and it shows up on at least one skill per player Echo.
 - [x] **End of the slice.** Isaac: keep going in world 1. Days keep counting past 5 and the Underside stays open every Evening until world 2 exists.
 
+## Slice: items and Marks
+
+- [x] **Marks and drops.** `Logic/Wallet` (saved Marks) and `Logic/Loot` (Marks from every beaten enemy, a 1 in 5 snack drop each, bosses always). Shown on the Victory screen and the stats panel.
+- [ ] **Snack machine.** A machine in the hub hallway that sells Juice Box, Fizzy Pop and Trail Mix for Marks (`Data/Shop` prices, `Logic/Shop`). Done when: you can tap it, buy a snack, and see it in your battle bag.
+
 ## Questions
 
 - [x] Swap details. Isaac: Swap is free, once per turn (then you still act). Each Echo has its own level. About a 1 in 4 chance an enemy's Echo asks to join after a win, and the boss always asks the first time. Both crew players can get the ask.
@@ -74,7 +79,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 - [ ] `[needs-isaac]` Test place publishing is off: CI is green but says the Roblox publish settings are missing. Add the `ROBLOX_API_KEY` secret and the `ROBLOX_UNIVERSE_ID` / `ROBLOX_TEST_PLACE_ID` variables (README > Publishing setup).
 - [x] How does the player get their Echo? Isaac: pick one of Reverb, Bookmark, Vandal, Tardy on day 1.
 - [x] Can players ever hold more than one Echo? Isaac: yes, only the main character, like Persona. Won from enemies after fights.
-- [ ] `[needs-isaac]` How do players get more items? Proposal: enemies sometimes drop them in the Underside, plus a snack machine in the hub that costs Marks.
+- [x] How do players get more items? Isaac: go with the proposal, enemies sometimes drop them in the Underside, plus a snack machine in the hub that costs Marks.
 - [ ] `[needs-isaac]` Drip's Style stacks only build when Theo moves before every enemy. At level 1 he has speed 11, same as you, so he only beats Wallflower (6) and Punch Bowl (8), and stacks are rare. Options: leave it (it gets better when levels are in); give Theo +4 speed so he outruns most world 1 enemies; or count "moves before at least one enemy" instead. Update with levels in: speed is 10 + level, so by level 5 (about night 2) Theo outruns every world 1 enemy except Skip Track (16), and all of them at level 7. Leaving it may be fine now.
 - [ ] `[needs-isaac]` Maps: build in Studio and export as `.rbxm` to `assets/maps/` (see README).
 - [x] What happens after day 5? Isaac: keep going with world 1 until world 2 exists.

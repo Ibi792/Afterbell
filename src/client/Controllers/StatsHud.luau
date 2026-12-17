@@ -216,6 +216,24 @@ function StatsHud.start()
 
 	makeLevelRow(panel, player)
 
+	-- Marks (WalletService sets the attribute). Bottom of the panel.
+	local marks = Instance.new("TextLabel")
+	marks.Name = "Marks"
+	marks.BackgroundTransparency = 1
+	marks.Size = UDim2.new(1, 0, 0, 22)
+	marks.LayoutOrder = 100
+	marks.Font = Theme.Fonts.Bold
+	marks.TextSize = 15
+	marks.TextXAlignment = Enum.TextXAlignment.Left
+	marks.TextColor3 = PAPER
+	marks.Parent = panel
+	local function refreshMarks()
+		local n = player:GetAttribute("Marks")
+		marks.Text = string.format("%d Marks", if type(n) == "number" then n else 0)
+	end
+	player:GetAttributeChangedSignal("Marks"):Connect(refreshMarks)
+	refreshMarks()
+
 	local rows: { [string]: Row } = {}
 	for i, name in Stats.Names do
 		rows[name] = makeRow(panel, name, i)

@@ -26,6 +26,8 @@ export type EnemyDef = {
 	skills: { EnemySkill },
 	xp: number,
 	marks: number,
+	drops: { string }?, -- Data/Items ids it can drop after a win (Logic/Loot picks one)
+	dropChance: number?, -- percent; Loot.DROP_CHANCE if missing. Bosses always drop (100)
 	boss: boolean?, -- the world's boss: only waits at the top of the Underside, never in normal fights
 }
 
@@ -47,6 +49,7 @@ local Enemies: { [string]: EnemyDef } = {
 		},
 		xp = 8,
 		marks = 5,
+		drops = { "JuiceBox", "FizzyPop" },
 	},
 	Wallflower = {
 		id = "Wallflower",
@@ -71,6 +74,7 @@ local Enemies: { [string]: EnemyDef } = {
 		},
 		xp = 9,
 		marks = 6,
+		drops = { "JuiceBox" },
 	},
 	SkipTrack = {
 		id = "SkipTrack",
@@ -89,6 +93,7 @@ local Enemies: { [string]: EnemyDef } = {
 		},
 		xp = 11,
 		marks = 7,
+		drops = { "FizzyPop" },
 	},
 	GhostGuest = {
 		id = "GhostGuest",
@@ -107,6 +112,7 @@ local Enemies: { [string]: EnemyDef } = {
 		},
 		xp = 12,
 		marks = 8,
+		drops = { "FizzyPop", "JuiceBox" },
 	},
 	PunchBowl = {
 		id = "PunchBowl",
@@ -125,6 +131,7 @@ local Enemies: { [string]: EnemyDef } = {
 		},
 		xp = 14,
 		marks = 10,
+		drops = { "JuiceBox", "TrailMix" },
 	},
 	-- World 1 boss. The party can't end while the song keeps playing, so nobody ever has to leave.
 	LonelyJukebox = {
@@ -144,6 +151,8 @@ local Enemies: { [string]: EnemyDef } = {
 		},
 		xp = 60,
 		marks = 40,
+		drops = { "TrailMix" },
+		dropChance = 100,
 		boss = true,
 	},
 }

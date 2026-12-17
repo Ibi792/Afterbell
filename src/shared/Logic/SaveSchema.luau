@@ -27,6 +27,7 @@ export type Blob = {
 	items: any?, -- item bag, cleaned by Inventory.fromSave
 	level: any?, -- pre-Swap single Echo level; only read to carry old saves over (OwnedEchoes.fromSave)
 	echoes: any?, -- owned Echoes, their levels and boss clears, cleaned by OwnedEchoes.fromSave
+	marks: any?, -- the player's Marks, cleaned by Wallet.fromSave
 	lock: Lock?,
 }
 

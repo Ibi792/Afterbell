@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Marks and snack drops
+
+- You now earn Marks from every win (each enemy already had a Marks value, now it's paid out). Your total shows at the bottom of the stats panel and is saved.
+- Beaten enemies sometimes drop a snack: about 1 in 5 per enemy, and the Lonely Jukebox always drops a Trail Mix. Drops go straight into your bag.
+- The Victory screen shows it all, like "+34 XP · +16 Marks" and "Found: Juice Box". If your bag is full (9 of that snack), it says what got left behind.
+- In a crew, everyone gets the Marks and their own drop roll into their own bag.
+- **Try it:** win a fight in the Underside. Check the Victory screen for Marks, then look at the bottom of the stats panel. Win a few more and a snack should drop.
+
 ## 2026-12-17: Singalong's rule works (all 6 won Echoes done)
 
 - Singalong leads a chorus: at the end of every round, if Singalong is still standing, everyone in the party who did something that round (anything but Guard) gets 3 SP back. That includes you.

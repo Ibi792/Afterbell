@@ -23,7 +23,11 @@
 -- Levels: each player fights at their active Echo's level, the host's classmates at the host's level.
 -- Winning gives every player in the fight the enemies' XP (LevelService: full to the active Echo, part to
 -- the bench) and records boss clears. The won snapshot
--- carries `reward = { xp, level, levelUp, newSkills, joinAsk? }` for that player so the Victory screen can show it.
+-- carries `reward = { xp, level, levelUp, newSkills, joinAsk?, marks, drops }` for that player so the Victory
+-- screen can show it.
+--
+-- Loot (Logic/Loot): every player in the fight gets the beaten enemies' Marks (WalletService) and their own
+-- drop roll, which goes into their own bag. `drops` lists the item names that fit; `bagFull` the ones that didn't.
 --
 -- Echo joins (Logic/EchoJoin): on a win, each player rolls on their own. If an Echo asks, `joinAsk` is on
 -- their reward and the ask stays open until they answer with EchoJoinAnswer (client -> server):
@@ -46,6 +50,9 @@ local Levels = require(ReplicatedStorage.Shared.Logic.Levels)
 local EchoJoin = require(ReplicatedStorage.Shared.Logic.EchoJoin)
 local OwnedEchoes = require(ReplicatedStorage.Shared.Logic.OwnedEchoes)
 local CalendarService = require(script.Parent.CalendarService)
+local WalletService = require(script.Parent.WalletService)
+local Loot = require(ReplicatedStorage.Shared.Logic.Loot)
+local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
 
 local CombatService = {}
 
@@ -63,7 +70,16 @@ export type Options = {
 }
 
 export type JoinAsk = { echo: string, name: string, level: number }
-export type Reward = { xp: number, level: number, levelUp: boolean, newSkills: { string }, joinAsk: JoinAsk? }
+export type Reward = {
+	xp: number,
+	level: number,
+	levelUp: boolean,
+	newSkills: { string },
+	joinAsk: JoinAsk?,
+	marks: number?, -- Marks earned (Logic/Loot)
+	drops: { string }?, -- names of the snacks that dropped into your bag
+	bagFull: { string }?, -- names of the snacks that dropped but didn't fit
+}
 
 export type Battle = {
 	state: BattleResolver.State,
@@ -225,6 +241,25 @@ local function giveRewards(battle: Battle)
 					newSkills = Levels.newSkills(CombatService.playerEcho(player), gain.from, gain.to),
 					joinAsk = joinAsk,
 				}
+			end
+			-- Marks and snack drops, for everyone in the fight.
+			local marks = Loot.marks(battle.enemyDefs, Enemies)
+			WalletService.add(player, marks)
+			local found, full = {}, {}
+			if InventoryService.isLoaded(player) then
+				local bag = InventoryService.get(player)
+				for _, item in Loot.drops(battle.enemyDefs, Enemies, roll) do
+					local added
+					bag, added = Inventory.add(bag, Items, item, 1)
+					table.insert(if added > 0 then found else full, Items[item].name)
+				end
+				InventoryService.set(player, bag)
+			end
+			local reward = battle.rewards[player.UserId]
+			if reward then
+				reward.marks = marks
+				reward.drops = found
+				reward.bagFull = full
 			end
 		end
 	end
