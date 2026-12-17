@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: World 2 enemies, and Priya waits for the Jukebox
+
+- Priya can't join your night party until you've beaten the Lonely Jukebox (the world 1 boss). You can still meet her and hang out. If your Bond is high enough before then, her clipboard glows after a hangout as a hint.
+- If she already joined on your test save, she stays.
+- World 2, The Endless Exam, has its enemies now: Pop Quiz, Red Pen, Late Bell, Overdue Book, Grade Curve, and the boss The Final Exam. You can't go there yet. Picking a world comes next.
+- **Try it:** with Priya at Bond 3 and the Jukebox not beaten, hang out with her and watch for the glowing clipboard instead of her recruit scene.
+
 ## 2026-12-17: Priya's Echo evolves too
 
 - At Bond 5 with Priya (once she's in your party), a breakthrough scene plays after your next talk, and Overtime evolves into **Day Off**.

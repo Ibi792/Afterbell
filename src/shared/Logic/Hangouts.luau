@@ -14,6 +14,7 @@ export type Plan = {
 	joinedScenes: { string }?, -- only once they've joined your night party (their Echo is awake)
 	recruit: string,
 	breakthrough: string?, -- plays after any talk at Bond 5 once they've joined; their Echo evolves
+	recruitHeld: string?, -- after a hangout, if Bond is high enough but their recruit is still locked
 }
 
 export type Pick = {
@@ -95,6 +96,9 @@ function Hangouts.validate(
 		end
 		if dialogues[plan.recruit] == nil then
 			bad(id, "recruit dialogue '" .. tostring(plan.recruit) .. "' is missing")
+		end
+		if plan.recruitHeld ~= nil and dialogues[plan.recruitHeld] == nil then
+			bad(id, "recruitHeld dialogue '" .. tostring(plan.recruitHeld) .. "' is missing")
 		end
 		if plan.breakthrough ~= nil and dialogues[plan.breakthrough] == nil then
 			bad(id, "breakthrough dialogue '" .. tostring(plan.breakthrough) .. "' is missing")

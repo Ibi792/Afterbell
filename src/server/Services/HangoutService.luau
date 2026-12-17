@@ -24,6 +24,8 @@ local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
 local HubSpots = require(ReplicatedStorage.Shared.HubSpots)
 local CalendarService = require(script.Parent.CalendarService)
 local DialogueService = require(script.Parent.DialogueService)
+local LevelService = require(script.Parent.LevelService)
+local OwnedEchoes = require(ReplicatedStorage.Shared.Logic.OwnedEchoes)
 local SaveService = require(script.Parent.SaveService)
 local BondsService = require(script.Parent.BondsService)
 local PartyService = require(script.Parent.PartyService)
@@ -55,14 +57,28 @@ local function isNear(player: Player, spot: Vector3): boolean
 	return Hangouts.inRange(offset.X, math.max(0, math.abs(offset.Y) - 4), offset.Z)
 end
 
+local function bossCleared(player: Player): (number) -> boolean
+	return function(world: number): boolean
+		local owned = LevelService.owned(player)
+		return owned ~= nil and OwnedEchoes.hasClearedBoss(owned, world)
+	end
+end
+
 -- Plays the recruit scene if they're ready to join. They join when it's played to the end.
-local function maybeRecruit(player: Player, classmateId: string)
+-- If they're ready but locked (recruitAfterBoss), their "not yet" talk plays instead, after hangouts only.
+local function maybeRecruit(player: Player, classmateId: string, afterHangout: boolean?)
 	local plan = HangoutData[classmateId]
 	if plan == nil or not PartyService.isLoaded(player) then
 		return
 	end
 	local points = BondsService.get(player, classmateId)
 	if Party.canRecruit(PartyService.get(player), classmateId, points) then
+		if not Party.recruitUnlocked(Classmates[classmateId], bossCleared(player)) then
+			if afterHangout and plan.recruitHeld then
+				DialogueService.begin(player, plan.recruitHeld)
+			end
+			return
+		end
 		DialogueService.begin(player, plan.recruit, function(p: Player)
 			PartyService.add(p, classmateId)
 		end)
@@ -87,8 +103,8 @@ local function maybeEvolve(player: Player, classmateId: string)
 end
 
 -- After any talk: recruit them, or evolve their Echo, whichever they're ready for.
-local function afterTalk(player: Player, classmateId: string)
-	maybeRecruit(player, classmateId)
+local function afterTalk(player: Player, classmateId: string, afterHangout: boolean?)
+	maybeRecruit(player, classmateId, afterHangout)
 	maybeEvolve(player, classmateId)
 end
 
@@ -98,7 +114,7 @@ local function finishHangout(player: Player, classmateId: string, scene: string)
 	if calendar and calendar.block == Hangouts.HANGOUT_BLOCK then
 		CalendarService.set(player, Calendar.advance(calendar))
 	end
-	afterTalk(player, classmateId)
+	afterTalk(player, classmateId, true)
 end
 
 local function onTalk(player: Player, classmateId: any)

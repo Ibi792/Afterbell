@@ -110,6 +110,16 @@ Isaac: at Bond 5 (the slice's top rank), after a breakthrough scene. Same elemen
 
 - [x] **Priya Nand.** Class president who thinks she has to be the best at everything. Echo Overtime (Radiant, root Atlas): guarding builds Rest stacks, and her next skill hits 50% harder per stack. Intro, 5 hangouts, recruit scene, new Council table and Notice board spots.
 
+## Slice: world 2, The Endless Exam
+
+Isaac: built from Priya's problem. A school where the test never ends and the clocks only go forward. Chalkboard green and gold-star yellow. Opens after beating the world 1 boss; then the Evening button lets you pick a world. Priya can't be recruited until the world 1 boss is beaten either.
+
+- [x] **Enemies.** Pop Quiz, Red Pen, Late Bell, Overdue Book, Grade Curve, and the boss The Final Exam in `Data/Enemies` (world 2, levels 6 to 10).
+- [x] **Priya waits for the world 1 boss.** `recruitAfterBoss` on classmates, `Party.recruitUnlocked`, and a short "not yet" scene after hangouts while she's held.
+- [ ] **World pick.** `Logic/Underside` runs take a world. Once the world 1 boss is cleared, "Into the Underside" asks which world (two big buttons). Done when: Lune tests cover the unlock and a run in world 2 only meets world 2 enemies.
+- [ ] **World 2 greybox.** Its own room colors (chalkboard green, gold) and the Final Exam at the top. Done when: a full world 2 run is playable.
+- [ ] **World 2 Echoes.** 6 winnable Echoes from the world 2 enemies, each with a myth root and a rule (one per item, like world 1). Pitch them to Isaac first. `[needs-isaac]` for the list.
+
 ## Questions
 
 - [x] Priya's Echo evolution. Isaac: yes, Day Off at Bond 5 (guarding also heals her 10%, new skill Recess). Her world idea, "a test that never ends", is saved for world 2.
