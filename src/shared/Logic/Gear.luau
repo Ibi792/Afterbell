@@ -2,6 +2,10 @@
 -- The player's gear: which pieces they own and what's in the weapon and charm slots.
 -- Pure logic: GearService saves it. Defs come from Data/Gear. You own one of each piece at most.
 
+-- String require is the Lune path; selene only knows the Roblox one.
+-- selene: allow(incorrect_standard_library_use)
+local Wallet = if script then require(script.Parent.Wallet) else require("./Wallet")
+
 local Gear = {}
 
 Gear.SLOTS = { "weapon", "charm" }
@@ -135,6 +139,46 @@ function Gear.decode(raw: any): { [string]: boolean }
 		end
 	end
 	return owned
+end
+
+-- Pieces sold at the hub gear stand (they have a `price`), cheapest first, then by name.
+function Gear.forSale(defs: { [string]: any }): { any }
+	local out = {}
+	for _, def in defs do
+		if type(def.price) == "number" and not def.rare and not def.gift then
+			table.insert(out, def)
+		end
+	end
+	table.sort(out, function(a, b)
+		if a.price ~= b.price then
+			return a.price < b.price
+		end
+		return a.name < b.name
+	end)
+	return out
+end
+
+-- Buys a piece at the gear stand. Returns ok, the new Marks and gear (unchanged if not ok), and a
+-- reason when it fails: "not for sale", "owned" or "not enough Marks".
+function Gear.buy(
+	marks: number,
+	state: State,
+	defs: { [string]: any },
+	id: string
+): (boolean, number, State, string?)
+	local def = defs[id]
+	if def == nil or type(def.price) ~= "number" or def.rare or def.gift then
+		return false, marks, state, "not for sale"
+	end
+	if Gear.owns(state, id) then
+		return false, marks, state, "owned"
+	end
+	local after = Wallet.spend(marks, def.price)
+	if after == nil then
+		return false, marks, state, "not enough Marks"
+	end
+	local newState = Gear.give(state, defs, id)
+	return true, after, newState, nil
 end
 
 -- The section written to the save.

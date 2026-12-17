@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Gear, part 3 (the gear stand)
+
+- There's a teal gear stand in the hallway, just left of the snack machine. Tap "Buy gear".
+- It sells Foam Bat (80 Marks), Lucky Eraser (80), Glow Bracelet (120) and Giant Ruler (200). Things you already have say OWNED. The rare pieces and the Bubble Wand and Speedy Laces only come from the Underside.
+- Pip's snack discount doesn't count here. It's still snacks only.
+- **Try it:** win a few fights for Marks, buy the Foam Bat at the stand, then open Gear and tap it. In your next fight your hits should do a bit more.
+
 ## 2026-12-17: Gear, part 2 (drops)
 
 - Won fights in the Underside now have about a 1 in 12 chance to drop a gear piece you don't have yet. It shows on the Victory screen as "New gear".

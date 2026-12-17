@@ -153,6 +153,20 @@ table.insert(props, {
 	label = "Snack machine",
 })
 
+-- The gear stand (GearService puts a prompt on the part named "GearStand"). Next to the snack machine.
+table.insert(props, {
+	name = "GearStand",
+	zone = "Hallway",
+	x = -18,
+	z = 6.5,
+	w = 6,
+	d = 2,
+	h = 4,
+	color = { 60, 170, 160 },
+	material = "Wood",
+	label = "Gear stand",
+})
+
 -- Student desks: 3 rows of 4
 for row = 0, 2 do
 	for col = 0, 3 do

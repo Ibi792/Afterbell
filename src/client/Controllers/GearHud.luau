@@ -151,7 +151,8 @@ function GearHud.start()
 	local empty = text(list, "Empty", Theme.Fonts.Body, 17)
 	empty.Size = UDim2.new(1, -8, 0, 60)
 	empty.TextColor3 = MUTED
-	empty.Text = "No gear yet. Win fights in the Underside to find some."
+	empty.Text =
+		"No gear yet. Find some in the Underside, or buy some at the gear stand next to the snack machine."
 
 	local close = Instance.new("TextButton")
 	close.Name = "Close"

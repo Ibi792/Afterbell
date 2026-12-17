@@ -91,7 +91,7 @@ Isaac: one weapon and one charm, simple stat boosts (weapon = attack, charms = H
 - [x] **Gear data + logic + save.** `Data/Gear` (8 pieces, prices, `rare` for boss and gift only), `Logic/Gear` (owned, slots, equip, totals), `GearService` saving the `gear` section.
 - [x] **Gear in fights + equip screen.** CombatService adds `GearService.totals` to the player's fighter. A Gear button on the HUD opens a screen with the two slots and your owned pieces (tap to equip, tap again to take off). Done when: equipping the Foam Bat raises your attack in battle.
 - [x] **Gear drops.** `Logic/Loot` gives a 1 in 12 chance of a non-rare piece you don't own per won fight, and the world boss gives a rare piece on its first clear. Shown on the Victory screen. Done when: Lune tests cover the rolls and a drop lands in your gear.
-- [ ] **Gear stand.** A stand next to the snack machine sells pieces with a `price`. Owned pieces show OWNED. Done when: you can buy the Foam Bat and equip it.
+- [x] **Gear stand.** A stand next to the snack machine sells pieces with a `price`. Owned pieces show OWNED. Done when: you can buy the Foam Bat and equip it.
 - [ ] **Side Bond gifts.** A `gift` perk kind in `SideBonds.KINDS` that gives a gear piece at a rank. Add one gift each for a couple of side Bonds (new gift pieces, not sold). Done when: ranking up gives the piece and a toast.
 
 ## Questions

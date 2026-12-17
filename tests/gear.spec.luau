@@ -112,6 +112,31 @@ return function(t)
 		t.eq(next(Gear.decode(nil)), nil)
 	end)
 
+	t.test("the stand sells only priced, non-rare pieces, cheapest first", function()
+		local list = Gear.forSale(GearData)
+		t.ok(#list >= 2, "something to buy")
+		for i, def in list do
+			t.ok(def.price ~= nil and not def.rare, def.id)
+			if i > 1 then
+				t.ok(list[i - 1].price <= def.price, "sorted")
+			end
+		end
+	end)
+
+	t.test("buying at the stand", function()
+		local ok, marks, state, reason = Gear.buy(100, Gear.new(), GearData, "FoamBat")
+		t.ok(ok and reason == nil)
+		t.eq(marks, 100 - (GearData.FoamBat.price :: number))
+		t.ok(Gear.owns(state, "FoamBat"))
+		local again = table.pack(Gear.buy(500, state, GearData, "FoamBat"))
+		t.eq(again[1], false)
+		t.eq(again[4], "owned")
+		t.eq(again[2], 500, "Marks unchanged")
+		t.eq(select(4, Gear.buy(5, Gear.new(), GearData, "FoamBat")), "not enough Marks")
+		t.eq(select(4, Gear.buy(9999, Gear.new(), GearData, "Megaphone")), "not for sale")
+		t.eq(select(4, Gear.buy(9999, Gear.new(), GearData, "Nope")), "not for sale")
+	end)
+
 	t.test("save round trip", function()
 		local state = Gear.give(Gear.new(), GearData, "LuckyEraser")
 		state = Gear.equip(state, GearData, "LuckyEraser") :: any
