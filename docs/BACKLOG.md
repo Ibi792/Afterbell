@@ -86,6 +86,13 @@ Isaac: people with their own storylines outside the party, a stat they care abou
 
 ## Questions
 
+- [ ] `[needs-isaac]` **The backlog is empty.** Everything not waiting on you is done (as of Dec 17), so nightly runs have nothing to build. What's next? Some options from the design doc, pick any or add your own:
+  - **Gear.** The design lists weapon, charm and cosmetic outfit slots, but nothing says what gear does. Need: where it comes from (drops, snack machine, side Bond perks), and roughly what a weapon and a charm change (attack, HP, element resist?).
+  - **Juno and Theo past Bond 5.** Their Echoes are meant to change form when they work through their arc (Mixtape into Side B, Drip into Flow). That needs the arc beats and the bond rank it happens at.
+  - **World 2.** Which student's problem it's built from, its signature color, and its enemies. Then the "Days keep counting in world 1" rule can end.
+  - **Third classmate** to recruit, so a crew of 4 fits the 1 to 4 player runs.
+  - Small polish while you decide: an in-game settings button (music and sound volume), or a short first-day tutorial popup.
+
 - [x] Swap details. Isaac: Swap is free, once per turn (then you still act). Each Echo has its own level. About a 1 in 4 chance an enemy's Echo asks to join after a win, and the boss always asks the first time. Both crew players can get the ask.
 - [ ] `[needs-isaac]` Echo roots (see the Echo roots board on the concept art canvas): Reverb = Echo the nymph, Bookmark = Mnemosyne, Vandal = the Vandals, Tardy = Rip Van Winkle, Mixtape = Ariadne (evolves into Side B), Drip = the Greek comedy mask (evolves into Flow). Also the 6 winnable Echoes on the "Echoes you can win" board. OK? Ariadne is used once for a side character in a Persona 4 spin-off; keep her or switch?
 - [ ] `[needs-isaac]` Test place publishing is off: CI is green but says the Roblox publish settings are missing. Add the `ROBLOX_API_KEY` secret and the `ROBLOX_UNIVERSE_ID` / `ROBLOX_TEST_PLACE_ID` variables (README > Publishing setup).
