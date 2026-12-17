@@ -27,6 +27,7 @@ Most work happens in unattended nightly sessions. Isaac checks in a few times a 
 Download into a folder on PATH (same versions as `rokit.toml`):
 rojo 7.4.4, lune 0.8.9, selene 0.27.1, stylua 0.20.0 from their GitHub releases (see `.github/workflows/ci.yml` for URLs).
 Selene needs network access to Roblox's API dump; if it can't run locally, CI will lint.
+If it can't, still lint before pushing: copy `src` to a temp folder with a `selene.toml` of `std = "luau"`, run `selene src` there, and ignore only the `undefined_variable` errors for Roblox globals (game, Instance, UDim2, ...). Anything else will fail CI.
 
 ## Code rules
 
