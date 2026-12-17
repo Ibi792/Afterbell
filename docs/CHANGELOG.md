@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Gear, part 2 (drops)
+
+- Won fights in the Underside now have about a 1 in 12 chance to drop a gear piece you don't have yet. It shows on the Victory screen as "New gear".
+- The first time you beat the world 1 boss, you always get a rare piece (Megaphone or Gold Star).
+- Gear drops are for each player, so both people in a co-op fight can get one.
+- **Try it:** do a few Underside floors, watch the Victory screen for "New gear", then open Gear and tap the piece to put it on. Your attack or HP in the next fight should be higher.
+
 ## 2026-12-17: Gear, part 1 (slots and the Gear screen)
 
 - New: gear. You get one weapon slot and one charm slot. Weapons add attack. Charms add HP, SP or speed. There are 8 pieces so far, like the Foam Bat, Giant Ruler, Lucky Eraser and Gold Star (all in `src/shared/Data/Gear.luau` if you want to tune the numbers).

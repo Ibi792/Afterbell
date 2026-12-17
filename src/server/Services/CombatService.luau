@@ -53,6 +53,8 @@ local CalendarService = require(script.Parent.CalendarService)
 local WalletService = require(script.Parent.WalletService)
 local SideBondService = require(script.Parent.SideBondService)
 local GearService = require(script.Parent.GearService)
+local Gear = require(ReplicatedStorage.Shared.Logic.Gear)
+local GearData = require(ReplicatedStorage.Shared.Data.Gear)
 local Loot = require(ReplicatedStorage.Shared.Logic.Loot)
 local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
 
@@ -81,6 +83,7 @@ export type Reward = {
 	marks: number?, -- Marks earned (Logic/Loot)
 	drops: { string }?, -- names of the snacks that dropped into your bag
 	bagFull: { string }?, -- names of the snacks that dropped but didn't fit
+	gear: string?, -- name of a new gear piece (Logic/Loot.gear), already in their Gear screen
 }
 
 export type Battle = {
@@ -227,6 +230,17 @@ local function giveRewards(battle: Battle)
 		if player.Parent ~= nil then
 			local myXp = Loot.withBonus(xp, SideBondService.perkTotal(player, "xpBonus"))
 			local gain, firstBossClear = LevelService.award(player, myXp, battle.enemyDefs)
+			-- Gear: a rare piece on a boss's first clear, otherwise a small chance at a common one.
+			local gearState = GearService.get(player)
+			local gearFound: string? = nil
+			if gearState then
+				local gearId = Loot.gear(GearData, function(id: string): boolean
+					return Gear.owns(gearState, id)
+				end, firstBossClear, roll)
+				if gearId and GearService.give(player, gearId) then
+					gearFound = GearData[gearId].name
+				end
+			end
 			local owned = LevelService.owned(player)
 			if gain and owned then
 				local ask = EchoJoin.roll(battle.enemyDefs, function(id: string): boolean
@@ -267,6 +281,7 @@ local function giveRewards(battle: Battle)
 				reward.marks = marks
 				reward.drops = found
 				reward.bagFull = full
+				reward.gear = gearFound
 			end
 		end
 	end

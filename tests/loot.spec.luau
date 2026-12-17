@@ -3,6 +3,7 @@ local Wallet = require("../src/shared/Logic/Wallet")
 local Shop = require("../src/shared/Logic/Shop")
 local Enemies = require("../src/shared/Data/Enemies")
 local Items = require("../src/shared/Data/Items")
+local GearData = require("../src/shared/Data/Gear")
 local ShopData = require("../src/shared/Data/Shop")
 
 -- An rng that hands back these numbers in order (then repeats the last).
@@ -121,5 +122,56 @@ return function(t)
 		for id in Items do
 			t.ok(seen[id], id .. " is sold at the machine")
 		end
+	end)
+	t.test("gear: the roll decides, and only unowned common pieces drop", function()
+		local none = function()
+			return false
+		end
+		local hit = function(min, _max)
+			return min
+		end
+		local miss = function(_min, max)
+			return max
+		end
+		local id = Loot.gear(GearData, none, false, hit)
+		t.ok(id ~= nil, "a low roll drops gear")
+		t.ok(not GearData[id :: string].rare, "normal fights never drop rare gear")
+		t.eq(Loot.gear(GearData, none, false, miss), nil, "a high roll drops nothing")
+		local all = function()
+			return true
+		end
+		t.eq(Loot.gear(GearData, all, false, hit), nil, "nothing left to drop")
+		for _ = 1, 50 do
+			local got = Loot.gear(
+				GearData,
+				function(gid)
+					return gid == "FoamBat"
+				end,
+				false,
+				function(min, max)
+					return if max == 100 then 1 else math.random(min, max)
+				end
+			)
+			t.ok(got ~= "FoamBat", "never drops what you own")
+		end
+	end)
+
+	t.test("gear: the first boss clear always gives a rare piece", function()
+		local none = function()
+			return false
+		end
+		local miss = function(_min, max)
+			return max
+		end
+		local id = Loot.gear(GearData, none, true, miss)
+		t.ok(id ~= nil and GearData[id].rare, "rare piece even on a bad roll")
+		local rares = function(gid)
+			return GearData[gid].rare
+		end
+		t.eq(Loot.gear(GearData, rares, true, miss), nil, "all rares owned falls back to the normal roll")
+	end)
+
+	t.test("gear: the chance is about 1 in 12", function()
+		t.ok(Loot.GEAR_CHANCE >= 5 and Loot.GEAR_CHANCE <= 12)
 	end)
 end

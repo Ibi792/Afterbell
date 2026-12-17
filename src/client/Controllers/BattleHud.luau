@@ -102,6 +102,7 @@ type Reward = {
 	marks: number?,
 	drops: { string }?,
 	bagFull: { string }?,
+	gear: string?,
 }
 type Snapshot = {
 	id: number, -- which battle this is
@@ -846,6 +847,9 @@ function BattleHud.start()
 		end
 		if reward.bagFull and #reward.bagFull > 0 then
 			text ..= "\nBag full, left behind: " .. table.concat(reward.bagFull, ", ")
+		end
+		if reward.gear then
+			text ..= "\nNew gear: " .. reward.gear .. "!"
 		end
 		if reward.levelUp then
 			text ..= string.format("\nLevel %d!", reward.level)

@@ -4,10 +4,14 @@
 --
 -- Drops: each beaten enemy rolls once. It drops one item from its `drops` list (Data/Enemies) with its
 -- `dropChance` (percent), or DROP_CHANCE if it doesn't set one. Bosses set 100 so they always drop.
+--
+-- Gear (Data/Gear): one roll per won fight, GEAR_CHANCE percent, for a non-rare piece you don't own yet.
+-- The first time you beat a world boss you always get a rare piece you don't own (if any are left).
 
 local Loot = {}
 
 Loot.DROP_CHANCE = 20 -- percent, per beaten enemy
+Loot.GEAR_CHANCE = 8 -- percent, per won fight (about 1 in 12)
 
 export type Rng = (min: number, max: number) -> number -- like math.random(min, max)
 
@@ -47,6 +51,41 @@ function Loot.drops(defeated: { string }, enemies: { [string]: any }, rng: Rng, 
 		end
 	end
 	return out
+end
+
+-- Gear ids, sorted so a seeded rng always picks the same piece. Side Bond gifts (`gift`) never drop.
+local function unowned(gear: { [string]: any }, owns: (string) -> boolean, rare: boolean): { string }
+	local ids = {}
+	for id, def in gear do
+		if def.rare == rare and not def.gift and not owns(id) then
+			table.insert(ids, id)
+		end
+	end
+	table.sort(ids)
+	return ids
+end
+
+-- The gear piece a won fight drops, or nil. `owns` says whether the player already has a piece.
+function Loot.gear(
+	gear: { [string]: any },
+	owns: (string) -> boolean,
+	firstBossClear: boolean,
+	rng: Rng
+): string?
+	if firstBossClear then
+		local rares = unowned(gear, owns, true)
+		if #rares > 0 then
+			return rares[rng(1, #rares)]
+		end
+	end
+	if rng(1, 100) > Loot.GEAR_CHANCE then
+		return nil
+	end
+	local common = unowned(gear, owns, false)
+	if #common == 0 then
+		return nil
+	end
+	return common[rng(1, #common)]
 end
 
 return Loot
