@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Refill's rule works
+
+- Refill's Sip (unlocks at level 2) now gives a friend SP instead of HP: 11 SP for 6 of yours. It's for keeping Juno and Theo casting skills.
+- You can't Sip yourself, so the battle screen says "Tap a friend" and only lights up your teammates. If your friend gets knocked out before it lands, you get your SP back.
+- How much it gives lives at the top of `src/shared/Logic/BattleResolver.luau` (`SP_REFILL_SHARE`).
+- **Try it:** win Refill from a Punch Bowl and get it to level 2. Swap to it, tap Skill > Sip, tap Juno or Theo, and watch "+11 SP" pop on them.
+
 ## 2026-12-17: Wisp's rule works
 
 - Wisp fades out: after you act with Wisp, enemies can't pick you as a target until your next turn. Your card says FADED while it lasts. If you're slower than the enemies, that carries into the next round, so slow Wisp is actually good.

@@ -142,6 +142,7 @@ local function snapshot(battle: Battle, player: Player, events: { BattleResolver
 						spCost = s.spCost,
 						target = s.target,
 						timing = s.timing,
+						notSelf = s.refill,
 					})
 				end
 			end

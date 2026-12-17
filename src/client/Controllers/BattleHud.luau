@@ -58,6 +58,7 @@ type SkillView = {
 	spCost: number?,
 	target: string,
 	timing: boolean?, -- shows the timing tap ring
+	notSelf: boolean?, -- Refill's Sip: only a friend can be picked, not yourself
 }
 type FighterView = {
 	id: string,
@@ -304,7 +305,7 @@ function BattleHud.start()
 	local queue: { Snapshot } = {}
 	local playing = false
 	local pickQueue: { string } = {} -- party members this screen still has to pick for
-	local targeting: { kind: string, skill: string?, item: string?, side: string }? = nil
+	local targeting: { kind: string, skill: string?, item: string?, side: string, skip: string? }? = nil
 	local deadline = 0
 
 	local function clearActions()
@@ -453,7 +454,7 @@ function BattleHud.start()
 
 	local function onCardTapped(id: string)
 		local f = fighters[id]
-		if targeting == nil or f == nil or f.hp <= 0 or f.side ~= targeting.side then
+		if targeting == nil or f == nil or f.hp <= 0 or f.side ~= targeting.side or id == targeting.skip then
 			return
 		end
 		local t = targeting
@@ -530,7 +531,11 @@ function BattleHud.start()
 			end
 			local s = stroke :: UIStroke
 			local f = fighters[fid]
-			local isTarget = targeting ~= nil and f ~= nil and f.hp > 0 and f.side == targeting.side
+			local isTarget = targeting ~= nil
+				and f ~= nil
+				and f.hp > 0
+				and f.side == targeting.side
+				and fid ~= targeting.skip
 			s.Color = if isTarget then WEAK_COLOR else PAPER
 			s.Enabled = isTarget or fid == id
 		end
@@ -655,8 +660,12 @@ function BattleHud.start()
 							kind = "skill",
 							skill = skill.id,
 							side = if skill.target == "ally" then "party" else "enemy",
+							skip = if skill.notSelf then actor.id else nil,
 						}
-						banner.Text = if skill.target == "ally" then "Tap an ally" else "Tap an enemy"
+						banner.Text = if skill.notSelf
+							then "Tap a friend"
+							elseif skill.target == "ally" then "Tap an ally"
+							else "Tap an enemy"
 						highlight(actor.id)
 						clearActions()
 						actionButton(actions, "Back", "Back", BUTTON, 99).Activated:Connect(function()
@@ -882,6 +891,7 @@ function BattleHud.start()
 			e.kind == "hit"
 			or e.kind == "heal"
 			or e.kind == "item"
+			or e.kind == "refill"
 			or e.kind == "delay"
 			or e.kind == "mark"
 		then
@@ -1037,6 +1047,10 @@ function BattleHud.start()
 			target.hp = math.min(target.maxHp, target.hp + (e.amount or 0))
 			refreshCard(target)
 			popup(target.id, "+" .. tostring(e.amount), HP_COLOR)
+		elseif e.kind == "refill" and target then
+			target.sp = math.min(target.maxSp, target.sp + (e.amount or 0))
+			refreshCard(target)
+			popup(target.id, "+" .. tostring(e.amount) .. " SP", Theme.Colors.Quiz)
 		elseif e.kind == "item" and target then
 			if e.effect == "sp" then
 				target.sp = math.min(target.maxSp, target.sp + (e.amount or 0))

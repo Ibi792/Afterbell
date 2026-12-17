@@ -43,6 +43,8 @@
 --      - Wisp (fadeOut): after its user takes a turn (not a guard), enemies can't pick it as a target until
 --        its next turn comes up (even into next round). Hit-everyone skills still reach it. If everyone
 --        left standing has faded, enemies pick from all of them as normal.
+--      - Refill (spRefill): its ally skills (Sip) give SP instead of HP, SP_REFILL_SHARE of the skill's
+--        power. Only on a friend, never on Refill's user, so it can't top itself up.
 --   9. Timing tap: skills marked `timing` show a ring on the client. CombatService judges the tap
 --      (Logic/TimingTap) and calls markTiming(). That skill's hits then do 1.2x. No tap = normal damage.
 --  10. Swap (main character only, Isaac: like Persona): during their pick, a fighter with `canSwap`
@@ -63,6 +65,7 @@ BattleResolver.PUNISH_MULTIPLIER = 2 -- Vandal's hits on enemies who already act
 BattleResolver.STYLE_MAX = 3 -- Drip's Style stacks needed for a crit
 BattleResolver.ENCORE_SHARE = 0.5 -- Reverb's Encore repeats at this share of the original power
 BattleResolver.HYPE_MULTIPLIER = 1.1 -- Fanfare: the party's hits this round when it moves first
+BattleResolver.SP_REFILL_SHARE = 0.25 -- Refill: SP given = this share of the ally skill's power (Sip 45 -> 11)
 
 -- Skill effects (Echo rules triggered by a no-damage skill) that work so far.
 -- Skills with power 0 and no working effect are left out of the battle until their rule is in.
@@ -87,6 +90,7 @@ export type Skill = {
 	target: string, -- "one" | "all" | "ally" | "self"
 	effect: string?, -- an Echo rule this skill triggers instead of damage
 	timing: boolean?, -- shows the optional timing tap ring
+	refill: boolean?, -- Refill: gives SP instead of HP, and only to a friend (not the user)
 }
 
 export type Fighter = {
@@ -128,7 +132,7 @@ export type Action = {
 export type Event = {
 	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore" | "rush"
 	-- | "delay" | "style" | "encore" | "mark" | "rewind" | "remix" | "ambush" | "swap" | "hype" | "cover"
-	-- | "baton" | "fade" | "defeated" | "won" | "lost"
+	-- | "baton" | "fade" | "refill" | "defeated" | "won" | "lost"
 	effect: string?, -- for "item": "heal" or "sp". For "delay": "now" (this round) or "next" (next round)
 	-- For "encore": "fizzle" when there was nothing to repeat (SP refunded); skillName is what got repeated
 	-- For "remix": same idea for Mixtape; skillName is the enemy skill played back
@@ -194,6 +198,7 @@ function BattleResolver.partyMember(id: string, name: string, echo: any, level: 
 				target = skill.target,
 				effect = skill.effect,
 				timing = if skill.timing then true else nil,
+				refill = if echo.rule == "spRefill" and skill.target == "ally" then true else nil,
 			})
 		end
 	end
@@ -403,6 +408,9 @@ function BattleResolver.check(state: State, actorId: string, action: any): strin
 	end
 	if skill.target == "ally" and (target == nil or target.side ~= "party" or not alive(target)) then
 		return "pick an ally"
+	end
+	if skill.refill and target == actor then
+		return "pick a friend"
 	end
 	return nil
 end
@@ -715,6 +723,36 @@ local function applySkill(
 ): boolean
 	local foes = if actor.side == "party" then state.enemyIds else state.partyIds
 	local friends = if actor.side == "party" then state.partyIds else state.enemyIds
+
+	if skill.refill then
+		-- Refill: SP to a friend. If the friend picked is gone, the next friend standing gets it.
+		local target: Fighter? = state.fighters[targetId or ""]
+		if not alive(target) or target == actor then
+			target = nil
+			for _, id in livingIds(state, friends) do
+				if id ~= actor.id then
+					target = state.fighters[id]
+					break
+				end
+			end
+		end
+		if target == nil then
+			actor.sp += skill.spCost or 0 -- nobody to give it to: SP back
+			return false
+		end
+		local t = target :: Fighter
+		local before = t.sp
+		t.sp = math.min(t.maxSp, t.sp + math.floor(skill.power * BattleResolver.SP_REFILL_SHARE))
+		table.insert(events, {
+			kind = "refill",
+			actor = actor.id,
+			target = t.id,
+			skill = skill.id,
+			skillName = skill.name,
+			amount = t.sp - before,
+		})
+		return false
+	end
 
 	if skill.target == "ally" or skill.target == "self" then
 		local target = if skill.target == "self" then actor else retarget(state, targetId, friends)

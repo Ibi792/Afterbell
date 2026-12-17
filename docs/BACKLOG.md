@@ -42,7 +42,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
     - [x] Laurel: standFirm
     - [x] Shuffle: passTheBaton
     - [x] Wisp: fadeOut
-    - [ ] Refill: spRefill
+    - [x] Refill: spRefill
     - [ ] Singalong: chorus
 - [x] **Rush.** When `canRush`, offer the all-out attack with a pose splash and comic sound-effect text. Done when: it triggers in play.
 - [x] **Echo rules, one per item:**
