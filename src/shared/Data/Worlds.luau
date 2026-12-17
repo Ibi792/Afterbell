@@ -12,7 +12,7 @@ export type World = {
 
 local Worlds: { World } = {
 	{ id = 1, name = "The After-Party", from = "Juno", pieces = "World1" },
-	{ id = 2, name = "The Endless Exam", from = "Priya", pieces = "World1" }, -- own pieces in the greybox step
+	{ id = 2, name = "The Endless Exam", from = "Priya", pieces = "World2" },
 }
 
 return Worlds

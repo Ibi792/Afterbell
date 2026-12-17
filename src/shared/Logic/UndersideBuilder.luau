@@ -26,18 +26,40 @@ export type PartSpec = {
 	material: string,
 }
 
--- One signature look per world (night side: saturated and a little surreal).
-UndersideBuilder.Colors = {
-	wall = { 70, 40, 110 },
-	floor = {
-		start = { 60, 60, 90 },
-		battle = { 120, 60, 160 },
-		treasure = { 200, 160, 60 },
-		safe = { 60, 150, 120 },
-		stairs = { 70, 120, 200 },
-		boss = { 190, 60, 120 },
-	} :: { [string]: RGB },
-}
+export type Palette = { wall: RGB, floor: { [string]: RGB } }
+
+-- One signature look per world (night side: saturated and a little surreal). Isaac owns the final look.
+UndersideBuilder.Palettes = {
+	-- World 1, the After-Party: purple and hot pink.
+	[1] = {
+		wall = { 70, 40, 110 },
+		floor = {
+			start = { 60, 60, 90 },
+			battle = { 120, 60, 160 },
+			treasure = { 200, 160, 60 },
+			safe = { 60, 150, 120 },
+			stairs = { 70, 120, 200 },
+			boss = { 190, 60, 120 },
+		},
+	},
+	-- World 2, the Endless Exam: chalkboard green and gold-star yellow.
+	[2] = {
+		wall = { 35, 75, 55 },
+		floor = {
+			start = { 55, 70, 60 },
+			battle = { 45, 110, 75 },
+			treasure = { 235, 195, 50 },
+			safe = { 120, 170, 200 },
+			stairs = { 200, 170, 70 },
+			boss = { 240, 200, 40 },
+		},
+	},
+} :: { [number]: Palette }
+UndersideBuilder.Colors = UndersideBuilder.Palettes[1] -- the default (world 1)
+
+local function paletteFor(world: number?): Palette
+	return UndersideBuilder.Palettes[world or 1] or UndersideBuilder.Colors
+end
 
 type Vec = { number }
 
@@ -69,7 +91,8 @@ local function edge(
 	fixed: number,
 	mid: number,
 	y: number,
-	door: boolean
+	door: boolean,
+	palette: Palette
 )
 	local half = UndersideBuilder.ROOM / 2
 	local segments = {}
@@ -91,13 +114,15 @@ local function edge(
 			room = roomId,
 			pos = if alongX then { c, y + h / 2, fixed } else { fixed, y + h / 2, c },
 			size = if alongX then { len, h, t } else { t, h, len },
-			color = UndersideBuilder.Colors.wall,
+			color = palette.wall,
 			material = "SmoothPlastic",
 		})
 	end
 end
 
-function UndersideBuilder.build(floor: any, origin: Vec): { PartSpec }
+-- `world` picks the colors (UndersideBuilder.Palettes); world 1 if missing.
+function UndersideBuilder.build(floor: any, origin: Vec, world: number?): { PartSpec }
+	local palette = paletteFor(world)
 	local out: { PartSpec } = {}
 	local half = UndersideBuilder.ROOM / 2
 	for _, room in floor.rooms do
@@ -109,7 +134,7 @@ function UndersideBuilder.build(floor: any, origin: Vec): { PartSpec }
 			room = room.id,
 			pos = { c[1], c[2] - ft / 2, c[3] },
 			size = { UndersideBuilder.ROOM, ft, UndersideBuilder.ROOM },
-			color = UndersideBuilder.Colors.floor[room.kind] or UndersideBuilder.Colors.floor.battle,
+			color = palette.floor[room.kind] or palette.floor.battle,
 			material = "SmoothPlastic",
 		})
 		local function linked(other: any): boolean
@@ -117,13 +142,13 @@ function UndersideBuilder.build(floor: any, origin: Vec): { PartSpec }
 		end
 		local north = find(floor, room.x, room.y - 1)
 		local west = find(floor, room.x - 1, room.y)
-		edge(out, room.id, "WallN", true, c[3] - half, c[1], c[2], linked(north))
-		edge(out, room.id, "WallW", false, c[1] - half, c[3], c[2], linked(west))
+		edge(out, room.id, "WallN", true, c[3] - half, c[1], c[2], linked(north), palette)
+		edge(out, room.id, "WallW", false, c[1] - half, c[3], c[2], linked(west), palette)
 		if find(floor, room.x, room.y + 1) == nil then
-			edge(out, room.id, "WallS", true, c[3] + half, c[1], c[2], false)
+			edge(out, room.id, "WallS", true, c[3] + half, c[1], c[2], false, palette)
 		end
 		if find(floor, room.x + 1, room.y) == nil then
-			edge(out, room.id, "WallE", false, c[1] + half, c[3], c[2], false)
+			edge(out, room.id, "WallE", false, c[1] + half, c[3], c[2], false, palette)
 		end
 	end
 	return out

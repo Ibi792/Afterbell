@@ -299,7 +299,7 @@ buildFloor = function(r: Run)
 	folder.Name = "Underside" .. r.slot
 	r.folder = folder
 	local origin = { r.origin.X, r.origin.Y, r.origin.Z }
-	for _, spec in UndersideBuilder.build(r.run.floor, origin) do
+	for _, spec in UndersideBuilder.build(r.run.floor, origin, r.run.world) do
 		local part = WorldBuilder.makePart(spec, folder)
 		part.Locked = true
 	end

@@ -118,7 +118,7 @@ Isaac: built from Priya's problem. A school where the test never ends and the cl
 - [x] **Priya is busy until the world 1 boss.** Isaac: like a Persona link, no Bond at all until then. `unlockAfterBoss` on classmates, `Party.unlocked`, and her "swamped" talk (`busy` in Data/Hangouts) is all that plays, with no points and no time used.
 - [x] **World pick.** `Data/Worlds` (names are placeholders), `Underside.openWorlds`, the server checks the pick, and "Into the Underside" shows a world picker once world 2 is open. World 2 uses world 1's room pieces until the greybox step.
 - [ ] `[needs-isaac]` World names: world 1 is "The After-Party" and world 2 "The Endless Exam" for now (Data/Worlds). Rename freely.
-- [ ] **World 2 greybox.** Its own room colors (chalkboard green, gold) and the Final Exam at the top. Done when: a full world 2 run is playable.
+- [x] **World 2 greybox.** `FloorPieces.World2` (Desk Rows, Locker Maze, Exam Hall and friends) and per-world colors in `UndersideBuilder.Palettes` (chalkboard green and gold for world 2).
 - [ ] **World 2 Echoes.** 6 winnable Echoes from the world 2 enemies, each with a myth root and a rule (one per item, like world 1). Pitch them to Isaac first. `[needs-isaac]` for the list.
 
 ## Questions

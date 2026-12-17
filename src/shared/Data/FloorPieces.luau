@@ -32,6 +32,24 @@ local FloorPieces: { [string]: PieceSet } = {
 		stairs = { "Staircase", "Spiral Stairs" },
 		boss = { "Main Stage" },
 	},
+	-- World 2: the exam that never ends. A school where every room is a test.
+	World2 = {
+		start = { "Sign-In Desk", "Homeroom Door" },
+		battle = {
+			"Desk Rows",
+			"Locker Maze",
+			"Pencil Sharpener Hall",
+			"Flash Card Library",
+			"Science Lab",
+			"Bubble Sheet Room",
+			"Hall Pass Line",
+			"Study Hall",
+		},
+		treasure = { "Lost Homework Box", "Gold Star Cabinet" },
+		safe = { "Nurse's Office", "Recess Bench" },
+		stairs = { "Up Staircase", "Fire Stairs" },
+		boss = { "Exam Hall" },
+	},
 }
 
 return FloorPieces

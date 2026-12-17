@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: World 2 gets its own look
+
+- World 2's rooms are chalkboard green with gold for treasure and the boss room, so you can tell right away which world you're in. World 1 keeps its purple and pink.
+- It has its own room names too, like Desk Rows, Locker Maze, the Nurse's Office (the safe room) and the Exam Hall where The Final Exam waits.
+- Colors live in `UndersideBuilder.Palettes` if you want to restyle.
+- **Try it:** pick World 2 from the Evening picker and look at the walls and floors.
+
 ## 2026-12-17: Priya is busy until the Jukebox is beaten
 
 - Changed from the last update: before you beat the Lonely Jukebox, Priya is too swamped to hang out at all. Tapping her plays a quick "sorry, can't talk" with no Bond points, and it doesn't use up your After school.

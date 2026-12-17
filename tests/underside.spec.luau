@@ -295,4 +295,46 @@ return function(t)
 		end
 		t.ok(met > 0, "met some enemies")
 	end)
+	t.test("each world builds in its own colors", function()
+		local FloorPieces = require("../src/shared/Data/FloorPieces")
+		local Enemies = require("../src/shared/Data/Enemies")
+		local Worlds = require("../src/shared/Data/Worlds")
+		local run1 = Underside.new(5, 1, Enemies, FloorPieces.World1, 1)
+		local run2 = Underside.new(5, 2, Enemies, FloorPieces.World2, 1)
+		local w1 = UndersideBuilder.build(run1.floor, { 0, 0, 0 }, 1)
+		local w2 = UndersideBuilder.build(run2.floor, { 0, 0, 0 }, 2)
+		local function wallColor(specs)
+			for _, sp in specs do
+				if sp.kind == "wall" then
+					return table.concat(sp.color, ",")
+				end
+			end
+			return ""
+		end
+		t.ok(wallColor(w1) ~= wallColor(w2), "different walls")
+		t.eq(
+			wallColor(UndersideBuilder.build(run1.floor, { 0, 0, 0 })),
+			wallColor(w1),
+			"world 1 is the default"
+		)
+		for _, w in Worlds do
+			t.ok(UndersideBuilder.Palettes[w.id] ~= nil, w.name .. " has a palette")
+			local pal = UndersideBuilder.Palettes[w.id]
+			for _, kind in { "start", "battle", "treasure", "safe", "stairs", "boss" } do
+				t.ok(pal.floor[kind] ~= nil, w.name .. " " .. kind .. " color")
+			end
+		end
+	end)
+
+	t.test("world 2 rooms come from world 2 pieces", function()
+		local FloorPieces = require("../src/shared/Data/FloorPieces")
+		local Enemies = require("../src/shared/Data/Enemies")
+		for _, kind in { "start", "battle", "treasure", "safe", "stairs", "boss" } do
+			t.ok(#(FloorPieces.World2[kind] or {}) > 0, "World2 has " .. kind .. " pieces")
+		end
+		local run = Underside.new(9, 2, Enemies, FloorPieces.World2, 1)
+		for _, room in run.floor.rooms do
+			t.ok(table.find(FloorPieces.World2[room.kind], room.piece) ~= nil, room.piece)
+		end
+	end)
 end
