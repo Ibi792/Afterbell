@@ -59,6 +59,15 @@ local Outfits: { Outfit } = {
 		color = { 40, 40, 60 },
 		trim = { 80, 240, 200 },
 	},
+	{
+		id = "Checkered",
+		name = "Checkered Scarf",
+		blurb = "From Mrs. Lim. Same pattern as her noodle stand's tablecloths.",
+		from = "Lim",
+		rank = 5,
+		color = { 250, 250, 245 },
+		trim = { 220, 70, 60 },
+	},
 }
 
 return Outfits

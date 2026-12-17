@@ -100,6 +100,25 @@ return function(t)
 		t.eq(state.fighters.me.sp, fresh.maxSp + 6, "full SP stays full")
 	end)
 
+	t.test("Home Cooking: snacks restore 25% more", function()
+		local Items = require("../src/shared/Data/Items")
+		local function healed(perks)
+			local f = me(perks)
+			f.hp = 1
+			f.speed = 99
+			local state = BattleResolver.new({ f }, { foe("e1") }, { JuiceBox = 1 }, Items)
+			BattleResolver.submit(state, "me", { kind = "item", item = "JuiceBox", target = "me" })
+			for _, e in BattleResolver.resolve(state, lowRng) do
+				if e.kind == "item" and e.target == "me" then
+					return e.amount
+				end
+			end
+			return 0
+		end
+		t.eq(healed({}), Items.JuiceBox.amount)
+		t.eq(healed({ itemBoost = 25 }), math.floor(Items.JuiceBox.amount * 1.25))
+	end)
+
 	t.test("Rush boost: your share of Rush hits harder", function()
 		local function rushTotal(perks)
 			local f = me(perks)

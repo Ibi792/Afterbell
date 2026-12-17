@@ -30,7 +30,10 @@ return function(t)
 		local rosa3 = Wardrobe.unlocked(Outfits, { Rosa = 3 })
 		t.eq(#rosa3, 0, "Rosa's is rank 4")
 		t.eq(Wardrobe.unlocked(Outfits, { Rosa = 4 })[1], "PaintSplatter")
-		t.eq(#Wardrobe.unlocked(Outfits, { Rosa = 5, Okafor = 5, Dale = 5, Pip = 5, Hollis = 5 }), #Outfits)
+		t.eq(
+			#Wardrobe.unlocked(Outfits, { Rosa = 5, Okafor = 5, Dale = 5, Pip = 5, Hollis = 5, Lim = 5 }),
+			#Outfits
+		)
 	end)
 
 	t.test("worn outfit is cleaned against what's unlocked", function()

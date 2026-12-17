@@ -34,9 +34,11 @@ SideBonds.KINDS = {
 	dropBonus = "percentage points added to each snack drop roll (Logic/Loot)",
 	shopDiscount = "percent off at the snack machine (Logic/Shop)",
 	fatigueGuard = "on/off: every other floor you climb doesn't add fatigue (UndersideService)",
+	itemBoost = "percent more HP or SP from snacks you use in battle (BattleResolver)",
+	dailySnack = "on/off: a free Juice Box every Morning, if your bag has room (SideBondService)",
 	title = "cosmetic: `title` shows over your head",
 }
-SideBonds.ON_OFF = { quizHint = true, fatigueGuard = true, title = true }
+SideBonds.ON_OFF = { quizHint = true, fatigueGuard = true, title = true, dailySnack = true }
 SideBonds.TITLE_MAX = 24 -- characters, so it fits over a head on a phone
 
 export type Gate = {

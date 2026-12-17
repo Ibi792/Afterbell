@@ -150,6 +150,16 @@ local Gear: { [string]: GearDef } = {
 		rare = false,
 		gift = true,
 	},
+	BigLadle = {
+		id = "BigLadle",
+		name = "Big Ladle",
+		blurb = "+5 attack, +10 max HP. A gift from Mrs. Lim. Smells a little like soup.",
+		slot = "weapon",
+		bonus = { attack = 5, maxHp = 10 },
+		price = nil,
+		rare = false,
+		gift = true,
+	},
 }
 
 return Gear

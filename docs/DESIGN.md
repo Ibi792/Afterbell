@@ -61,6 +61,7 @@ gear (weapon, charm, cosmetic outfit), currency = Marks. Monetization: cosmetics
   - Coach Dale (Nerve), the gym coach who yells too much.
   - Pip Alvarez (Heart), a first-year at the lost and found who feels invisible.
   - Mr. Hollis (no gate), the arcade owner whose arcade is going quiet.
+  - Mrs. Lim (Nerve), the lunch lady who dreams of her own noodle stand but thinks it's too late.
 
 ## Echo design rules (from Isaac)
 

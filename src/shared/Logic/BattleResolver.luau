@@ -164,6 +164,7 @@ export type Fighter = {
 	eurekaUsed: boolean?, -- Eureka: the free crit is spent this fight
 	summitFree: boolean?, -- Summit: guarded last turn, so skills are free
 	attackBonus: number?, -- gear: already in attack; kept so a Swap can add it back
+	itemBoost: number?, -- Mrs. Lim: snacks this fighter uses restore this many times as much
 	spBonus: number?, -- gear: already in maxSp; kept so a Swap can add it back
 }
 
@@ -372,6 +373,7 @@ export type Perks = {
 	speedBonus: number?,
 	attackBonus: number?, -- gear
 	spBonus: number?, -- gear: extra max SP
+	itemBoost: number?, -- percent more from snacks (Mrs. Lim)
 	rushBoost: number?, -- percent
 	timingBoost: number?, -- percent
 }
@@ -385,6 +387,7 @@ function BattleResolver.applyPerks(f: Fighter, perks: Perks)
 	f.maxHp += f.hpBonus or 0
 	f.hp += f.hpBonus or 0
 	f.speed += f.speedBonus or 0
+	f.itemBoost = if some(perks.itemBoost) then 1 + (perks.itemBoost :: number) / 100 else nil
 	f.attackBonus = some(perks.attackBonus)
 	f.spBonus = some(perks.spBonus)
 	f.attack += f.attackBonus or 0
@@ -741,11 +744,11 @@ local function useItem(state: State, actor: Fighter, action: Action, events: { E
 		local amount
 		if def.effect == "sp" then
 			local before = t.sp
-			t.sp = math.min(t.maxSp, t.sp + def.amount)
+			t.sp = math.min(t.maxSp, t.sp + math.floor(def.amount * (actor.itemBoost or 1)))
 			amount = t.sp - before
 		else
 			local before = t.hp
-			t.hp = math.min(t.maxHp, t.hp + def.amount)
+			t.hp = math.min(t.maxHp, t.hp + math.floor(def.amount * (actor.itemBoost or 1)))
 			amount = t.hp - before
 		end
 		table.insert(events, {

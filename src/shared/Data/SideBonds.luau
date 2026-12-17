@@ -256,6 +256,55 @@ local Defs: { [string]: SideBonds.Def } = {
 			},
 		},
 	},
+	Lim = {
+		id = "Lim",
+		name = "Mrs. Lim",
+		role = "Lunch lady",
+		look = "Flowery apron, hairnet, a tiny notebook of recipes in her pocket, always humming",
+		problem = "Dreams of opening her own little noodle stand, but thinks it's too late to try",
+		color = { 240, 120, 90 },
+		schedule = { "Lunch counter", "Lunch counter", false },
+		chat = "LimChat",
+		intro = "LimIntro",
+		story = { "LimRank1", "LimRank2", "LimRank3", "LimRank4" },
+		casual = { "LimTasteTest", "LimDishes" },
+		finale = "LimFinale",
+		gates = {
+			{ atRank = 0, stat = "Nerve", need = 1, dialogue = "LimNotYet" },
+			{ atRank = 3, stat = "Nerve", need = 2, dialogue = "LimNotYetFair" },
+		},
+		gifts = { [3] = "BigLadle" }, -- Data/Gear
+		perks = {
+			[2] = {
+				id = "secondHelping",
+				name = "Second Helping",
+				text = "Every time you gain Nerve, you get 1 extra point.",
+				kind = "statBonus",
+				stat = "Nerve",
+				amount = 1,
+			},
+			[3] = {
+				id = "homeCooking",
+				name = "Home Cooking",
+				text = "Snacks you use in fights restore 25% more.",
+				kind = "itemBoost",
+				amount = 25,
+			},
+			[4] = {
+				id = "packedLunch",
+				name = "Packed Lunch",
+				text = "You get a free Juice Box every morning.",
+				kind = "dailySnack",
+			},
+			[5] = {
+				id = "limTitle",
+				name = "Lunch Legend",
+				text = "You get the title Lunch Legend over your head.",
+				kind = "title",
+				title = "Lunch Legend",
+			},
+		},
+	},
 }
 
 return Defs

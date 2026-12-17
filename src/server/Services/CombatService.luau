@@ -396,6 +396,7 @@ function CombatService.startBattle(players: { Player }, enemySpecs: { EnemySpec 
 		local gear = GearService.totals(player)
 		BattleResolver.applyPerks(member, {
 			spDiscount = total(player, "spDiscount"),
+			itemBoost = total(player, "itemBoost"),
 			hpBonus = total(player, "hpBonus") + gear.maxHp,
 			speedBonus = total(player, "speedBonus") + gear.speed,
 			attackBonus = gear.attack,

@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: New side Bond, Mrs. Lim
+
+- Mrs. Lim is the lunch lady. She's cooked for the school for twenty years and dreams of her own noodle stand like her grandmother had, but she thinks it's too late to start. Her story ends at the school fair.
+- She cares about Nerve. You need Nerve rank 1 to say hi, and rank 2 to walk her to the fair sign-up sheet at rank 3.
+- She's at the Lunch counter at the east end of the hallway on days 1 and 2, then off on day 3, and it repeats.
+- Perks: rank 2 extra Nerve, rank 3 snacks restore 25% more in fights, rank 4 a free Juice Box every morning, rank 5 the Lunch Legend title.
+- She gives you her grandmother's Big Ladle at rank 3 (+5 attack, +10 HP), and the Checkered Scarf outfit at her finale.
+- **Try it:** with Nerve rank 1, go to the far east end of the hallway After school on day 1 and tap Mrs. Lim.
+
 ## 2026-12-17: Every side Bond gives a gift now
 
 - New gifts at rank 3: Ms. Okafor gives a **Library Card** (+10 max SP), Pip gives a **Lucky Key** (+25 max HP, +4 SP), and Mr. Hollis gives his old **Joystick** (+4 attack, +2 speed).

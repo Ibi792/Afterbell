@@ -82,6 +82,7 @@ Isaac: people with their own storylines outside the party, a stat they care abou
 - [x] **Coach Dale, gym coach** (Nerve gate, Bleachers on the street). Perks: +1 Nerve per Nerve gain, +20 max HP in fights, every other Underside floor is free of fatigue, Team Captain title.
 - [x] **Pip, lost and found kid** (Heart gate, Lost and found in the hallway). Perks: +1 Heart per Heart gain, +10% snack drop chance, 20% off snacks, Pip's Hero title.
 - [x] **Mr. Hollis, arcade owner** (no gate, Arcade counter on the street, there every day). Perks: 20% more Marks, timing taps do 10% more, +2 speed in fights, Arcade Legend title.
+- [x] **Mrs. Lim, lunch lady** (Nerve gate, Lunch counter in the hallway, off every third day). Perks: +1 Nerve per Nerve gain, snacks restore 25% more in fights, a free Juice Box every morning, Lunch Legend title. Gift: Big Ladle. Outfit: Checkered Scarf.
 - [ ] `[needs-isaac]` More side Bonds? Ideas welcome. Each one is now a data entry, about 11 short scenes, and a hub spot.
 
 ## Slice: gear

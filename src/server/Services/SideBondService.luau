@@ -25,6 +25,9 @@ local CalendarService = require(script.Parent.CalendarService)
 local DialogueService = require(script.Parent.DialogueService)
 local StatsService = require(script.Parent.StatsService)
 local GearService = require(script.Parent.GearService)
+local InventoryService = require(script.Parent.InventoryService)
+local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
 
 local SideBondService = {}
 
@@ -216,6 +219,26 @@ function SideBondService.start(remotes: Folder)
 	talk.Name = "SideTalk"
 	talk.Parent = remotes
 	talk.OnServerEvent:Connect(onTalk)
+
+	-- Mrs. Lim's daily snack: a free Juice Box each time a new day's Morning starts (not on rejoin).
+	local lastBlock: { [Player]: string } = {}
+	CalendarService.onChanged(function(player: Player, state: Calendar.State)
+		local before = lastBlock[player]
+		lastBlock[player] = state.block
+		if
+			before ~= nil
+			and before ~= "Morning"
+			and state.block == "Morning"
+			and SideBondService.hasPerk(player, "dailySnack")
+			and InventoryService.isLoaded(player)
+		then
+			local bag = Inventory.add(InventoryService.get(player), Items, "JuiceBox", 1)
+			InventoryService.set(player, bag)
+		end
+	end)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		lastBlock[player] = nil
+	end)
 
 	-- Stat bonus perks (Rosa's Fresh Eyes and friends): every gain of that stat gets a little extra.
 	StatsService.addGainModifier(function(player: Player, stat: Stats.StatName, points: number): number
