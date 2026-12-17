@@ -74,10 +74,19 @@ local RosaRank3 = {
 				"Ugly on purpose. Then if it's bad, it's supposed to be bad.",
 				"That's sneaky. I like it.",
 			},
+			next = "gift",
 		},
 		finishDog = {
 			speaker = "Rosa",
 			lines = { "Okay. For the dog. He deserves legs." },
+			next = "gift",
+		},
+		gift = {
+			speaker = "Rosa",
+			lines = {
+				"Oh! Before I forget. Here. My old brush.",
+				"It finished more paintings than I ever did. Maybe it'll help you finish stuff too.",
+			},
 		},
 	},
 }

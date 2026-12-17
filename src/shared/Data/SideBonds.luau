@@ -79,6 +79,7 @@ local Defs: { [string]: SideBonds.Def } = {
 			{ atRank = 0, stat = "Smarts", need = 1, dialogue = "OkaforNotYet" },
 			{ atRank = 3, stat = "Smarts", need = 2, dialogue = "OkaforArchiveShy" },
 		},
+		gifts = { [3] = "LibraryCard" }, -- Data/Gear
 		perks = {
 			[2] = {
 				id = "studyBuddy",
@@ -176,6 +177,7 @@ local Defs: { [string]: SideBonds.Def } = {
 			{ atRank = 0, stat = "Heart", need = 1, dialogue = "PipNotYet" },
 			{ atRank = 3, stat = "Heart", need = 2, dialogue = "PipHoodieShy" },
 		},
+		gifts = { [3] = "LuckyKey" }, -- Data/Gear
 		perks = {
 			[2] = {
 				id = "kindWords",
@@ -222,6 +224,7 @@ local Defs: { [string]: SideBonds.Def } = {
 		casual = { "HollisHighScore", "HollisTokens" },
 		finale = "HollisFinale",
 		gates = {},
+		gifts = { [3] = "Joystick" }, -- Data/Gear
 		perks = {
 			[2] = {
 				id = "highScore",

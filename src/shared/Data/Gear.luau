@@ -120,6 +120,36 @@ local Gear: { [string]: GearDef } = {
 		rare = false,
 		gift = true,
 	},
+	LibraryCard = {
+		id = "LibraryCard",
+		name = "Library Card",
+		blurb = "+10 max SP. A gift from Ms. Okafor. It never expires.",
+		slot = "charm",
+		bonus = { maxSp = 10 },
+		price = nil,
+		rare = false,
+		gift = true,
+	},
+	LuckyKey = {
+		id = "LuckyKey",
+		name = "Lucky Key",
+		blurb = "+25 max HP, +4 SP. A gift from Pip. Nobody knows what it opens.",
+		slot = "charm",
+		bonus = { maxHp = 25, maxSp = 4 },
+		price = nil,
+		rare = false,
+		gift = true,
+	},
+	Joystick = {
+		id = "Joystick",
+		name = "Joystick",
+		blurb = "+4 attack, +2 speed. A gift from Mr. Hollis. Still clicky.",
+		slot = "weapon",
+		bonus = { attack = 4, speed = 2 },
+		price = nil,
+		rare = false,
+		gift = true,
+	},
 }
 
 return Gear

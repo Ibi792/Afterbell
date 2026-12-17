@@ -70,10 +70,19 @@ local DaleRank3 = {
 		needed = {
 			speaker = "Dale",
 			lines = { "The coach I needed. Huh. I'm writing that on the clipboard. In big letters." },
+			next = "gift",
 		},
 		love = {
 			speaker = "Dale",
 			lines = { "Make them love it. That's the whole game, isn't it? Why'd it take me twenty years?" },
+			next = "gift",
+		},
+		gift = {
+			speaker = "Dale",
+			lines = {
+				"Hey. Take this. My old whistle from when I was a player.",
+				"Don't blow it indoors. I'm serious. Okay, once. For fun.",
+			},
 		},
 	},
 }

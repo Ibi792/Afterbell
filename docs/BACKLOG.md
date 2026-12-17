@@ -93,7 +93,7 @@ Isaac: one weapon and one charm, simple stat boosts (weapon = attack, charms = H
 - [x] **Gear drops.** `Logic/Loot` gives a 1 in 12 chance of a non-rare piece you don't own per won fight, and the world boss gives a rare piece on its first clear. Shown on the Victory screen. Done when: Lune tests cover the rolls and a drop lands in your gear.
 - [x] **Gear stand.** A stand next to the snack machine sells pieces with a `price`. Owned pieces show OWNED. Done when: you can buy the Foam Bat and equip it.
 - [x] **Side Bond gifts.** A `gifts` map on each side Bond (rank to gear piece), since every rank already has a perk. Rosa gives Rosa's Brush and Coach Dale gives Coach's Whistle at rank 3, with a toast. Saves already past rank 3 get theirs on join.
-- [ ] `[needs-isaac]` Gifts for Ms. Okafor, Pip and Mr. Hollis too? And should Rosa's and Coach Dale's rank 3 scenes mention handing it over? Right now only the toast says so.
+- [x] More gifts. Isaac: yes for all three, and the rank 3 scenes hand them over. Okafor: Library Card (+10 SP), Pip: Lucky Key (+25 HP, +4 SP), Hollis: Joystick (+4 attack, +2 speed).
 
 ## Slice: polish
 

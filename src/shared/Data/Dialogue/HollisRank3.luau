@@ -71,10 +71,19 @@ local HollisRank3 = {
 				"Me? Aw, come on. You're gonna make an old guy blush.",
 				"Okay. The classics stay. And so do I.",
 			},
+			next = "gift",
 		},
 		people = {
 			speaker = "Hollis",
 			lines = { "Side by side. Cheering, groaning, high fives. Yeah. That's the good stuff." },
+			next = "gift",
+		},
+		gift = {
+			speaker = "Hollis",
+			lines = {
+				"Here. The joystick off my old cabinet. Best one I ever had.",
+				"It's got a few high scores left in it. Go find them.",
+			},
 		},
 	},
 }

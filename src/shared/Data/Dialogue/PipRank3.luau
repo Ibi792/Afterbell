@@ -78,10 +78,19 @@ local PipRank3 = {
 			lines = {
 				"A wall people want to see. Like a board. With pictures! Okay, my brain is going fast now.",
 			},
+			next = "gift",
 		},
 		small = {
 			speaker = "Pip",
 			lines = { "One hi. I can do one hi. Probably. You'll be here for backup, right?" },
+			next = "gift",
+		},
+		gift = {
+			speaker = "Pip",
+			lines = {
+				"Um. This was in the lost and found for a whole year. Nobody came for it.",
+				"I think it's lucky. I want you to have it. Is that weird?",
+			},
 		},
 	},
 }

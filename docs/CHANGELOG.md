@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Every side Bond gives a gift now
+
+- New gifts at rank 3: Ms. Okafor gives a **Library Card** (+10 max SP), Pip gives a **Lucky Key** (+25 max HP, +4 SP), and Mr. Hollis gives his old **Joystick** (+4 attack, +2 speed).
+- All five rank 3 scenes now end with them actually handing it to you (Rosa's brush and Coach Dale's whistle too).
+- If your save is already past rank 3 with any of them, the gift shows up in your Gear when you join.
+- **Try it:** open Gear on a save that's past rank 3 with one of them, or play a rank 3 scene and watch for the hand-over at the end.
+
 ## 2026-12-17: Outfits from side Bonds
 
 - New: outfits. Each side Bond gives you one: Rosa at rank 4, and Ms. Okafor, Coach Dale, Pip and Mr. Hollis at their best-friends finale (rank 5). A toast pops when you unlock one.

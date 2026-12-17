@@ -74,10 +74,19 @@ local OkaforRank3 = {
 				"If students run it, it keeps going after I'm gone. Oh. Oh, that's clever.",
 				"I'll find the old stapler. It weighs about as much as you.",
 			},
+			next = "gift",
 		},
 		display = {
 			speaker = "Okafor",
 			lines = { "A little museum by the door. Let them be curious first. I like that." },
+			next = "gift",
+		},
+		gift = {
+			speaker = "Okafor",
+			lines = {
+				"Wait, one more thing. Here's a library card. A special one.",
+				"It never expires. Like a good book. Or a good friend.",
+			},
 		},
 	},
 }
