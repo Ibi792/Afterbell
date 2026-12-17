@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-17: Laurel's rule works
+
+- Laurel now stands firm: once a round, if an enemy goes after your most hurt teammate (whoever has the lowest HP, as long as they aren't at full), Laurel jumps in and takes the hit instead. You'll see STAND FIRM! over you.
+- It also works on hit-everyone attacks: Laurel takes the hurt teammate's share on top of its own. Guarding with Laurel still halves the hit, so Guard is a good pick when a friend is low.
+- Laurel can't be knocked down either. Right now nobody on the party side gets knocked down anyway, so that half only matters once players get weaknesses.
+- **Try it:** win Laurel from a Wallflower, then fight with Juno or Theo (or a crewmate) after they've taken some damage. Swap to Laurel and Guard. When an enemy aims at the hurt friend, the hit lands on you instead.
+
 ## 2026-12-16 (night): Fanfare's rule works
 
 - Fanfare's rule is live: if you're using Fanfare and you take the first turn of a round, the whole party gets HYPED! and hits 10% harder for the rest of that round. That includes classmates, your crewmate and Rush.

@@ -35,6 +35,9 @@
 --      - Fanfare (partyHype): if Fanfare's user takes the first turn of the round (not a guard; guards go
 --        up before anyone moves), the whole party hits HYPE_MULTIPLIER harder for the rest of that round,
 --        Rush included. Stacks with Vandal's double damage.
+--      - Laurel (standFirm): its user can't be knocked down. Once a round, the first enemy hit aimed at
+--        the most hurt ally (lowest HP share, below full HP, not Laurel's user) lands on Laurel instead.
+--        That includes that ally's share of a hit-everyone skill. Laurel's guard still halves it.
 --   9. Timing tap: skills marked `timing` show a ring on the client. CombatService judges the tap
 --      (Logic/TimingTap) and calls markTiming(). That skill's hits then do 1.2x. No tap = normal damage.
 --  10. Swap (main character only, Isaac: like Persona): during their pick, a fighter with `canSwap`
@@ -104,6 +107,7 @@ export type Fighter = {
 	rule: string?, -- the Echo's signature rule, party only (Data/Echoes)
 	echo: string?, -- the Echo's id, party only
 	hyped: boolean?, -- Fanfare's hype is on: hits HYPE_MULTIPLIER harder this round
+	covered: boolean?, -- Laurel already stepped in front of a hit this round
 	canSwap: boolean?, -- the main character: can Swap to another owned Echo mid-fight
 }
 
@@ -117,12 +121,13 @@ export type Action = {
 
 export type Event = {
 	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore" | "rush"
-	-- | "delay" | "style" | "encore" | "mark" | "rewind" | "remix" | "ambush" | "swap" | "hype" | "defeated"
-	-- | "won" | "lost"
+	-- | "delay" | "style" | "encore" | "mark" | "rewind" | "remix" | "ambush" | "swap" | "hype" | "cover"
+	-- | "defeated" | "won" | "lost"
 	effect: string?, -- for "item": "heal" or "sp". For "delay": "now" (this round) or "next" (next round)
 	-- For "encore": "fizzle" when there was nothing to repeat (SP refunded); skillName is what got repeated
 	-- For "remix": same idea for Mixtape; skillName is the enemy skill played back
 	-- For "ambush": "party" (enemies skip round 1) or "enemy" (they got a free hit in first)
+	-- For "cover": actor is Laurel's user, target is the ally it protected (the "hit" right after lands on actor)
 	actor: string?,
 	target: string?,
 	skill: string?,
@@ -516,6 +521,11 @@ local function hit(
 		timingHit = timing,
 	})
 	target.hp = math.max(0, target.hp - result.damage)
+	-- Laurel: rooted to the spot, so its user never gets knocked down (and gives no One More).
+	if target.rule == "standFirm" then
+		result.knockdown = false
+		result.oneMore = false
+	end
 	if result.knockdown and target.hp > 0 then
 		target.down = true
 	end
@@ -660,6 +670,33 @@ local function delayTurn(state: State, actor: Fighter, skill: Skill, target: Fig
 	})
 end
 
+-- Laurel: if this enemy hit is aimed at the party's most hurt ally, a Laurel user who hasn't covered
+-- yet this round steps in and takes it. Returns who actually gets hit.
+local function cover(state: State, actor: Fighter, target: Fighter, events: { Event }): Fighter
+	if actor.side ~= "enemy" or target.side ~= "party" then
+		return target
+	end
+	for _, id in state.partyIds do
+		local laurel = state.fighters[id]
+		if laurel.rule == "standFirm" and not laurel.covered and alive(laurel) and laurel ~= target then
+			-- The most hurt ally Laurel could protect (lowest HP share, first one wins ties).
+			local weakest: Fighter? = nil
+			for _, pid in livingIds(state, state.partyIds) do
+				local f = state.fighters[pid]
+				if f ~= laurel and (weakest == nil or f.hp / f.maxHp < weakest.hp / weakest.maxHp) then
+					weakest = f
+				end
+			end
+			if weakest == target and target.hp < target.maxHp then
+				laurel.covered = true
+				table.insert(events, { kind = "cover", actor = laurel.id, target = target.id })
+				return laurel
+			end
+		end
+	end
+	return target
+end
+
 -- Uses a damage or healing skill. Returns whether the actor earned One More.
 local function applySkill(
 	state: State,
@@ -693,14 +730,15 @@ local function applySkill(
 	local oneMore = false
 	if skill.target == "all" then
 		for _, id in livingIds(state, foes) do
-			if hit(actor, state.fighters[id], skill, events, crit, timing) then
+			local target = cover(state, actor, state.fighters[id], events)
+			if hit(actor, target, skill, events, crit, timing) then
 				oneMore = true
 			end
 		end
 	else
 		local target = retarget(state, targetId, foes)
 		if target then
-			oneMore = hit(actor, target, skill, events, crit, timing)
+			oneMore = hit(actor, cover(state, actor, target, events), skill, events, crit, timing)
 		end
 	end
 	return oneMore
@@ -918,6 +956,7 @@ local function startRound(state: State, events: { Event })
 		f.acted = false
 		f.guarding = false
 		f.hyped = nil
+		f.covered = nil
 		if alive(f) then
 			table.insert(living, f)
 		end

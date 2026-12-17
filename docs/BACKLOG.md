@@ -39,7 +39,7 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
   - [x] Echo Book screen: found Echoes, "???" hints for the rest.
   - [ ] Rules for the 6 won Echoes, one per item, like the starter rules. Each can get an effect skill (power 0) once its rule works.
     - [x] Fanfare: partyHype
-    - [ ] Laurel: standFirm
+    - [x] Laurel: standFirm
     - [ ] Shuffle: passTheBaton
     - [ ] Wisp: fadeOut
     - [ ] Refill: spRefill

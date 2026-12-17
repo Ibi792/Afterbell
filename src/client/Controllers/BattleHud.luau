@@ -34,6 +34,7 @@ local ENCORE_COLOR = Theme.elementColor("Volt") -- Reverb's Encore
 local MARK_COLOR = Theme.elementColor("Radiant") -- Bookmark's Dog-ear
 local REMIX_COLOR = Theme.elementColor("Gale") -- Mixtape's BPM
 local HYPE_COLOR = Theme.elementColor("Blaze") -- Fanfare's party hype
+local COVER_COLOR = Theme.elementColor("Gale") -- Laurel stepping in front of a hit
 local TIMING_COLOR = Theme.Colors.Talk -- the timing tap ring and NICE! popup
 local RING_TARGET = 150 -- the circle you're aiming for, in pixels
 local RING_START = 3 -- the ring starts this many times bigger than the target
@@ -890,6 +891,10 @@ function BattleHud.start()
 				return name .. " used BPM, but no enemy has hit anyone yet. SP refunded."
 			end
 			return string.format("%s plays %s backwards!", name, e.skillName or "it")
+		elseif e.kind == "cover" then
+			local target = if e.target and fighters[e.target] then fighters[e.target].name else "a friend"
+			local verb = if name == "You" then "stand" else "stands"
+			return string.format("%s %s firm in front of %s! Laurel takes the hit.", name, verb, target)
 		elseif e.kind == "hype" then
 			return string.format(
 				"%s moved first! Fanfare hypes up the party: everyone hits harder this round!",
@@ -981,6 +986,8 @@ function BattleHud.start()
 			target.marked = false
 			refreshCard(target)
 			popup(target.id, "REWIND +" .. tostring(e.amount), MARK_COLOR)
+		elseif e.kind == "cover" and e.actor then
+			popup(e.actor, "STAND FIRM!", COVER_COLOR)
 		elseif e.kind == "hype" then
 			for id, f in fighters do
 				if f.side == "party" then
