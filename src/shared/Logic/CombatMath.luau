@@ -47,10 +47,14 @@ function CombatMath.computeHit(
 		crit: boolean?,
 		timingHit: boolean?,
 		multiplier: number?,
+		ignoreResist: boolean?, -- Bravo: resisted hits land as normal ones (null still blocks)
 	}?
 ): HitResult
 	local opts = options or {}
 	local affinity = Elements.affinityOf(defender.affinities, skill.element)
+	if opts.ignoreResist and affinity == "resist" then
+		affinity = "normal"
+	end
 
 	local ratio = attacker.attack / math.max(1, attacker.attack + defender.defense)
 	local raw = skill.power * ratio * 2

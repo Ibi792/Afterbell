@@ -110,6 +110,7 @@ type Snapshot = {
 	you: string, -- this player's own fighter id
 	phase: string,
 	round: number,
+	score: number?, -- Perfect Ten: hits counted so far, nil without it
 	waitingOn: { string },
 	secondsLeft: number,
 	canRush: boolean,
@@ -237,7 +238,7 @@ function BattleHud.start()
 
 	local roundLabel = label(gui, "Round", Theme.Fonts.Title, 20)
 	roundLabel.Position = UDim2.new(0, 16, 0, 10)
-	roundLabel.Size = UDim2.new(0, 160, 0, 30)
+	roundLabel.Size = UDim2.new(0, 230, 0, 30)
 	roundLabel.TextXAlignment = Enum.TextXAlignment.Left
 
 	local timerLabel = label(gui, "Timer", Theme.Fonts.Title, 24)
@@ -977,6 +978,20 @@ function BattleHud.start()
 			local target = if e.target and fighters[e.target] then fighters[e.target].name else "a friend"
 			local verb = if name == "You" then "stand" else "stands"
 			return string.format("%s %s firm in front of %s! Laurel takes the hit.", name, verb, target)
+		elseif e.kind == "light" then
+			local target = if e.target == myId
+				then "you"
+				elseif e.target and fighters[e.target] then fighters[e.target].name
+				else "a friend"
+			return string.format("Footlight shines on %s! This turn hits harder.", target)
+		elseif e.kind == "cheer" then
+			local target = if e.target == myId
+				then "You pop"
+				elseif e.target and fighters[e.target] then fighters[e.target].name .. " pops"
+				else "A friend pops"
+			return string.format("Hooray cheers! %s right back up!", target)
+		elseif e.kind == "perfectTen" then
+			return "Perfect Ten holds up a 10! Every enemy falls over!"
 		elseif e.kind == "hype" then
 			return string.format(
 				"%s moved first! Fanfare hypes up the party: everyone hits harder this round!",
@@ -1100,6 +1115,21 @@ function BattleHud.start()
 				refreshCard(target)
 			end
 			popup(e.target, "SECOND DRAFT!", STYLE_COLOR)
+		elseif e.kind == "light" and e.target then
+			popup(e.target, "SPOTLIGHT!", HYPE_COLOR)
+		elseif e.kind == "cheer" and target then
+			target.hp = e.amount or 1
+			target.down = false
+			refreshCard(target)
+			popup(target.id, "HOORAY!", HYPE_COLOR)
+		elseif e.kind == "perfectTen" then
+			for id, f in fighters do
+				if f.side == "enemy" and f.hp > 0 then
+					f.down = true
+					refreshCard(f)
+					popup(id, "10!", STYLE_COLOR)
+				end
+			end
 		elseif e.kind == "rest" and e.actor then
 			-- Overtime: guarding built a Rest stack (her next skill hits harder).
 			popup(e.actor, if (e.amount or 0) >= 3 then "FULLY RESTED!" else "REST +1", STYLE_COLOR)
@@ -1187,6 +1217,9 @@ function BattleHud.start()
 			refreshCard(f)
 		end
 		roundLabel.Text = "Round " .. s.round
+		if s.score then -- Perfect Ten is counting hits
+			roundLabel.Text ..= string.format(" · Score %d/10", s.score)
+		end
 		if s.phase == "won" or s.phase == "lost" then
 			finish(s.phase == "won", s.reward)
 			return

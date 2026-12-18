@@ -209,6 +209,7 @@ local function snapshot(battle: Battle, player: Player, events: { BattleResolver
 		items = items,
 		phase = state.phase,
 		round = state.round,
+		score = BattleResolver.scoreShown(state), -- Perfect Ten's points, nil without it
 		waitingOn = BattleSeats.waitingFor(battle.seats, player.UserId, BattleResolver.waitingOn(state)),
 		secondsLeft = math.max(0, math.ceil(battle.deadline - os.clock())),
 		canRush = BattleResolver.canRush(state),
@@ -233,7 +234,7 @@ local function giveRewards(battle: Battle)
 	for _, player in battle.players do
 		if player.Parent ~= nil then
 			local myXp = Loot.withBonus(xp, SideBondService.perkTotal(player, "xpBonus"))
-			local gain, firstBossClear = LevelService.award(player, myXp, battle.enemyDefs)
+			local gain, firstBossClear, bossAsk = LevelService.award(player, myXp, battle.enemyDefs)
 			-- Gear: a rare piece on a boss's first clear (or that boss's own piece if they're missing it),
 			-- otherwise a small chance at a common one.
 			local gearState = GearService.get(player)
@@ -250,7 +251,7 @@ local function giveRewards(battle: Battle)
 			if gain and owned then
 				local ask = EchoJoin.roll(battle.enemyDefs, function(id: string): boolean
 					return OwnedEchoes.has(owned, id)
-				end, firstBossClear, Echoes, Enemies, roll)
+				end, bossAsk, Echoes, Enemies, roll)
 				local joinAsk: JoinAsk? = nil
 				if ask then
 					EchoJoin.offer(joinAsks, player.UserId, battle.id, ask)

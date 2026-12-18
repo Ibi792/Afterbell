@@ -137,17 +137,12 @@ Isaac: built from Theo's problem. A theater where the show never ends and the cr
 - [x] **Enemies, world entry, rooms and colors.** Spotlight Hog, Heckler, Applause Sign, Mic Feedback, Stage Fright and the boss The Critic (levels 11 to 15). `FloorPieces.World3`, palette 3, and a third rare gear piece (Golden Mic).
 - [x] **World 2 and 3 fixes.** Floors 2 and up used world 1's rooms no matter which world you picked, and every boss win said you beat the Lonely Jukebox. Each run now keeps its own world's rooms, and the win message lives in `Data/Worlds` (`clearedText`).
 - [x] **Golden Mic fix.** Any boss's first clear could give the Golden Mic, and The Critic could end up never giving it. Rare gear can now have a `world` in `Data/Gear`: only that world's boss gives it, and it always does if you don't have it yet.
-- [ ] `[needs-isaac]` **World 3 Echoes.** 6 winnable Echoes from the world 3 enemies. The pitch is under Questions. Once Isaac okays it, drop the tag and build them like world 2's (`Data/Echoes`, rules in `BattleResolver`, a spec file). Heads up: a save that beat The Critic before its Echo exists has already used its first clear, so make sure the boss Echo still asks for sure on the next win.
+- [x] **World 3 Echoes.** Isaac approved the pitch. Footlight (Spotlight Hog), Hooray (Heckler), Bravo (Applause Sign), Soundcheck (Mic Feedback), Curtain Up (Stage Fright) and Perfect Ten (The Critic), each with a working rule. Saves that beat The Critic before its Echo existed still get the sure ask on the next win (`bossAsks` in `OwnedEchoes`).
 
 ## Questions
 
-- [ ] `[needs-isaac]` World 3 Echoes pitch. Same idea as before: each one is its enemy with the problem fixed, one per element. Say yes to all, or change any of them.
-  - **Footlight** (Spotlight Hog, Radiant). Root: Selene, the moon, who shines by passing light along. Rule: after its user takes a turn, the next ally to move hits 20% harder. It learned to light up other people.
-  - **Hooray** (Heckler, Void). Root: Momus, the Greek god of mockery, who got kicked off Olympus for it. Now he cheers. Rule: once per round, when an ally gets knocked down, they pop right back up.
-  - **Bravo** (Applause Sign, Volt). Root: Pygmalion, the sculptor who wanted everything perfect. Rule: enemies can't resist its user's hits (full blocks still block). Trying counts.
-  - **Soundcheck** (Mic Feedback, Gale). Root: Bragi, the Norse god of poetry. Rule: the first time its user gets hit each round, it hits back with a small Gale hit. It's okay to speak up.
-  - **Curtain Up** (Stage Fright, Frost). Root: Aesop's tortoise, shy in its shell but gets there. Rule: its user hits 10% harder each round, up to 50%. Braver every minute.
-  - **Perfect Ten** (The Critic, Blaze). Root: Ma'at, the Egyptian goddess with the fair scale. Rule: every hit the party lands adds a point. At 10, every enemy gets knocked down, so you can Rush. Once per fight. It finally gives somebody a ten.
+- [x] World 3 Echoes pitch. Isaac: yes to all six.
+- [ ] `[needs-isaac]` Hooray's rule had to change, is the new one okay? The pitch was "once per round, a knocked down ally pops right back up", but your party never gets knocked down (no weaknesses, and enemies don't crit), so it would have done nothing. Now it's: once per fight, an ally who gets knocked out pops right back up with a quarter of their HP. It can't save its own user.
 
 - [x] Priya's Echo evolution. Isaac: yes, Day Off at Bond 5 (guarding also heals her 10%, new skill Recess). Her world idea, "a test that never ends", is saved for world 2.
 

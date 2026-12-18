@@ -70,19 +70,23 @@ function LevelService.setStarter(player: Player, starter: string)
 end
 
 -- Gives XP after a won fight: the active Echo gets it all, the bench gets OwnedEchoes.BENCH_SHARE.
--- Also records boss clears. Returns the active Echo's gain (nil if nothing is owned yet) and whether
--- this was the first clear of a boss (for EchoJoin.roll).
-function LevelService.award(player: Player, xp: number, defeated: { string }): (Levels.Gain?, boolean)
+-- Also records boss clears. Returns the active Echo's gain (nil if nothing is owned yet), whether
+-- this was the first clear of a boss (for Loot.gear), and whether a boss owes its sure ask (for EchoJoin.roll).
+function LevelService.award(
+	player: Player,
+	xp: number,
+	defeated: { string }
+): (Levels.Gain?, boolean, boolean)
 	local state = states[player]
 	if state == nil then
-		return nil, false
+		return nil, false, false
 	end
 	local active = state.active
 	local afterXp, gains = OwnedEchoes.addXp(state, xp)
-	local afterWin, firstBossClear = OwnedEchoes.recordWin(afterXp, defeated, Enemies)
+	local afterWin, firstBossClear, bossAsk = OwnedEchoes.recordWin(afterXp, defeated, Enemies)
 	states[player] = afterWin
 	publish(player, afterWin)
-	return gains[active], firstBossClear
+	return gains[active], firstBossClear, bossAsk
 end
 
 -- A won Echo joins (the player said yes on the Victory screen). It goes on the bench at `level`; the

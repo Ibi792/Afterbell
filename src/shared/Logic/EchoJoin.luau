@@ -27,11 +27,11 @@ end
 -- Decides whether an Echo asks to join after a win.
 -- `defeated`: Data/Enemies ids beaten in this fight (repeats are fine).
 -- `owns(echoId)`: true if the player already has that Echo (it won't ask again).
--- `firstBossClear`: true if this fight was the player's first win against this world's boss.
+-- `bossAsk`: true if this world's boss still owes its sure ask (first clear, see OwnedEchoes.recordWin).
 function EchoJoin.roll(
 	defeated: { string },
 	owns: (string) -> boolean,
-	firstBossClear: boolean,
+	bossAsk: boolean,
 	echoes: { [string]: any },
 	enemies: { [string]: any },
 	rng: Rng
@@ -52,7 +52,7 @@ function EchoJoin.roll(
 	table.sort(candidates) -- same seed, same answer
 
 	local pick: string? = nil
-	if firstBossClear then
+	if bossAsk then
 		for _, enemyId in candidates do
 			if enemies[enemyId].boss then
 				pick = enemyId

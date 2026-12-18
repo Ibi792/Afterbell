@@ -45,6 +45,19 @@
 --      - Upswing (upswing): every hit its user lands on an enemy adds UPSWING_STEP to the whole party's
 --        damage for the rest of the fight, up to UPSWING_MAX steps.
 --      - Summit (summit): after its user guards, their skills cost no SP until they take a real turn.
+--      World 3 winnable Echoes (Isaac approved the pitch):
+--      - Footlight (shareLight): after its user takes a turn (not a guard), the light waits for the next
+--        other party member to take one, even into next round. That whole turn hits LIGHT_MULTIPLIER harder.
+--      - Hooray (cheerUp): once per fight, while its user is up, the first other party member to get knocked
+--        out is right back up at CHEER_HP of their max. (Pitched for knockdowns, but the party has no
+--        weaknesses so it never gets knocked down.) If Second Draft saves them first, the cheer is kept.
+--      - Bravo (noResist): its user's hits treat "resist" as normal. "null" still blocks.
+--      - Soundcheck (speakUp): once a round, after an enemy's skill hits its user, a small Gale hit goes back.
+--        It never knocks down, so it can't waste a One More. Not during an ambush (caught off guard).
+--      - Curtain Up (braver): its user hits BRAVE_STEP harder per round after the first, up to BRAVE_MAX.
+--      - Perfect Ten (scorecard): while its user is up, each hit the party lands on an enemy is a point (a
+--        Rush is one per enemy). At SCORE_GOAL, once that party turn is over, every enemy is knocked down and
+--        whoever moved gets One More, so they can Rush. Once per fight.
 --      - Evolved forms (Logic/Evolution) keep the rule with an upgrade from their Echo data:
 --        Side B's `playbackBoost` multiplies BPM's healing, and Flow's `styleEasy` gives a stack for
 --        moving before at least one living enemy instead of before all of them.
@@ -92,6 +105,12 @@ BattleResolver.SNOOZE_MULTIPLIER = 1.4 -- Snooze: moves last, hits harder
 BattleResolver.SHUSH_MULTIPLIER = 0.7 -- Shush: enemy hit-everyone skills on the party
 BattleResolver.UPSWING_STEP = 0.05 -- Upswing: party damage per landed hit
 BattleResolver.UPSWING_MAX = 5 -- Upswing: steps (so up to +25%)
+BattleResolver.LIGHT_MULTIPLIER = 1.2 -- Footlight: the next ally's turn
+BattleResolver.CHEER_HP = 0.25 -- Hooray: share of max HP they pop back up with
+BattleResolver.COUNTER_POWER = 20 -- Soundcheck: the hit back
+BattleResolver.BRAVE_STEP = 0.1 -- Curtain Up: more damage per round
+BattleResolver.BRAVE_MAX = 0.5 -- Curtain Up: the most it adds
+BattleResolver.SCORE_GOAL = 10 -- Perfect Ten: hits needed
 BattleResolver.REST_POWER = 0.5 -- extra damage per Rest stack on her next skill
 BattleResolver.ENCORE_SHARE = 0.5 -- Reverb's Encore repeats at this share of the original power
 BattleResolver.HYPE_MULTIPLIER = 1.1 -- Fanfare: the party's hits this round when it moves first
@@ -121,6 +140,7 @@ export type Skill = {
 	target: string, -- "one" | "all" | "ally" | "self"
 	effect: string?, -- an Echo rule this skill triggers instead of damage
 	timing: boolean?, -- shows the optional timing tap ring
+	noKnockdown: boolean?, -- never knocks down (Soundcheck's hit back)
 	refill: boolean?, -- Refill: gives SP instead of HP, and only to a friend (not the user)
 }
 
@@ -152,6 +172,8 @@ export type Fighter = {
 	covered: boolean?, -- Laurel already stepped in front of a hit this round
 	faded: boolean?, -- Wisp faded out: enemies can't pick it until its next turn
 	joinedIn: boolean?, -- took a real turn (not a guard) this round (Singalong reads this)
+	lit: boolean?, -- set only while a turn under Footlight's light is playing
+	spokeUp: boolean?, -- Soundcheck already hit back this round
 	canSwap: boolean?, -- the main character: can Swap to another owned Echo mid-fight
 	spDiscount: number?, -- side Bond perk: SP off every skill (BattleResolver.skillCost)
 	rushBoost: number?, -- side Bond perk: this fighter's Rush share is multiplied by this
@@ -180,7 +202,8 @@ export type Action = {
 export type Event = {
 	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore" | "rush"
 	-- | "delay" | "style" | "rest" | "encore" | "mark" | "rewind" | "remix" | "ambush" | "swap" | "hype" | "cover"
-	-- | "baton" | "fade" | "refill" | "chorus" | "defeated" | "won" | "lost"
+	-- | "baton" | "fade" | "refill" | "chorus" | "secondDraft" | "light" | "cheer" | "perfectTen"
+	-- | "defeated" | "won" | "lost"
 	effect: string?, -- for "item": "heal" or "sp". For "delay": "now" (this round) or "next" (next round)
 	-- For "encore": "fizzle" when there was nothing to repeat (SP refunded); skillName is what got repeated
 	-- For "remix": same idea for Mixtape; skillName is the enemy skill played back
@@ -200,6 +223,10 @@ export type Event = {
 
 export type State = {
 	upswing: number?, -- Upswing: steps of party damage built up this fight
+	lightFrom: string?, -- Footlight: whose light is waiting for the next ally
+	cheerUsed: boolean?, -- Hooray: the cheer is spent this fight
+	score: number?, -- Perfect Ten: points so far
+	tenUsed: boolean?, -- Perfect Ten: already gave its ten this fight
 	draftUsed: boolean?, -- Second Draft: the 1 HP save is spent this fight
 	fighters: { [string]: Fighter },
 	partyIds: { string },
@@ -637,6 +664,29 @@ local function partyHasRule(state: State, rule: string): Fighter?
 	return nil
 end
 
+-- Curtain Up: how much harder its user hits by now.
+local function bravery(state: State, f: Fighter): number
+	if f.rule ~= "braver" then
+		return 1
+	end
+	return 1 + math.min(BattleResolver.BRAVE_MAX, BattleResolver.BRAVE_STEP * (state.round - 1))
+end
+
+-- Perfect Ten: the party landed a hit on an enemy.
+local function addPoint(state: State)
+	if not state.tenUsed and partyHasRule(state, "scorecard") then
+		state.score = math.min(BattleResolver.SCORE_GOAL, (state.score or 0) + 1)
+	end
+end
+
+-- Perfect Ten's points for the screen, or nil when there's nothing to count.
+function BattleResolver.scoreShown(state: State): number?
+	if state.tenUsed or partyHasRule(state, "scorecard") == nil then
+		return nil
+	end
+	return state.score or 0
+end
+
 local function hit(
 	state: State,
 	actor: Fighter,
@@ -652,6 +702,8 @@ local function hit(
 		* (if actor.hyped then BattleResolver.HYPE_MULTIPLIER else 1)
 		* (if timing then actor.timingBoost or 1 else 1)
 		* (actor.restPower or 1)
+		* (if actor.lit then BattleResolver.LIGHT_MULTIPLIER else 1)
+		* bravery(state, actor)
 		* (if actor.rule == "snooze" then BattleResolver.SNOOZE_MULTIPLIER else 1)
 		* (if actor.side == "party" then 1 + BattleResolver.UPSWING_STEP * (state.upswing or 0) else 1)
 		* (
@@ -668,6 +720,7 @@ local function hit(
 		multiplier = if multiplier ~= 1 then multiplier else nil,
 		crit = crit,
 		timingHit = timing,
+		ignoreResist = actor.rule == "noResist",
 	})
 	target.hp = math.max(0, target.hp - result.damage)
 	-- Second Draft: once per fight, the first party member who'd be knocked out hangs on at 1 HP.
@@ -684,8 +737,11 @@ local function hit(
 	if actor.rule == "upswing" and target.side ~= actor.side and result.damage > 0 then
 		state.upswing = math.min(BattleResolver.UPSWING_MAX, (state.upswing or 0) + 1)
 	end
+	if actor.side == "party" and target.side == "enemy" and result.damage > 0 then
+		addPoint(state)
+	end
 	-- Laurel: rooted to the spot, so its user never gets knocked down (and gives no One More).
-	if target.rule == "standFirm" then
+	if target.rule == "standFirm" or skill.noKnockdown then
 		result.knockdown = false
 		result.oneMore = false
 	end
@@ -711,6 +767,19 @@ local function hit(
 	if target.hp == 0 then
 		target.down = false
 		table.insert(events, { kind = "defeated", target = target.id })
+		-- Hooray: the first ally knocked out this fight pops right back up.
+		local cheerer = if target.side == "party" and not state.cheerUsed
+			then partyHasRule(state, "cheerUp")
+			else nil
+		if cheerer then
+			state.cheerUsed = true
+			target.hp = math.max(1, math.floor(target.maxHp * BattleResolver.CHEER_HP))
+			table.insert(
+				events,
+				{ kind = "cheer", actor = cheerer.id, target = target.id, amount = target.hp }
+			)
+			return false
+		end
 	end
 	return result.oneMore and target.hp > 0
 end
@@ -796,6 +865,7 @@ local function rush(state: State, actor: Fighter, events: { Event })
 			}, {
 				multiplier = (if member.hyped then BattleResolver.HYPE_MULTIPLIER else 1)
 					* (member.rushBoost or 1)
+					* bravery(state, member)
 					* (1 + BattleResolver.UPSWING_STEP * (state.upswing or 0)),
 			})
 			total += result.damage
@@ -805,6 +875,7 @@ local function rush(state: State, actor: Fighter, events: { Event })
 			end
 		end
 		enemy.hp = math.max(0, enemy.hp - total)
+		addPoint(state)
 		enemy.down = false
 		table.insert(events, {
 			kind = "hit",
@@ -1038,6 +1109,29 @@ local function remix(state: State, actor: Fighter, skill: Skill, action: Action,
 	end
 end
 
+-- Soundcheck: if this enemy's skill just hit its user (events from `firstEvent` on), hit back a little.
+local function speakUp(state: State, enemy: Fighter, events: { Event }, firstEvent: number)
+	for i = firstEvent, #events do
+		local e = events[i]
+		local f = if e.kind == "hit"
+				and e.actor == enemy.id
+				and e.target
+			then state.fighters[e.target]
+			else nil
+		if f and f.rule == "speakUp" and not f.spokeUp and alive(f) and alive(enemy) then
+			f.spokeUp = true
+			hit(state, f, enemy, {
+				id = "speakup",
+				name = "Soundcheck",
+				element = "Gale",
+				power = BattleResolver.COUNTER_POWER,
+				target = "one",
+				noKnockdown = true,
+			}, events)
+		end
+	end
+end
+
 -- Runs one action. Returns whether the actor earned One More.
 local function perform(state: State, actor: Fighter, action: Action, events: { Event }): boolean
 	actor.acted = true
@@ -1165,6 +1259,7 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 		if biggest > 0 then
 			state.lastEnemyHit = { name = skill.name, amount = biggest, target = skill.target }
 		end
+		speakUp(state, actor, events, firstEvent)
 	end
 	if action.kind == "skill" then
 		-- Reverb can repeat this one later.
@@ -1211,6 +1306,7 @@ local function startRound(state: State, events: { Event })
 		f.hyped = nil
 		f.covered = nil
 		f.joinedIn = nil
+		f.spokeUp = nil
 		if alive(f) then
 			table.insert(living, f)
 		end
@@ -1293,6 +1389,43 @@ local function hypeParty(state: State, actor: Fighter, events: { Event })
 		state.fighters[id].hyped = true
 	end
 	table.insert(events, { kind = "hype", actor = actor.id })
+end
+
+-- Footlight: steps into a waiting light, if it's someone else's. Call before a real (non-guard) turn.
+local function stepIntoLight(state: State, actor: Fighter, events: { Event })
+	local from = state.lightFrom
+	if from ~= nil and from ~= actor.id then
+		state.lightFrom = nil
+		actor.lit = true
+		table.insert(events, { kind = "light", actor = from, target = actor.id })
+	end
+end
+
+-- Footlight: the turn is over. Its user leaves the light on for the next ally.
+local function leaveLight(state: State, actor: Fighter)
+	actor.lit = nil
+	if actor.rule == "shareLight" then
+		state.lightFrom = actor.id
+	end
+end
+
+-- Perfect Ten: at 10 points every enemy goes down. Returns true if it happened (the actor gets One More).
+local function giveTen(state: State, actor: Fighter, events: { Event }): boolean
+	local judge = partyHasRule(state, "scorecard")
+	if
+		state.tenUsed
+		or judge == nil
+		or (state.score or 0) < BattleResolver.SCORE_GOAL
+		or not alive(actor)
+	then
+		return false
+	end
+	state.tenUsed = true
+	for _, id in BattleResolver.livingEnemies(state) do
+		state.fighters[id].down = true
+	end
+	table.insert(events, { kind = "perfectTen", actor = judge.id })
+	return true
 end
 
 -- Wisp: after a real move, fade out until its next turn.
@@ -1390,10 +1523,13 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 		local actor = state.fighters[id]
 		if alive(actor) and action.kind ~= "guard" then
 			actor.joinedIn = true
+			stepIntoLight(state, actor, events)
 			local again = perform(state, actor, action, events)
+			leaveLight(state, actor)
 			if endCheck(state, events) then
 				return events
 			end
+			again = giveTen(state, actor, events) or again
 			if actor.rule == "passTheBaton" and alive(actor) then
 				passBaton(state, actor, events)
 			end
@@ -1431,8 +1567,12 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 						hypeParty(state, actor, events)
 					end
 					state.moved = true
+					stepIntoLight(state, actor, events)
 				end
 				local oneMore = perform(state, actor, action, events)
+				if action.kind ~= "guard" then
+					leaveLight(state, actor)
+				end
 				-- Summit: a guard makes the next real turn's skills free; taking that turn uses it up.
 				actor.summitFree = (actor.rule == "summit" and action.kind == "guard") or nil
 				if actor.rule == "styleStacks" and early and action.kind ~= "guard" and alive(actor) then
@@ -1445,6 +1585,7 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 					if foe then
 						local amount = math.min(foe.hp, actor.robotBuddy)
 						foe.hp -= amount
+						addPoint(state)
 						table.insert(events, {
 							kind = "hit",
 							actor = actor.id,
@@ -1463,6 +1604,9 @@ function BattleResolver.resolve(state: State, rng: Rng): { Event }
 				end
 				if endCheck(state, events) then
 					return events
+				end
+				if action.kind ~= "guard" then
+					oneMore = giveTen(state, actor, events) or oneMore
 				end
 				if actor.rule == "passTheBaton" and action.kind ~= "guard" and alive(actor) then
 					passBaton(state, actor, events)
@@ -1512,6 +1656,9 @@ function BattleResolver.ambush(state: State, side: "party" | "enemy", rng: Rng):
 	if side == "party" then
 		state.enemiesSkipRound = 1
 		return events
+	end
+	for _, id in state.partyIds do
+		state.fighters[id].spokeUp = true -- Soundcheck is caught off guard too. Round 1 resets this.
 	end
 	local living = {}
 	for _, id in BattleResolver.livingEnemies(state) do

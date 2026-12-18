@@ -28,7 +28,7 @@ return function(t)
 				winnable += 1
 			end
 		end
-		t.eq(winnable, 12, "6 per world")
+		t.eq(winnable, 18, "6 per world")
 		local pages = EchoBook.entries({ "Vandal" }, { Vandal = 1 }, "Vandal", Echoes, Enemies)
 		t.eq(#pages, 1 + winnable)
 		t.eq(pages[1].name, "Vandal")
@@ -62,7 +62,7 @@ return function(t)
 			t.ok(lv >= last, "sorted")
 			last = lv
 		end
-		t.eq(pages[#pages].id, "Summit")
+		t.eq(pages[#pages].id, "PerfectTen")
 		t.ok(string.find(pages[#pages].hint :: string, "always") ~= nil, "boss hint")
 	end)
 

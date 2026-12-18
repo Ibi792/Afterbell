@@ -11,14 +11,19 @@ local Levels = if script then require(script.Parent.Levels) else require("./Leve
 local OwnedEchoes = {}
 
 OwnedEchoes.BENCH_SHARE = 0.5
+-- Worlds that were playable before their boss had an Echo. Saves from back then get the sure ask next win.
+OwnedEchoes.LATE_BOSS_ECHOES = { ["3"] = true }
 
 export type State = {
 	active: string, -- the Echo in use
 	order: { string }, -- every owned id, in the order they joined (the starter first)
 	levels: { [string]: Levels.State },
 	-- Worlds whose boss this player has beaten, keyed by world number as a string ("1") so the save
-	-- stays a plain JSON object. EchoJoin.roll uses it: the boss always asks on the first clear.
+	-- stays a plain JSON object.
 	bossClears: { [string]: boolean },
+	-- Worlds whose boss has had its sure ask (EchoJoin.roll), same keys. Usually set with the first clear,
+	-- but a boss beaten before its Echo existed still owes one (see LATE_BOSS_ECHOES).
+	bossAsks: { [string]: boolean },
 }
 
 function OwnedEchoes.new(starter: string, level: Levels.State?): State
@@ -27,6 +32,7 @@ function OwnedEchoes.new(starter: string, level: Levels.State?): State
 		order = { starter },
 		levels = { [starter] = if level then table.clone(level) else Levels.new() },
 		bossClears = {},
+		bossAsks = {},
 	}
 end
 
@@ -56,6 +62,7 @@ local function copy(state: State): State
 		order = table.clone(state.order),
 		levels = levels,
 		bossClears = table.clone(state.bossClears),
+		bossAsks = table.clone(state.bossAsks),
 	}
 end
 
@@ -65,14 +72,15 @@ function OwnedEchoes.hasClearedBoss(state: State, world: number): boolean
 end
 
 -- Call after a won fight with the Data/Enemies ids beaten. Marks the worlds of any bosses in it.
--- Returns true if this was the first clear of one of those bosses (pass that to EchoJoin.roll).
+-- Returns whether this was the first clear of one of those bosses, and whether a boss owes its sure ask
+-- (pass that one to EchoJoin.roll).
 function OwnedEchoes.recordWin(
 	state: State,
 	defeated: { string },
 	enemies: { [string]: any }
-): (State, boolean)
+): (State, boolean, boolean)
 	local new = copy(state)
-	local first = false
+	local first, ask = false, false
 	for _, enemyId in defeated do
 		local def = enemies[enemyId]
 		if def and def.boss and type(def.world) == "number" then
@@ -81,9 +89,13 @@ function OwnedEchoes.recordWin(
 				new.bossClears[key] = true
 				first = true
 			end
+			if not new.bossAsks[key] then
+				new.bossAsks[key] = true
+				ask = true
+			end
 		end
 	end
-	return new, first
+	return new, first, ask
 end
 
 -- Adds a won Echo at `level` (its enemy's level). Returns false if it's already owned or unknown.
@@ -152,6 +164,17 @@ function OwnedEchoes.fromSave(raw: any, echoes: { [string]: any }, starter: stri
 		for world, cleared in raw.bossClears do
 			if type(world) == "string" and cleared == true then
 				state.bossClears[world] = true
+				-- Saves from before bossAsks: the ask came with the first clear, unless the Echo came later.
+				if type(raw.bossAsks) ~= "table" and not OwnedEchoes.LATE_BOSS_ECHOES[world] then
+					state.bossAsks[world] = true
+				end
+			end
+		end
+	end
+	if type(raw.bossAsks) == "table" then
+		for world, asked in raw.bossAsks do
+			if type(world) == "string" and asked == true then
+				state.bossAsks[world] = true
 			end
 		end
 	end

@@ -2,11 +2,23 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-18: World 3 Echoes
+
+- Six new Echoes to win in The Big Stage, one from each enemy:
+  - **Footlight** (Spotlight Hog): after you move, the next ally hits 20% harder.
+  - **Hooray** (Heckler): once per fight, an ally who gets knocked out pops right back up with a quarter of their HP.
+  - **Bravo** (Applause Sign): enemies can't resist your hits. Full blocks still block.
+  - **Soundcheck** (Mic Feedback): the first time you get hit each round, you hit back a little.
+  - **Curtain Up** (Stage Fright): you hit 10% harder each round, up to 50%.
+  - **Perfect Ten** (The Critic): once per fight, after the party lands 10 hits, every enemy falls over and you can Rush. The score shows next to the round number.
+- Hooray is a little different from the pitch, because your party never actually gets knocked down. See Questions in the backlog.
+- The Critic always asks the first time. If you beat it before today, it asks on your next win.
+- **Try it:** on a save that has beaten The Final Exam, go to World 3, win some fights until one asks to join, then Swap to it in the next fight.
+
 ## 2026-12-18: Golden Mic fix
 
 - Fixed: the Golden Mic is supposed to come from The Critic, but any boss could hand it out, so you could get the strongest weapon after the first world. Now only The Critic gives it. The Lonely Jukebox and The Final Exam give the Megaphone and the Gold Star, in either order.
 - If you already beat The Critic and got something else, beat it again and the Golden Mic is yours for sure. If you already have the Mic, you keep it.
-- The rest of the backlog is waiting on answers from you. The quickest one to unblock is the world 3 Echoes pitch (under Questions).
 - **Try it:** on a save that has beaten The Final Exam and doesn't have the Golden Mic, beat The Critic in World 3. The Victory screen says "New gear: Golden Mic!".
 
 ## 2026-12-18: World 2 and 3 fixes
