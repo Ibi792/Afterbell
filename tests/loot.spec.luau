@@ -171,6 +171,58 @@ return function(t)
 		t.eq(Loot.gear(GearData, rares, true, miss), nil, "all rares owned falls back to the normal roll")
 	end)
 
+	t.test("gear: the boss's world is found, normal fights have none", function()
+		t.eq(Loot.bossWorld({ "LonelyJukebox" }, Enemies), 1)
+		t.eq(Loot.bossWorld({ "TheCritic" }, Enemies), 3)
+		t.eq(Loot.bossWorld({ "PartyPopper", "NotAnEnemy" }, Enemies), nil)
+	end)
+
+	t.test("gear: the Golden Mic only comes from The Critic, and always does", function()
+		local function owning(list: { string })
+			return function(id)
+				return table.find(list, id) ~= nil
+			end
+		end
+		local miss = function(_min, max)
+			return max
+		end
+		-- Every possible roll on worlds 1 and 2 first clears.
+		for world = 1, 2 do
+			for pick = 1, 10 do
+				local id = Loot.gear(GearData, owning({}), true, function(min, max)
+					return math.clamp(pick, min, max)
+				end, world)
+				t.ok(id == "Megaphone" or id == "GoldStar", "world " .. world .. " gave " .. tostring(id))
+			end
+		end
+		t.eq(Loot.gear(GearData, owning({}), true, miss, 3), "GoldenMic", "first clear")
+		t.eq(
+			Loot.gear(GearData, owning({ "Megaphone", "GoldStar" }), false, miss, 3),
+			"GoldenMic",
+			"beat The Critic before but never got it"
+		)
+		t.eq(Loot.gear(GearData, owning({ "GoldenMic" }), false, miss, 3), nil, "only once")
+		t.ok(
+			Loot.gear(GearData, owning({ "GoldenMic" }), true, miss, 3) ~= "GoldenMic",
+			"already had it: a first clear still gives another rare"
+		)
+		t.eq(Loot.gear(GearData, owning({}), false, miss, nil), nil, "never from a normal fight")
+	end)
+
+	t.test("gear: every boss has a rare piece to give, in any order", function()
+		for _, order in { { 1, 2, 3 }, { 3, 1, 2 }, { 1, 3, 2 }, { 3, 2, 1 } } do
+			local owned: { [string]: boolean } = {}
+			for _, world in order do
+				local id = Loot.gear(GearData, function(gid)
+					return owned[gid] == true
+				end, true, math.random, world)
+				t.ok(id ~= nil and GearData[id].rare, "world " .. world .. " gives a rare piece")
+				owned[id :: string] = true
+			end
+			t.ok(owned.GoldenMic and owned.Megaphone and owned.GoldStar, "all three in the end")
+		end
+	end)
+
 	t.test("gear: the chance is about 1 in 12", function()
 		t.ok(Loot.GEAR_CHANCE >= 5 and Loot.GEAR_CHANCE <= 12)
 	end)

@@ -136,6 +136,7 @@ Isaac: built from Theo's problem. A theater where the show never ends and the cr
 
 - [x] **Enemies, world entry, rooms and colors.** Spotlight Hog, Heckler, Applause Sign, Mic Feedback, Stage Fright and the boss The Critic (levels 11 to 15). `FloorPieces.World3`, palette 3, and a third rare gear piece (Golden Mic).
 - [x] **World 2 and 3 fixes.** Floors 2 and up used world 1's rooms no matter which world you picked, and every boss win said you beat the Lonely Jukebox. Each run now keeps its own world's rooms, and the win message lives in `Data/Worlds` (`clearedText`).
+- [x] **Golden Mic fix.** Any boss's first clear could give the Golden Mic, and The Critic could end up never giving it. Rare gear can now have a `world` in `Data/Gear`: only that world's boss gives it, and it always does if you don't have it yet.
 - [ ] `[needs-isaac]` **World 3 Echoes.** 6 winnable Echoes from the world 3 enemies. The pitch is under Questions. Once Isaac okays it, drop the tag and build them like world 2's (`Data/Echoes`, rules in `BattleResolver`, a spec file). Heads up: a save that beat The Critic before its Echo exists has already used its first clear, so make sure the boss Echo still asks for sure on the next win.
 
 ## Questions

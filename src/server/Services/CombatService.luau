@@ -234,13 +234,14 @@ local function giveRewards(battle: Battle)
 		if player.Parent ~= nil then
 			local myXp = Loot.withBonus(xp, SideBondService.perkTotal(player, "xpBonus"))
 			local gain, firstBossClear = LevelService.award(player, myXp, battle.enemyDefs)
-			-- Gear: a rare piece on a boss's first clear, otherwise a small chance at a common one.
+			-- Gear: a rare piece on a boss's first clear (or that boss's own piece if they're missing it),
+			-- otherwise a small chance at a common one.
 			local gearState = GearService.get(player)
 			local gearFound: string? = nil
 			if gearState then
 				local gearId = Loot.gear(GearData, function(id: string): boolean
 					return Gear.owns(gearState, id)
-				end, firstBossClear, roll)
+				end, firstBossClear, roll, Loot.bossWorld(battle.enemyDefs, Enemies))
 				if gearId and GearService.give(player, gearId) then
 					gearFound = GearData[gearId].name
 				end

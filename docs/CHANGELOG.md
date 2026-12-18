@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-18: Golden Mic fix
+
+- Fixed: the Golden Mic is supposed to come from The Critic, but any boss could hand it out, so you could get the strongest weapon after the first world. Now only The Critic gives it. The Lonely Jukebox and The Final Exam give the Megaphone and the Gold Star, in either order.
+- If you already beat The Critic and got something else, beat it again and the Golden Mic is yours for sure. If you already have the Mic, you keep it.
+- The rest of the backlog is waiting on answers from you. The quickest one to unblock is the world 3 Echoes pitch (under Questions).
+- **Try it:** on a save that has beaten The Final Exam and doesn't have the Golden Mic, beat The Critic in World 3. The Victory screen says "New gear: Golden Mic!".
+
 ## 2026-12-18: World 2 and 3 fixes
 
 - Fixed: in worlds 2 and 3, every floor after the first used world 1's rooms (a Dance Floor in the middle of an exam). Now each world keeps its own rooms all the way up, so The Final Exam is in the Exam Hall and The Critic is on the Main Stage Spotlight.

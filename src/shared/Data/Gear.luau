@@ -3,6 +3,7 @@
 -- slot: "weapon" or "charm". bonus: what it adds to your fighter while equipped.
 -- price: Marks at the hub gear stand, or nil if it can't be bought (drops and gifts only).
 -- rare: true = boss drops only (first clear of a world boss), never a normal enemy drop.
+-- world: a rare piece that only this world's boss gives (Logic/Loot). nil = any boss's first clear.
 -- gift: true = a side Bond gives it (Data/SideBonds `gifts`). Never sold, never dropped.
 -- For scale at level 1: attack 14, max HP 110, max SP 28, speed 11.
 
@@ -21,6 +22,7 @@ export type GearDef = {
 	bonus: Bonus,
 	price: number?,
 	rare: boolean,
+	world: number?,
 	gift: boolean?,
 }
 
@@ -107,6 +109,7 @@ local Gear: { [string]: GearDef } = {
 		bonus = { attack = 8 },
 		price = nil,
 		rare = true,
+		world = 3,
 	},
 	-- Side Bond gifts
 	RosasBrush = {
