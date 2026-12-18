@@ -42,6 +42,16 @@ function EchoBook.decode(text: any): ({ string }, { [string]: number })
 	return order, levels
 end
 
+-- "the Lonely Jukebox", but just "The Final Exam" when the name already has its own "The".
+local function withThe(name: string): string
+	return if string.sub(name, 1, 4) == "The " then name else "the " .. name
+end
+
+-- "a Pop Quiz", "an Overdue Book".
+local function withA(name: string): string
+	return (if string.find(name, "^[AEIOUaeiou]") then "an " else "a ") .. name
+end
+
 -- Where to win an Echo you haven't found yet.
 function EchoBook.hint(echo: any, enemies: { [string]: any }): string
 	local enemy = enemies[echo.joinsFrom]
@@ -49,9 +59,9 @@ function EchoBook.hint(echo: any, enemies: { [string]: any }): string
 		return "Nobody knows where this one hides."
 	end
 	if enemy.boss then
-		return string.format("Beat the %s. It always asks the first time.", enemy.name)
+		return string.format("Beat %s. It always asks the first time.", withThe(enemy.name))
 	end
-	return string.format("Beat a %s. Sometimes it asks to join.", enemy.name)
+	return string.format("Beat %s. Sometimes it asks to join.", withA(enemy.name))
 end
 
 -- The book's pages: your owned non-winnable Echoes first (your day 1 pick), then every winnable one,

@@ -50,6 +50,7 @@ export type Run = {
 	seed: number,
 	floorNumber: number, -- 1 to FLOORS, then FLOORS + 1 is the boss floor
 	partySize: number, -- fighters on your side (you, crewmates, classmates)
+	pieces: { [string]: { string } }, -- this world's room pieces, used for every floor of the run
 	floor: FloorGen.Floor,
 	groups: { [string]: Group },
 	groupOrder: { string }, -- group ids in room order, so loops over groups are stable
@@ -88,7 +89,8 @@ function Underside.isBossFloor(run: Run): boolean
 	return run.floorNumber > Underside.FLOORS
 end
 
-local function fillFloor(run: Run, enemies: { [string]: any }, pieces: { [string]: { string } })
+local function fillFloor(run: Run, enemies: { [string]: any })
+	local pieces = run.pieces
 	run.groups = {}
 	run.groupOrder = {}
 	run.rested = false
@@ -153,6 +155,7 @@ function Underside.new(
 		seed = math.floor(math.abs(seed)),
 		floorNumber = 1,
 		partySize = math.max(1, math.floor(partySize or 1)),
+		pieces = pieces,
 		floor = nil :: any, -- filled right below
 		groups = {},
 		groupOrder = {},
@@ -161,17 +164,18 @@ function Underside.new(
 		carry = {},
 		result = nil,
 	}
-	fillFloor(run, enemies, pieces)
+	fillFloor(run, enemies)
 	return run
 end
 
--- Takes the stairs. Returns false on the boss floor (no stairs) or once the run is over.
-function Underside.climb(run: Run, enemies: { [string]: any }, pieces: { [string]: { string } }): boolean
+-- Takes the stairs, staying in the same world's rooms. Returns false on the boss floor (no stairs) or
+-- once the run is over.
+function Underside.climb(run: Run, enemies: { [string]: any }): boolean
 	if run.result ~= nil or Underside.isBossFloor(run) then
 		return false
 	end
 	run.floorNumber += 1
-	fillFloor(run, enemies, pieces)
+	fillFloor(run, enemies)
 	return true
 end
 

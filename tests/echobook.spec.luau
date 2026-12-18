@@ -88,4 +88,14 @@ return function(t)
 		t.ok(not pages[1].active, "Reverb is benched")
 		t.eq(EchoBook.count(pages), 2)
 	end)
+
+	t.test("hints read right for every kind of enemy name", function()
+		t.eq(
+			EchoBook.hint(Echoes.Singalong, Enemies),
+			"Beat the Lonely Jukebox. It always asks the first time."
+		)
+		t.eq(EchoBook.hint(Echoes.Summit, Enemies), "Beat The Final Exam. It always asks the first time.")
+		t.eq(EchoBook.hint(Echoes.Eureka, Enemies), "Beat a Pop Quiz. Sometimes it asks to join.")
+		t.eq(EchoBook.hint(Echoes.Shush, Enemies), "Beat an Overdue Book. Sometimes it asks to join.")
+	end)
 end

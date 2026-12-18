@@ -54,17 +54,17 @@ return function(t)
 
 	t.test("stairs: 3 floors with bigger groups, then the boss floor, then no more stairs", function()
 		local run = Underside.new(3, 1, Enemies, PIECES, 3)
-		t.ok(Underside.climb(run, Enemies, PIECES))
+		t.ok(Underside.climb(run, Enemies))
 		t.eq(run.floorNumber, 2)
 		t.eq(Underside.floorLabel(run), "Floor 2 of 3")
 		for _, g in Underside.livingGroups(run) do
 			t.eq(#g.enemies, 2)
 		end
-		t.ok(Underside.climb(run, Enemies, PIECES))
+		t.ok(Underside.climb(run, Enemies))
 		for _, g in Underside.livingGroups(run) do
 			t.ok(#g.enemies >= 2 and #g.enemies <= 3)
 		end
-		t.ok(Underside.climb(run, Enemies, PIECES))
+		t.ok(Underside.climb(run, Enemies))
 		t.ok(Underside.isBossFloor(run))
 		t.eq(Underside.floorLabel(run), "Top floor")
 		t.eq(#run.floor.rooms, 3)
@@ -75,7 +75,7 @@ return function(t)
 		t.ok(groups[1].boss)
 		t.eq(groups[1].enemies[1], Encounters.boss(Enemies, 1))
 		t.eq(groups[1].room, 3)
-		t.ok(not Underside.climb(run, Enemies, PIECES), "no stairs past the boss")
+		t.ok(not Underside.climb(run, Enemies), "no stairs past the boss")
 	end)
 
 	t.test("beating the boss clears the run; other wins don't", function()
@@ -84,7 +84,7 @@ return function(t)
 		t.eq(run.result, nil)
 		t.eq(#Underside.livingGroups(run), #run.groupOrder - 1)
 		for _ = 1, 3 do
-			Underside.climb(run, Enemies, PIECES)
+			Underside.climb(run, Enemies)
 		end
 		Underside.defeat(run, "boss")
 		t.eq(run.result, "cleared")
@@ -110,7 +110,7 @@ return function(t)
 		t.ok(Underside.rest(run))
 		t.ok(not Underside.rest(run), "once per floor")
 		t.eq((Underside.startingStats(run, "p1", 110, 28)), 110)
-		Underside.climb(run, Enemies, PIECES)
+		Underside.climb(run, Enemies)
 		t.ok(Underside.rest(run), "a new floor has a fresh safe room")
 	end)
 
@@ -118,8 +118,8 @@ return function(t)
 		local solo = Underside.new(11, 1, Enemies, PIECES, 1)
 		local trio = Underside.new(11, 1, Enemies, PIECES, 3)
 		for _ = 1, 3 do
-			Underside.climb(solo, Enemies, PIECES)
-			Underside.climb(trio, Enemies, PIECES)
+			Underside.climb(solo, Enemies)
+			Underside.climb(trio, Enemies)
 		end
 		local boss = solo.groups.boss
 		local base = Enemies[boss.enemies[1]].hp
@@ -127,8 +127,8 @@ return function(t)
 		t.eq(Underside.enemyHp(trio, trio.groups.boss, base), base)
 		for seed = 1, 30 do
 			local run = Underside.new(seed, 1, Enemies, PIECES, 1)
-			Underside.climb(run, Enemies, PIECES)
-			Underside.climb(run, Enemies, PIECES)
+			Underside.climb(run, Enemies)
+			Underside.climb(run, Enemies)
 			for _, g in Underside.livingGroups(run) do
 				t.ok(#g.enemies <= 2, "solo floor 3 groups are 1 or 2")
 				t.eq(Underside.enemyHp(run, g, 40), 40, "normal enemies keep their HP")
@@ -141,7 +141,7 @@ return function(t)
 		local item = Underside.openTreasure(run, itemIds())
 		t.ok(item ~= nil and Items[item] ~= nil)
 		t.eq(Underside.openTreasure(run, itemIds()), nil)
-		Underside.climb(run, Enemies, PIECES)
+		Underside.climb(run, Enemies)
 		t.ok(Underside.openTreasure(run, itemIds()) ~= nil)
 	end)
 
@@ -203,7 +203,7 @@ return function(t)
 						)
 					end
 				end
-				Underside.climb(run, Enemies, PIECES)
+				Underside.climb(run, Enemies)
 			end
 		end
 	end)
@@ -335,6 +335,32 @@ return function(t)
 		local run = Underside.new(9, 2, Enemies, FloorPieces.World2, 1)
 		for _, room in run.floor.rooms do
 			t.ok(table.find(FloorPieces.World2[room.kind], room.piece) ~= nil, room.piece)
+		end
+	end)
+
+	t.test("every floor of a run uses its own world's rooms, all the way to the boss", function()
+		local Worlds = require("../src/shared/Data/Worlds")
+		for _, w in Worlds do
+			local pieces = FloorPieces[w.pieces]
+			local run = Underside.new(12, w.id, Enemies, pieces, 1)
+			repeat
+				for _, room in run.floor.rooms do
+					t.ok(
+						table.find(pieces[room.kind], room.piece) ~= nil,
+						string.format("world %d floor %d has a %s", w.id, run.floorNumber, room.piece)
+					)
+				end
+			until not Underside.climb(run, Enemies)
+			t.ok(Underside.isBossFloor(run), "made it to the top")
+		end
+	end)
+
+	t.test("each world's cleared text names its own boss", function()
+		local Worlds = require("../src/shared/Data/Worlds")
+		for i, w in Worlds do
+			t.eq(w.id, i, "worlds are looked up by id")
+			local boss = Enemies[Encounters.boss(Enemies, w.id) :: string]
+			t.ok(string.find(w.clearedText, boss.name, 1, true) ~= nil, w.name)
 		end
 	end)
 end

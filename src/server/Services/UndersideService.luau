@@ -210,7 +210,7 @@ local function onStairs(r: Run, player: Player)
 	if busy(r) or not member(r, player) then
 		return
 	end
-	if not Underside.climb(r.run, Enemies, FloorPieces.World1) then
+	if not Underside.climb(r.run, Enemies) then
 		return
 	end
 	local cal = CalendarService.get(r.host)
@@ -404,8 +404,8 @@ startFight = function(r: Run, groupId: string, ambush: ("party" | "enemy")?)
 	r.battle = battle
 end
 
+-- Beating the boss uses the world's own `clearedText` (Data/Worlds).
 local RESULT_TEXT = {
-	cleared = "You beat the Lonely Jukebox! The music finally stops. You head home.",
 	fainted = "Knocked out... you wake up back home.",
 	left = "You slip out of the Underside and head home.",
 }
@@ -449,8 +449,9 @@ endRun = function(r: Run, result: Underside.Result)
 		CombatService.cancel(r.battle)
 		r.battle = nil
 	end
+	local notice = if result == "cleared" then Worlds[r.run.world].clearedText else RESULT_TEXT[result]
 	for _, player in table.clone(r.members) do
-		sendHome(r, player, RESULT_TEXT[result])
+		sendHome(r, player, notice)
 	end
 	if r.folder then
 		r.folder:Destroy()

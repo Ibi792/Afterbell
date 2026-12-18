@@ -304,7 +304,7 @@ function BondHud.start()
 					local piece = if gift then GearData[gift] else nil
 					if piece then
 						local message = string.format(
-							"%s gave you the %s!\nPut it on from the Gear button.",
+							"%s gave you a gift: %s!\nPut it on from the Gear button.",
 							who,
 							piece.name
 						)

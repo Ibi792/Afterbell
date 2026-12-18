@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-18: World 2 and 3 fixes
+
+- Fixed: in worlds 2 and 3, every floor after the first used world 1's rooms (a Dance Floor in the middle of an exam). Now each world keeps its own rooms all the way up, so The Final Exam is in the Exam Hall and The Critic is on the Main Stage Spotlight.
+- Fixed: beating any boss said "You beat the Lonely Jukebox!". Each boss has its own message now.
+- Fixed some clunky text: Echo Book hints like "Beat the The Final Exam", and gift toasts like "Rosa gave you the Rosa's Brush!".
+- The 6 world 3 Echoes are pitched under Questions in the backlog. They need your okay before they get built.
+- **Try it:** on a save that has beaten the Jukebox, pick World 2, take the stairs, and read the room signs on floor 2. Then open the Echo Book and check the ??? hints.
+
 ## 2026-12-17: World 3, The Big Stage
 
 - Beat The Final Exam and World 3 shows up in the Evening picker. It's a theater from Theo's problem, where the show never ends and the crowd never stops judging. Velvet red rooms, a white spotlight boss room.

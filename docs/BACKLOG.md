@@ -135,9 +135,18 @@ Isaac: cosmetic outfits unlocked by side Bonds, simple color swaps until his art
 Isaac: built from Theo's problem. A theater where the show never ends and the crowd never stops judging. Velvet red and spotlight white. Opens after The Final Exam.
 
 - [x] **Enemies, world entry, rooms and colors.** Spotlight Hog, Heckler, Applause Sign, Mic Feedback, Stage Fright and the boss The Critic (levels 11 to 15). `FloorPieces.World3`, palette 3, and a third rare gear piece (Golden Mic).
-- [ ] **World 3 Echoes.** 6 winnable Echoes from the world 3 enemies. Pitch them to Isaac first.
+- [x] **World 2 and 3 fixes.** Floors 2 and up used world 1's rooms no matter which world you picked, and every boss win said you beat the Lonely Jukebox. Each run now keeps its own world's rooms, and the win message lives in `Data/Worlds` (`clearedText`).
+- [ ] `[needs-isaac]` **World 3 Echoes.** 6 winnable Echoes from the world 3 enemies. The pitch is under Questions. Once Isaac okays it, drop the tag and build them like world 2's (`Data/Echoes`, rules in `BattleResolver`, a spec file). Heads up: a save that beat The Critic before its Echo exists has already used its first clear, so make sure the boss Echo still asks for sure on the next win.
 
 ## Questions
+
+- [ ] `[needs-isaac]` World 3 Echoes pitch. Same idea as before: each one is its enemy with the problem fixed, one per element. Say yes to all, or change any of them.
+  - **Footlight** (Spotlight Hog, Radiant). Root: Selene, the moon, who shines by passing light along. Rule: after its user takes a turn, the next ally to move hits 20% harder. It learned to light up other people.
+  - **Hooray** (Heckler, Void). Root: Momus, the Greek god of mockery, who got kicked off Olympus for it. Now he cheers. Rule: once per round, when an ally gets knocked down, they pop right back up.
+  - **Bravo** (Applause Sign, Volt). Root: Pygmalion, the sculptor who wanted everything perfect. Rule: enemies can't resist its user's hits (full blocks still block). Trying counts.
+  - **Soundcheck** (Mic Feedback, Gale). Root: Bragi, the Norse god of poetry. Rule: the first time its user gets hit each round, it hits back with a small Gale hit. It's okay to speak up.
+  - **Curtain Up** (Stage Fright, Frost). Root: Aesop's tortoise, shy in its shell but gets there. Rule: its user hits 10% harder each round, up to 50%. Braver every minute.
+  - **Perfect Ten** (The Critic, Blaze). Root: Ma'at, the Egyptian goddess with the fair scale. Rule: every hit the party lands adds a point. At 10, every enemy gets knocked down, so you can Rush. Once per fight. It finally gives somebody a ten.
 
 - [x] Priya's Echo evolution. Isaac: yes, Day Off at Bond 5 (guarding also heals her 10%, new skill Recess). Her world idea, "a test that never ends", is saved for world 2.
 
