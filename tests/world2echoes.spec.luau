@@ -246,6 +246,25 @@ return function(t)
 		t.ok(rushTotal(5) > rushTotal(0), "stacks count in a Rush")
 	end)
 
+	t.test("Snooze hits harder in a Rush too", function()
+		local function rushTotal(rule)
+			local me = dummy("p", "party", { speed = 30, rule = rule })
+			local s = BattleResolver.new({ me }, { foe("e1", 1) }, {}, {})
+			s.fighters.e1.down = true
+			s.phase = "oneMore"
+			s.oneMoreActor = "p"
+			BattleResolver.submit(s, "p", { kind = "rush" })
+			for _, e in BattleResolver.resolve(s, lowRng) do
+				if e.kind == "hit" and e.skill == "rush" then
+					return e.amount
+				end
+			end
+			return 0
+		end
+		local plain = rushTotal(nil)
+		t.ok(math.abs(rushTotal("snooze") - plain * BattleResolver.SNOOZE_MULTIPLIER) <= 1)
+	end)
+
 	t.test("world 2 Echoes join from world 2 enemies", function()
 		local Enemies = require("../src/shared/Data/Enemies")
 		for _, id in { "Eureka", "SecondDraft", "Snooze", "Shush", "Upswing", "Summit" } do

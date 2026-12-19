@@ -63,6 +63,21 @@ return function(t)
 		t.eq(f.sp, 0, "empty SP stays empty")
 	end)
 
+	t.test("a bookmark Swaps with you, so it can't rewind past your max HP", function()
+		local state = setup(10)
+		local f = state.fighters.p1
+		f.bookmarkHp = f.maxHp -- marked at full HP, then Swap to a low level Echo on a One More
+		f.bookmarkBy = "p1"
+		state.phase = "oneMore"
+		state.oneMoreActor = "p1"
+		t.ok(BattleResolver.swap(state, "p1", Echoes.Fanfare, 1))
+		t.eq(f.bookmarkHp, f.maxHp, "still marked at full")
+		f.hp = 10
+		BattleResolver.submit(state, "p1", { kind = "guard" })
+		BattleResolver.resolve(state, lowRng)
+		t.eq(f.hp, f.maxHp, "rewound to full, not past it")
+	end)
+
 	t.test("a sliver of HP never rounds down to knocked out", function()
 		local state = setup(5)
 		local f = state.fighters.p1

@@ -94,6 +94,52 @@ return function(t)
 		t.eq(state.fighters.me.sp, mySp, "refunded")
 	end)
 
+	-- "pal" is on Reverb with Encore, and moves right after "me" (same speed, ties go by id).
+	local function withEncore()
+		local state = setup()
+		local pal = state.fighters.pal
+		table.insert(pal.skills, {
+			id = "encore",
+			name = "Encore",
+			element = "Volt",
+			power = 0,
+			spCost = 10,
+			target = "one",
+			effect = "repeatLastSkill",
+		})
+		pal.sp = 20
+		return state
+	end
+
+	t.test("Encore repeats a Sip as SP, not HP", function()
+		local state = withEncore()
+		local me, pal = state.fighters.me, state.fighters.pal
+		me.sp = 10
+		pal.hp -= 60 -- pal is the most hurt, but the SP still goes to the friend
+		t.ok(BattleResolver.submit(state, "me", { kind = "skill", skill = "sip", target = "pal" }))
+		t.ok(BattleResolver.submit(state, "pal", { kind = "skill", skill = "encore", target = "e1" }))
+		local events = BattleResolver.resolve(state, lowRng)
+		local refill = all(events, "refill")
+		t.eq(#refill, 2, "the Sip and its repeat")
+		t.eq(refill[2].actor, "pal")
+		t.eq(refill[2].target, "me")
+		t.eq(refill[2].amount, math.floor(22 * BattleResolver.SP_REFILL_SHARE), "half of a Sip")
+		t.eq(me.sp, 10 - 6 + refill[2].amount)
+		t.eq(#all(events, "heal"), 0, "no HP healing")
+	end)
+
+	t.test("Encore on a Sip with no friend left: SP comes back", function()
+		local state = withEncore()
+		state.lastSkill =
+			{ id = "sip", name = "Sip", element = "Frost", power = 45, target = "ally", refill = true }
+		state.fighters.me.hp = 0
+		t.ok(BattleResolver.submit(state, "pal", { kind = "skill", skill = "encore", target = "e1" }))
+		local events = BattleResolver.resolve(state, lowRng)
+		t.eq(#all(events, "refill"), 0)
+		t.eq(#all(events, "heal"), 0)
+		t.eq(state.fighters.pal.sp, 20, "refunded")
+	end)
+
 	t.test("other Echoes' ally skills still heal HP", function()
 		local laurel = BattleResolver.partyMember("me", "Me", Echoes.Laurel, 2)
 		t.eq(laurel.skills[2].id, "shade")

@@ -138,6 +138,7 @@ Isaac: built from Theo's problem. A theater where the show never ends and the cr
 - [x] **World 2 and 3 fixes.** Floors 2 and up used world 1's rooms no matter which world you picked, and every boss win said you beat the Lonely Jukebox. Each run now keeps its own world's rooms, and the win message lives in `Data/Worlds` (`clearedText`).
 - [x] **Golden Mic fix.** Any boss's first clear could give the Golden Mic, and The Critic could end up never giving it. Rare gear can now have a `world` in `Data/Gear`: only that world's boss gives it, and it always does if you don't have it yet.
 - [x] **World 3 Echoes.** Isaac approved the pitch. Footlight (Spotlight Hog), Hooray (Heckler), Bravo (Applause Sign), Soundcheck (Mic Feedback), Curtain Up (Stage Fright) and Perfect Ten (The Critic), each with a working rule. Saves that beat The Critic before its Echo existed still get the sure ask on the next win (`bossAsks` in `OwnedEchoes`).
+- [x] **Echo rule fixes.** Found in a bug hunt: bookmarks now scale through a Swap, Snooze counts in a Rush, and Encore repeats a Sip as SP.
 
 ## Questions
 

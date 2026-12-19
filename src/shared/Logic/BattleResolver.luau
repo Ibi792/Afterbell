@@ -590,8 +590,13 @@ function BattleResolver.swap(
 	local fresh = BattleResolver.partyMember(actor.id, actor.name, echo, level)
 	local hpShare = if actor.maxHp > 0 then actor.hp / actor.maxHp else 1
 	local spShare = if actor.maxSp > 0 then actor.sp / actor.maxSp else 1
+	local oldMaxHp = math.max(1, actor.maxHp)
 	local maxHp = fresh.maxHp + (actor.hpBonus or 0)
 	actor.maxHp = maxHp
+	if actor.bookmarkHp then
+		-- Bookmark's mark keeps its share too, so it can't rewind past the new Echo's max.
+		actor.bookmarkHp = math.clamp(math.ceil(actor.bookmarkHp * maxHp / oldMaxHp), 1, maxHp)
+	end
 	local maxSp = fresh.maxSp + (actor.spBonus or 0)
 	actor.maxSp = maxSp
 	actor.hp = math.clamp(math.ceil(hpShare * maxHp), 1, maxHp) -- alive stays alive
@@ -866,6 +871,7 @@ local function rush(state: State, actor: Fighter, events: { Event })
 				multiplier = (if member.hyped then BattleResolver.HYPE_MULTIPLIER else 1)
 					* (member.rushBoost or 1)
 					* bravery(state, member)
+					* (if member.rule == "snooze" then BattleResolver.SNOOZE_MULTIPLIER else 1)
 					* (1 + BattleResolver.UPSWING_STEP * (state.upswing or 0)),
 			})
 			total += result.damage
@@ -1029,8 +1035,21 @@ local function mostHurt(state: State, ids: { string }): Fighter?
 	return best
 end
 
+-- The living friend (not the actor) with the lowest SP share. First one wins ties.
+local function lowestSp(state: State, actor: Fighter): string?
+	local best: Fighter? = nil
+	for _, id in livingIds(state, if actor.side == "party" then state.partyIds else state.enemyIds) do
+		local f = state.fighters[id]
+		if f ~= actor and (best == nil or f.sp / f.maxSp < best.sp / best.maxSp) then
+			best = f
+		end
+	end
+	return if best then best.id else nil
+end
+
 -- Reverb: replay the last skill anyone used, at half power, from Reverb's side.
 -- Attacks go at the enemy Reverb picked (or all of them); heals go to the most hurt ally.
+-- A repeated Sip (Refill) still gives SP, to the friend who's lowest on it.
 -- Nothing to repeat yet: it fizzles and the SP comes back.
 local function encore(state: State, actor: Fighter, skill: Skill, action: Action, events: { Event }): boolean
 	local last = state.lastSkill
@@ -1057,9 +1076,13 @@ local function encore(state: State, actor: Fighter, skill: Skill, action: Action
 		element = last.element,
 		power = math.max(1, math.floor(last.power * BattleResolver.ENCORE_SHARE)),
 		target = last.target,
+		spCost = skill.spCost, -- so a Sip with no friend left gives Encore's SP back
+		refill = last.refill,
 	}
 	local targetId = action.target
-	if last.target == "ally" then
+	if last.refill then
+		targetId = lowestSp(state, actor)
+	elseif last.target == "ally" then
 		local friends = if actor.side == "party" then state.partyIds else state.enemyIds
 		local hurt = mostHurt(state, friends)
 		targetId = if hurt then hurt.id else nil
@@ -1269,6 +1292,7 @@ local function perform(state: State, actor: Fighter, action: Action, events: { E
 			element = skill.element,
 			power = skill.power,
 			target = skill.target,
+			refill = skill.refill,
 		}
 	end
 	return oneMore

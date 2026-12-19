@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-19: Three Echo fixes
+
+- Nothing on the backlog was ready to build (everything left needs you), so I went bug hunting in the battle rules.
+- Fixed: if you got bookmarked with Dog-ear and then Swapped to a lower level Echo, the rewind could give you more HP than your max. The bookmark now scales with your new max HP.
+- Fixed: Snooze's 40% harder hits didn't count in a Rush. Now they do, same as Curtain Up and Upswing.
+- Fixed: Encore after Refill's Sip healed HP. Now it gives SP like Sip does (half as much), to the friend who's lowest on it. If there's no friend left, you get Encore's SP back.
+- **Try it:** win Snooze from a Late Bell in World 2, Swap to it, knock every enemy down and Rush. The hit should be clearly bigger than with another Echo at the same level.
+
 ## 2026-12-18: World 3 Echoes
 
 - Six new Echoes to win in The Big Stage, one from each enemy:
