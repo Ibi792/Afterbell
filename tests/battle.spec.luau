@@ -994,4 +994,21 @@ return function(t)
 		t.eq(heals[2].amount, s.lastEnemyHit.amount)
 		t.eq(s.lastEnemyHit.target, "all")
 	end)
+
+	t.test("guarding gives a little SP back, never past the max", function()
+		local s = BattleResolver.new(
+			{ dummy("a", "party", { sp = 5 }), dummy("b", "party", { sp = 19 }), dummy("c", "party") },
+			{ dummy("e1", "enemy") },
+			{},
+			{}
+		)
+		BattleResolver.submit(s, "a", { kind = "guard" })
+		BattleResolver.submit(s, "b", { kind = "guard" })
+		local events = BattleResolver.resolve(s, lowRng) -- c ran out of time, so it guards too
+		t.eq(s.fighters.a.sp, 5 + BattleResolver.GUARD_SP)
+		t.eq(s.fighters.b.sp, 20, "capped")
+		t.eq(find(events, "guardSp", "a").amount, BattleResolver.GUARD_SP)
+		t.eq(find(events, "guardSp", "b").amount, 1)
+		t.eq(find(events, "guardSp", "c"), nil, "already full, nothing to show")
+	end)
 end

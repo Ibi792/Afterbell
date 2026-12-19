@@ -85,7 +85,7 @@ Isaac: people with their own storylines outside the party, a stat they care abou
 - [x] **Mrs. Lim, lunch lady** (Nerve gate, Lunch counter in the hallway, off every third day). Perks: +1 Nerve per Nerve gain, snacks restore 25% more in fights, a free Juice Box every morning, Lunch Legend title. Gift: Big Ladle. Outfit: Checkered Scarf.
 - [x] **Grandpa Joe, crossing guard** (no gate, Crosswalk on the street, off every fourth day). Perks: 15% more Marks, enemy cards show their weaknesses, +15 max HP in fights, Crosswalk Hero title. Gift: Stop Sign. Outfit: Safety Orange Scarf.
 - [x] **Dex Rivera, robot builder** (Smarts gate, Robot table in the classroom, off every second day of three). Perks: +1 Smarts per Smarts gain, Robot Buddy (8 extra damage after each real turn), 10% more XP, Bot Boss title. Gift: Circuit Band. Outfit: Circuit Scarf.
-- [ ] `[needs-isaac]` More side Bonds? Ideas welcome. Each one is now a data entry, about 11 short scenes, and a hub spot.
+- [x] More side Bonds? Isaac: good with the 8 we have for now.
 
 ## Slice: gear
 
@@ -144,13 +144,17 @@ Isaac: built from Theo's problem. A theater where the show never ends and the cr
 
 - [x] **Finale and calendar fixes.** Found in a bug hunt: an Evening hangout that reaches rank 5 now plays the finale before the Morning quiz, time can't move mid-talk or while a quiz is waiting to open, and Head home can't replace the boss win message.
 
+## Slice: night rules from the design doc
+
+- [x] **Tired and Guard SP.** Tired players start the run at 80% HP until they rest (`Underside.setTired`), fatigue stops at 6 so one night off always clears it, and every guard gives 3 SP back.
+
 ## Questions
 
-- [ ] `[needs-isaac]` What should being Tired do? Right now it only shows "Tired" next to the date, so Coach Dale's "doesn't make you tired" perk does nothing you can feel. The design doc says "a weaker next morning". My pitch: if you're Tired, you start that night's run at 80% HP, and resting in a safe room fixes it. Yes, or something else?
-- [ ] `[needs-isaac]` Should Guard give a little SP back? The design doc says it does, but the game doesn't do it. My pitch: 3 SP per guard. It makes long fights easier, so I didn't want to change it without asking.
+- [x] What should being Tired do? Isaac: yes, start that night's run at 80% HP, and resting in a safe room fixes it.
+- [x] Should Guard give a little SP back? Isaac: yes, 3 SP per guard.
 
 - [x] World 3 Echoes pitch. Isaac: yes to all six.
-- [ ] `[needs-isaac]` Hooray's rule had to change, is the new one okay? The pitch was "once per round, a knocked down ally pops right back up", but your party never gets knocked down (no weaknesses, and enemies don't crit), so it would have done nothing. Now it's: once per fight, an ally who gets knocked out pops right back up with a quarter of their HP. It can't save its own user.
+- [x] Hooray's changed rule (once per fight, a knocked out ally pops back up with a quarter of their HP, never its own user). Isaac: good as is.
 
 - [x] Priya's Echo evolution. Isaac: yes, Day Off at Bond 5 (guarding also heals her 10%, new skill Recess). Her world idea, "a test that never ends", is saved for world 2.
 

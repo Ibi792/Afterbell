@@ -27,9 +27,11 @@ a spirit partner with one weird signature rule. Persona calendar + JoJo-flavored
 Morning (class quiz, stat) > After school (hangout, Bond) > Evening (Underside run, once per day) > wake up (loot, fatigue) > next day.
 Slice = 5 days, one world, 2 classmates, about 90 minutes.
 
+- Fatigue: +1 per floor finished, -2 each night, never above 6. At 3 or more you're Tired: your own fighter starts that night's run at 80% HP until you rest in a safe room. One night off always clears it.
+
 ## Combat
 
-- Actions: Attack, Echo skill (SP), Guard (half damage, no knockdown), Item, Swap.
+- Actions: Attack, Echo skill (SP), Guard (half damage, no knockdown, +3 SP), Item, Swap.
 - Elements: Blaze, Frost, Volt, Gale, Radiant, Void (+ Physical).
 - Weakness = 1.5x, knockdown, One More. All enemies down = Rush (all-out attack with pose splash).
 - Optional timing tap on some skills: +20%, never required.

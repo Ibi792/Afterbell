@@ -31,6 +31,7 @@ Underside.BOSS_HP_SHARE = { 0.6, 0.8, 1 } -- boss HP x this, by party size (3 or
 Underside.REVIVE_HP = 1 -- knocked-out fighters get back up with at least this much after a win
 Underside.BREATHER_HP = 0.25 -- after a win everyone catches their breath: this share of max HP back
 Underside.BREATHER_SP = 0.15 -- and this share of max SP
+Underside.TIRED_HP = 0.8 -- a Tired player starts the run at this share of max HP, until they rest
 Underside.BEHIND_DOT = -0.3 -- an enemy is "behind" you when it's this far past your shoulder
 
 export type Group = {
@@ -57,6 +58,7 @@ export type Run = {
 	rested: boolean, -- used this floor's safe room
 	treasureTaken: boolean, -- opened this floor's treasure
 	carry: { [string]: Carry }, -- fighter id -> HP and SP between fights. Missing = full.
+	tired: { [string]: boolean }, -- fighter ids that came in Tired and haven't rested yet
 	result: Result?,
 }
 
@@ -162,6 +164,7 @@ function Underside.new(
 		rested = false,
 		treasureTaken = false,
 		carry = {},
+		tired = {},
 		result = nil,
 	}
 	fillFloor(run, enemies)
@@ -225,6 +228,7 @@ function Underside.rest(run: Run): boolean
 	end
 	run.rested = true
 	run.carry = {}
+	run.tired = {}
 	return true
 end
 
@@ -240,10 +244,19 @@ function Underside.openTreasure(run: Run, itemIds: { string }): string?
 	return sorted[rng(1, #sorted)]
 end
 
--- HP and SP a fighter starts the next fight with, capped at their max. Full if nothing's stored.
+-- This fighter's player came in Tired (Logic/Calendar.isTired): TIRED_HP until a fight or a rest changes it.
+function Underside.setTired(run: Run, fighterId: string)
+	run.tired[fighterId] = true
+end
+
+-- HP and SP a fighter starts the next fight with, capped at their max. Full if nothing's stored
+-- (or TIRED_HP of their HP if they came in Tired).
 function Underside.startingStats(run: Run, fighterId: string, maxHp: number, maxSp: number): (number, number)
 	local c = run.carry[fighterId]
 	if c == nil then
+		if run.tired[fighterId] then
+			return math.max(Underside.REVIVE_HP, math.floor(maxHp * Underside.TIRED_HP + 0.5)), maxSp
+		end
 		return maxHp, maxSp
 	end
 	return math.clamp(c.hp, Underside.REVIVE_HP, maxHp), math.clamp(c.sp, 0, maxSp)

@@ -5,6 +5,7 @@
 --   1. new() builds the fighters. Phase is "choosing".
 --   2. Each living party member gets one action with submit(): attack, skill, item or guard.
 --      When the timer runs out, resolve() treats anyone who didn't pick as guarding.
+--      A guard halves damage, blocks knockdowns and gives GUARD_SP back when its turn comes up.
 --   3. resolve() plays the round. Guards go up first, then everyone acts fastest first
 --      (CombatMath.turnOrder). Enemies pick a skill and a target with the rng you pass in.
 --   4. Hitting a weakness (or a crit) knocks the target down. A fresh knockdown by a party member
@@ -97,6 +98,7 @@ local CombatMath = if script then require(script.Parent.CombatMath) else require
 local BattleResolver = {}
 
 BattleResolver.ATTACK_POWER = 30 -- plain Attack, Physical, free
+BattleResolver.GUARD_SP = 3 -- SP a guard gives back
 BattleResolver.RUSH_POWER = 50 -- per party member, on every enemy
 BattleResolver.PUNISH_MULTIPLIER = 2 -- Vandal's hits on enemies who already acted
 BattleResolver.STYLE_MAX = 3 -- Drip's Style stacks needed for a crit
@@ -202,7 +204,7 @@ export type Action = {
 export type Event = {
 	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore" | "rush"
 	-- | "delay" | "style" | "rest" | "encore" | "mark" | "rewind" | "remix" | "ambush" | "swap" | "hype" | "cover"
-	-- | "baton" | "fade" | "refill" | "chorus" | "secondDraft" | "light" | "cheer" | "perfectTen"
+	-- | "guardSp" | "baton" | "fade" | "refill" | "chorus" | "secondDraft" | "light" | "cheer" | "perfectTen"
 	-- | "defeated" | "won" | "lost"
 	effect: string?, -- for "item": "heal" or "sp". For "delay": "now" (this round) or "next" (next round)
 	-- For "encore": "fizzle" when there was nothing to repeat (SP refunded); skillName is what got repeated
@@ -1159,6 +1161,15 @@ end
 local function perform(state: State, actor: Fighter, action: Action, events: { Event }): boolean
 	actor.acted = true
 	if action.kind == "guard" then
+		-- Every guard builds a little SP.
+		local spBefore = actor.sp
+		actor.sp = math.min(actor.maxSp, actor.sp + BattleResolver.GUARD_SP)
+		if actor.sp > spBefore then
+			table.insert(
+				events,
+				{ kind = "guardSp", actor = actor.id, target = actor.id, amount = actor.sp - spBefore }
+			)
+		end
 		-- Overtime: taking a breather builds a Rest stack.
 		if actor.rule == "restStacks" and (actor.rest or 0) < BattleResolver.REST_MAX then
 			actor.rest = (actor.rest or 0) + 1

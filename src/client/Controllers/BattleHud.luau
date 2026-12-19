@@ -1016,6 +1016,13 @@ function BattleHud.start()
 			return name .. " reached for a snack, but the bag was empty."
 		elseif e.kind == "guard" then
 			return name .. " guards."
+		elseif e.kind == "guardSp" then
+			return string.format(
+				"%s catch%s a breath. +%d SP",
+				name,
+				if name == "You" then "" else "es",
+				e.amount or 0
+			)
 		elseif e.kind == "getUp" then
 			return name .. " gets back up."
 		end
@@ -1137,7 +1144,7 @@ function BattleHud.start()
 			target.hp = math.min(target.maxHp, target.hp + (e.amount or 0))
 			refreshCard(target)
 			popup(target.id, "+" .. tostring(e.amount), HP_COLOR)
-		elseif (e.kind == "chorus" or e.kind == "refill") and target then
+		elseif (e.kind == "chorus" or e.kind == "refill" or e.kind == "guardSp") and target then
 			target.sp = math.min(target.maxSp, target.sp + (e.amount or 0))
 			refreshCard(target)
 			popup(target.id, "+" .. tostring(e.amount) .. " SP", Theme.Colors.Quiz)

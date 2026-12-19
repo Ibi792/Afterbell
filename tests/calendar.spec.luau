@@ -51,6 +51,23 @@ return function(t)
 		t.eq(Calendar.isTired(s), false)
 	end)
 
+	t.test("fatigue is capped, so one night off always clears Tired", function()
+		local s = Calendar.new()
+		for _ = 1, 20 do
+			s = Calendar.clearFloor(s)
+		end
+		t.eq(s.fatigue, Calendar.FATIGUE_MAX)
+		s.fatigue = 40 -- an old save from before the cap
+		for _ = 1, 3 do
+			s = Calendar.advance(s)
+		end
+		t.ok(Calendar.isTired(s), "still tired the next day")
+		for _ = 1, 3 do
+			s = Calendar.advance(s)
+		end
+		t.eq(Calendar.isTired(s), false, "rested after a night off")
+	end)
+
 	t.test("days keep going after day 5 and the Underside stays open", function()
 		local s = Calendar.new()
 		for _ = 1, 15 do

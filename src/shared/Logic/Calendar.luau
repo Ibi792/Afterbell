@@ -22,7 +22,8 @@ Calendar.BlockLabels = {
 
 Calendar.SLICE_DAYS = 5 -- the demo story is 5 days, but days keep going after that (world 1 stays open)
 Calendar.FATIGUE_PER_FLOOR = 1
-Calendar.TIRED_THRESHOLD = 3 -- at or above this, tomorrow starts tired
+Calendar.TIRED_THRESHOLD = 3 -- at or above this you're Tired (that night's run starts at Underside.TIRED_HP)
+Calendar.FATIGUE_MAX = 6 -- fatigue stops here, so one night off always clears Tired
 Calendar.OVERNIGHT_RECOVERY = 2
 
 function Calendar.new(): State
@@ -53,7 +54,8 @@ function Calendar.advance(state: State): State
 		nextState.day = state.day + 1
 		nextState.block = "Morning"
 		nextState.wentToUndersideToday = false
-		nextState.fatigue = math.max(0, state.fatigue - Calendar.OVERNIGHT_RECOVERY)
+		nextState.fatigue =
+			math.max(0, math.min(Calendar.FATIGUE_MAX, state.fatigue) - Calendar.OVERNIGHT_RECOVERY)
 	end
 	return nextState
 end
@@ -71,7 +73,7 @@ end
 
 function Calendar.clearFloor(state: State): State
 	local nextState = table.clone(state)
-	nextState.fatigue = state.fatigue + Calendar.FATIGUE_PER_FLOOR
+	nextState.fatigue = math.min(Calendar.FATIGUE_MAX, state.fatigue + Calendar.FATIGUE_PER_FLOOR)
 	return nextState
 end
 

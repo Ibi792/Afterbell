@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-19: Being Tired matters, and Guard gives SP
+
+- If the date says Tired, you start that night's run at 80% HP. Resting in a safe room fixes it. It only hits your own fighter, not your classmates, and in co-op it goes by each player's own calendar.
+- Fatigue now stops at 6, so one night off always clears Tired. That includes old saves with a lot of it piled up.
+- Coach Dale's "every other floor doesn't make you tired" perk finally does something you can feel.
+- Guarding gives 3 SP back. Running out of time counts as a guard, so it does too.
+- **Try it:** finish the whole Underside two nights in a row. On the third night the date says Tired and your first fight starts at 80% HP. Use a skill, then Guard, and watch for +3 SP.
+
 ## 2026-12-19: Finale and calendar fixes
 
 - The backlog still has nothing ready to build, so I checked the day side of the game for bugs.

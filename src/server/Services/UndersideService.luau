@@ -24,6 +24,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Underside = require(ReplicatedStorage.Shared.Logic.Underside)
 local UndersideBuilder = require(ReplicatedStorage.Shared.Logic.UndersideBuilder)
 local Calendar = require(ReplicatedStorage.Shared.Logic.Calendar)
+local BattleSeats = require(ReplicatedStorage.Shared.Logic.BattleSeats)
 local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
 local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
 local FloorPieces = require(ReplicatedStorage.Shared.Data.FloorPieces)
@@ -542,6 +543,15 @@ function UndersideService.enter(host: Player, world: any?): boolean
 			end
 		end)
 	end
+	-- Each Tired player (by their own calendar) starts their own fighter a little low. Resting fixes it.
+	local tiredNote = ""
+	for _, player in members do
+		local theirs = CalendarService.get(player)
+		if theirs and Calendar.isTired(theirs) then
+			Underside.setTired(r.run, BattleSeats.fighterId(player.UserId))
+			tiredNote ..= " " .. player.DisplayName .. " is Tired and starts low on HP. Rest in the safe room!"
+		end
+	end
 	buildFloor(r)
 	local who = if #members > 1 then "You and your crew step" else "You step"
 	local missing = ""
@@ -549,7 +559,7 @@ function UndersideService.enter(host: Player, world: any?): boolean
 		missing ..= " " .. guest.DisplayName .. " was busy and stayed behind."
 		stateRemote:FireClient(guest, nil, host.DisplayName .. " went into the Underside, but you were busy.")
 	end
-	sendState(r, who .. " into the Underside. " .. Underside.floorLabel(r.run) .. "." .. missing)
+	sendState(r, who .. " into the Underside. " .. Underside.floorLabel(r.run) .. "." .. tiredNote .. missing)
 	return true
 end
 
