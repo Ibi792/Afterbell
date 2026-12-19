@@ -140,7 +140,14 @@ Isaac: built from Theo's problem. A theater where the show never ends and the cr
 - [x] **World 3 Echoes.** Isaac approved the pitch. Footlight (Spotlight Hog), Hooray (Heckler), Bravo (Applause Sign), Soundcheck (Mic Feedback), Curtain Up (Stage Fright) and Perfect Ten (The Critic), each with a working rule. Saves that beat The Critic before its Echo existed still get the sure ask on the next win (`bossAsks` in `OwnedEchoes`).
 - [x] **Echo rule fixes.** Found in a bug hunt: bookmarks now scale through a Swap, Snooze counts in a Rush, and Encore repeats a Sip as SP.
 
+## Slice: day side fixes
+
+- [x] **Finale and calendar fixes.** Found in a bug hunt: an Evening hangout that reaches rank 5 now plays the finale before the Morning quiz, time can't move mid-talk or while a quiz is waiting to open, and Head home can't replace the boss win message.
+
 ## Questions
+
+- [ ] `[needs-isaac]` What should being Tired do? Right now it only shows "Tired" next to the date, so Coach Dale's "doesn't make you tired" perk does nothing you can feel. The design doc says "a weaker next morning". My pitch: if you're Tired, you start that night's run at 80% HP, and resting in a safe room fixes it. Yes, or something else?
+- [ ] `[needs-isaac]` Should Guard give a little SP back? The design doc says it does, but the game doesn't do it. My pitch: 3 SP per guard. It makes long fights easier, so I didn't want to change it without asking.
 
 - [x] World 3 Echoes pitch. Isaac: yes to all six.
 - [ ] `[needs-isaac]` Hooray's rule had to change, is the new one okay? The pitch was "once per round, a knocked down ally pops right back up", but your party never gets knocked down (no weaknesses, and enemies don't crit), so it would have done nothing. Now it's: once per fight, an ally who gets knocked out pops right back up with a quarter of their HP. It can't save its own user.

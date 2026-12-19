@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-19: Finale and calendar fixes
+
+- The backlog still has nothing ready to build, so I checked the day side of the game for bugs.
+- Fixed: if an Evening hangout took a side Bond to rank 5, their finale didn't play. The Morning quiz jumped in front of it, and you had to spend another hangout to see it. Now the finale plays right away and the quiz waits for it.
+- Fixed: the server let time move on in the middle of a conversation, or in the second before a waiting quiz opened, which could skip the quiz. It blocks both now.
+- Fixed: tapping Head home in the second after a boss win showed "You slip out of the Underside" instead of the win message. You kept your rewards either way.
+- Found two things the design doc promises that aren't in the game yet: being Tired does nothing, and Guard doesn't give SP. Both are under Questions in the backlog.
+- **Try it:** get a side Bond (like Rosa) close to rank 5, then hang out with them in the Evening instead of going to the Underside. When they hit rank 5 the finale should start right after, then the quiz.
+
 ## 2026-12-19: Three Echo fixes
 
 - Nothing on the backlog was ready to build (everything left needs you), so I went bug hunting in the battle rules.

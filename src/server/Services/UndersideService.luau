@@ -556,8 +556,8 @@ end
 -- Leave button: the host ends the run for everyone, a guest just goes home.
 function UndersideService.leave(player: Player)
 	local r = playerRun[player]
-	if r == nil or r.fighting then
-		return
+	if r == nil or busy(r) then
+		return -- mid-fight, or the run is already wrapping up (it sends everyone home itself)
 	end
 	if player == r.host then
 		endRun(r, "left")

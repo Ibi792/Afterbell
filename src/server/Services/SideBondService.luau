@@ -79,9 +79,16 @@ local function rankOf(player: Player, id: string): number
 	return Bonds.rankFor(BondsService.get(player, id), Bonds.SLICE_MAX_RANK)
 end
 
--- After a hangout: mark it seen, use up the block, and play the finale if they just hit the top rank.
+-- After a hangout: mark it seen, play the finale if they just hit the top rank, and use up the block.
+-- The finale has to start before time moves: an Evening hangout rolls over to Morning, and the Morning
+-- quiz would block it. The quiz waits for the finale to end instead.
 local function finishHangout(player: Player, def: SideBonds.Def, scene: string, block: string)
 	DialogueService.setFlag(player, SideBonds.seenFlag(scene))
+	if SideBonds.finaleDue(def, rankOf(player, def.id), DialogueService.getFlags(player)) then
+		DialogueService.begin(player, def.finale, function(p: Player)
+			DialogueService.setFlag(p, SideBonds.seenFlag(def.finale))
+		end)
+	end
 	local calendar = CalendarService.get(player)
 	if
 		calendar
@@ -89,11 +96,6 @@ local function finishHangout(player: Player, def: SideBonds.Def, scene: string, 
 		and SideBonds.isFreeTime(block, calendar.wentToUndersideToday)
 	then
 		CalendarService.set(player, Calendar.advance(calendar))
-	end
-	if SideBonds.finaleDue(def, rankOf(player, def.id), DialogueService.getFlags(player)) then
-		DialogueService.begin(player, def.finale, function(p: Player)
-			DialogueService.setFlag(p, SideBonds.seenFlag(def.finale))
-		end)
 	end
 end
 

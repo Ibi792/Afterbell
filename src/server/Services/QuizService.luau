@@ -58,6 +58,19 @@ function QuizService.isActive(player: Player): boolean
 	return active[player] == true
 end
 
+-- Time stands still while a quiz is open, or while today's quiz is waiting for a conversation to end.
+local function holdsTime(player: Player): boolean
+	if active[player] then
+		return true
+	end
+	local calendar = CalendarService.get(player)
+	local p = progress[player]
+	return starting[player] == true
+		and calendar ~= nil
+		and p ~= nil
+		and Quiz.isDue(p, calendar.day, calendar.block)
+end
+
 -- Starts today's quiz if one is due. Safe to call any time; does nothing if not due or already open.
 local function maybeStart(player: Player)
 	if active[player] or starting[player] then
@@ -158,7 +171,7 @@ function QuizService.start(remotes: Folder)
 	CalendarService.onChanged(function(player: Player)
 		maybeStart(player)
 	end)
-	CalendarService.addAdvanceGuard(QuizService.isActive)
+	CalendarService.addAdvanceGuard(holdsTime)
 
 	SaveService.register("quiz", {
 		get = function(player: Player)

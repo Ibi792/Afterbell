@@ -162,6 +162,9 @@ function HangoutService.start(remotes: Folder)
 	talkTo.Parent = remotes
 	talkTo.OnServerEvent:Connect(onTalk)
 
+	-- No moving time on mid-conversation (the talk uses up the block itself when it ends).
+	CalendarService.addAdvanceGuard(DialogueService.isTalking)
+
 	Players.PlayerRemoving:Connect(function(player: Player)
 		lastTalk[player] = nil
 	end)
