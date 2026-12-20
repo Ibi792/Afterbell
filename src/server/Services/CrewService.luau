@@ -87,6 +87,15 @@ local REFUSED = {
 	busy = "%s is thinking about another invite. Try again in a bit.",
 }
 
+-- `player` just joined a crew: tell everyone in it, and anyone whose invite went away because it's full.
+local function announceJoin(player: Player, dropped: { number }?)
+	local crew = Crew.get(state, player.UserId)
+	if crew then
+		pushIds(crew.members, player.DisplayName .. " teamed up!")
+	end
+	pushIds(dropped or {}, "That crew filled up.")
+end
+
 local function onInvite(player: Player, targetId: any)
 	if type(targetId) ~= "number" then
 		return
@@ -104,9 +113,13 @@ local function onInvite(player: Player, targetId: any)
 		push(player, "You can only team up in the hub.")
 		return
 	end
-	local ok, why = Crew.invite(state, player.UserId, target.UserId, t)
+	local ok, why, dropped = Crew.invite(state, player.UserId, target.UserId, t)
 	if not ok then
 		push(player, string.format(REFUSED[why or ""] or "Can't invite right now.", target.DisplayName))
+		return
+	end
+	if why == "joined" then
+		announceJoin(player, dropped) -- they had already invited you
 		return
 	end
 	push(player, "Invite sent to " .. target.DisplayName .. ".")
@@ -115,15 +128,12 @@ end
 
 local function onRespond(player: Player, accept: any)
 	if accept == true then
-		local ok, why = Crew.accept(state, player.UserId, now())
+		local ok, why, dropped = Crew.accept(state, player.UserId, now())
 		if not ok then
 			push(player, if why == "expired" then "That invite ran out." else "Couldn't join that crew.")
 			return
 		end
-		local crew = Crew.get(state, player.UserId)
-		if crew then
-			pushIds(crew.members, player.DisplayName .. " teamed up!")
-		end
+		announceJoin(player, dropped)
 	else
 		local from = Crew.decline(state, player.UserId)
 		push(player)

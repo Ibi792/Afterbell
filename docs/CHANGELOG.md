@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-20: Teaming up works better
+
+- Everything left on the backlog still needs you, so I checked the co-op side for bugs.
+- Fixed: if you and a friend invited each other at the same time, one of you was left with a "wants to team up!" card that only said "Couldn't join that crew". Now inviting someone who already invited you teams you up right away.
+- If you invited two people and one says yes, the other's card goes away and says the crew filled up.
+- Fixed: if you went home while an Underside floor was still loading, the game could move you back to a floor that was already gone. Now you stay home.
+- I tested the invite rules, but the loading fix and the cards need a real server to try.
+- **Try it:** join with a second player. Tap each other and both tap Team up. You should land in a crew with no card left over.
+
 ## 2026-12-20: Safer saves, and gifts don't go to waste
 
 - The backlog is empty except for things that need you, so I went bug hunting again, this time in saving and the Underside.

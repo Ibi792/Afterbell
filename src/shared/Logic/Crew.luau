@@ -51,8 +51,9 @@ function Crew.pendingFor(state: State, userId: number, now: number): Invite?
 	return nil
 end
 
--- Returns ok and a reason when it's refused.
-function Crew.invite(state: State, from: number, to: number, now: number): (boolean, string?)
+-- Returns ok and a reason when it's refused. If they already invited you, you both want it, so you team up
+-- right away: ok with the reason "joined" (and the dropped list from Crew.accept).
+function Crew.invite(state: State, from: number, to: number, now: number): (boolean, string?, { number }?)
 	if from == to then
 		return false, "self"
 	end
@@ -62,6 +63,11 @@ function Crew.invite(state: State, from: number, to: number, now: number): (bool
 	local mine = Crew.get(state, from)
 	if mine and #mine.members >= Crew.MAX_SIZE then
 		return false, "full"
+	end
+	local theirs = Crew.pendingFor(state, from, now)
+	if theirs and theirs.from == to then
+		local ok, why, dropped = Crew.accept(state, from, now)
+		return ok, if ok then "joined" else why, dropped
 	end
 	local pending = Crew.pendingFor(state, to, now)
 	if pending and pending.from ~= from then
@@ -78,8 +84,8 @@ function Crew.decline(state: State, to: number): number?
 end
 
 -- Accept the waiting invite. The inviter hosts a new crew, or adds you to theirs.
--- Returns ok and a reason when it fails.
-function Crew.accept(state: State, to: number, now: number): (boolean, string?)
+-- Returns ok, a reason when it fails, and who lost an invite because this crew is full now.
+function Crew.accept(state: State, to: number, now: number): (boolean, string?, { number }?)
 	local invite = Crew.pendingFor(state, to, now)
 	state.invites[to] = nil
 	if invite == nil then
@@ -102,7 +108,23 @@ function Crew.accept(state: State, to: number, now: number): (boolean, string?)
 	end
 	table.insert(c.members, to)
 	state.crewOf[to] = state.crewOf[invite.from]
-	return true, nil
+	-- Nobody in a crew can accept an invite, so don't leave one waiting on them.
+	for _, id in c.members do
+		state.invites[id] = nil
+	end
+	-- A full crew has no room for anyone its members also invited.
+	local dropped = {}
+	if #c.members >= Crew.MAX_SIZE then
+		for other, waiting in state.invites do
+			if table.find(c.members, waiting.from) then
+				state.invites[other] = nil
+				if waiting.expires > now then
+					table.insert(dropped, other)
+				end
+			end
+		end
+	end
+	return true, nil, dropped
 end
 
 -- Leave your crew (or the game). Returns everyone whose crew changed, including you.

@@ -131,13 +131,14 @@ local function sendState(r: Run, notice: string?, hostNote: string?)
 	end
 end
 
-local function teleport(player: Player, pos: Vector3)
+-- Loading can take a moment, so `stillGoing` is checked after it: if they went home meanwhile, they stay there.
+local function teleport(player: Player, pos: Vector3, stillGoing: () -> boolean)
 	-- If streaming is on, load the area first so nobody drops through a floor that isn't there yet.
 	pcall(function()
 		player:RequestStreamAroundAsync(pos)
 	end)
 	local character = player.Character
-	if character then
+	if character and stillGoing() then
 		character:PivotTo(CFrame.new(pos + Vector3.new(0, 4, 0)))
 	end
 end
@@ -333,8 +334,11 @@ buildFloor = function(r: Run)
 		makeSymbol(r, group)
 	end
 	local start = roomCenter(r, r.run.floor.start)
-	for i, player in r.members do
-		teleport(player, start + Vector3.new((i - 1) * 4, 0, 0))
+	-- A copy, since someone can leave while the others load in.
+	for i, player in table.clone(r.members) do
+		teleport(player, start + Vector3.new((i - 1) * 4, 0, 0), function()
+			return playerRun[player] == r and r.folder == folder
+		end)
 	end
 	r.graceUntil = os.clock() + GRACE
 end
@@ -543,7 +547,10 @@ function UndersideService.enter(host: Player, world: any?): boolean
 		r.respawns[player] = player.CharacterAdded:Connect(function(newCharacter: Model)
 			newCharacter:WaitForChild("HumanoidRootPart", 5)
 			if playerRun[player] == r and not r.over and r.folder then
-				teleport(player, roomCenter(r, r.run.floor.start))
+				local folder = r.folder
+				teleport(player, roomCenter(r, r.run.floor.start), function()
+					return playerRun[player] == r and r.folder == folder
+				end)
 			end
 		end)
 	end
