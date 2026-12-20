@@ -120,12 +120,13 @@ local function roomCenter(r: Run, roomId: number): Vector3
 	return v3(UndersideBuilder.roomCenter(room, { r.origin.X, r.origin.Y, r.origin.Z }))
 end
 
-local function sendState(r: Run, notice: string?)
+-- `hostNote` is added to the notice for the host only (things that happen to their own story).
+local function sendState(r: Run, notice: string?, hostNote: string?)
 	for _, player in r.members do
 		stateRemote:FireClient(player, {
 			floor = Underside.floorLabel(r.run),
 			host = player == r.host,
-			notice = notice,
+			notice = if hostNote and player == r.host then (notice or "") .. hostNote else notice,
 		})
 	end
 end
@@ -199,12 +200,15 @@ local function busy(r: Run): boolean
 end
 
 -- A floor is done: the host gets more tired. Coach Dale's perk makes every other floor free.
-local function addFatigue(r: Run, cal: Calendar.State)
+-- Returns whether fatigue really went up (not with the perk, and not once it's at the most it can be).
+local function addFatigue(r: Run, cal: Calendar.State): boolean
 	r.climbs = (r.climbs or 0) + 1
 	if SideBondService.hasPerk(r.host, "fatigueGuard") and (r.climbs :: number) % 2 == 1 then
-		return
+		return false
 	end
-	CalendarService.set(r.host, Calendar.clearFloor(cal))
+	local after = Calendar.clearFloor(cal)
+	CalendarService.set(r.host, after)
+	return after.fatigue > cal.fatigue
 end
 
 local function onStairs(r: Run, player: Player)
@@ -215,11 +219,13 @@ local function onStairs(r: Run, player: Player)
 		return
 	end
 	local cal = CalendarService.get(r.host)
-	if cal then
-		addFatigue(r, cal)
-	end
+	local moreTired = cal ~= nil and addFatigue(r, cal)
 	buildFloor(r)
-	sendState(r, Underside.floorLabel(r.run) .. ". You feel a little more tired.")
+	sendState(
+		r,
+		Underside.floorLabel(r.run) .. ".",
+		if moreTired then " You feel a little more tired." else nil
+	)
 end
 
 local function onRest(r: Run, player: Player)
@@ -237,22 +243,20 @@ local function onTreasure(r: Run, player: Player, box: BasePart)
 	if busy(r) or not member(r, player) then
 		return
 	end
-	local ids = {}
-	for id in Items do
-		table.insert(ids, id)
+	-- Only snacks that fit, so a gift is never wasted. No room at all? It stays closed for later.
+	local held = InventoryService.get(r.host)
+	local ids = Inventory.fitting(held, Items)
+	if #ids == 0 and not r.run.treasureTaken then
+		sendState(r, "The bag is full, so the gift can wait. Use a snack in a fight, then come back.")
+		return
 	end
 	local item = Underside.openTreasure(r.run, ids)
 	if item == nil then
 		return
 	end
 	box:Destroy()
-	local bag, added = Inventory.add(InventoryService.get(r.host), Items, item, 1)
-	InventoryService.set(r.host, bag)
-	local name = Items[item].name
-	sendState(
-		r,
-		if added > 0 then "Found a " .. name .. "!" else "Found a " .. name .. ", but the bag is full."
-	)
+	InventoryService.set(r.host, (Inventory.add(held, Items, item, 1)))
+	sendState(r, "Found a " .. Items[item].name .. "!")
 end
 
 -- The enemy symbol for a group: a bouncy ball with a name tag and a Strike! prompt.

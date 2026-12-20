@@ -105,6 +105,31 @@ return function(t)
 		t.eq(why, "ok")
 	end)
 
+	t.test("a failed save on leaving retries a few times, autosaves don't", function()
+		local total, tries = 0, 1
+		while true do
+			local wait = SaveSchema.retryWait(tries, true)
+			if wait == nil then
+				break
+			end
+			total += wait
+			tries += 1
+		end
+		t.ok(tries >= 3, "more than one retry")
+		t.ok(total <= 15, "fits well inside the 30 seconds a closing server gets")
+		t.eq(SaveSchema.retryWait(1, false), nil)
+	end)
+
+	t.test("retrying a last save that did go through changes nothing", function()
+		local sections = { stats = { Heart = 3 } }
+		local first = SaveSchema.write(SaveSchema.claim(nil, A, 0), sections, A, 1, true)
+		local again = SaveSchema.write(first, sections, A, 2, true) :: any
+		t.eq(again.stats.Heart, 3)
+		t.eq(again.lock, nil)
+		-- but not once another server has picked the save up
+		t.eq(SaveSchema.write(SaveSchema.claim(first, B, 3), sections, A, 4, true), nil)
+	end)
+
 	t.test("a server that lost the lock can't overwrite the new owner", function()
 		local held = SaveSchema.claim(nil, A, 0)
 		local stolen = SaveSchema.claim(held, B, SaveSchema.LOCK_TIMEOUT + 1)

@@ -26,6 +26,18 @@ function Inventory.add(state: State, defs: { [string]: any }, id: string, amount
 	return result, after - now
 end
 
+-- Item ids there's still room for, in a stable order.
+function Inventory.fitting(state: State, defs: { [string]: any }): { string }
+	local out = {}
+	for id, def in defs do
+		if Inventory.count(state, id) < def.maxStack then
+			table.insert(out, id)
+		end
+	end
+	table.sort(out)
+	return out
+end
+
 -- Removes one. Returns the new state, or nil if there wasn't one to remove.
 function Inventory.takeOne(state: State, id: string): State?
 	local now = Inventory.count(state, id)

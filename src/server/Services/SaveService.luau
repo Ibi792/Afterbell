@@ -6,6 +6,8 @@
 -- Uses UpdateAsync with a session lock (see Logic/SaveSchema): only the server that has the player
 -- can write their save, so hopping servers can't roll progress back.
 -- Fails soft: if DataStore is unavailable (e.g. Studio without API access), play continues unsaved.
+-- The save on leaving is the one that counts, so it retries if DataStore hiccups. The server waits for it
+-- before shutting down, and a quick rejoin waits for it before loading.
 -- If a load fails, that player's save is NOT written this session, so a hiccup can't wipe progress.
 
 local DataStoreService = game:GetService("DataStoreService")
@@ -43,6 +45,7 @@ local cache: { [Player]: { [string]: any } } = {}
 local loading: { [Player]: boolean } = {}
 local saving: { [Player]: boolean } = {}
 local owned: { [Player]: boolean } = {} -- we hold this player's lock and may write
+local leaving: { [number]: number } = {} -- UserId -> last saves still being written after they left
 
 local function keyFor(player: Player): string
 	return "player_" .. player.UserId
@@ -75,12 +78,16 @@ end
 -- Returns the player's save (a fresh one if new). Only hits DataStore once per session,
 -- so every service can call this on join without extra requests.
 function SaveService.load(player: Player): { [string]: any }
-	while loading[player] do
+	-- If they just left and came straight back, let the old session's last save land first.
+	while loading[player] or leaving[player.UserId] do
 		task.wait()
 	end
 	local cached = cache[player]
 	if cached then
 		return cached
+	end
+	if player.Parent == nil then
+		return SaveSchema.new() :: any -- already gone: don't take the lock for nobody
 	end
 	if store == nil then
 		cache[player] = SaveSchema.new() :: any
@@ -141,13 +148,24 @@ function SaveService.save(player: Player, release: boolean?)
 	saving[player] = true
 	local data = collect(player)
 	local wrote = false
-	local success, err = pcall(function()
-		(store :: DataStore):UpdateAsync(keyFor(player), function(raw)
-			local blob = SaveSchema.write(raw, data, JOB_ID, os.time(), release == true)
-			wrote = blob ~= nil
-			return blob
+	local success, err
+	local attempt = 0
+	while true do
+		attempt += 1
+		success, err = pcall(function()
+			(store :: DataStore):UpdateAsync(keyFor(player), function(raw)
+				local blob = SaveSchema.write(raw, data, JOB_ID, os.time(), release == true)
+				wrote = blob ~= nil
+				return blob
+			end)
 		end)
-	end)
+		local pause = if success then nil else SaveSchema.retryWait(attempt, release == true)
+		if pause == nil then
+			break
+		end
+		warn("[SaveService] Last save failed for", player.Name, "trying again:", err)
+		task.wait(pause)
+	end
 	saving[player] = nil
 	if not success then
 		warn("[SaveService] Save failed for", player.Name, err)
@@ -160,15 +178,25 @@ function SaveService.save(player: Player, release: boolean?)
 end
 
 local function onPlayerRemoving(player: Player)
-	while loading[player] do
-		task.wait()
-	end
-	SaveService.save(player, true)
-	for _, section in sections do
-		section.clear(player)
+	local userId = player.UserId
+	leaving[userId] = (leaving[userId] or 0) + 1
+	-- pcall so an error can't leave `leaving` stuck, which would block their next load.
+	local success, err = pcall(function()
+		while loading[player] do
+			task.wait()
+		end
+		SaveService.save(player, true)
+	end)
+	if not success then
+		warn("[SaveService] Leaving went wrong for", player.Name, err)
 	end
 	cache[player] = nil
 	owned[player] = nil
+	local left = leaving[userId] - 1
+	leaving[userId] = if left > 0 then left else nil
+	for _, section in sections do
+		section.clear(player)
+	end
 end
 
 function SaveService.start()
@@ -192,7 +220,9 @@ function SaveService.start()
 				pending -= 1
 			end)
 		end
-		while pending > 0 do
+		-- Players who already left aren't in GetPlayers, but their last save may still be going out.
+		-- That's every solo session: the server closes because its only player left.
+		while pending > 0 or next(leaving) ~= nil do
 			task.wait()
 		end
 	end)

@@ -2,6 +2,16 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-20: Safer saves, and gifts don't go to waste
+
+- The backlog is empty except for things that need you, so I went bug hunting again, this time in saving and the Underside.
+- Fixed: you could lose your last couple of minutes when you left the game. If you were the only one playing, the server could shut down before your save finished. It waits now, and tries again if Roblox's save system hiccups.
+- If you leave and come right back, the game waits for that last save before loading you in.
+- Fixed: opening a gift with a full stack of that snack wasted it. Gifts now only give snacks you have room for. If your whole bag is full, the gift stays closed so you can come back to it.
+- Fixed: the stairs always said "You feel a little more tired", even when Coach Dale's perk saved you from it. Now it only shows when it's true, and crew guests don't see it, since their days don't move.
+- I tested the rules, but the save fix can only really be tried on a live Roblox server.
+- **Try it:** play alone, buy a snack, leave right away, then rejoin. The snack and your Marks should be just how you left them. Then take the stairs in the Underside and check the message.
+
 ## 2026-12-19: Being Tired matters, and Guard gives SP
 
 - If the date says Tired, you start that night's run at 80% HP. Resting in a safe room fixes it. It only hits your own fighter, not your classmates, and in co-op it goes by each player's own calendar.

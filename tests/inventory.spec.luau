@@ -39,6 +39,17 @@ return function(t)
 		t.eq(next(Inventory.fromSave("junk", Items)), nil)
 	end)
 
+	t.test("fitting lists only the snacks there's room for", function()
+		t.eq(table.concat(Inventory.fitting({}, Items), ","), "FizzyPop,JuiceBox,TrailMix")
+		local bag = { JuiceBox = Items.JuiceBox.maxStack, TrailMix = Items.TrailMix.maxStack - 1 }
+		t.eq(table.concat(Inventory.fitting(bag, Items), ","), "FizzyPop,TrailMix")
+		local full = {}
+		for id, item in Items do
+			full[id] = item.maxStack
+		end
+		t.eq(#Inventory.fitting(full, Items), 0)
+	end)
+
 	t.test("add caps at the stack size, takeOne removes", function()
 		local bag, added = Inventory.add({}, Items, "JuiceBox", 20)
 		t.eq(added, Items.JuiceBox.maxStack)

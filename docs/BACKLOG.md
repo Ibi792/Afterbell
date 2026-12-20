@@ -148,6 +148,11 @@ Isaac: built from Theo's problem. A theater where the show never ends and the cr
 
 - [x] **Tired and Guard SP.** Tired players start the run at 80% HP until they rest (`Underside.setTired`), fatigue stops at 6 so one night off always clears it, and every guard gives 3 SP back.
 
+## Slice: save safety and small fixes
+
+- [x] **Save on leaving.** Found in a bug hunt: the last save when you leave had one try, and a server closing because its only player left didn't wait for it. It now retries (`SaveSchema.retryWait`), the server waits for it, and a quick rejoin waits for it before loading.
+- [x] **Underside messages.** Gifts only hold snacks that fit your bag and stay closed if it's full (`Inventory.fitting`). The "more tired" note on the stairs only shows when it's true, and only to the host.
+
 ## Questions
 
 - [x] What should being Tired do? Isaac: yes, start that night's run at 80% HP, and resting in a safe room fixes it.

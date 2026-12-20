@@ -10,6 +10,8 @@ local SaveSchema = {}
 SaveSchema.VERSION = 1
 SaveSchema.LOCK_TIMEOUT = 300 -- seconds; a lock older than this is treated as abandoned
 SaveSchema.AUTOSAVE_INTERVAL = 120 -- seconds; autosaves also refresh the lock
+-- Seconds to wait before each retry of a failed last save. Kept short: a closing server gets 30 seconds.
+SaveSchema.LEAVE_RETRY_WAITS = { 1, 2, 4 }
 
 export type Lock = {
 	jobId: string,
@@ -116,6 +118,12 @@ function SaveSchema.claim(raw: any, jobId: string, now: number): (Blob?, LoadRes
 	end
 	blob.lock = { jobId = jobId, at = now }
 	return blob, "ok"
+end
+
+-- How long to wait before trying a failed save again, or nil to give up. `attempt` is the try that just
+-- failed (1 = the first). Only the save on leaving retries: a missed autosave gets another go soon anyway.
+function SaveSchema.retryWait(attempt: number, release: boolean): number?
+	return if release then SaveSchema.LEAVE_RETRY_WAITS[attempt] else nil
 end
 
 -- Save step, run inside UpdateAsync. Merges this server's sections into the stored save.
