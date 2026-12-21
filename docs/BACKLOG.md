@@ -165,6 +165,25 @@ Isaac: built from Theo's problem. A theater where the show never ends and the cr
 
 - [x] **Names and fast taps in talks.** Found in a bug hunt: side Bond people showed up by a short id ("Okafor") in talks, and perk and gift toasts could say just "Ms." or "Grandpa". `Logic/Names` gives the right name everywhere. Fast taps can't freeze a talk or pick an answer that just popped up.
 
+## Slice: the real hub
+
+Isaac: hands off. Claude builds the map in code: kits (furniture recipes) in `Data/Kits`, where they go in `Data/Decor`, built by `Logic/Decor`, and the lighting mood in `Data/Mood`. One area per session. Isaac sends a phone screenshot or a quick note when something looks off.
+
+- [x] **Classroom 2-B.** Desks and chairs, teacher's desk, framed chalkboard, clock, windows, bookshelf and reading corner, posters, plants, Rosa's easel, Bolt on Dex's table. Warm afternoon lighting for the whole hub. Publishing retries when Roblox is busy.
+- [ ] **Hallway.** Tile pattern, real lockers, trophy case, windows. Give each spot its own furniture: notice board (Priya), lunch counter (Mrs. Lim), lost and found (Pip), book cart (Ms. Okafor). Snack machine and gear stand with real shapes (keep the part names `SnackMachine` and `GearStand`).
+- [ ] **Stairs and rooftop.** Railings, water tank, benches, plants, a view over town.
+- [ ] **Town street.** Sidewalks and road lines, the crosswalk (Grandpa Joe), arcade and sneaker shop fronts with signs, skate spot, basketball court with a hoop, bleachers (Coach Dale), street lights, trees.
+- [ ] **Outside of the school.** Outer walls and roof so the school looks like a building from the street, trees around the edges.
+- [ ] **Underside rooms.** Detail kits for each world's rooms (party, exam, theater).
+
+## Slice: sound
+
+Isaac: hands off. Claude makes original sounds and a GitHub job uploads them to Roblox. The API key already has asset read and write.
+
+- [ ] **Sound effects.** Generate originals (tap, confirm, back, hit, crit, heal, guard, level up, rank up, win, lose, quiz right and wrong). Files in `assets/sounds/`, a `Data/Sounds` list, and a client controller that plays them on the Effects group.
+- [ ] **Upload job.** Uploads new files in `assets/sounds/` with Open Cloud, waits for Roblox to approve them, and saves the ids for the game to use.
+- [ ] **Music.** Short original loops for the day, the Underside, battles and bosses, on the Music group.
+
 ## Questions
 
 - [x] What should being Tired do? Isaac: yes, start that night's run at 80% HP, and resting in a safe room fixes it.

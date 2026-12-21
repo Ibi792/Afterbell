@@ -33,17 +33,6 @@ local props: { Prop } = {
 		lift = 3,
 		color = { 40, 70, 55 },
 	},
-	{
-		name = "TeacherDesk",
-		zone = "Classroom",
-		x = 0,
-		z = -33,
-		w = 8,
-		d = 3,
-		h = 3,
-		color = WOOD,
-		material = "Wood",
-	},
 
 	-- Rooftop
 	{
@@ -195,22 +184,7 @@ table.insert(props, {
 	label = "Gear stand",
 })
 
--- Student desks: 3 rows of 4
-for row = 0, 2 do
-	for col = 0, 3 do
-		table.insert(props, {
-			name = "Desk",
-			zone = "Classroom",
-			x = -15 + col * 10,
-			z = -26 + row * 6,
-			w = 4,
-			d = 3,
-			h = 3,
-			color = WOOD,
-			material = "Wood",
-		})
-	end
-end
+-- Student desks, the teacher desk and other furniture are kits in Data/Decor.
 
 -- Hallway lockers along the north wall, leaving the classroom door clear
 for _, x in { -52, -42, -32, -22, -12, 12, 22, 32, 42, 52 } do

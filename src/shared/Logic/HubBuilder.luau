@@ -84,6 +84,8 @@ HubBuilder.Materials = {
 	Metal = true,
 	Fabric = true,
 	Grass = true,
+	Glass = true,
+	Neon = true,
 }
 
 local function near(a: number, b: number): boolean

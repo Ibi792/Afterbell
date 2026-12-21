@@ -66,16 +66,26 @@ jobs:
             echo "::warning::Roblox publish settings missing, skipping publish. See README > Publishing setup."
             exit 0
           fi
-          status=$(curl -sS -o response.json -w "%{http_code}" -X POST \
-            "https://apis.roblox.com/universes/v1/${UNIVERSE_ID}/places/${PLACE_ID}/versions?versionType=Published" \
-            -H "x-api-key: ${API_KEY}" \
-            -H "Content-Type: application/octet-stream" \
-            --data-binary @Afterbell.rbxl)
-          cat response.json; echo
-          if [ "$status" -ge 300 ]; then
-            echo "::error::Publish failed with HTTP $status"
-            exit 1
-          fi
+          # Roblox sometimes says it's busy. Try up to 4 times, a minute apart, before failing.
+          for attempt in 1 2 3 4; do
+            status=$(curl -sS -o response.json -w "%{http_code}" -X POST \
+              "https://apis.roblox.com/universes/v1/${UNIVERSE_ID}/places/${PLACE_ID}/versions?versionType=Published" \
+              -H "x-api-key: ${API_KEY}" \
+              -H "Content-Type: application/octet-stream" \
+              --data-binary @Afterbell.rbxl)
+            cat response.json; echo
+            if [ "$status" -lt 300 ]; then
+              exit 0
+            fi
+            if [ "$status" -ge 500 ] || [ "$status" = "429" ] || grep -qi "busy" response.json; then
+              echo "Roblox is busy (HTTP $status), trying again in 60 seconds ($attempt of 4)"
+              sleep 60
+            else
+              break
+            fi
+          done
+          echo "::error::Publish failed with HTTP $status"
+          exit 1
 
   publish-live:
     # Manual only: Actions tab > CI > Run workflow on main, tick "publish_live".

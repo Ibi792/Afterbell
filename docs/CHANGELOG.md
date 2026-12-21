@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-21: Classroom 2-B makeover
+
+- The classroom isn't grey boxes anymore. Real desks and chairs in fun colors, the teacher's desk with an apple, a globe and a stack of books, a framed chalkboard with a note on it, a wall clock, windows with curtains, a bookshelf with a reading corner, posters and plants.
+- Rosa's art corner has her easel and a half done painting. Dex's robot table has Bolt, his little robot, waving.
+- The whole hub has warmer, softer afternoon light now.
+- Publishing tries again if Roblox says it's busy, so builds don't fail for no reason.
+- Next up: the hallway, then the rooftop, the street, and sounds. It's all in the backlog.
+- **Try it:** open Afterbell Test and walk from the hallway into Classroom 2-B. If anything looks off, a phone screenshot is perfect.
+
 ## 2026-12-21: Names are right in talks, and fast taps are safe
 
 - Everything left on the backlog still needs you, so I went bug hunting in the talk screen.

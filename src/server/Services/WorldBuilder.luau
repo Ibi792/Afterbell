@@ -4,11 +4,16 @@
 -- If Workspace already has a model or folder named "Hub" (Isaac's Studio map), building is skipped
 -- but zone tracking still runs off the layout data.
 
+local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local HubBuilder = require(ReplicatedStorage.Shared.Logic.HubBuilder)
 local HubLayout = require(ReplicatedStorage.Shared.Data.HubLayout)
+local Decor = require(ReplicatedStorage.Shared.Logic.Decor)
+local DecorData = require(ReplicatedStorage.Shared.Data.Decor)
+local Kits = require(ReplicatedStorage.Shared.Data.Kits)
+local Mood = require(ReplicatedStorage.Shared.Data.Mood)
 
 local WorldBuilder = {}
 
@@ -25,22 +30,172 @@ local function material(name: string): Enum.Material
 	return if ok and value then value else Enum.Material.SmoothPlastic
 end
 
--- Any box spec from the pure builders (HubBuilder, UndersideBuilder).
-export type BoxSpec = { name: string, pos: { number }, size: { number }, color: { number }, material: string }
+local function enumItem(enum: any, name: string?, fallback: any): any
+	if name == nil then
+		return fallback
+	end
+	local ok, value = pcall(function()
+		return enum[name]
+	end)
+	return if ok and value then value else fallback
+end
 
-function WorldBuilder.makePart(spec: BoxSpec, parent: Instance): Part
-	local part = Instance.new("Part")
+-- Any box spec from the pure builders (HubBuilder, UndersideBuilder, Decor). Only the first five fields
+-- are required; the rest come from Decor.
+export type BoxSpec = {
+	name: string,
+	pos: { number },
+	size: { number },
+	color: { number },
+	material: string,
+	shape: string?,
+	rot: { number }?,
+	collide: boolean?,
+	transparency: number?,
+	reflectance: number?,
+	light: Decor.LightSpec?,
+	text: Decor.TextSpec?,
+}
+
+-- Words on one face of a part (posters, plaques, the chalkboard).
+local function addText(part: BasePart, text: Decor.TextSpec)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = enumItem(Enum.NormalId, text.face or "Back", Enum.NormalId.Back)
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 40
+	gui.LightInfluence = 0.3
+	gui.Parent = part
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Font = enumItem(Enum.Font, text.font, Enum.Font.GothamBlack)
+	label.TextScaled = true
+	label.TextWrapped = true
+	label.TextColor3 = rgb(text.color or { 30, 30, 40 })
+	label.Text = text.text
+	label.Parent = gui
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0.1, 0)
+	pad.PaddingBottom = UDim.new(0.1, 0)
+	pad.PaddingLeft = UDim.new(0.08, 0)
+	pad.PaddingRight = UDim.new(0.08, 0)
+	pad.Parent = label
+end
+
+local function addLight(part: BasePart, light: Decor.LightSpec)
+	local l: Light
+	if light.kind == "Surface" then
+		local surface = Instance.new("SurfaceLight")
+		surface.Face = enumItem(Enum.NormalId, light.face or "Back", Enum.NormalId.Back)
+		surface.Angle = 120
+		l = surface
+	else
+		l = Instance.new("PointLight")
+	end
+	l.Range = light.range
+	l.Brightness = light.brightness
+	l.Color = rgb(light.color)
+	l.Shadows = false
+	l.Parent = part
+end
+
+function WorldBuilder.makePart(spec: BoxSpec, parent: Instance): BasePart
+	local part: BasePart
+	if spec.shape == "Wedge" then
+		part = Instance.new("WedgePart")
+	else
+		local p = Instance.new("Part")
+		p.Shape = enumItem(Enum.PartType, spec.shape, Enum.PartType.Block)
+		part = p
+	end
 	part.Name = spec.name
 	part.Anchored = true
 	part.Locked = true
 	part.Size = Vector3.new(spec.size[1], spec.size[2], spec.size[3])
-	part.Position = Vector3.new(spec.pos[1], spec.pos[2], spec.pos[3])
+	local cf = CFrame.new(spec.pos[1], spec.pos[2], spec.pos[3])
+	local rot = spec.rot
+	if rot then
+		cf *= CFrame.fromEulerAnglesYXZ(math.rad(rot[1]), math.rad(rot[2]), math.rad(rot[3]))
+	end
+	part.CFrame = cf
 	part.Color = rgb(spec.color)
 	part.Material = material(spec.material)
 	part.TopSurface = Enum.SurfaceType.Smooth
 	part.BottomSurface = Enum.SurfaceType.Smooth
+	if spec.collide == false then
+		-- Small details: no bumping, no touch events, no shadows from tiny bits.
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.CastShadow = part.Size.Magnitude > 3
+	end
+	part.Transparency = spec.transparency or 0
+	part.Reflectance = spec.reflectance or 0
+	if spec.light then
+		addLight(part, spec.light)
+	end
+	if spec.text then
+		addText(part, spec.text)
+	end
 	part.Parent = parent
 	return part
+end
+
+local function setProps(instance: Instance, props: { [string]: any })
+	for key, value in props do
+		local v = if type(value) == "table" then rgb(value) else value
+		local ok, err = pcall(function()
+			(instance :: any)[key] = v
+		end)
+		if not ok then
+			warn("[Afterbell] Mood setting", key, "didn't apply:", err)
+		end
+	end
+end
+
+-- Warm afternoon light (Data/Mood). Replaces any effects of the same kind already there.
+local function setMood()
+	setProps(Lighting, Mood.lighting)
+	for className, props in
+		{
+			Atmosphere = Mood.atmosphere,
+			BloomEffect = Mood.bloom,
+			ColorCorrectionEffect = Mood.color,
+			SunRaysEffect = Mood.sunRays,
+		}
+	do
+		local old = Lighting:FindFirstChildOfClass(className)
+		if old then
+			old:Destroy()
+		end
+		local effect = Instance.new(className)
+		setProps(effect, props)
+		effect.Parent = Lighting
+	end
+end
+
+-- Furniture and details (Data/Decor), in a Decor folder inside each zone's folder.
+local function buildDecor(zoneFolders: { [string]: Folder }, hub: Instance)
+	local folders: { [string]: Folder } = {}
+	local function folderFor(zone: string): Folder
+		local f = folders[zone]
+		if f == nil then
+			local made = Instance.new("Folder")
+			made.Name = "Decor"
+			made.Parent = zoneFolders[zone] or hub
+			folders[zone] = made
+			f = made
+		end
+		return f :: Folder
+	end
+	for zoneId, w in DecorData.wainscot do
+		for _, spec in Decor.wainscot(HubLayout, zoneId, w.height, w.panel, w.rail) do
+			WorldBuilder.makePart(spec, folderFor(zoneId))
+		end
+	end
+	for _, spec in Decor.build(HubLayout, Kits, DecorData.placements) do
+		WorldBuilder.makePart(spec, folderFor(spec.zone))
+	end
 end
 
 -- Floating text label. Placeholder look; easy to restyle or swap for real signs.
@@ -99,6 +254,7 @@ local function build()
 	for _, spec in HubBuilder.build(HubLayout) do
 		WorldBuilder.makePart(spec, zoneFolders[spec.zone] or hub)
 	end
+	buildDecor(zoneFolders, hub)
 
 	for _, zone in HubLayout.zones do
 		if not zone.connector then
@@ -170,6 +326,7 @@ local function trackZones()
 end
 
 function WorldBuilder.start()
+	setMood()
 	if workspace:FindFirstChild("Hub") then
 		print("[Afterbell] Found a Studio Hub map, skipping greybox build")
 	else
