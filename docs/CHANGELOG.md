@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-21: Names are right in talks, and fast taps are safe
+
+- Everything left on the backlog still needs you, so I went bug hunting in the talk screen.
+- Fixed: side Bond people showed up as just "Okafor" or "Lim" in talks. Now it's "Ms. Okafor", "Mrs. Lim", "Coach Dale" and so on, and the name tag grows to fit.
+- Fixed: perk, outfit and gift messages could say things like "New perk from Ms.: Study Buddy!" or "Grandpa gave you a gift". Now they use the real name.
+- Fixed: tapping really fast could freeze a talk, and you'd have to rejoin to get out. Fast taps also can't pick an answer in the split second it pops up anymore.
+- I tested the names, but the talk screen needs a real phone to try.
+- **Try it:** After school on day 1, walk out to the street and talk to Grandpa Joe. Check his name tag, then tap as fast as you can. The talk should keep going, and it should wait for you to pick an answer.
+
 ## 2026-12-21: The battle timer is fair now
 
 - Everything left on the backlog still needs you, so I went bug hunting in the battle screen.

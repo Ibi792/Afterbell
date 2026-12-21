@@ -12,6 +12,7 @@ local TweenService = game:GetService("TweenService")
 local Theme = require(script.Parent.Parent.Theme)
 
 local Bonds = require(ReplicatedStorage.Shared.Logic.Bonds)
+local Names = require(ReplicatedStorage.Shared.Logic.Names)
 local Party = require(ReplicatedStorage.Shared.Logic.Party)
 local Echoes = require(ReplicatedStorage.Shared.Data.Echoes)
 local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
@@ -280,7 +281,7 @@ function BondHud.start()
 			refresh(id)
 			local rank = currentRank()
 			if rank and lastRank and rank > lastRank then
-				local who = string.split(def.name, " ")[1]
+				local who = Names.short(id, SideBondDefs)
 				for r = lastRank + 1, rank do
 					local row = 0
 					local perk = def.perks[r]

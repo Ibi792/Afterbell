@@ -161,6 +161,10 @@ Isaac: built from Theo's problem. A theater where the show never ends and the cr
 
 - [x] **Fair timer, asks and end messages.** Found in a bug hunt: the 30 second pick timer starts after the round has played out on screen (`Logic/BattlePace`, used by both sides), an Echo's ask waits if a crewmate starts the next fight (`EchoJoin`), end of night messages wait for the battle and quiz screens to close, and Laurel can't get hit again after going down mid-skill.
 
+## Slice: talk fixes
+
+- [x] **Names and fast taps in talks.** Found in a bug hunt: side Bond people showed up by a short id ("Okafor") in talks, and perk and gift toasts could say just "Ms." or "Grandpa". `Logic/Names` gives the right name everywhere. Fast taps can't freeze a talk or pick an answer that just popped up.
+
 ## Questions
 
 - [x] What should being Tired do? Isaac: yes, start that night's run at 80% HP, and resting in a safe room fixes it.

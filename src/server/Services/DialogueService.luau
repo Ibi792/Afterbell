@@ -7,6 +7,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Dialogue = require(ReplicatedStorage.Shared.Logic.Dialogue)
+local Names = require(ReplicatedStorage.Shared.Logic.Names)
+local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
+local SideBonds = require(ReplicatedStorage.Shared.Data.SideBonds)
 local SaveService = require(script.Parent.SaveService)
 local StatsService = require(script.Parent.StatsService)
 local BondsService = require(script.Parent.BondsService)
@@ -39,7 +42,7 @@ local function loadDefs()
 	end
 end
 
--- Applies a step's gains and returns short notes for the client ("Heart +1", "Juno +3").
+-- Applies a step's gains and returns short notes for the client ("Heart +1", "Juno Bond +3").
 local function apply(player: Player, step: Dialogue.Step): { string }
 	flags[player] = step.flags
 	local notes = {}
@@ -52,7 +55,7 @@ local function apply(player: Player, step: Dialogue.Step): { string }
 	for who, points in step.bond do
 		local result = BondsService.gain(player, who, points)
 		if result and result.gained > 0 then
-			local note = string.format("%s Bond +%d", who, result.gained)
+			local note = string.format("%s Bond +%d", Names.short(who, Classmates, SideBonds), result.gained)
 			if result.rankedUp then
 				note ..= string.format(" (Rank %d!)", result.rank)
 			end
@@ -122,6 +125,12 @@ function DialogueService.begin(player: Player, dialogueId: string, whenDone: ((P
 	return true
 end
 
+-- Sends the current node again. The client waits for an answer after every tap, so a tap we don't use
+-- still needs a reply or the talk would freeze.
+local function resend(player: Player, session: Dialogue.Session)
+	dialogueShow:FireClient(player, Dialogue.view(defs[session.dialogueId], session, flags[player]), {})
+end
+
 local function onChoose(player: Player, index: any)
 	local session = sessions[player]
 	if session == nil then
@@ -129,6 +138,7 @@ local function onChoose(player: Player, index: any)
 	end
 	local now = os.clock()
 	if lastChoice[player] and now - lastChoice[player] < CHOOSE_COOLDOWN then
+		resend(player, session)
 		return
 	end
 	lastChoice[player] = now
@@ -142,6 +152,8 @@ local function onChoose(player: Player, index: any)
 	end
 	if step then
 		show(player, step, apply(player, step))
+	else
+		resend(player, session)
 	end
 end
 

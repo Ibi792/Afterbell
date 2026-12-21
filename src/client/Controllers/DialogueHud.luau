@@ -10,6 +10,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
+local SideBonds = require(ReplicatedStorage.Shared.Data.SideBonds)
+local Names = require(ReplicatedStorage.Shared.Logic.Names)
 local Theme = require(script.Parent.Parent.Theme)
 
 local DialogueHud = {}
@@ -23,6 +25,9 @@ local BOX_HEIGHT = 150
 local OPTION_HEIGHT = 60
 local OPTION_WIDTH = 380
 local CHARS_PER_SECOND = 60
+-- Seconds a new node or its options must be up before a tap counts. Stops fast taps from picking an answer
+-- that just popped up, and keeps taps slower than the server's cooldown (DialogueService.CHOOSE_COOLDOWN).
+local TAP_GUARD = 0.25
 
 type View = {
 	dialogueId: string,
@@ -33,11 +38,6 @@ type View = {
 }
 
 local corner = Theme.corner
-
-local function speakerName(id: string): string
-	local mate = Classmates[id]
-	return if mate then mate.name else id
-end
 
 function DialogueHud.start()
 	local player = Players.LocalPlayer
@@ -80,6 +80,7 @@ function DialogueHud.start()
 	nameTag.Name = "Speaker"
 	nameTag.Position = UDim2.new(0, 16, 0, -18)
 	nameTag.Size = UDim2.new(0, 170, 0, 36)
+	nameTag.AutomaticSize = Enum.AutomaticSize.X -- grows for long names
 	nameTag.Rotation = -2
 	nameTag.BackgroundColor3 = ACCENT
 	nameTag.Font = Theme.Fonts.Title
@@ -87,6 +88,10 @@ function DialogueHud.start()
 	nameTag.TextColor3 = INK
 	nameTag.Parent = box
 	corner(nameTag, 8)
+	local tagPad = Instance.new("UIPadding")
+	tagPad.PaddingLeft = UDim.new(0, 12)
+	tagPad.PaddingRight = UDim.new(0, 12)
+	tagPad.Parent = nameTag
 
 	local text = Instance.new("TextLabel")
 	text.Name = "Line"
@@ -142,6 +147,7 @@ function DialogueHud.start()
 	local lineIndex = 1
 	local typing: Tween? = nil
 	local waiting = false -- sent a choice, waiting for the server
+	local readyAt = 0 -- os.clock() time when the next choice may be sent (see TAP_GUARD)
 
 	local function clearOptions()
 		for _, child in optionList:GetChildren() do
@@ -152,7 +158,7 @@ function DialogueHud.start()
 	end
 
 	local function send(index: number)
-		if waiting then
+		if waiting or os.clock() < readyAt then
 			return
 		end
 		waiting = true
@@ -162,6 +168,7 @@ function DialogueHud.start()
 
 	local function showOptions(view: View)
 		clearOptions()
+		readyAt = os.clock() + TAP_GUARD
 		for order, option in view.options do
 			local button = Instance.new("TextButton")
 			button.Name = "Option" .. option.index
@@ -255,6 +262,7 @@ function DialogueHud.start()
 			label.AnchorPoint = Vector2.new(0.5, 0)
 			label.Position = UDim2.new(0.5, 0, 0, 110 + (i - 1) * 40)
 			label.Size = UDim2.new(0, 240, 0, 34)
+			label.AutomaticSize = Enum.AutomaticSize.X -- grows for "Grandpa Joe Bond +5 (Rank 2!)"
 			label.BackgroundColor3 = ACCENT
 			label.Font = Theme.Fonts.Title
 			label.TextSize = 18
@@ -262,6 +270,10 @@ function DialogueHud.start()
 			label.Text = note
 			label.Parent = notesGui
 			corner(label, 8)
+			local notePad = Instance.new("UIPadding")
+			notePad.PaddingLeft = UDim.new(0, 12)
+			notePad.PaddingRight = UDim.new(0, 12)
+			notePad.Parent = label
 			local fade = TweenService:Create(
 				label,
 				TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 1.6),
@@ -276,6 +288,7 @@ function DialogueHud.start()
 
 	dialogueShow.OnClientEvent:Connect(function(view: View?, notes: { string }?)
 		waiting = false
+		readyAt = os.clock() + TAP_GUARD
 		if notes then
 			showNotes(notes)
 		end
@@ -288,7 +301,7 @@ function DialogueHud.start()
 		end
 		gui.Enabled = true
 		ProximityPromptService.Enabled = false -- no "Talk" button over the conversation
-		nameTag.Text = speakerName(view.speaker)
+		nameTag.Text = Names.full(view.speaker, Classmates, SideBonds)
 		lineIndex = 1
 		showLine(view)
 	end)
