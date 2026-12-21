@@ -74,31 +74,51 @@ function EchoJoin.roll(
 	}
 end
 
--- Open asks, waiting for the player's Yes / Not now on the Victory screen. One per player (UserId).
--- Tied to the battle id, so an answer can only take the ask from that fight.
-export type Pending = { [number]: { battle: number, ask: Ask } }
+-- Open asks, waiting for the player's Yes / Not now on the Victory screen: UserId -> battle id -> ask.
+-- Tied to the battle id, so an answer can only take the ask from that fight. A player can have more than
+-- one open: in co-op, a crewmate can start the next fight before you've answered.
+export type Pending = { [number]: { [number]: Ask } }
 
 function EchoJoin.newPending(): Pending
 	return {}
 end
 
--- Opens an ask. A newer win replaces an unanswered older one.
+-- Opens an ask. Older unanswered ones stay open.
 function EchoJoin.offer(pending: Pending, userId: number, battleId: number, ask: Ask)
-	pending[userId] = { battle = battleId, ask = ask }
+	local mine = pending[userId] or {}
+	mine[battleId] = ask
+	pending[userId] = mine
+end
+
+-- Whether this Echo is already waiting for this player's answer (so it doesn't ask twice).
+function EchoJoin.isAsking(pending: Pending, userId: number, echoId: string): boolean
+	for _, ask in pending[userId] or {} do
+		if ask.echo == echoId then
+			return true
+		end
+	end
+	return false
 end
 
 -- The player's answer (straight from the client, so anything goes). A real answer for the right battle
 -- closes the ask either way. Returns the ask only when they said yes.
 function EchoJoin.answer(pending: Pending, userId: number, battleId: any, accept: any): Ask?
-	local open = pending[userId]
-	if open == nil or type(battleId) ~= "number" or battleId ~= open.battle or type(accept) ~= "boolean" then
+	local mine = pending[userId]
+	if mine == nil or type(battleId) ~= "number" or type(accept) ~= "boolean" then
 		return nil
 	end
-	pending[userId] = nil
-	return if accept then open.ask else nil
+	local ask = mine[battleId]
+	if ask == nil then
+		return nil
+	end
+	mine[battleId] = nil
+	if next(mine) == nil then
+		pending[userId] = nil
+	end
+	return if accept then ask else nil
 end
 
--- Drops any open ask (the player left).
+-- Drops every open ask (the player left).
 function EchoJoin.forget(pending: Pending, userId: number)
 	pending[userId] = nil
 end

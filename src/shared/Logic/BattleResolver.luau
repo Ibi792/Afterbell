@@ -1011,6 +1011,9 @@ local function applySkill(
 	local oneMore = false
 	if skill.target == "all" then
 		for _, id in livingIds(state, foes) do
+			if not alive(state.fighters[id]) then
+				continue -- Laurel got knocked out covering someone earlier in this same skill
+			end
 			local target = cover(state, actor, state.fighters[id], events)
 			if hit(state, actor, target, skill, events, crit, timing) then
 				oneMore = true

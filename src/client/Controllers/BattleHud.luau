@@ -16,6 +16,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Theme = require(script.Parent.Parent.Theme)
 local TimingTap = require(ReplicatedStorage.Shared.Logic.TimingTap)
+local BattlePace = require(ReplicatedStorage.Shared.Logic.BattlePace)
+local CombatMath = require(ReplicatedStorage.Shared.Logic.CombatMath)
 
 local BattleHud = {}
 
@@ -46,8 +48,7 @@ local ACTION_WIDTH = 220
 local ENEMY_WIDTH = 150
 local ENEMY_HEIGHT = 92
 local PARTY_ROW = 50
-local EVENT_TIME = 0.55 -- seconds per event while a round plays out
-local RUSH_TIME = 1.8 -- seconds the Rush splash stays up
+local RUSH_TIME = BattlePace.RUSH_SECONDS -- seconds the Rush splash stays up
 -- Comic sound-effect words that burst over the enemies during a Rush. Add or change freely.
 local RUSH_WORDS = { "POW!", "WHAM!", "BONK!", "ZING!", "KA-BLAM!", "THWACK!", "BOING!", "SPLAT!" }
 
@@ -112,7 +113,8 @@ type Snapshot = {
 	round: number,
 	score: number?, -- Perfect Ten: hits counted so far, nil without it
 	waitingOn: { string },
-	secondsLeft: number,
+	secondsLeft: number, -- from when it was sent, so the time spent playing `events` is in here too
+	receivedAt: number?, -- os.clock() when it got here (set by this screen)
 	canRush: boolean,
 	items: { ItemView },
 	fighters: { FighterView },
@@ -325,6 +327,9 @@ function BattleHud.start()
 	local pickQueue: { string } = {} -- party members this screen still has to pick for
 	local targeting: { kind: string, skill: string?, item: string?, side: string, skip: string? }? = nil
 	local deadline = 0
+	-- Echoes still waiting for a Yes / Not now, oldest first. A crewmate can start the next fight before
+	-- you've answered, so these wait for the end of that one.
+	local asks: { { battle: number, ask: JoinAsk } } = {}
 
 	local function clearActions()
 		for _, child in actions:GetChildren() do
@@ -878,19 +883,36 @@ function BattleHud.start()
 		return text
 	end
 
+	local function closeScreen()
+		clearActions()
+		rewardLabel.Text = ""
+		gui.Enabled = false
+		-- After a night's last fight the Morning quiz is already open under this screen. It turns the
+		-- prompts back on itself when it closes.
+		ProximityPromptService.Enabled = player:GetAttribute("InQuiz") ~= true
+		snapshot = nil
+		banner.TextColor3 = PAPER
+	end
+
+	local showNextAsk: () -> ()
+
 	local function showContinue()
 		clearActions()
 		actionButton(actions, "Continue", "Continue", Theme.Colors.Day, 1).Activated:Connect(function()
-			rewardLabel.Text = ""
-			gui.Enabled = false
-			ProximityPromptService.Enabled = true
-			snapshot = nil
-			banner.TextColor3 = PAPER
+			if #asks > 0 then
+				rewardLabel.Text = ""
+				showNextAsk()
+			else
+				closeScreen()
+			end
 		end)
 	end
 
 	-- A beaten enemy's Echo asks to join (Swap). Yes / Not now, then the usual Continue.
-	local function showJoinAsk(battleId: number, ask: JoinAsk)
+	showNextAsk = function()
+		clearActions()
+		local battleId, ask = asks[1].battle, asks[1].ask
+		banner.TextColor3 = WEAK_COLOR
 		banner.Text = ask.name .. " wants to join you!"
 		local answered = false
 		local function answer(accept: boolean)
@@ -898,6 +920,7 @@ function BattleHud.start()
 				return
 			end
 			answered = true
+			table.remove(asks, 1)
 			joinRemote:FireServer(battleId, accept)
 			banner.Text = if accept
 				then string.format("%s joined you! (Lv %d)", ask.name, ask.level)
@@ -923,7 +946,10 @@ function BattleHud.start()
 		timerLabel.Text = ""
 		local ask = if won and reward then reward.joinAsk else nil
 		if ask and snapshot then
-			showJoinAsk(snapshot.id, ask)
+			table.insert(asks, { battle = snapshot.id, ask = ask })
+		end
+		if #asks > 0 then
+			showNextAsk()
 		else
 			showContinue()
 		end
@@ -1185,19 +1211,25 @@ function BattleHud.start()
 
 	local function apply(s: Snapshot)
 		if s.phase == "cancelled" then
-			-- The run ended under us (the host left): just close the screen.
+			-- The run ended under us (the host left): just close the screen, unless an Echo is still asking.
 			closeRing()
-			gui.Enabled = false
-			ProximityPromptService.Enabled = true
-			snapshot = nil
-			clearActions()
-			banner.TextColor3 = PAPER
+			closeScreen()
+			if #asks > 0 then
+				pickQueue = {}
+				highlight(nil)
+				timerLabel.Text = ""
+				gui.Enabled = true
+				ProximityPromptService.Enabled = false
+				showNextAsk()
+			end
 			return
 		end
 		-- A new battle id means a new fight, even if the last Victory screen is still up.
 		local fresh = snapshot == nil or (snapshot :: Snapshot).id ~= s.id
 		snapshot = s
 		myId = s.you
+		-- The server's clock has been running since it sent this, not since the round finished playing.
+		deadline = (s.receivedAt or os.clock()) + s.secondsLeft
 		if fresh then
 			rewardLabel.Text = ""
 			fighters = {}
@@ -1212,11 +1244,10 @@ function BattleHud.start()
 		clearActions()
 		pickQueue = {}
 		for _, e in s.events do
-			if e.kind ~= "round" and e.kind ~= "won" and e.kind ~= "lost" then
+			local seconds = BattlePace.seconds(e.kind)
+			if seconds > 0 then
 				playEvent(e)
-				task.wait(
-					if e.kind == "rush" then RUSH_TIME elseif e.kind == "ambush" then 1.6 else EVENT_TIME
-				)
+				task.wait(seconds)
 			end
 		end
 		for _, f in s.fighters do
@@ -1231,7 +1262,6 @@ function BattleHud.start()
 			finish(s.phase == "won", s.reward)
 			return
 		end
-		deadline = os.clock() + s.secondsLeft
 		pickQueue = table.clone(s.waitingOn)
 		showActions()
 	end
@@ -1248,6 +1278,7 @@ function BattleHud.start()
 	end
 
 	updateRemote.OnClientEvent:Connect(function(s: Snapshot)
+		s.receivedAt = os.clock()
 		table.insert(queue, s)
 		task.spawn(pump)
 	end)
@@ -1256,7 +1287,8 @@ function BattleHud.start()
 		while true do
 			task.wait(0.25)
 			if gui.Enabled and snapshot and (snapshot.phase == "choosing" or snapshot.phase == "oneMore") then
-				timerLabel.Text = tostring(math.max(0, math.ceil(deadline - os.clock())))
+				local left = math.ceil(deadline - os.clock())
+				timerLabel.Text = tostring(math.clamp(left, 0, CombatMath.TURN_TIMER_SECONDS))
 			end
 		end
 	end)

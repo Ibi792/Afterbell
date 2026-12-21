@@ -16,6 +16,10 @@
 --     Echo you own. Free, once per pick window, and you still pick after (BattleResolver.swap).
 --     The snapshot's `swap` lists what you can switch to, only when you own more than one Echo.
 --
+-- The pick timer starts once the screen has played the last round out (Logic/BattlePace), so everyone gets
+-- their full 30 seconds however much happened. `secondsLeft` counts from when the snapshot is sent, playback
+-- included.
+--
 -- Timing tap (Logic/TimingTap): picking a skill marked `timing` opens a ring for that fighter. The client
 -- starts its ring when it sends the pick; the server times pick-arrival to tap-arrival, so lag mostly cancels.
 -- The round waits for open rings (at most TimingTap.WINDOW_END seconds), but never past the 30 second timer.
@@ -30,7 +34,8 @@
 -- drop roll, which goes into their own bag. `drops` lists the item names that fit; `bagFull` the ones that didn't.
 --
 -- Echo joins (Logic/EchoJoin): on a win, each player rolls on their own. If an Echo asks, `joinAsk` is on
--- their reward and the ask stays open until they answer with EchoJoinAnswer (client -> server):
+-- their reward and the ask stays open (even into the next fight) until they answer with EchoJoinAnswer
+-- (client -> server):
 -- (battleId: number, accept: boolean). Yes adds it through LevelService.addEcho.
 
 local Players = game:GetService("Players")
@@ -38,6 +43,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BattleResolver = require(ReplicatedStorage.Shared.Logic.BattleResolver)
 local BattleSeats = require(ReplicatedStorage.Shared.Logic.BattleSeats)
+local BattlePace = require(ReplicatedStorage.Shared.Logic.BattlePace)
 local TimingTap = require(ReplicatedStorage.Shared.Logic.TimingTap)
 local Echoes = require(ReplicatedStorage.Shared.Data.Echoes)
 local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
@@ -250,7 +256,7 @@ local function giveRewards(battle: Battle)
 			local owned = LevelService.owned(player)
 			if gain and owned then
 				local ask = EchoJoin.roll(battle.enemyDefs, function(id: string): boolean
-					return OwnedEchoes.has(owned, id)
+					return OwnedEchoes.has(owned, id) or EchoJoin.isAsking(joinAsks, player.UserId, id)
 				end, bossAsk, Echoes, Enemies, roll)
 				local joinAsk: JoinAsk? = nil
 				if ask then
@@ -313,7 +319,7 @@ local function finish(battle: Battle, phase: string)
 	end
 end
 
-local startTimer: (battle: Battle) -> ()
+local startTimer: (battle: Battle, events: { BattleResolver.Event }) -> ()
 local resolveNow: (battle: Battle) -> ()
 
 -- Everyone has picked and no timing ring is still waiting for its tap.
@@ -346,7 +352,7 @@ resolveNow = function(battle: Battle)
 		finish(battle, phase)
 		return
 	end
-	startTimer(battle)
+	startTimer(battle, events)
 	send(battle, events)
 	guardOrphans(battle)
 	if isReady(battle) then
@@ -354,12 +360,14 @@ resolveNow = function(battle: Battle)
 	end
 end
 
-startTimer = function(battle: Battle)
+-- `events` is what the screens are about to play; the 30 seconds start after that.
+startTimer = function(battle: Battle, events: { BattleResolver.Event })
 	battle.token += 1
 	battle.rings = TimingTap.new() -- fresh pick window, fresh rings
 	local token = battle.token
-	battle.deadline = os.clock() + BattleResolver.TURN_SECONDS
-	task.delay(BattleResolver.TURN_SECONDS, function()
+	local seconds = BattleResolver.TURN_SECONDS + BattlePace.total(events)
+	battle.deadline = os.clock() + seconds
+	task.delay(seconds, function()
 		-- Time's up: anyone who didn't pick guards (BattleResolver handles that).
 		if not battle.over and battle.token == token then
 			resolveNow(battle)
@@ -466,7 +474,7 @@ function CombatService.startBattle(players: { Player }, enemySpecs: { EnemySpec 
 		finish(battle, "lost")
 		return battle
 	end
-	startTimer(battle)
+	startTimer(battle, events)
 	send(battle, events)
 	return battle
 end

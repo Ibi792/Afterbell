@@ -157,6 +157,10 @@ Isaac: built from Theo's problem. A theater where the show never ends and the cr
 
 - [x] **Team up fixes.** Found in a bug hunt: two players inviting each other now team up right away (`Crew.invite`), a crew that fills up clears its leftover invites, and leaving while a floor is loading can't drop you into empty space.
 
+## Slice: battle screen fixes
+
+- [x] **Fair timer, asks and end messages.** Found in a bug hunt: the 30 second pick timer starts after the round has played out on screen (`Logic/BattlePace`, used by both sides), an Echo's ask waits if a crewmate starts the next fight (`EchoJoin`), end of night messages wait for the battle and quiz screens to close, and Laurel can't get hit again after going down mid-skill.
+
 ## Questions
 
 - [x] What should being Tired do? Isaac: yes, start that night's run at 80% HP, and resting in a safe room fixes it.

@@ -2,6 +2,16 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-21: The battle timer is fair now
+
+- Everything left on the backlog still needs you, so I went bug hunting in the battle screen.
+- Fixed: the 30 second timer was already running while the last round played out. After a busy round you could lose 10 seconds or more, and your pick turned into a Guard with time still on the clock. Now you get the full 30 seconds after the round finishes playing.
+- Fixed: in co-op, if a friend started the next fight before you answered "wants to join you!", you lost that Echo's ask. Now it waits and comes back after that fight.
+- Fixed: messages like "You beat the Lonely Jukebox!" and "Knocked out... you wake up back home" showed up behind the battle screen and were gone before you could read them. Now they wait until the battle and the Morning quiz are closed.
+- Fixed: if Laurel got knocked out covering a friend from a hit-everyone skill, it got hit a second time while already down.
+- I tested the timing and Echo rules, but the screens need a real phone to try.
+- **Try it:** get into a fight with a few enemies and watch the timer. It should stay at 30 until the round is done playing. Then get knocked out or beat a boss, close the battle and the quiz, and look for the message near the top.
+
 ## 2026-12-20: Teaming up works better
 
 - Everything left on the backlog still needs you, so I checked the co-op side for bugs.

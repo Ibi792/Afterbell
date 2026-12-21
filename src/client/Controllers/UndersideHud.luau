@@ -2,6 +2,7 @@
 -- Underside HUD: which floor you're on, short notices ("Found a Juice Box!"), and a Head home button
 -- bottom-right (where the calendar's Next button sits in the hub). The server sends UndersideState:
 -- { floor, host, notice? } while you're in a run, and nil (plus a goodbye notice) when you leave.
+-- Notices wait while a battle or the Morning quiz covers the screen, so "You beat ..." isn't missed.
 -- Placeholder styling. Isaac owns the final UI look.
 
 local Players = game:GetService("Players")
@@ -96,6 +97,18 @@ function UndersideHud.start()
 		end)
 	end)
 
+	-- A battle (its Victory screen included) or the quiz is covering the notice.
+	local playerGui = player:WaitForChild("PlayerGui")
+	local function covered(): boolean
+		for _, name in { "BattleHud", "QuizHud" } do
+			local screen = playerGui:FindFirstChild(name)
+			if screen and screen:IsA("ScreenGui") and screen.Enabled then
+				return true
+			end
+		end
+		return false
+	end
+
 	local noticeToken = 0
 	local function show(text: string?)
 		if text == nil or text == "" then
@@ -104,8 +117,16 @@ function UndersideHud.start()
 		noticeToken += 1
 		local token = noticeToken
 		notice.Text = text
-		notice.Visible = true
-		task.delay(NOTICE_SECONDS, function()
+		task.spawn(function()
+			local left = NOTICE_SECONDS -- only counts down while you can see it
+			while noticeToken == token and left > 0 do
+				local hidden = covered()
+				notice.Visible = not hidden
+				local dt = task.wait(0.1)
+				if not hidden then
+					left -= dt
+				end
+			end
 			if noticeToken == token then
 				notice.Visible = false
 			end

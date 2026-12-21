@@ -149,6 +149,21 @@ return function(t)
 		t.eq(#hitsOn(events, "buddy"), 1)
 	end)
 
+	t.test("knocked out while covering a hit-everyone skill: Laurel isn't hit again", function()
+		local tree = dummy("tree", "party", { rule = "standFirm", hp = 1 })
+		local pal = dummy("pal", "party", { hp = 1, maxHp = 10000 })
+		local boom = { id = "boom", name = "Boom", element = "Volt", power = 40, target = "all" }
+		local enemy = dummy("e1", "enemy", { speed = 99, skills = { boom } })
+		-- pal is listed first, so Laurel covers pal and goes down before its own share comes up.
+		local state = BattleResolver.new({ pal, tree }, { enemy })
+		BattleResolver.submit(state, "tree", { kind = "attack", target = "e1" })
+		BattleResolver.submit(state, "pal", { kind = "attack", target = "e1" })
+		local events = BattleResolver.resolve(state, lowRng)
+		t.eq(#hitsOn(events, "tree"), 1)
+		t.eq(#all(events, "defeated"), 1)
+		t.eq(state.fighters.pal.hp, 1)
+	end)
+
 	t.test("without the rule, nothing changes", function()
 		local events = play(setup({ rule = "none" }), 2)
 		t.eq(#all(events, "cover"), 0)
