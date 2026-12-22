@@ -14,19 +14,24 @@ UndersideBuilder.WALL_HEIGHT = 12
 UndersideBuilder.WALL_THICKNESS = 1
 UndersideBuilder.FLOOR_THICKNESS = 1
 UndersideBuilder.DOOR = 12 -- door gap width
+UndersideBuilder.TILE = 11 -- floor checker tile size (4 x 4 per room)
+UndersideBuilder.TILE_SHADE = 0.72 -- the second checker color is the room's color times this
+UndersideBuilder.PILLAR = 3 -- corner pillar width
 
 export type RGB = { number }
 export type PartSpec = {
 	name: string,
-	kind: "floor" | "wall",
+	kind: "floor" | "wall" | "detail", -- detail: tiles, trim and pillars (never in the floor/wall checks)
 	room: number,
 	pos: { number }, -- center { x, y, z }
 	size: { number },
 	color: RGB,
 	material: string,
+	collide: boolean?,
 }
 
-export type Palette = { wall: RGB, floor: { [string]: RGB } }
+-- trim: the glowing strip color along the walls and on top of pillars.
+export type Palette = { wall: RGB, floor: { [string]: RGB }, trim: RGB }
 
 -- One signature look per world (night side: saturated and a little surreal). Isaac owns the final look.
 UndersideBuilder.Palettes = {
@@ -41,6 +46,7 @@ UndersideBuilder.Palettes = {
 			stairs = { 70, 120, 200 },
 			boss = { 190, 60, 120 },
 		},
+		trim = { 255, 80, 200 },
 	},
 	-- World 2, the Endless Exam: chalkboard green and gold-star yellow.
 	[2] = {
@@ -53,6 +59,7 @@ UndersideBuilder.Palettes = {
 			stairs = { 200, 170, 70 },
 			boss = { 240, 200, 40 },
 		},
+		trim = { 255, 220, 90 },
 	},
 	-- World 3, the Big Stage: velvet curtain red and spotlight white.
 	[3] = {
@@ -65,6 +72,7 @@ UndersideBuilder.Palettes = {
 			stairs = { 200, 190, 180 },
 			boss = { 245, 240, 230 },
 		},
+		trim = { 255, 196, 120 },
 	},
 } :: { [number]: Palette }
 UndersideBuilder.Colors = UndersideBuilder.Palettes[1] -- the default (world 1)
@@ -129,6 +137,50 @@ local function edge(
 			color = palette.wall,
 			material = "SmoothPlastic",
 		})
+		-- Glowing strips along the bottom and top of the wall, on both faces.
+		for _, ty in { 0.5, h - 0.3 } do
+			table.insert(out, {
+				name = "Trim",
+				kind = "detail",
+				room = roomId,
+				pos = if alongX then { c, y + ty, fixed } else { fixed, y + ty, c },
+				size = if alongX then { len, 0.35, t + 0.3 } else { t + 0.3, 0.35, len },
+				color = palette.trim,
+				material = "Neon",
+				collide = false,
+			})
+		end
+	end
+end
+
+local function shade(c: RGB, f: number): RGB
+	return { math.floor(c[1] * f), math.floor(c[2] * f), math.floor(c[3] * f) }
+end
+
+-- A checker of darker tiles on a room's floor (non-solid, just above it).
+local function tiles(out: { PartSpec }, roomId: number, c: Vec, color: RGB)
+	local n = math.floor(UndersideBuilder.ROOM / UndersideBuilder.TILE)
+	local size = UndersideBuilder.ROOM / n
+	local dark = shade(color, UndersideBuilder.TILE_SHADE)
+	for i = 0, n - 1 do
+		for j = 0, n - 1 do
+			if (i + j) % 2 == 1 then
+				table.insert(out, {
+					name = "Tile",
+					kind = "detail",
+					room = roomId,
+					pos = {
+						c[1] - UndersideBuilder.ROOM / 2 + (i + 0.5) * size,
+						c[2] + 0.03,
+						c[3] - UndersideBuilder.ROOM / 2 + (j + 0.5) * size,
+					},
+					size = { size, 0.06, size },
+					color = dark,
+					material = "SmoothPlastic",
+					collide = false,
+				})
+			end
+		end
 	end
 end
 
@@ -136,6 +188,7 @@ end
 function UndersideBuilder.build(floor: any, origin: Vec, world: number?): { PartSpec }
 	local palette = paletteFor(world)
 	local out: { PartSpec } = {}
+	local pillars: { [string]: boolean } = {}
 	local half = UndersideBuilder.ROOM / 2
 	for _, room in floor.rooms do
 		local c = UndersideBuilder.roomCenter(room, origin)
@@ -149,6 +202,7 @@ function UndersideBuilder.build(floor: any, origin: Vec, world: number?): { Part
 			color = palette.floor[room.kind] or palette.floor.battle,
 			material = "SmoothPlastic",
 		})
+		tiles(out, room.id, c, palette.floor[room.kind] or palette.floor.battle)
 		local function linked(other: any): boolean
 			return other ~= nil and table.find(room.doors, other.id) ~= nil
 		end
@@ -161,6 +215,35 @@ function UndersideBuilder.build(floor: any, origin: Vec, world: number?): { Part
 		end
 		if find(floor, room.x + 1, room.y) == nil then
 			edge(out, room.id, "WallE", false, c[1] + half, c[3], c[2], false, palette)
+		end
+		-- Pillars on the room's corners (shared corners get one), with a glowing cap.
+		for _, corner in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
+			local px, pz = c[1] + corner[1] * half, c[3] + corner[2] * half
+			local key = string.format("%d,%d", math.floor(px + 0.5), math.floor(pz + 0.5))
+			if not pillars[key] then
+				pillars[key] = true
+				local p = UndersideBuilder.PILLAR
+				local h = UndersideBuilder.WALL_HEIGHT + 1.5
+				table.insert(out, {
+					name = "Pillar",
+					kind = "detail",
+					room = room.id,
+					pos = { px, c[2] + h / 2, pz },
+					size = { p, h, p },
+					color = shade(palette.wall, 0.7),
+					material = "SmoothPlastic",
+				})
+				table.insert(out, {
+					name = "PillarCap",
+					kind = "detail",
+					room = room.id,
+					pos = { px, c[2] + h + 0.25, pz },
+					size = { p + 0.4, 0.5, p + 0.4 },
+					color = palette.trim,
+					material = "Neon",
+					collide = false,
+				})
+			end
 		end
 	end
 	return out

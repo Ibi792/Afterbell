@@ -568,6 +568,7 @@ function UndersideService.enter(host: Player, world: any?): boolean
 		if character then
 			r.homes[player] = character:GetPivot()
 		end
+		player:SetAttribute("UndersideWorld", r.run.world) -- MoodController picks the world's night mood
 		player:SetAttribute("InUnderside", true)
 		-- Reset or fell? Come back at this floor's start instead of waking up in the hub mid-run.
 		r.respawns[player] = player.CharacterAdded:Connect(function(newCharacter: Model)

@@ -1,6 +1,6 @@
 --!strict
 -- The hub's lighting mood: a warm, soft afternoon (DESIGN.md: warm pastel days).
--- WorldBuilder applies it on start. Placeholder values. Isaac owns the final look.
+-- WorldBuilder applies the day mood on start; MoodController swaps in the Underside moods on the client.
 
 return {
 	lighting = {
@@ -24,4 +24,78 @@ return {
 	bloom = { Intensity = 0.35, Size = 22, Threshold = 1.7 },
 	color = { Brightness = 0.02, Contrast = 0.06, Saturation = 0.1, TintColor = { 255, 248, 238 } },
 	sunRays = { Intensity = 0.04, Spread = 0.6 },
+
+	-- The Underside at night, one mood per world (Data/Worlds ids). MoodController switches to it on the
+	-- client while you're down there, and back to the day mood above when you leave.
+	underside = {
+		-- The After-Party: purple dark, pink haze.
+		[1] = {
+			lighting = {
+				ClockTime = 0,
+				Brightness = 1,
+				Ambient = { 110, 70, 140 },
+				OutdoorAmbient = { 90, 60, 130 },
+				EnvironmentDiffuseScale = 0.3,
+				EnvironmentSpecularScale = 0.6,
+				ShadowSoftness = 0.2,
+			},
+			atmosphere = {
+				Density = 0.42,
+				Offset = 0,
+				Color = { 120, 50, 140 },
+				Decay = { 60, 20, 90 },
+				Glare = 0,
+				Haze = 2.4,
+			},
+			bloom = { Intensity = 0.9, Size = 30, Threshold = 0.9 },
+			color = { Brightness = 0, Contrast = 0.2, Saturation = 0.25, TintColor = { 255, 225, 250 } },
+			sunRays = { Intensity = 0, Spread = 0 },
+		},
+		-- The Endless Exam: green chalk dust and a gold glow.
+		[2] = {
+			lighting = {
+				ClockTime = 0,
+				Brightness = 1,
+				Ambient = { 80, 120, 95 },
+				OutdoorAmbient = { 70, 100, 80 },
+				EnvironmentDiffuseScale = 0.3,
+				EnvironmentSpecularScale = 0.5,
+				ShadowSoftness = 0.3,
+			},
+			atmosphere = {
+				Density = 0.4,
+				Offset = 0,
+				Color = { 70, 110, 80 },
+				Decay = { 30, 60, 40 },
+				Glare = 0,
+				Haze = 2,
+			},
+			bloom = { Intensity = 0.8, Size = 26, Threshold = 0.95 },
+			color = { Brightness = 0, Contrast = 0.18, Saturation = 0.1, TintColor = { 240, 255, 230 } },
+			sunRays = { Intensity = 0, Spread = 0 },
+		},
+		-- The Big Stage: velvet red dark and warm spotlights.
+		[3] = {
+			lighting = {
+				ClockTime = 0,
+				Brightness = 1,
+				Ambient = { 130, 60, 60 },
+				OutdoorAmbient = { 110, 50, 55 },
+				EnvironmentDiffuseScale = 0.3,
+				EnvironmentSpecularScale = 0.6,
+				ShadowSoftness = 0.15,
+			},
+			atmosphere = {
+				Density = 0.45,
+				Offset = 0,
+				Color = { 120, 40, 50 },
+				Decay = { 60, 15, 25 },
+				Glare = 0,
+				Haze = 2.2,
+			},
+			bloom = { Intensity = 0.9, Size = 28, Threshold = 0.9 },
+			color = { Brightness = 0, Contrast = 0.22, Saturation = 0.2, TintColor = { 255, 235, 220 } },
+			sunRays = { Intensity = 0, Spread = 0 },
+		},
+	},
 }

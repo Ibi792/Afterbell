@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-22: The Underside gets a mood
+
+- Down in the Underside it's night now: dark, foggy and glowing. Each world has its own mood: purple haze for the After-Party, green chalk dust for the Endless Exam, velvet red for the Big Stage.
+- Rooms have checkered floors, glowing strips along every wall, and pillars with glowing caps on the corners, so they read as places instead of big flat boxes.
+- The middle of each room is still empty. That's next.
+- **Try it:** start an Underside run and walk through a few rooms. When you head home it should fade back to afternoon.
+
 ## 2026-12-22: No more grass field, and room to breathe
 
 - The ground is pavement now, with two town roads running past the school, grass only in bordered lawns, and rows of colorful town buildings across the roads. The school finally sits in a town.

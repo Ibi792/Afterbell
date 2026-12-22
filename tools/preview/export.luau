@@ -108,7 +108,7 @@ local function underside(world: any): any
 		local c = UndersideBuilder.roomCenter(room, origin)
 		table.insert(rooms, { id = room.id, kind = room.kind, piece = room.piece, center = c })
 	end
-	return { parts = parts, rooms = rooms, name = world.name, room = UndersideBuilder.ROOM }
+	return { parts = parts, rooms = rooms, name = world.name, room = UndersideBuilder.ROOM, mood = Mood.underside[world.id] }
 end
 
 local scenes = { hub = hub(), underside = {} }

@@ -17,7 +17,8 @@ Top priority, in this order. See docs/FEEDBACK.md for his words.
 - [ ] **UI style direction.** Claude picks one bold original direction (menus, battle commands, calendar, dialogue box, transitions), writes it into `src/client/Theme.luau` and DESIGN.md, and shows Isaac a mockup. He can veto.
 - [ ] **UI style pass.** Restyle every HUD in the picked direction, with animated transitions. Battle and calendar first.
 - [ ] **Battle presentation.** Enemy models built from parts per enemy, attack and hit animations, damage numbers, a camera that moves, effects per element, a big Rush splash.
-- [ ] **Underside looks.** Each world gets its own floor, walls, props, lighting and fog so it stops reading as one pink blob.
+- [x] **Underside looks, first pass.** Checkered floors, glowing trim on every wall, corner pillars with glowing caps (`UndersideBuilder`, `Palette.trim`), and a night mood per world (`Data/Mood.underside`, `MoodController`, `UndersideWorld` attribute): dark, foggy, glowing.
+- [ ] **Underside centerpieces.** Rooms are still empty in the middle. Give each room kind a centerpiece per world (battle: an arena ring or dance floor, treasure: a pedestal, safe: a lit lounge, stairs: a glowing stairway, boss: a big set piece), and vary room shapes so floors aren't all squares.
 
 ## Done
 
