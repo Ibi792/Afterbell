@@ -1435,4 +1435,369 @@ Kits.Canopy = {
 	ball("Lamp", { 3.5, 8.5, 2 }, 0.6, { 255, 236, 190 }, { collide = false, material = "Neon" }),
 }
 
+-- Underside rooms (Logic/UndersideDecor puts these in each room's corners and on its walls) ------
+-- Corner kits stand on the floor and fit in a 4 by 4 square; +Z faces the middle of the room.
+-- Wall kits hang on a wall, +Z into the room. Accent colors come from Data/UndersideDecor.
+
+-- World 1, the After-Party.
+local balloons: { Piece } = {
+	block("Weight", { 0, 0.3, 0 }, { 0.8, 0.6, 0.8 }, { 250, 214, 90 }, { material = "Metal" }),
+}
+for i, b in { { -0.9, 6.2, 0.2 }, { 0.8, 6.8, -0.3 }, { 0.1, 7.8, 0.6 }, { -0.4, 5.4, -0.8 } } do
+	table.insert(
+		balloons,
+		block("String", { b[1] / 2, b[2] / 2, b[3] / 2 }, { 0.05, b[2] - 0.5, 0.05 }, WHITE, DECO)
+	)
+	table.insert(
+		balloons,
+		ball(
+			"Balloon",
+			b,
+			1.6,
+			BOOKS[i * 2 % #BOOKS + 1],
+			{ collide = false, reflectance = 0.15, accent = i == 1 }
+		)
+	)
+end
+Kits.BalloonBunch = balloons
+
+Kits.SpeakerStack = {
+	block("Speaker", { 0, 1.5, 0 }, { 3, 3, 2.4 }, { 40, 36, 52 }),
+	block("Speaker", { 0, 4.1, 0.1 }, { 2.4, 2.2, 2 }, { 40, 36, 52 }),
+	block(
+		"Cone",
+		{ 0, 1.5, 1.21 },
+		{ 0.1, 2, 2 },
+		{ 90, 90, 100 },
+		{ collide = false, shape = "Cylinder", rot = { 0, 90, 0 } }
+	),
+	block(
+		"Cone",
+		{ 0, 4.1, 1.11 },
+		{ 0.1, 1.4, 1.4 },
+		{ 90, 90, 100 },
+		{ collide = false, shape = "Cylinder", rot = { 0, 90, 0 } }
+	),
+	block(
+		"Glow",
+		{ 0, 0.25, 1.22 },
+		{ 2.6, 0.2, 0.06 },
+		{ 255, 90, 200 },
+		{ collide = false, material = "Neon", accent = true }
+	),
+}
+
+Kits.PartyTable = {
+	post("Top", { 0, 2.6, 0 }, 0.2, 3.4, WHITE, {}),
+	post("Stem", { 0, 1.25, 0 }, 2.5, 0.4, STEEL, { material = "Metal" }),
+	post("Cake", { 0, 3.1, 0 }, 0.8, 1.6, { 250, 214, 230 }, DECO),
+	post("Icing", { 0, 3.55, 0 }, 0.1, 1.65, { 255, 120, 180 }, { collide = false, accent = true }),
+	block("Candle", { 0, 3.9, 0 }, { 0.12, 0.6, 0.12 }, { 120, 200, 255 }, DECO),
+	ball("Flame", { 0, 4.3, 0 }, 0.22, { 255, 200, 80 }, { collide = false, material = "Neon" }),
+	post("Cup", { 1.1, 2.95, 0.6 }, 0.5, 0.4, { 255, 90, 120 }, DECO),
+	post("Cup", { -1.1, 2.95, 0.5 }, 0.5, 0.4, { 90, 200, 255 }, DECO),
+}
+
+Kits.GiftPile = {
+	block("Gift", { -0.6, 0.8, 0 }, { 1.8, 1.6, 1.8 }, { 255, 120, 180 }, { accent = true }),
+	block("Ribbon", { -0.6, 0.8, 0 }, { 1.85, 1.65, 0.3 }, { 250, 220, 90 }, DECO),
+	block("Gift", { 0.9, 0.6, 0.4 }, { 1.3, 1.2, 1.3 }, { 120, 200, 255 }),
+	block("Ribbon", { 0.9, 0.6, 0.4 }, { 0.25, 1.25, 1.35 }, WHITE, DECO),
+	block(
+		"Gift",
+		{ -0.4, 2.1, -0.1 },
+		{ 1.1, 1, 1.1 },
+		{ 190, 150, 250 },
+		{ collide = false, rot = { 0, 20, 0 } }
+	),
+	ball("Bow", { -0.4, 2.75, -0.1 }, 0.5, { 250, 220, 90 }, DECO),
+}
+
+local bunting: { Piece } = {
+	block("Cord", { 0, 0, 0.1 }, { 10, 0.08, 0.08 }, WHITE, DECO),
+}
+for i = 0, 8 do
+	table.insert(
+		bunting,
+		block(
+			"Flag",
+			{ -4.4 + i * 1.1, -0.45, 0.12 },
+			{ 0.6, 0.6, 0.05 },
+			BOOKS[i % #BOOKS + 1],
+			{ collide = false, rot = { 0, 0, 45 } }
+		)
+	)
+end
+Kits.Bunting = bunting
+
+Kits.DiscoLight = {
+	block("Bracket", { 0, 0, 0.3 }, { 0.3, 0.3, 0.6 }, METAL, { collide = false, material = "Metal" }),
+	ball("Ball", { 0, -0.6, 0.7 }, 1.2, STEEL, {
+		collide = false,
+		material = "Metal",
+		reflectance = 0.5,
+		light = { range = 14, brightness = 1, color = { 255, 120, 220 } },
+	}),
+}
+
+Kits.PartySign = {
+	block("Sign", { 0, 0, 0.08 }, { 6, 1.6, 0.12 }, { 255, 90, 170 }, {
+		collide = false,
+		material = "Neon",
+		accent = true,
+		text = { text = "PARTY!", font = "FredokaOne", color = WHITE },
+	}),
+}
+
+-- World 2, the Endless Exam.
+Kits.DeskStack = {
+	block("Desk", { 0, 1.4, 0 }, { 3.4, 0.25, 2.2 }, WOOD, { material = "Wood" }),
+	block("Legs", { 0, 0.65, 0 }, { 3, 1.3, 1.8 }, METAL, { material = "Metal", transparency = 0.6 }),
+	block(
+		"Desk",
+		{ 0.1, 2.75, 0.1 },
+		{ 3.4, 0.25, 2.2 },
+		WOOD,
+		{ collide = false, material = "Wood", rot = { 0, 12, 0 } }
+	),
+	block(
+		"Legs",
+		{ 0.1, 2.05, 0.1 },
+		{ 3, 1.15, 1.8 },
+		METAL,
+		{ collide = false, material = "Metal", transparency = 0.6, rot = { 0, 12, 0 } }
+	),
+	block("Paper", { -0.4, 2.92, 0.3 }, { 1, 0.06, 1.3 }, WHITE, { collide = false, rot = { 0, -10, 0 } }),
+	block("Grade", { -0.4, 2.96, 0.3 }, { 0.6, 0.02, 0.6 }, WHITE, {
+		collide = false,
+		transparency = 1,
+		text = { text = "A+", font = "PatrickHand", color = { 222, 60, 60 }, face = "Top" },
+	}),
+}
+
+Kits.GiantPencil = {
+	block("Body", { 0, 3.2, 0 }, { 5, 1, 1 }, { 246, 196, 72 }, { shape = "Cylinder", rot = { 0, 0, 90 } }),
+	block(
+		"Band",
+		{ 0, 5.95, 0 },
+		{ 0.5, 1.05, 1.05 },
+		STEEL,
+		{ collide = false, shape = "Cylinder", material = "Metal", rot = { 0, 0, 90 } }
+	),
+	block(
+		"Eraser",
+		{ 0, 6.6, 0 },
+		{ 0.8, 1, 1 },
+		{ 250, 160, 190 },
+		{ collide = false, shape = "Cylinder", rot = { 0, 0, 90 } }
+	),
+	block("Wood", { 0, 0.5, 0 }, { 0.8, 0.8, 0.8 }, { 236, 200, 150 }, { shape = "Ball" }),
+	block("Tip", { 0, 0.15, 0 }, { 0.35, 0.35, 0.35 }, { 50, 50, 60 }, { collide = false, shape = "Ball" }),
+}
+
+local papers: { Piece } = {}
+for i = 0, 5 do
+	table.insert(
+		papers,
+		block(
+			"Sheets",
+			{ (i % 2) * 0.2 - 0.1, 0.25 + i * 0.5, 0 },
+			{ 2.2, 0.5, 1.6 },
+			if i % 2 == 0 then WHITE else { 236, 236, 228 },
+			{ collide = i < 3, rot = { 0, (i * 23) % 30 - 15, 0 } }
+		)
+	)
+end
+table.insert(papers, block("Sheets", { 1.6, 0.25, 0.6 }, { 2, 0.5, 1.5 }, WHITE, { rot = { 0, 30, 0 } }))
+Kits.PaperPile = papers
+
+local tower: { Piece } = {}
+for i = 0, 7 do
+	table.insert(
+		tower,
+		block(
+			"Book",
+			{ 0, 0.2 + i * 0.4, 0 },
+			{ 2.2 - (i % 3) * 0.2, 0.4, 1.6 },
+			BOOKS[i % #BOOKS + 1],
+			{ collide = i < 4, rot = { 0, (i * 37) % 40 - 20, 0 } }
+		)
+	)
+end
+Kits.BookTower = tower
+
+Kits.MiniBoard = {
+	block("Board", { 0, 0, 0.08 }, { 6, 3, 0.15 }, { 40, 70, 55 }, {
+		collide = false,
+		text = { text = "2 + 2 = ?\nShow your work!", font = "PatrickHand", color = WHITE },
+	}),
+	block("Frame", { 0, -1.6, 0.2 }, { 6.3, 0.2, 0.4 }, WOOD_DARK, { collide = false, material = "Wood" }),
+	block("Frame", { 0, 1.6, 0.14 }, { 6.3, 0.2, 0.25 }, WOOD_DARK, { collide = false, material = "Wood" }),
+}
+
+Kits.StarPoster = {
+	block("Paper", { 0, 0, 0.06 }, { 3, 3.6, 0.1 }, { 250, 230, 140 }, {
+		collide = false,
+		accent = true,
+		text = { text = "★\nTRY YOUR BEST", font = "FredokaOne", color = { 40, 70, 55 } },
+	}),
+}
+
+Kits.QuietSign = {
+	block("Sign", { 0, 0, 0.06 }, { 4.4, 1.4, 0.1 }, WHITE, {
+		collide = false,
+		text = { text = "QUIET PLEASE", font = "GothamBlack", color = { 40, 70, 55 } },
+	}),
+}
+
+-- World 3, the Big Stage.
+Kits.SpotlightStand = {
+	block(
+		"Leg",
+		{ -0.6, 1.3, -0.4 },
+		{ 0.15, 2.8, 0.15 },
+		METAL,
+		{ collide = false, material = "Metal", rot = { -10, 0, 15 } }
+	),
+	block(
+		"Leg",
+		{ 0.6, 1.3, -0.4 },
+		{ 0.15, 2.8, 0.15 },
+		METAL,
+		{ collide = false, material = "Metal", rot = { -10, 0, -15 } }
+	),
+	block(
+		"Leg",
+		{ 0, 1.3, 0.6 },
+		{ 0.15, 2.8, 0.15 },
+		METAL,
+		{ collide = false, material = "Metal", rot = { 15, 0, 0 } }
+	),
+	post("Pole", { 0, 2.6, 0 }, 1.6, 0.25, METAL, { material = "Metal" }),
+	block(
+		"Lamp",
+		{ 0, 3.7, 0.3 },
+		{ 1.3, 1.3, 1.8 },
+		{ 40, 40, 48 },
+		{ collide = false, material = "Metal", rot = { -20, 0, 0 } }
+	),
+	block("Lens", { 0, 3.4, 1.15 }, { 0.1, 1, 1 }, { 255, 245, 210 }, {
+		collide = false,
+		shape = "Cylinder",
+		material = "Neon",
+		rot = { 0, 90, -20 },
+		light = { range = 16, brightness = 1.2, color = { 255, 240, 210 } },
+	}),
+}
+
+local rack: { Piece } = {
+	block("Bar", { 0, 5, 0 }, { 4, 0.2, 0.2 }, STEEL, { collide = false, material = "Metal" }),
+	block("Side", { -1.9, 2.5, 0 }, { 0.2, 5, 0.2 }, STEEL, { material = "Metal" }),
+	block("Side", { 1.9, 2.5, 0 }, { 0.2, 5, 0.2 }, STEEL, { material = "Metal" }),
+	block("Foot", { -1.9, 0.1, 0 }, { 0.3, 0.2, 1.6 }, STEEL, { collide = false, material = "Metal" }),
+	block("Foot", { 1.9, 0.1, 0 }, { 0.3, 0.2, 1.6 }, STEEL, { collide = false, material = "Metal" }),
+}
+for i, c in { { 200, 40, 60 }, { 250, 214, 90 }, { 90, 120, 220 }, { 120, 200, 140 }, { 240, 240, 245 } } do
+	table.insert(
+		rack,
+		block(
+			"Costume",
+			{ -1.5 + (i - 1) * 0.75, 3.5, 0 },
+			{ 0.5, 2.8, 1.3 },
+			c,
+			{ collide = false, material = "Fabric" }
+		)
+	)
+end
+Kits.CostumeRack = rack
+
+Kits.PropTrunk = {
+	block("Trunk", { 0, 0.9, 0 }, { 3, 1.8, 1.8 }, { 120, 60, 40 }, { material = "Wood" }),
+	block("Band", { 0, 0.9, 0 }, { 3.05, 0.3, 1.85 }, GOLD, { collide = false, material = "Metal" }),
+	block(
+		"Lid",
+		{ 0, 2.1, -0.5 },
+		{ 3, 0.2, 1.8 },
+		{ 120, 60, 40 },
+		{ collide = false, material = "Wood", rot = { -60, 0, 0 } }
+	),
+	ball("Crown", { -0.6, 2, 0.1 }, 0.8, GOLD, { collide = false, material = "Metal" }),
+	block(
+		"Cane",
+		{ 0.8, 2.3, 0 },
+		{ 0.15, 1.6, 0.15 },
+		{ 30, 30, 40 },
+		{ collide = false, rot = { 0, 0, -25 } }
+	),
+	block(
+		"Scarf",
+		{ 0.2, 1.85, 0.85 },
+		{ 1.4, 0.2, 0.3 },
+		{ 200, 40, 60 },
+		{ collide = false, material = "Fabric", accent = true }
+	),
+}
+
+local seats: { Piece } = {}
+for _, x in { -1, 1 } do
+	table.insert(
+		seats,
+		block(
+			"Seat",
+			{ x, 1.2, 0.2 },
+			{ 1.7, 0.4, 1.6 },
+			{ 170, 30, 50 },
+			{ material = "Fabric", accent = true }
+		)
+	)
+	table.insert(
+		seats,
+		block(
+			"Back",
+			{ x, 2.3, -0.55 },
+			{ 1.7, 2, 0.3 },
+			{ 170, 30, 50 },
+			{ material = "Fabric", accent = true }
+		)
+	)
+	table.insert(seats, block("Base", { x, 0.5, 0 }, { 1.5, 1, 1.2 }, { 40, 30, 36 }, {}))
+end
+Kits.TheaterSeats = seats
+
+Kits.WallCurtain = {
+	block(
+		"Drape",
+		{ -1.6, 0, 0.3 },
+		{ 2.6, 9, 0.5 },
+		{ 170, 30, 50 },
+		{ collide = false, material = "Fabric", accent = true }
+	),
+	block(
+		"Drape",
+		{ 1.6, 0, 0.3 },
+		{ 2.6, 9, 0.5 },
+		{ 170, 30, 50 },
+		{ collide = false, material = "Fabric", accent = true }
+	),
+	block("Valance", { 0, 4.2, 0.55 }, { 7, 1, 0.4 }, GOLD, { collide = false, material = "Fabric" }),
+	block("Tieback", { -1.6, -1, 0.6 }, { 2.7, 0.3, 0.2 }, GOLD, DECO),
+	block("Tieback", { 1.6, -1, 0.6 }, { 2.7, 0.3, 0.2 }, GOLD, DECO),
+}
+
+Kits.DressingStar = {
+	block("Door", { 0, 0, 0.06 }, { 2.6, 2.6, 0.1 }, WHITE, {
+		collide = false,
+		transparency = 1,
+		text = { text = "★", font = "GothamBlack", color = GOLD },
+	}),
+}
+
+Kits.ShowPoster = {
+	block("Paper", { 0, 0, 0.06 }, { 3.2, 4.4, 0.1 }, { 245, 240, 230 }, {
+		collide = false,
+		text = { text = "TONIGHT!\nThe Big Show", font = "FredokaOne", color = { 170, 30, 50 } },
+	}),
+	block("Frame", { 0, 0, 0.03 }, { 3.6, 4.8, 0.06 }, GOLD, { collide = false, material = "Metal" }),
+}
+
 return Kits

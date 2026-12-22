@@ -174,7 +174,7 @@ Isaac: hands off. Claude builds the map in code: kits (furniture recipes) in `Da
 - [x] **Stairs and rooftop.** Railings, water tank, benches, plants, a view over town.
 - [x] **Town street.** Sidewalks and road lines, the crosswalk (Grandpa Joe), arcade and sneaker shop fronts with signs, skate spot, basketball court with a hoop, bleachers (Coach Dale), street lights, trees.
 - [x] **Outside of the school.** Outer walls and roof so the school looks like a building from the street, trees around the edges.
-- [ ] **Underside rooms.** Detail kits for each world's rooms (party, exam, theater).
+- [x] **Underside rooms.** Detail kits for each world's rooms (party, exam, theater).
 
 ## Slice: sound
 

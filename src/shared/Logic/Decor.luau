@@ -89,10 +89,15 @@ end
 
 -- Every part for one placement.
 function Decor.expand(layout: HubBuilder.Layout, kits: { [string]: { Piece } }, p: Placement): { Spec }
+	local zone = HubBuilder.findZone(layout, p.zone)
+	return Decor.place(kits, p, if zone then Decor.floorTop(zone, p.x, p.z) else 0)
+end
+
+-- Every part for one placement on a floor whose top is at `floorY` (for floors outside the hub layout).
+function Decor.place(kits: { [string]: { Piece } }, p: Placement, floorY: number): { Spec }
 	local kit = kits[p.kit]
 	assert(kit, "Unknown kit " .. tostring(p.kit))
-	local zone = HubBuilder.findZone(layout, p.zone)
-	local baseY = (if zone then Decor.floorTop(zone, p.x, p.z) else 0) + (p.y or 0)
+	local baseY = floorY + (p.y or 0)
 	local yaw = p.yaw or 0
 	local out: { Spec } = {}
 	for _, piece in kit do

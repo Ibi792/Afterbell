@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-22: Underside rooms get dressed up
+
+- Every Underside room now has something in each corner and on each wall, in its world's style.
+- World 1 (the After-Party): balloon bunches, speaker stacks, a party table with cake, gift piles, bunting, disco balls and "PARTY!" signs.
+- World 2 (the Endless Exam): stacked desks, a giant pencil, piles of tests, book towers, little chalkboards, clocks and "Quiet please" signs.
+- World 3 (the Big Stage): spotlights, costume racks, prop trunks, theater seats, red curtains, show posters and dressing room stars.
+- The middle of each room and the doorways stay clear, so the stairs, bench, gift and enemies work like before.
+- **Try it:** head into the Underside and walk through a few rooms. If you can, check world 2 and 3 too.
+
 ## 2026-12-22: The school looks like a building now
 
 - Brick on all the outside walls, windows on the outside, and flat roofs with a light trim on the classroom, hallway and stairs.

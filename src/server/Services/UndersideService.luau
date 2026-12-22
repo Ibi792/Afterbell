@@ -23,6 +23,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Underside = require(ReplicatedStorage.Shared.Logic.Underside)
 local UndersideBuilder = require(ReplicatedStorage.Shared.Logic.UndersideBuilder)
+local UndersideDecor = require(ReplicatedStorage.Shared.Logic.UndersideDecor)
+local UndersideDressing = require(ReplicatedStorage.Shared.Data.UndersideDecor)
+local Kits = require(ReplicatedStorage.Shared.Data.Kits)
 local Calendar = require(ReplicatedStorage.Shared.Logic.Calendar)
 local BattleSeats = require(ReplicatedStorage.Shared.Logic.BattleSeats)
 local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
@@ -308,6 +311,14 @@ buildFloor = function(r: Run)
 	for _, spec in UndersideBuilder.build(r.run.floor, origin, r.run.world) do
 		local part = WorldBuilder.makePart(spec, folder)
 		part.Locked = true
+	end
+	-- Furniture and details for each room, in the world's style.
+	local dressing = UndersideDressing[r.run.world or 1] or UndersideDressing[1]
+	local decorFolder = Instance.new("Folder")
+	decorFolder.Name = "Decor"
+	decorFolder.Parent = folder
+	for _, spec in UndersideDecor.build(r.run.floor, origin, dressing, Kits) do
+		WorldBuilder.makePart(spec, decorFolder)
 	end
 	for _, room in r.run.floor.rooms do
 		local c = roomCenter(r, room.id)
