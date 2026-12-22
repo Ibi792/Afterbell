@@ -1388,6 +1388,75 @@ Kits.SkateSpot = {
 }
 
 -- A grassy patch (the little park at the end of the street).
+-- The ground around the school block (Isaac: no grass where people walk). Big, flat, never solid.
+-- A stretch of town road, 30 wide: asphalt, curbs, and a dashed middle line. Runs along X.
+local ROAD = { 92, 94, 102 }
+Kits.TownRoad = (function(): { Piece }
+	local pieces = {
+		flat("Road", { 0, 0.01, 0 }, 520, 30, ROAD, { material = "Asphalt" }),
+		flat("Curb", { 0, 0.03, -15.2 }, 520, 0.6, { 225, 222, 215 }, { material = "Concrete" }),
+		flat("Curb", { 0, 0.03, 15.2 }, 520, 0.6, { 225, 222, 215 }, { material = "Concrete" }),
+	}
+	for x = -240, 240, 30 do
+		table.insert(pieces, flat("Dash", { x, 0.04, 0 }, 9, 0.5, { 240, 206, 90 }))
+	end
+	return pieces
+end)()
+-- A bordered lawn. Placements pass w and d by picking the size kit (LawnS/M/L).
+local function lawn(w: number, d: number): { Piece }
+	local edge = { 170, 160, 148 }
+	return {
+		flat("Grass", { 0, 0.02, 0 }, w, d, { 112, 176, 96 }, { material = "Grass" }),
+		block("Edge", { 0, 0.15, -d / 2 }, { w + 0.8, 0.3, 0.8 }, edge, { material = "Concrete" }),
+		block("Edge", { 0, 0.15, d / 2 }, { w + 0.8, 0.3, 0.8 }, edge, { material = "Concrete" }),
+		block("Edge", { -w / 2, 0.15, 0 }, { 0.8, 0.3, d }, edge, { material = "Concrete" }),
+		block("Edge", { w / 2, 0.15, 0 }, { 0.8, 0.3, d }, edge, { material = "Concrete" }),
+	}
+end
+Kits.LawnWide = lawn(84, 20)
+Kits.LawnMid = lawn(60, 20)
+Kits.LawnSquare = lawn(40, 30)
+-- A plain town building across the road, to frame the world. Accent = wall color.
+Kits.TownBuilding = {
+	block("Body", { 0, 14, 0 }, { 30, 28, 22 }, { 220, 200, 180 }, { material = "Concrete", accent = true }),
+	block("Roof", { 0, 28.5, 0 }, { 31, 1, 23 }, { 120, 110, 110 }, { material = "Concrete" }),
+	block("Awning", { 0, 9, -11.8 }, { 22, 0.6, 2.6 }, { 230, 90, 80 }, DECO),
+	block(
+		"Shopfront",
+		{ 0, 4, -11.1 },
+		{ 20, 7, 0.4 },
+		{ 150, 190, 220 },
+		{ material = "Glass", collide = false }
+	),
+	block(
+		"Window",
+		{ -8, 16, -11.1 },
+		{ 6, 5, 0.4 },
+		{ 150, 190, 220 },
+		{ material = "Glass", collide = false }
+	),
+	block(
+		"Window",
+		{ 8, 16, -11.1 },
+		{ 6, 5, 0.4 },
+		{ 150, 190, 220 },
+		{ material = "Glass", collide = false }
+	),
+	block(
+		"Window",
+		{ -8, 23, -11.1 },
+		{ 6, 4, 0.4 },
+		{ 150, 190, 220 },
+		{ material = "Glass", collide = false }
+	),
+	block(
+		"Window",
+		{ 8, 23, -11.1 },
+		{ 6, 4, 0.4 },
+		{ 150, 190, 220 },
+		{ material = "Glass", collide = false }
+	),
+}
 Kits.Lawn = {
 	flat("Grass", { 0, 0, 0 }, 23, 30, { 120, 186, 100 }, { material = "Grass" }),
 }

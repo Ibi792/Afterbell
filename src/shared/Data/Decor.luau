@@ -5,6 +5,12 @@
 
 -- selene: allow(incorrect_standard_library_use)
 local Decor = if script then require(script.Parent.Parent.Logic.Decor) else require("../Logic/Decor")
+-- selene: allow(incorrect_standard_library_use)
+local HubSpread = if script
+	then require(script.Parent.Parent.Logic.HubSpread)
+	else require("../Logic/HubSpread")
+-- selene: allow(incorrect_standard_library_use)
+local HubBase = if script then require(script.Parent.HubBase) else require("./HubBase")
 
 type Placement = Decor.Placement
 
@@ -157,7 +163,7 @@ add({ kit = "Planter", zone = "Rooftop", x = -101, z = 17.6, accent = { 250, 220
 add({ kit = "Planter", zone = "Rooftop", x = -110, z = -17.6, accent = { 190, 150, 250 } })
 add({ kit = "Planter", zone = "Rooftop", x = -101, z = -17.6, accent = { 250, 140, 110 } })
 add({ kit = "RoofVent", zone = "Rooftop", x = -100, z = -9 })
-add({ kit = "TownView", zone = "Rooftop", x = -131, z = 0, y = -16 })
+-- (The old "town on the hills" backdrop is gone: real roads and buildings surround the school now.)
 
 -- Town street (x 60 to 160, z -16 to 16, low fence walls). Shops on the north side (fronts at z = -6),
 -- the road from x 61 to 136 (z -2 to 8), sidewalks on both sides, and a little park at the east end.
@@ -270,8 +276,44 @@ local cladding = {
 	material = "Brick",
 }
 
+-- Coordinates above are in HubBase's raw numbers; the game uses the spread-out hub (Logic/HubSpread).
+local spread = HubSpread.placements(HubBase, placements)
+
+-- The ground around the school block, in final (spread) coordinates. The baseplate is pavement now;
+-- grass only in bordered lawns (Isaac: grass under a school and street looked wrong).
+-- The school runs x -185 to 84 and z -56 to 28; the town street runs x 84 to 224, z -22 to 22.
+local ground: { Placement } = {
+	{ kit = "TownRoad", zone = OUT, x = 0, z = 62 },
+	{ kit = "TownRoad", zone = OUT, x = 0, z = -100 },
+	{ kit = "LawnWide", zone = OUT, x = -60, z = 26 },
+	{ kit = "LawnMid", zone = OUT, x = 40, z = 26 },
+	{ kit = "LawnSquare", zone = OUT, x = -70, z = -34 },
+	{ kit = "LawnSquare", zone = OUT, x = 60, z = -36 },
+	{ kit = "LawnSquare", zone = OUT, x = -150, z = 50 },
+}
+local fronts =
+	{ { 236, 200, 170 }, { 190, 210, 230 }, { 230, 220, 160 }, { 200, 180, 220 }, { 180, 215, 190 } }
+for i, x in { -220, -170, -120, -70, -20, 30, 80, 130, 180, 230 } do
+	-- Shopfronts face -Z: the row south of the main road already faces it, the north row turns around.
+	table.insert(
+		ground,
+		{ kit = "TownBuilding", zone = OUT, x = x, z = 100, accent = fronts[i % #fronts + 1] }
+	)
+	table.insert(ground, {
+		kit = "TownBuilding",
+		zone = OUT,
+		x = x + 20,
+		z = -138,
+		yaw = 180,
+		accent = fronts[(i + 2) % #fronts + 1],
+	})
+end
+for _, p in ground do
+	table.insert(spread, p)
+end
+
 return {
-	placements = placements,
+	placements = spread,
 	wainscot = wainscot,
 	tiles = tiles,
 	roofs = roofs,

@@ -9,8 +9,9 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 Top priority, in this order. See docs/FEEDBACK.md for his words.
 
 - [x] **Previews so Claude can see the world.** `tools/preview`: Lune exports the hub and one floor of each Underside world, three.js renders them, Playwright saves overhead, outside and eye-level pictures to `tools/preview/out/`. CLAUDE.md says to check them on every map change.
-- [ ] **Hub ground.** No grass under the school or the street. The 512 stud grass baseplate goes: paved schoolyard, sidewalks and road around the street, grass only in real lawns and planters. Done when: preview screenshots show no grass where people walk except lawns.
-- [ ] **Hub spacing.** Spread everything out: bigger rooms, a wider hallway and street, room to walk between props and spots. Keep the part names other code looks for. Done when: previews look like a real school and street, not a cramped set.
+- [x] **Hub ground.** The baseplate is pavement, two town roads run past the school, grass is only in bordered lawns, and rows of town buildings line the roads (`Kits.TownRoad`, `Lawn*`, `TownBuilding`, the `ground` list in Data/Decor). The old hills backdrop is gone.
+- [x] **Hub spacing.** `Logic/HubSpread` scales the hub 1.4x on the ground (raw numbers now live in `Data/HubBase`): rooms are bigger, things have room between them, wall kits stay on walls, furniture keeps its size.
+- [ ] **Hub, next pass.** Use the previews to tune by hand: the street's sidewalk kit is still its old length, the street fence boxes it in, and the town could use a crosswalk and a way to walk out to the road.
 - [ ] **Story.** Claude owns it (Isaac: "this is your project"). Write `docs/STORY.md` from the brief in DESIGN.md > Story direction: what the Underside really is, who or what is behind it, the stakes, the crew, how each world ties in, where it goes after world 3, plus a 60 to 90 second intro script shot by shot. Tell Isaac it's there; he can veto.
 - [ ] **Cinematic intro.** After STORY.md: skippable, camera moves, letterbox bars, big text, music, ends at the Echo pick. Only for new players.
 - [ ] **UI style direction.** Claude picks one bold original direction (menus, battle commands, calendar, dialogue box, transitions), writes it into `src/client/Theme.luau` and DESIGN.md, and shows Isaac a mockup. He can veto.

@@ -1,5 +1,6 @@
 local HubBuilder = require("../src/shared/Logic/HubBuilder")
 local HubLayout = require("../src/shared/Data/HubLayout")
+local HubBase = require("../src/shared/Data/HubBase")
 local Classmates = require("../src/shared/Data/Classmates")
 
 local function specsOfKind(specs, kinds)
@@ -121,9 +122,9 @@ return function(t)
 	end)
 
 	t.test("stairs climb 1 stud per step and meet the rooftop", function()
-		local specs = HubBuilder.build(HubLayout)
-		local stairs = HubBuilder.findZone(HubLayout, "Stairs")
-		local rooftop = HubBuilder.findZone(HubLayout, "Rooftop")
+		local specs = HubBuilder.build(HubBase)
+		local stairs = HubBuilder.findZone(HubBase, "Stairs")
+		local rooftop = HubBuilder.findZone(HubBase, "Rooftop")
 		local tops = {}
 		for _, s in specs do
 			if s.kind == "step" then
@@ -189,10 +190,10 @@ return function(t)
 	end)
 
 	t.test("zoneAt finds the right area", function()
-		t.eq(HubBuilder.zoneAt(HubLayout, 0, -20).id, "Classroom")
-		t.eq(HubBuilder.zoneAt(HubLayout, -110, 0).id, "Rooftop")
-		t.eq(HubBuilder.zoneAt(HubLayout, 100, 0).id, "Street")
-		t.eq(HubBuilder.zoneAt(HubLayout, -76, 0).id, "Stairs")
-		t.eq(HubBuilder.zoneAt(HubLayout, 0, 100), nil)
+		t.eq(HubBuilder.zoneAt(HubBase, 0, -20).id, "Classroom")
+		t.eq(HubBuilder.zoneAt(HubBase, -110, 0).id, "Rooftop")
+		t.eq(HubBuilder.zoneAt(HubBase, 100, 0).id, "Street")
+		t.eq(HubBuilder.zoneAt(HubBase, -76, 0).id, "Stairs")
+		t.eq(HubBuilder.zoneAt(HubBase, 0, 100), nil)
 	end)
 end

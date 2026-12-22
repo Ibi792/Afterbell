@@ -2,6 +2,12 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-22: No more grass field, and room to breathe
+
+- The ground is pavement now, with two town roads running past the school, grass only in bordered lawns, and rows of colorful town buildings across the roads. The school finally sits in a town.
+- Everything is spread out: rooms are about 40% bigger, the hallway and street are wider, and desks, shops and hangout spots have room between them. Furniture stays its real size.
+- **Try it:** walk from the classroom down the hallway to the street, then go up to the roof and look out over the town.
+
 ## 2026-12-22: I can see the map now
 
 - New preview tool: it draws the hub and the Underside from the same code the game uses and saves pictures, so I can check what I build instead of guessing. Every map change from now on gets looked at first.

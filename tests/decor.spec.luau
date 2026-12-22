@@ -1,6 +1,8 @@
 local Decor = require("../src/shared/Logic/Decor")
 local HubBuilder = require("../src/shared/Logic/HubBuilder")
 local HubLayout = require("../src/shared/Data/HubLayout")
+local HubBase = require("../src/shared/Data/HubBase")
+local HubSpread = require("../src/shared/Logic/HubSpread")
 local Kits = require("../src/shared/Data/Kits")
 local DecorData = require("../src/shared/Data/Decor")
 local Mood = require("../src/shared/Data/Mood")
@@ -220,11 +222,13 @@ return function(t)
 	t.test("the hub stays small enough for phones", function()
 		local decor = #allDecor()
 		local hub = #HubBuilder.build(HubLayout)
-		t.ok(decor + hub < 1500, "too many parts: " .. (decor + hub))
+		-- Anchored, mostly non-colliding parts: a few thousand run fine on phones. Raised from 1500 when the
+		-- hub got its town ground (roads, lawns, buildings).
+		t.ok(decor + hub < 2500, "too many parts: " .. (decor + hub))
 	end)
 
 	t.test("floor tiles make a checker inside the walls", function()
-		local specs = Decor.tiles(HubLayout, "Hallway", 4, { 1, 2, 3 }, { 4, 5, 6 })
+		local specs = Decor.tiles(HubBase, "Hallway", 4, { 1, 2, 3 }, { 4, 5, 6 })
 		local tiles, borders = {}, 0
 		for _, s in specs do
 			t.eq(s.collide, false, "tiles aren't solid")
@@ -251,7 +255,7 @@ return function(t)
 				t.ok(not HubBuilder.overlaps(tiles[i], tiles[j]), "tiles overlap")
 			end
 		end
-		local plain = Decor.tiles(HubLayout, "Classroom", 4, { 1, 2, 3 })
+		local plain = Decor.tiles(HubBase, "Classroom", 4, { 1, 2, 3 })
 		t.eq(#plain, math.ceil(12 * 8 / 2), "no border: 46 x 30 makes 12 x 8")
 	end)
 
@@ -287,7 +291,10 @@ return function(t)
 			t.ok(spot ~= nil, spotId .. " spot exists")
 			local found = false
 			for _, p in DecorData.placements do
-				if p.kit == kit and math.abs(p.x - spot.x) + math.abs(p.z - spot.z) <= 8 then
+				if
+					p.kit == kit
+					and math.abs(p.x - spot.x) + math.abs(p.z - spot.z) <= 8 * HubSpread.SCALE
+				then
 					found = true
 				end
 			end
@@ -299,14 +306,15 @@ return function(t)
 		for _, spec in Decor.build(HubLayout, Kits, DecorData.placements) do
 			if spec.zone == "Hallway" and spec.collide then
 				local box = Decor.bounds(spec)
-				t.ok(box.pos[3] - box.size[3] / 2 >= -7 - 0.01, spec.name .. " is in the north wall")
-				t.ok(box.pos[3] + box.size[3] / 2 <= 7 + 0.01, spec.name .. " is in the south wall")
+				local a = HubBuilder.findZone(HubLayout, "Hallway").area
+				t.ok(box.pos[3] - box.size[3] / 2 >= a.minZ + 1 - 0.01, spec.name .. " is in the north wall")
+				t.ok(box.pos[3] + box.size[3] / 2 <= a.maxZ - 1 + 0.01, spec.name .. " is in the south wall")
 			end
 		end
 	end)
 
 	t.test("roofs cover their zones, with a rim only on the outside edges", function()
-		local specs = Decor.roofs(HubLayout, DecorData.roofs)
+		local specs = Decor.roofs(HubBase, DecorData.roofs)
 		local roofs, rims = {}, {}
 		for _, s in specs do
 			t.eq(s.collide, false, "roofs aren't solid")
@@ -340,10 +348,10 @@ return function(t)
 
 	t.test("brick facing covers the outside and keeps the street door open", function()
 		local c = DecorData.cladding
-		local specs = Decor.cladding(HubLayout, c.zones, c.color, c.material)
+		local specs = Decor.cladding(HubBase, c.zones, c.color, c.material)
 		t.ok(#specs > 0)
-		local streetDoor = HubBuilder.doorPassage(HubLayout, HubLayout.doors[4], 4)
-		t.eq(HubLayout.doors[4].between[2], "Street")
+		local streetDoor = HubBuilder.doorPassage(HubBase, HubBase.doors[4], 4)
+		t.eq(HubBase.doors[4].between[2], "Street")
 		local southHall = 0
 		for _, s in specs do
 			t.eq(s.collide, false)
