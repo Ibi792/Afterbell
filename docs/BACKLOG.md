@@ -207,6 +207,7 @@ Isaac: hands off. Claude makes original sounds and a GitHub job uploads them to 
 - [x] Can players ever hold more than one Echo? Isaac: yes, only the main character, like Persona. Won from enemies after fights.
 - [x] How do players get more items? Isaac: go with the proposal, enemies sometimes drop them in the Underside, plus a snack machine in the hub that costs Marks.
 - [x] Drip's Style stacks only build when Theo moves before every enemy. Isaac: keep Drip as is, and Flow (his evolved form) builds a stack for moving before at least one enemy.
+- [ ] `[needs-isaac]` Sound reviews: the upload job can upload sounds, but Roblox says the API key isn't allowed to read an asset's review result (403 on `assets/v1/assets/{id}`). Not urgent, the sounds still work once Roblox approves them. If you want the job to wait and tell you about rejected sounds, add the **asset read** permission to the key on the Creator Dashboard (Open Cloud > API Keys). If a sound stays silent, check it under Creations > Audio.
 - [ ] `[needs-isaac]` Maps: build in Studio and export as `.rbxm` to `assets/maps/` (see README).
 - [x] What happens after day 5? Isaac: keep going with world 1 until world 2 exists.
 - [x] Wardrobe. Isaac: yes, with simple color swaps until his art is ready. See Slice: wardrobe.
