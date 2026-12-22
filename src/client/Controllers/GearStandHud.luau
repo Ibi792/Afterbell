@@ -220,6 +220,12 @@ function GearStandHud.start()
 	end
 	close.Activated:Connect(hide)
 	overlay.Activated:Connect(hide)
+	-- Pulled into a crewmate's Underside run with the menu open: close it, or its prompts stay off.
+	player:GetAttributeChangedSignal("InUnderside"):Connect(function()
+		if gui.Enabled and player:GetAttribute("InUnderside") == true then
+			hide()
+		end
+	end)
 
 	openRemote.OnClientEvent:Connect(function(v: View)
 		message.Text = ""

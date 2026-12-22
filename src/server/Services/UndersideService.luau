@@ -70,6 +70,7 @@ type Run = {
 	battle: CombatService.Battle?,
 	over: boolean,
 	ending: boolean, -- won the boss or lost: the run is about to end, nothing new can start
+	loading: boolean, -- a floor is being built and everyone moved onto it: no fights, stairs or gifts yet
 	respawns: { [Player]: RBXScriptConnection },
 	climbs: number?, -- floors finished this run (Coach Dale's fatigue perk skips every other one)
 }
@@ -202,7 +203,7 @@ local function member(r: Run, player: Player): boolean
 end
 
 local function busy(r: Run): boolean
-	return r.fighting or r.over or r.ending
+	return r.fighting or r.over or r.ending or r.loading
 end
 
 -- A floor is done: the host gets more tired. Coach Dale's perk makes every other floor free.
@@ -254,7 +255,9 @@ local function onTreasure(r: Run, player: Player, box: BasePart)
 	local held = InventoryService.get(r.host)
 	local ids = Inventory.fitting(held, Items)
 	if #ids == 0 and not r.run.treasureTaken then
-		sendState(r, "The bag is full, so the gift can wait. Use a snack in a fight, then come back.")
+		-- Finds go in the host's bag, so say whose bag it is when a guest opens it.
+		local whose = if player == r.host then "The bag" else r.host.DisplayName .. "'s bag"
+		sendState(r, whose .. " is full, so the gift can wait. Use a snack in a fight, then come back.")
 		return
 	end
 	local item = Underside.openTreasure(r.run, ids)
@@ -303,6 +306,9 @@ local function makeSymbol(r: Run, group: Underside.Group)
 end
 
 buildFloor = function(r: Run)
+	-- Until everyone is on the new floor, nothing can start: players are still standing where they were,
+	-- which might be next to an enemy or on the new stairs (teleporting waits for the floor to load).
+	r.loading = true
 	if r.folder then
 		r.folder:Destroy()
 	end
@@ -354,7 +360,10 @@ buildFloor = function(r: Run)
 			return playerRun[player] == r and r.folder == folder
 		end)
 	end
-	r.graceUntil = os.clock() + GRACE
+	if r.folder == folder then
+		r.loading = false
+		r.graceUntil = os.clock() + GRACE
+	end
 end
 
 startFight = function(r: Run, groupId: string, ambush: ("party" | "enemy")?)
@@ -472,7 +481,9 @@ endRun = function(r: Run, result: Underside.Result)
 		CombatService.cancel(r.battle)
 		r.battle = nil
 	end
-	local notice = if result == "cleared" then Worlds[r.run.world].clearedText else RESULT_TEXT[result]
+	-- The run's own result, which may already be "cleared" (the host can leave right after the boss).
+	local final = r.run.result or result
+	local notice = if final == "cleared" then Worlds[r.run.world].clearedText else RESULT_TEXT[final]
 	for _, player in table.clone(r.members) do
 		sendHome(r, player, notice)
 	end
@@ -547,6 +558,7 @@ function UndersideService.enter(host: Player, world: any?): boolean
 		battle = nil,
 		over = false,
 		ending = false,
+		loading = false,
 		respawns = {},
 	}
 	runs[slot] = r

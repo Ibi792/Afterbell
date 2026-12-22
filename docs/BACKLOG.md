@@ -186,6 +186,11 @@ Isaac: hands off. Claude makes original sounds and a GitHub job uploads them to 
 - [x] **More sound cues.** Found while adding sounds: talks, the Underside (gift, stairs, rest), Rush and Echo asks had none. Six more originals, played from the client (and from UndersideService's notices).
 - [x] **Hub ambience.** Quiet looping sounds that fade with distance: birds outside, bleeps by the arcade, wind on the rooftop. On the Effects group.
 
+## Slice: Underside fixes
+
+- [x] **Floor change, boss exit, gift and menu fixes.** Found in a bug hunt: nothing can start while a new floor loads (`loading` in UndersideService), the boss cleared message survives the host leaving, the full bag message names whose bag, and the snack and gear menus close when you're pulled into a run.
+- [ ] **Host quits mid-run.** Suspected, not proven: if the save on leaving runs before UndersideService's leave handler, the host comes back to an Evening with the Underside already used and the day not moved on. Make the run's end and the save on leaving happen in a fixed order.
+
 ## Questions
 
 - [x] What should being Tired do? Isaac: yes, start that night's run at 80% HP, and resting in a safe room fixes it.

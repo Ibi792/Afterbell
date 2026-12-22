@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-22: Underside fixes
+
+- The backlog was empty, so I went bug hunting in the snack machine, gear stand and Underside. The snack machine and gear stand look solid.
+- Fixed: right after taking the stairs, while the new floor loaded, you could still be standing next to an enemy or on the new stairs. That could pull you into a fight, or skip a floor and make you extra tired. Now nothing can start until everyone is on the new floor.
+- Fixed: if the host left the game right after beating the boss, everyone else got "You slip out of the Underside" instead of the boss cleared message.
+- Fixed: when a crewmate opened the gift and the host's bag was full, it said "The bag is full", which was confusing. Now it says whose bag.
+- Fixed: if you had the snack or gear menu open when a crewmate took you into the Underside, the Strike, Rest, Gift and Stairs buttons stayed hidden. The menu closes now.
+- **Try it:** do an Underside run and take the stairs a few times, tapping "Go up" fast. You should go up one floor at a time and start each floor safely.
+
 ## 2026-12-22: Hub ambience
 
 - Quiet looping sounds that get louder as you walk up to them: birds around the school and the street, little bleeps by the arcade door, and wind on the rooftop.
