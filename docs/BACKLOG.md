@@ -8,12 +8,12 @@ Items tagged `[needs-isaac]` wait for Isaac. Skip them.
 
 Top priority, in this order. See docs/FEEDBACK.md for his words.
 
-- [ ] **Previews so Claude can see the world.** Until now the map was built from numbers with no way to look at it. Lune exports the hub and Underside part specs to JSON, a three.js page renders them, and Playwright saves screenshots (overhead plus a few player-height views per area) to `docs/previews/`. Done when: every map change comes with fresh screenshots in the commit.
+- [x] **Previews so Claude can see the world.** `tools/preview`: Lune exports the hub and one floor of each Underside world, three.js renders them, Playwright saves overhead, outside and eye-level pictures to `tools/preview/out/`. CLAUDE.md says to check them on every map change.
 - [ ] **Hub ground.** No grass under the school or the street. The 512 stud grass baseplate goes: paved schoolyard, sidewalks and road around the street, grass only in real lawns and planters. Done when: preview screenshots show no grass where people walk except lawns.
 - [ ] **Hub spacing.** Spread everything out: bigger rooms, a wider hallway and street, room to walk between props and spots. Keep the part names other code looks for. Done when: previews look like a real school and street, not a cramped set.
-- [ ] `[needs-isaac]` **Story pitch.** Claude writes `docs/STORY.md`: the overarching story (what the Underside is, who or what is behind it, the stakes, how each world ties in, where it goes after world 3), plus a 60 to 90 second intro script shot by shot. Isaac approves before any intro work.
-- [ ] **Cinematic intro.** After the pitch is approved: skippable, camera moves, letterbox bars, big text, music, ends at the Echo pick. Only for new players.
-- [ ] `[needs-isaac]` **UI style pitch.** Claude makes an artifact page with 2 or 3 original UI directions (menus, battle commands, calendar, dialogue box, transitions) for Isaac to pick from.
+- [ ] **Story.** Claude owns it (Isaac: "this is your project"). Write `docs/STORY.md` from the brief in DESIGN.md > Story direction: what the Underside really is, who or what is behind it, the stakes, the crew, how each world ties in, where it goes after world 3, plus a 60 to 90 second intro script shot by shot. Tell Isaac it's there; he can veto.
+- [ ] **Cinematic intro.** After STORY.md: skippable, camera moves, letterbox bars, big text, music, ends at the Echo pick. Only for new players.
+- [ ] **UI style direction.** Claude picks one bold original direction (menus, battle commands, calendar, dialogue box, transitions), writes it into `src/client/Theme.luau` and DESIGN.md, and shows Isaac a mockup. He can veto.
 - [ ] **UI style pass.** Restyle every HUD in the picked direction, with animated transitions. Battle and calendar first.
 - [ ] **Battle presentation.** Enemy models built from parts per enemy, attack and hit animations, damage numbers, a camera that moves, effects per element, a big Rush splash.
 - [ ] **Underside looks.** Each world gets its own floor, walls, props, lighting and fog so it stops reading as one pink blob.

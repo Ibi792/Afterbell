@@ -1,0 +1,157 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+</head>
+<body>
+<script>
+// Renders one scene from scenes.json. render.js injects window.SCENE and window.SHOTS, then calls
+// window.shoot(i) for each shot and screenshots the canvas. Not Roblox: no real materials or lighting
+// engine, but positions, sizes, colors, rotations and shapes match what WorldBuilder makes.
+const T = THREE;
+const W = window.innerWidth, H = window.innerHeight;
+const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.outputEncoding = T.sRGBEncoding;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+const scene = new T.Scene();
+
+function rgb(c) { return new T.Color(c[0] / 255, c[1] / 255, c[2] / 255).convertSRGBToLinear(); }
+
+// Little noise textures so materials read differently (grass vs asphalt vs wood).
+const texCache = {};
+function noiseTex(kind) {
+  if (texCache[kind]) return texCache[kind];
+  const s = 128, cv = document.createElement('canvas'); cv.width = cv.height = s;
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, s, s);
+  const img = g.getImageData(0, 0, s, s), d = img.data;
+  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+    let v = 255;
+    if (kind === 'Grass') v = 200 + Math.random() * 55;
+    else if (kind === 'Asphalt') v = 215 + Math.random() * 40;
+    else if (kind === 'Concrete') v = 228 + Math.random() * 27;
+    else if (kind === 'WoodPlanks') v = (y % 32 < 1 ? 170 : 225) + Math.sin(x * 0.4 + y) * 12 + Math.random() * 15;
+    else if (kind === 'Brick') v = (y % 16 < 2 || ((x + (Math.floor(y / 16) % 2) * 16) % 32) < 2) ? 175 : 225 + Math.random() * 25;
+    else if (kind === 'Fabric') v = 225 + ((x + y) % 4) * 8;
+    d[(y * s + x) * 4] = d[(y * s + x) * 4 + 1] = d[(y * s + x) * 4 + 2] = Math.min(255, v);
+  }
+  g.putImageData(img, 0, 0);
+  const t = new T.CanvasTexture(cv); t.wrapS = t.wrapT = T.RepeatWrapping;
+  texCache[kind] = t; return t;
+}
+const TEXTURED = { Grass: 8, Asphalt: 8, Concrete: 8, WoodPlanks: 8, Brick: 8, Fabric: 4 };
+
+function material(p) {
+  const opts = { color: rgb(p.color), roughness: 0.75, metalness: 0 };
+  if (p.material === 'Metal') { opts.metalness = 0.6; opts.roughness = 0.4; }
+  if (p.material === 'SmoothPlastic' || p.material === 'Plastic') opts.roughness = 0.55;
+  if (p.material === 'Glass') { opts.transparent = true; opts.opacity = 0.35; opts.roughness = 0.1; }
+  if (p.material === 'Neon') { opts.emissive = rgb(p.color); opts.emissiveIntensity = 1.4; }
+  if (p.transparency > 0) { opts.transparent = true; opts.opacity = Math.max(0.05, 1 - p.transparency); }
+  return new T.MeshStandardMaterial(opts);
+}
+
+// Roblox WedgePart: tall face at +Z, slope runs down to the front (-Z).
+function wedgeGeo(sx, sy, sz) {
+  const shape = new T.Shape();
+  shape.moveTo(-sz / 2, -sy / 2); shape.lineTo(sz / 2, -sy / 2); shape.lineTo(sz / 2, sy / 2); shape.closePath();
+  const g = new T.ExtrudeGeometry(shape, { depth: sx, bevelEnabled: false });
+  g.translate(0, 0, -sx / 2);
+  g.rotateY(-Math.PI / 2); // shape's x (our z) now runs along z; extrude runs along x
+  return g;
+}
+
+function textTexture(text) {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
+  const g = cv.getContext('2d'); g.clearRect(0, 0, 512, 128);
+  g.fillStyle = '#fff'; g.font = 'bold 64px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, 256, 64, 500);
+  return new T.CanvasTexture(cv);
+}
+
+function addPart(p, group) {
+  const [sx, sy, sz] = p.size;
+  if (p.transparency >= 1) return;
+  let geo;
+  if (p.shape === 'Ball') geo = new T.SphereGeometry(Math.min(sx, sy, sz) / 2, 20, 14);
+  else if (p.shape === 'Cylinder') { geo = new T.CylinderGeometry(Math.min(sy, sz) / 2, Math.min(sy, sz) / 2, sx, 20); geo.rotateZ(Math.PI / 2); }
+  else if (p.shape === 'Wedge') geo = wedgeGeo(sx, sy, sz);
+  else geo = new T.BoxGeometry(sx, sy, sz);
+  const mat = material(p);
+  if (TEXTURED[p.material]) {
+    const t = noiseTex(p.material).clone(); t.needsUpdate = true;
+    t.repeat.set(Math.max(1, Math.max(sx, sz) / TEXTURED[p.material]), Math.max(1, Math.max(sy, sz) / TEXTURED[p.material]));
+    mat.map = t;
+  }
+  const m = new T.Mesh(geo, mat);
+  m.position.set(p.pos[0], p.pos[1], p.pos[2]);
+  if (p.rot) m.rotation.set(p.rot[0] * Math.PI / 180, p.rot[1] * Math.PI / 180, p.rot[2] * Math.PI / 180, 'YXZ');
+  m.castShadow = Math.max(sx, sy, sz) > 1.5 && !mat.transparent;
+  m.receiveShadow = true;
+  group.add(m);
+  if (p.text) {
+    const plane = new T.Mesh(new T.PlaneGeometry(sx * 0.9, sy * 0.9),
+      new T.MeshBasicMaterial({ map: textTexture(p.text), transparent: true }));
+    plane.position.z = sz / 2 + 0.02; m.add(plane);
+  }
+  if (p.light && p.light.brightness > 0) {
+    const l = new T.PointLight(rgb(p.light.color), p.light.brightness * 0.6, p.light.range * 1.5, 2);
+    m.add(l);
+  }
+}
+
+const world = new T.Group(); scene.add(world);
+const roofGroup = new T.Group(); scene.add(roofGroup);
+let hemi, sun;
+
+window.build = function (S, kind) {
+  for (const p of S.parts) addPart(p, world);
+  for (const p of (S.roofs || [])) addPart(p, roofGroup);
+  if (kind === 'hub') {
+    const L = S.mood.lighting;
+    scene.background = rgb([168, 196, 230]);
+    scene.fog = new T.Fog(rgb(S.mood.atmosphere.Color), 260, 900);
+    hemi = new T.HemisphereLight(rgb(L.OutdoorAmbient), rgb(L.Ambient), 0.9); scene.add(hemi);
+    // Sun from the clock time: afternoon, sun in the west-ish sky.
+    const hour = (L.ClockTime - 6) / 12 * Math.PI;
+    sun = new T.DirectionalLight(0xfff1dd, L.Brightness * 0.9);
+    sun.position.set(Math.cos(hour) * -300, Math.sin(hour) * 300 + 40, 120);
+    sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+    const c = sun.shadow.camera; c.left = -300; c.right = 300; c.top = 300; c.bottom = -300; c.far = 1200;
+    sun.target.position.set(20, 0, 0); scene.add(sun.target); scene.add(sun);
+  } else {
+    scene.background = rgb([18, 12, 26]);
+    scene.fog = new T.Fog(rgb([30, 18, 40]), 150, 700);
+    hemi = new T.HemisphereLight(0xb8a8d8, 0x302040, 0.8); scene.add(hemi);
+    sun = new T.DirectionalLight(0xffffff, 0.8); sun.position.set(80, 200, 60);
+    sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+    const c = sun.shadow.camera; c.left = -300; c.right = 300; c.top = 300; c.bottom = -300; c.far = 1000;
+    scene.add(sun);
+  }
+};
+
+window.shoot = function (shot) {
+  roofGroup.visible = !!shot.roofs;
+  if (window.baseFog === undefined) window.baseFog = scene.fog;
+  scene.fog = shot.ortho ? null : window.baseFog;
+  let cam;
+  if (shot.ortho) {
+    const [x0, z0, x1, z1] = shot.ortho, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    let w = x1 - x0, h = z1 - z0; if (w / h > W / H) h = w * H / W; else w = h * W / H;
+    cam = new T.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 1, 2000);
+    cam.position.set(cx, 600, cz); cam.up.set(0, 0, -1); cam.lookAt(cx, 0, cz);
+  } else {
+    cam = new T.PerspectiveCamera(shot.fov || 70, W / H, 0.5, 3000);
+    cam.position.set(...shot.from); cam.lookAt(...shot.at);
+  }
+  renderer.render(scene, cam);
+};
+window.ready = true;
+</script>
+</body>
+</html>

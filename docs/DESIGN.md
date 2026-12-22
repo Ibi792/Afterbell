@@ -29,6 +29,14 @@ Slice = 5 days, one world, 2 classmates, about 90 minutes.
 
 - Fatigue: +1 per floor finished, -2 each night, never above 6. At 3 or more you're Tired: your own fighter starts that night's run at 80% HP until you rest in a safe room. One night off always clears it.
 
+## Story direction (from Isaac, 2026-12-22)
+
+- Claude owns the story. Isaac's brief: a gang of misfit kids dealing with the Underside, which stands for the darker sides of people and of society. They fight it with their spirit and individuality (their Echoes).
+- Themes: sadness, corruption, and others in that family, handled the way good all-ages stories do.
+- Models: Persona's structure and tone as the baseline; JoJo (parts 4, 7, 8) for ideas and flair.
+- There's an overarching RPG story that keeps the game going past each world. A short cinematic intro sets up the world and the stakes before you play.
+- Written up in `docs/STORY.md` (once it exists).
+
 ## Combat
 
 - Actions: Attack, Echo skill (SP), Guard (half damage, no knockdown, +3 SP), Item, Swap.

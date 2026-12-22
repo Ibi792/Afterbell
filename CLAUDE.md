@@ -41,12 +41,15 @@ If it can't, still lint before pushing: copy `src` to a temp folder with a `sele
 - Use `--!strict` and typed exports.
 - **Mobile first:** big tap targets (at least 56 px tall), main actions in bottom-right thumb reach, nothing hover-only.
 - **Look and feel matter now** (Isaac, 2026-12-22). Claude styles the UI: bold, animated, full of attitude, in the spirit of Persona but our own design (no copied layouts, fonts or logos). Keep the colors and fonts in `src/client/Theme.luau` so Isaac can tweak them.
-- **Look at what you build.** For map, Underside or battle changes, render preview screenshots and check them before pushing (see the backlog's preview item once it exists).
+- **Look at what you build.** For any map, Underside or decor change, render previews and actually look at them (Read the PNGs) before pushing:
+  `cd tools/preview && npm install` once, then from the repo root `lune run tools/preview/export && node tools/preview/render.js` (add `hub Street` for one zone).
+  Pictures land in `tools/preview/out/` (not committed). Positions, sizes, colors and shapes match the game; lighting and materials are rough.
 
 ## Content rules
 
 - **Original IP only.** Nothing named or designed after Persona, JoJo, Kingdom Hearts, Scott Pilgrim, or other existing works.
-- **Kid friendly.** Cartoon fantasy combat, no blood, no romance, no dark themes. Students' problems are relatable: stress, loneliness, feeling left out.
+- **All ages, real stakes** (Isaac, 2026-12-22). The story can go to serious places: sadness, corruption, pressure, people and society at their worst, the way the best all-ages stories do. Told through fantasy and metaphor, never graphic: cartoon combat, no blood or gore, no romance, nothing a Roblox kid audience shouldn't see.
+- **Storytelling models:** Persona (misfit crew, a hidden world made from people's darker sides, fighting it with who you are) and JoJo, especially parts 4, 7 and 8 (a strange town with secrets, flair, weird power rules). Learn from how they tell stories; never copy names, characters, designs or plot beats.
 - No custom player-to-player text. Roblox's filtered chat only.
 - No monetization code unless Isaac asks. Cosmetic only, ever.
 

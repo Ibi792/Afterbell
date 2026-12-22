@@ -1,0 +1,86 @@
+// Renders preview screenshots of the hub and Underside so Claude (and Isaac) can see the map.
+// From the repo root:
+//   lune run tools/preview/export && node tools/preview/render.js [hub|underside|all] [ZoneId ...]
+// Pictures land in tools/preview/out/*.png (not committed). Not Roblox: no real materials, sky or
+// lighting engine, but every part's position, size, color, shape and rotation matches the game.
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const here = __dirname;
+const out = path.join(here, 'out');
+const scenes = JSON.parse(fs.readFileSync(path.join(out, 'scenes.json'), 'utf8'));
+const which = process.argv[2] || 'all';
+const onlyZones = process.argv.slice(3);
+const EYE = 7; // Roblox's default camera sits a bit above and behind your head
+
+function hubShots(hub) {
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (const z of hub.zones) {
+    x0 = Math.min(x0, z.area.minX); z0 = Math.min(z0, z.area.minZ);
+    x1 = Math.max(x1, z.area.maxX); z1 = Math.max(z1, z.area.maxZ);
+  }
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  const shots = [];
+  if (onlyZones.length === 0) {
+    shots.push({ name: 'hub-plan', ortho: [x0 - 20, z0 - 20, x1 + 20, z1 + 20] });
+    shots.push({ name: 'hub-outside', roofs: true, fov: 50, from: [cx + 60, 140, z1 + 170], at: [cx, 0, cz] });
+    shots.push({ name: 'hub-street-approach', roofs: true, from: [x1 + 30, EYE + 4, z1 + 30], at: [cx + 40, 4, cz] });
+  }
+  for (const z of hub.zones) {
+    if (z.connector || (onlyZones.length && !onlyZones.includes(z.id))) continue;
+    const a = z.area, y = z.floorY + EYE, zx = (a.minX + a.maxX) / 2, zz = (a.minZ + a.maxZ) / 2;
+    const long = (a.maxX - a.minX) >= (a.maxZ - a.minZ);
+    const inset = 3;
+    if (long) {
+      shots.push({ name: `zone-${z.id}-a`, from: [a.minX + inset, y, zz], at: [a.maxX, z.floorY + 3, zz] });
+      shots.push({ name: `zone-${z.id}-b`, from: [a.maxX - inset, y, zz], at: [a.minX, z.floorY + 3, zz] });
+    } else {
+      shots.push({ name: `zone-${z.id}-a`, from: [zx, y, a.maxZ - inset], at: [zx, z.floorY + 3, a.minZ] });
+      shots.push({ name: `zone-${z.id}-b`, from: [zx, y, a.minZ + inset], at: [zx, z.floorY + 3, a.maxZ] });
+    }
+    shots.push({ name: `zone-${z.id}-plan`, ortho: [a.minX - 6, a.minZ - 6, a.maxX + 6, a.maxZ + 6] });
+  }
+  return shots;
+}
+
+function undersideShots(u, i) {
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (const r of u.rooms) {
+    x0 = Math.min(x0, r.center[0]); z0 = Math.min(z0, r.center[2]);
+    x1 = Math.max(x1, r.center[0]); z1 = Math.max(z1, r.center[2]);
+  }
+  const h = u.room / 2, y = u.rooms[0].center[1];
+  const battle = u.rooms.find((r) => r.kind === 'battle') || u.rooms[0];
+  const c = battle.center;
+  return [
+    { name: `underside${i}-plan`, ortho: [x0 - h, z0 - h, x1 + h, z1 + h] },
+    { name: `underside${i}-oblique`, fov: 50, from: [(x0 + x1) / 2 + 40, y + 160, z1 + 170], at: [(x0 + x1) / 2, y, (z0 + z1) / 2] },
+    { name: `underside${i}-room`, from: [c[0] - h + 4, y + EYE, c[2] + h - 4], at: [c[0] + h, y + 2, c[2] - h] },
+  ];
+}
+
+(async () => {
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const jobs = [];
+  if (which === 'all' || which === 'hub') jobs.push({ kind: 'hub', scene: scenes.hub, shots: hubShots(scenes.hub) });
+  if ((which === 'all' || which === 'underside') && onlyZones.length === 0) {
+    scenes.underside.forEach((u, i) => jobs.push({ kind: 'underside', scene: u, shots: undersideShots(u, i + 1) }));
+  }
+  for (const job of jobs) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    page.on('pageerror', (e) => console.error('page error:', e.message));
+    await page.setContent(fs.readFileSync(path.join(here, 'view.html'), 'utf8').replace(
+      '<script>', '<script>' + fs.readFileSync(path.join(here, 'node_modules/three/build/three.min.js'), 'utf8') + '</script><script>'));
+    await page.waitForFunction(() => window.ready === true);
+    await page.evaluate(([s, k]) => window.build(s, k), [job.scene, job.kind]);
+    for (const shot of job.shots) {
+      await page.evaluate((s) => window.shoot(s), shot);
+      const file = path.join(out, shot.name + '.png');
+      await page.locator('canvas').screenshot({ path: file });
+      console.log(path.relative(process.cwd(), file));
+    }
+    await page.close();
+  }
+  await browser.close();
+})();

@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-22: I can see the map now
+
+- New preview tool: it draws the hub and the Underside from the same code the game uses and saves pictures, so I can check what I build instead of guessing. Every map change from now on gets looked at first.
+- It confirmed your notes: the school is a thin strip in an endless grass field, and the Underside rooms are giant empty colored boxes. Those are next.
+- Your story direction is now in DESIGN.md and CLAUDE.md, and the backlog is reordered around your playtest notes.
+- **Try it:** nothing new in the game yet. Next up is the ground and spacing.
+
 ## 2026-12-22: Calendar save check
 
 - The backlog was empty again, so I bug hunted the quiz, wardrobe, settings, levels and calendar. The quiz, wardrobe and settings look solid.
