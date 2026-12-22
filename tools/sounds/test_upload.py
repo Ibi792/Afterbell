@@ -23,8 +23,13 @@ assert upload.plan(four, hashes, manifest) == [("b", "b.ogg"), ("c", "c.ogg"), (
 
 out = upload.ids_luau(four, manifest)
 assert "\ta = 11," in out and "b = 12" in out and "c = 13" not in out and "d =" not in out, out
+manifest["d.ogg"] = {"sha256": "4", "assetId": 14, "state": "Reviewing"}
+assert "d = 14" in upload.ids_luau(four, manifest), "ids go in while Roblox reviews"
 assert upload.ids_luau(four, {}).count("= {}") == 1
-assert open(upload.IDS_LUAU).read() == upload.ids_luau(sounds, {}) or "Approved" in open(upload.MANIFEST).read()
+import json  # noqa: E402
+
+saved = json.load(open(upload.MANIFEST)) if os.path.exists(upload.MANIFEST) else {}
+assert open(upload.IDS_LUAU).read() == upload.ids_luau(sounds, saved), "Data/SoundIds.luau is out of date"
 
 assert upload.creator_from_universe({"user": "users/42"}) == {"userId": "42"}
 assert upload.creator_from_universe({"group": "groups/7", "user": None}) == {"groupId": "7"}

@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-22: Music
+
+- Four original music loops, made by the same script as the sound effects: a bouncy one for the day, a mysterious one for the Underside, a fast one for battles, and a bigger one for bosses.
+- The music fades from one to the next. After a fight it waits a moment so the win or lose jingle can play first.
+- It plays on the Music group, so the Music volume setting works.
+- The 13 sound effects are uploaded now and their ids are in this update, so they should play. Roblox has to approve each one first, so a few may stay quiet for a little while.
+- The music uploads with this update and reaches the test place with the next one.
+- **Try it:** tap around the menus and get into a fight to hear the effects. Try the volume settings too.
+
 ## 2026-12-22: Sounds upload to Roblox by themselves
 
 - New GitHub job, "Upload sounds". When a sound file is added or changed, it uploads it to Roblox, waits for Roblox to approve it, and saves the id in the game.

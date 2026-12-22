@@ -308,6 +308,7 @@ local function finish(battle: Battle, phase: string)
 	for _, player in battle.players do
 		if battles[player] == battle then
 			battles[player] = nil
+			player:SetAttribute("Battle", nil)
 		end
 		-- Won and lost already went out with their snapshot. A cancelled fight closes the screen.
 		if phase == "cancelled" and updateRemote and player.Parent ~= nil then
@@ -462,8 +463,15 @@ function CombatService.startBattle(players: { Player }, enemySpecs: { EnemySpec 
 		rings = TimingTap.new(),
 	}
 	nextBattleId += 1
+	local boss = false
+	for _, id in enemyDefs do
+		if Enemies[id].boss then
+			boss = true
+		end
+	end
 	for _, player in players do
 		battles[player] = battle
+		player:SetAttribute("Battle", if boss then "boss" else "fight") -- the client picks battle music by it
 	end
 	local events = {}
 	if opts.ambush then

@@ -35,7 +35,8 @@ function SoundController.template(name: string): Sound?
 	sound.SoundId = "rbxassetid://" .. id
 	sound.Volume = def.volume
 	sound.Looped = def.looped == true
-	local group = SoundService:FindFirstChild(def.group)
+	-- SettingsService makes the groups on the server; give them a moment to arrive.
+	local group = SoundService:WaitForChild(def.group, 5)
 	if group and group:IsA("SoundGroup") then
 		sound.SoundGroup = group
 	end

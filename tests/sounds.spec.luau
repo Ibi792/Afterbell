@@ -35,6 +35,21 @@ return function(t)
 		t.ok(Sounds.quiz_right and Sounds.quiz_wrong, "quiz right and wrong")
 	end)
 
+	t.test("music picks the right loop, and every loop is a looped Music sound", function()
+		t.eq(SoundCues.music(nil, false), "music_day")
+		t.eq(SoundCues.music(nil, true), "music_underside")
+		t.eq(SoundCues.music("fight", true), "music_battle")
+		t.eq(SoundCues.music("fight", false), "music_battle")
+		t.eq(SoundCues.music("boss", true), "music_boss")
+		for _, name in { "music_day", "music_underside", "music_battle", "music_boss" } do
+			local def = Sounds[name]
+			t.ok(def and def.group == "Music" and def.looped == true, name)
+		end
+		for name, def in Sounds do
+			t.eq(def.group == "Music", def.looped == true, name .. ": only music loops")
+		end
+	end)
+
 	t.test("buttons pick tap, confirm or back", function()
 		t.eq(SoundCues.forButton("CloseButton", "X"), "back")
 		t.eq(SoundCues.forButton("Button", "Close"), "back")

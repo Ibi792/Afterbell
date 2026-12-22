@@ -64,6 +64,19 @@ function SoundCues.forBattleEvent(e: BattleEvent): string?
 	return nil
 end
 
+-- Which music loop to play. `battle` is the player's "Battle" attribute ("fight", "boss" or nil),
+-- `inUnderside` their "InUnderside" attribute.
+function SoundCues.music(battle: string?, inUnderside: boolean): string
+	if battle == "boss" then
+		return "music_boss"
+	elseif battle ~= nil then
+		return "music_battle"
+	elseif inUnderside then
+		return "music_underside"
+	end
+	return "music_day"
+end
+
 -- The sound when a battle ends.
 function SoundCues.forBattleEnd(won: boolean): string
 	return if won then "win" else "lose"

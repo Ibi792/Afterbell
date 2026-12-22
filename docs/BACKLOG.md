@@ -182,7 +182,7 @@ Isaac: hands off. Claude makes original sounds and a GitHub job uploads them to 
 
 - [x] **Sound effects.** Generate originals (tap, confirm, back, hit, crit, heal, guard, level up, rank up, win, lose, quiz right and wrong). Files in `assets/sounds/`, a `Data/Sounds` list, and a client controller that plays them on the Effects group.
 - [x] **Upload job.** Uploads new files in `assets/sounds/` with Open Cloud, waits for Roblox to approve them, and saves the ids for the game to use.
-- [ ] **Music.** Short original loops for the day, the Underside, battles and bosses, on the Music group.
+- [x] **Music.** Short original loops for the day, the Underside, battles and bosses, on the Music group.
 
 ## Questions
 

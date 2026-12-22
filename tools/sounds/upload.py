@@ -6,9 +6,9 @@ What it does:
   1. Reads the sound list from src/shared/Data/Sounds.luau.
   2. Uploads every file that's new or changed since last time (assets/sounds/uploaded.json remembers
      each file's hash and asset id). Roblox can't replace an audio file, so a changed file is a new asset.
-  3. Waits for Roblox to approve each one (moderation). Approved ids go into Data/SoundIds.luau.
-     Still in review when time runs out: saved as pending, and the next run checks again.
-     Rejected: left out, and the job says which.
+  3. Writes every uploaded id into Data/SoundIds.luau (Roblox just keeps a sound quiet until it's
+     approved), then waits for Roblox's review where the key is allowed to check it. Still in review
+     when time runs out: the next run checks again. Rejected: taken out, and the job says which.
 
 Needs: env ROBLOX_API_KEY (Open Cloud key with asset read and write), and who owns the sounds:
   ROBLOX_CREATOR_USER_ID or ROBLOX_CREATOR_GROUP_ID, or else ROBLOX_UNIVERSE_ID (the owner is looked up).
@@ -53,11 +53,11 @@ def plan(sounds, hashes, manifest):
 
 
 def ids_luau(sounds, manifest):
-    """The Data/SoundIds.luau text: approved sounds only, sorted, formatted like stylua would."""
+    """The Data/SoundIds.luau text: every uploaded sound that wasn't rejected, sorted, formatted like stylua."""
     lines = []
     for name, file in sorted(sounds.items()):
         entry = manifest.get(file)
-        if entry and entry.get("state") == "Approved" and entry.get("assetId"):
+        if entry and entry.get("state") != "Rejected" and entry.get("assetId"):
             lines.append("\t%s = %d," % (name, int(entry["assetId"])))
     body = "{\n" + "\n".join(lines) + "\n}" if lines else "{}"
     return (
@@ -164,7 +164,14 @@ def upload(key, creator, name, path):
 
 
 def moderation(key, asset_id):
-    info = call("GET", "/assets/v1/assets/%d?readMask=moderationResult" % asset_id, key)
+    """The review state, or None if this key isn't allowed to look (then we just don't wait)."""
+    try:
+        info = call("GET", "/assets/v1/assets/%d?readMask=moderationResult" % asset_id, key)
+    except RuntimeError as e:
+        if "-> 403" in str(e) or "-> 401" in str(e):
+            print("::warning::Can't check Roblox's review with this key (needs asset read), so not waiting:", e)
+            return None
+        raise
     return (info.get("moderationResult") or {}).get("moderationState", "Reviewing")
 
 
@@ -204,12 +211,17 @@ def main():
             pending.append(file)
             print("  uploaded %s as %d" % (name, asset_id))
             save_manifest(manifest)  # keep what's done even if a later one fails
-    # Wait for moderation.
+    # Save the ids now, then wait for moderation.
+    with open(IDS_LUAU, "w") as f:
+        f.write(ids_luau(sounds, manifest))
     deadline = time.time() + wait
     rejected = []
     while pending:
         for file in list(pending):
             state = moderation(key, manifest[file]["assetId"])
+            if state is None:
+                pending = []
+                break
             if state != "Reviewing":
                 manifest[file]["state"] = state
                 pending.remove(file)

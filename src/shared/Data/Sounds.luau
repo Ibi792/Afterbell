@@ -29,6 +29,11 @@ local Sounds: { [string]: Sound } = {
 	-- Morning quiz
 	quiz_right = { file = "quiz_right.ogg", group = "Effects", volume = 0.55 },
 	quiz_wrong = { file = "quiz_wrong.ogg", group = "Effects", volume = 0.35 },
+	-- Music loops (Logic/SoundCues.music picks one)
+	music_day = { file = "music_day.ogg", group = "Music", volume = 0.35, looped = true },
+	music_underside = { file = "music_underside.ogg", group = "Music", volume = 0.35, looped = true },
+	music_battle = { file = "music_battle.ogg", group = "Music", volume = 0.4, looped = true },
+	music_boss = { file = "music_boss.ogg", group = "Music", volume = 0.45, looped = true },
 }
 
 return Sounds
