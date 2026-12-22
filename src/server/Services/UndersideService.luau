@@ -124,12 +124,14 @@ local function roomCenter(r: Run, roomId: number): Vector3
 end
 
 -- `hostNote` is added to the notice for the host only (things that happen to their own story).
-local function sendState(r: Run, notice: string?, hostNote: string?)
+-- `sound` is a Data/Sounds name everyone in the run hears (stairs, rest, gift).
+local function sendState(r: Run, notice: string?, hostNote: string?, sound: string?)
 	for _, player in r.members do
 		stateRemote:FireClient(player, {
 			floor = Underside.floorLabel(r.run),
 			host = player == r.host,
 			notice = if hostNote and player == r.host then (notice or "") .. hostNote else notice,
+			sound = sound,
 		})
 	end
 end
@@ -228,7 +230,8 @@ local function onStairs(r: Run, player: Player)
 	sendState(
 		r,
 		Underside.floorLabel(r.run) .. ".",
-		if moreTired then " You feel a little more tired." else nil
+		if moreTired then " You feel a little more tired." else nil,
+		"stairs"
 	)
 end
 
@@ -237,7 +240,7 @@ local function onRest(r: Run, player: Player)
 		return
 	end
 	if Underside.rest(r.run) then
-		sendState(r, "Everyone takes a breather. HP and SP are full!")
+		sendState(r, "Everyone takes a breather. HP and SP are full!", nil, "rest")
 	else
 		sendState(r, "You already rested on this floor.")
 	end
@@ -260,7 +263,7 @@ local function onTreasure(r: Run, player: Player, box: BasePart)
 	end
 	box:Destroy()
 	InventoryService.set(r.host, (Inventory.add(held, Items, item, 1)))
-	sendState(r, "Found a " .. Items[item].name .. "!")
+	sendState(r, "Found a " .. Items[item].name .. "!", nil, "gift")
 end
 
 -- The enemy symbol for a group: a bouncy ball with a name tag and a Strike! prompt.

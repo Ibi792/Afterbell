@@ -19,6 +19,25 @@ return function(t)
 		end
 	end)
 
+	t.test("every sound the game asks for by name exists", function()
+		local asked = 0
+		for _, dir in { "src/client/Controllers", "src/server/Services" } do
+			for _, file in fs.readDir(dir) do
+				local text = fs.readFile(dir .. "/" .. file)
+				for name in string.gmatch(text, 'SoundController%.play%("([%w_]+)"') do
+					asked += 1
+					t.ok(Sounds[name] ~= nil, file .. " plays unknown sound " .. name)
+				end
+				-- Underside notices: sendState(r, "...", nil, "gift")
+				for name in string.gmatch(text, 'sendState%([^\n]-, "([%w_]+)"%)') do
+					asked += 1
+					t.ok(Sounds[name] ~= nil, file .. " sends unknown sound " .. name)
+				end
+			end
+		end
+		t.ok(asked >= 8, "found the play calls (" .. asked .. ")")
+	end)
+
 	t.test("uploaded ids belong to real sounds", function()
 		for name, id in SoundIds do
 			t.ok(Sounds[name] ~= nil, "id for unknown sound " .. name)

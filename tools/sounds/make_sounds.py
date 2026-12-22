@@ -216,6 +216,59 @@ def sfx_quiz_wrong():
     return b
 
 
+def sfx_talk():
+    """A soft little blip when a talk line starts."""
+    return lowpass(tone(77, 0.07, "square", 40, 0.5), 2500)
+
+
+def sfx_gift():
+    b = np.zeros(int(1.0 * RATE))
+    pop = lowpass(noise(0.08), 2500) * pluck(int(0.08 * RATE), 40)
+    mix_at(b, pop, 0, 0.6)
+    for i, note in enumerate([79, 84, 88, 91, 96]):
+        mix_at(b, tone(note, 0.4, "tri", 6, vib=0.01), 0.06 + i * 0.06)
+    mix_at(b, tone(96, 0.6, "sine", 4) * 0.5, 0.36)
+    return b
+
+
+def sfx_stairs():
+    s = 0.9
+    n = int(s * RATE)
+    sweep = osc("tri", np.linspace(hz(60), hz(84), n), s) * env(n, 0.05, 0.2, 0.7, 0.4)
+    air = lowpass(noise(s), 2000) * env(n, 0.3, 0.2, 0.5, 0.4) * 0.4
+    return sweep * 0.6 + air
+
+
+def sfx_rest():
+    b = np.zeros(int(1.4 * RATE))
+    for i, note in enumerate([72, 79, 76, 84]):
+        mix_at(b, tone(note, 0.9, "sine", 2.5) + tone(note + 12, 0.9, "sine", 4) * 0.2, i * 0.18)
+    return b
+
+
+def sfx_echo_join():
+    s = 1.2
+    n = int(s * RATE)
+    b = np.zeros(n)
+    swirl = osc("sine", hz(72) * (1 + 0.5 * np.linspace(0, 1, n)) * (1 + 0.03 * np.sin(2 * np.pi * 7 * t(s))), s)
+    mix_at(b, swirl * env(n, 0.3, 0.3, 0.6, 0.5) * 0.5, 0)
+    for i, note in enumerate([74, 78, 81, 86]):
+        mix_at(b, tone(note, 0.5, "tri", 5), 0.45 + i * 0.08, 0.8)
+    return b
+
+
+def sfx_rush():
+    s = 0.8
+    n = int(s * RATE)
+    b = np.zeros(n)
+    whoosh = lowpass(noise(s), 1500) * env(n, 0.25, 0.05, 0.6, 0.4)
+    mix_at(b, whoosh, 0, 0.8)
+    mix_at(b, sfx_hit() * 1.3, 0.3)
+    m = int(0.4 * RATE)
+    mix_at(b, osc("saw", np.linspace(hz(55), hz(79), m), 0.4) * pluck(m, 5), 0.3, 0.4)
+    return b
+
+
 SFX = {
     "tap": sfx_tap,
     "confirm": sfx_confirm,
@@ -230,6 +283,12 @@ SFX = {
     "lose": sfx_lose,
     "quiz_right": sfx_quiz_right,
     "quiz_wrong": sfx_quiz_wrong,
+    "talk": sfx_talk,
+    "gift": sfx_gift,
+    "stairs": sfx_stairs,
+    "rest": sfx_rest,
+    "echo_join": sfx_echo_join,
+    "rush": sfx_rush,
 }
 
 # ---------------------------------------------------------------- music loops

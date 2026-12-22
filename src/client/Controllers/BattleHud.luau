@@ -912,6 +912,7 @@ function BattleHud.start()
 
 	-- A beaten enemy's Echo asks to join (Swap). Yes / Not now, then the usual Continue.
 	showNextAsk = function()
+		SoundController.play("echo_join")
 		clearActions()
 		local battleId, ask = asks[1].battle, asks[1].ask
 		banner.TextColor3 = WEAK_COLOR
@@ -1205,6 +1206,7 @@ function BattleHud.start()
 			end
 			table.sort(crew)
 			banner.Text = "RUSH!"
+			SoundController.play("rush")
 			rushSplash(crew)
 		elseif e.kind == "oneMore" and e.actor then
 			banner.Text = "ONE MORE!"

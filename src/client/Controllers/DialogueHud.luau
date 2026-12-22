@@ -13,6 +13,7 @@ local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
 local SideBonds = require(ReplicatedStorage.Shared.Data.SideBonds)
 local Names = require(ReplicatedStorage.Shared.Logic.Names)
 local Theme = require(script.Parent.Parent.Theme)
+local SoundController = require(script.Parent.SoundController)
 
 local DialogueHud = {}
 
@@ -198,6 +199,7 @@ function DialogueHud.start()
 
 	local function showLine(view: View)
 		local line = view.lines[lineIndex]
+		SoundController.play("talk")
 		text.Text = line
 		text.MaxVisibleGraphemes = 0
 		if typing then

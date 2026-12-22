@@ -8,6 +8,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Theme = require(script.Parent.Parent.Theme)
+local SoundController = require(script.Parent.SoundController)
 
 local UndersideHud = {}
 
@@ -143,6 +144,9 @@ function UndersideHud.start()
 			return
 		end
 		hostRun = state.host == true
+		if type(state.sound) == "string" then
+			SoundController.play(state.sound)
+		end
 		floorLabel.Text = state.floor
 		floorLabel.Visible = true
 		leave.Visible = true

@@ -29,6 +29,13 @@ local Sounds: { [string]: Sound } = {
 	-- Morning quiz
 	quiz_right = { file = "quiz_right.ogg", group = "Effects", volume = 0.55 },
 	quiz_wrong = { file = "quiz_wrong.ogg", group = "Effects", volume = 0.35 },
+	-- Talks and the Underside
+	talk = { file = "talk.ogg", group = "Effects", volume = 0.25 },
+	gift = { file = "gift.ogg", group = "Effects", volume = 0.5 },
+	stairs = { file = "stairs.ogg", group = "Effects", volume = 0.5 },
+	rest = { file = "rest.ogg", group = "Effects", volume = 0.5 },
+	echo_join = { file = "echo_join.ogg", group = "Effects", volume = 0.5 },
+	rush = { file = "rush.ogg", group = "Effects", volume = 0.65 },
 	-- Music loops (Logic/SoundCues.music picks one)
 	music_day = { file = "music_day.ogg", group = "Music", volume = 0.35, looped = true },
 	music_underside = { file = "music_underside.ogg", group = "Music", volume = 0.35, looped = true },

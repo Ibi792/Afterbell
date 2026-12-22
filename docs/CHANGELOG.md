@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-22: More sounds: talks, Underside, Rush and Echoes
+
+- A soft blip when each talk line starts.
+- In the Underside: a sparkly pop when you open a gift, a whoosh up the stairs, and a calm chime when you rest on the bench. Everyone in your crew hears them.
+- A big whoosh and smash for an All Out Rush, and a magic swirl when an Echo asks to join you.
+- New test: every sound the game asks for by name has to exist, so a typo can't make a sound go quiet.
+- The music is uploaded now too and comes with this update.
+- **Try it:** talk to anyone, then do an Underside run: open the gift, rest on the bench, take the stairs, and Rush a group of enemies.
+
 ## 2026-12-22: Music
 
 - Four original music loops, made by the same script as the sound effects: a bouncy one for the day, a mysterious one for the Underside, a fast one for battles, and a bigger one for bosses.
