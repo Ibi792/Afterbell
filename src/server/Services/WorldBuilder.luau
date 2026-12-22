@@ -201,6 +201,17 @@ local function buildDecor(zoneFolders: { [string]: Folder }, hub: Instance)
 	for _, spec in Decor.build(HubLayout, Kits, DecorData.placements) do
 		WorldBuilder.makePart(spec, folderFor(spec.zone))
 	end
+	local c = DecorData.cladding
+	for _, spec in Decor.cladding(HubLayout, c.zones, c.color, c.material) do
+		WorldBuilder.makePart(spec, folderFor(spec.zone))
+	end
+	-- Roofs live in their own folder so the client can hide them while you're inside (RoofController).
+	local roofFolder = Instance.new("Folder")
+	roofFolder.Name = "Roof"
+	roofFolder.Parent = hub
+	for _, spec in Decor.roofs(HubLayout, DecorData.roofs) do
+		WorldBuilder.makePart(spec, roofFolder)
+	end
 end
 
 -- Floating text label. Placeholder look; easy to restyle or swap for real signs.

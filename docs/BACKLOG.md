@@ -173,7 +173,7 @@ Isaac: hands off. Claude builds the map in code: kits (furniture recipes) in `Da
 - [x] **Hallway.** Tile pattern, real lockers, trophy case, windows. Give each spot its own furniture: notice board (Priya), lunch counter (Mrs. Lim), lost and found (Pip), book cart (Ms. Okafor). Snack machine and gear stand with real shapes (keep the part names `SnackMachine` and `GearStand`).
 - [x] **Stairs and rooftop.** Railings, water tank, benches, plants, a view over town.
 - [x] **Town street.** Sidewalks and road lines, the crosswalk (Grandpa Joe), arcade and sneaker shop fronts with signs, skate spot, basketball court with a hoop, bleachers (Coach Dale), street lights, trees.
-- [ ] **Outside of the school.** Outer walls and roof so the school looks like a building from the street, trees around the edges.
+- [x] **Outside of the school.** Outer walls and roof so the school looks like a building from the street, trees around the edges.
 - [ ] **Underside rooms.** Detail kits for each world's rooms (party, exam, theater).
 
 ## Slice: sound

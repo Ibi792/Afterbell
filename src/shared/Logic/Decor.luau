@@ -71,6 +71,7 @@ export type Spec = {
 }
 
 Decor.SHAPES = { Block = true, Cylinder = true, Ball = true, Wedge = true }
+Decor.OUTSIDE = "Outside" -- placements outside every zone, on the ground (trees, outer windows)
 Decor.WALL_PAD = 1.5 -- wall kits may stick this far past their zone's edge (door frames)
 
 -- Turns a kit-space offset by `yaw` degrees, the way CFrame.Angles(0, yaw, 0) does.
@@ -253,6 +254,191 @@ function Decor.tiles(
 	return out
 end
 
+export type Roof = {
+	over: string, -- the zone it covers
+	color: { number },
+	rim: { number }, -- the low edge around the outside
+}
+
+Decor.ROOF_THICKNESS = 0.8
+Decor.RIM = 0.6 -- width and height of the rim
+
+-- Flat roofs on top of zones' walls, so the school looks like a building from outside. Each roof gets a
+-- rim along its outer edges, but not where it meets another roof. Roofs aren't solid (the camera looks
+-- through them) and the client hides them while you're inside (Decor.roofHidden).
+function Decor.roofs(layout: HubBuilder.Layout, roofs: { Roof }): { Spec }
+	local out: { Spec } = {}
+	local function box(
+		r: Roof,
+		name: string,
+		x0: number,
+		x1: number,
+		y0: number,
+		y1: number,
+		z0: number,
+		z1: number,
+		c
+	)
+		table.insert(out, {
+			name = name,
+			kind = "decor",
+			zone = r.over,
+			pos = { (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2 },
+			size = { x1 - x0, y1 - y0, z1 - z0 },
+			color = c,
+			material = "Concrete",
+			collide = false,
+		})
+	end
+	local areas = {}
+	for _, r in roofs do
+		local zone = assert(HubBuilder.findZone(layout, r.over), "Unknown zone " .. r.over)
+		areas[r.over] = zone.area
+	end
+	for _, r in roofs do
+		local zone = assert(HubBuilder.findZone(layout, r.over))
+		local a = zone.area
+		local top = zone.floorY + (if zone.stairs then zone.stairs.rise else 0) + zone.wallHeight
+		local t, w = Decor.ROOF_THICKNESS, Decor.RIM
+		box(r, "Roof", a.minX, a.maxX, top, top + t, a.minZ, a.maxZ, r.color)
+		-- Where another roof shares an edge, leave the rim open along the shared part.
+		local shared: { [string]: { { number } } } = { north = {}, south = {}, west = {}, east = {} }
+		for id, b in areas do
+			if id ~= r.over then
+				if math.abs(b.maxZ - a.minZ) < 1e-6 then
+					table.insert(shared.north, { b.minX, b.maxX })
+				elseif math.abs(b.minZ - a.maxZ) < 1e-6 then
+					table.insert(shared.south, { b.minX, b.maxX })
+				end
+				if math.abs(b.maxX - a.minX) < 1e-6 then
+					table.insert(shared.west, { b.minZ, b.maxZ })
+				elseif math.abs(b.minX - a.maxX) < 1e-6 then
+					table.insert(shared.east, { b.minZ, b.maxZ })
+				end
+			end
+		end
+		local y0, y1 = top + t, top + t + w
+		for _, s in HubBuilder.cutSegment(a.minX, a.maxX, shared.north) do
+			box(r, "Rim", s[1], s[2], y0, y1, a.minZ, a.minZ + w, r.rim)
+		end
+		for _, s in HubBuilder.cutSegment(a.minX, a.maxX, shared.south) do
+			box(r, "Rim", s[1], s[2], y0, y1, a.maxZ - w, a.maxZ, r.rim)
+		end
+		for _, s in HubBuilder.cutSegment(a.minZ + w, a.maxZ - w, shared.west) do
+			box(r, "Rim", a.minX, a.minX + w, y0, y1, s[1], s[2], r.rim)
+		end
+		for _, s in HubBuilder.cutSegment(a.minZ + w, a.maxZ - w, shared.east) do
+			box(r, "Rim", a.maxX - w, a.maxX, y0, y1, s[1], s[2], r.rim)
+		end
+	end
+	return out
+end
+
+Decor.CLAD = 0.15 -- how thick the outer wall facing is
+Decor.DOOR_HEAD = 8.5 -- doorways stay open this high above their floor
+
+-- The outside face of a building: a thin facing (brick, say) on every outer side of these zones' walls,
+-- from the ground to the top of the wall. Where a zone meets a lower zone (the hallway above the street's
+-- fence), only the part above the lower one is faced, and doorways stay open up to DOOR_HEAD.
+function Decor.cladding(
+	layout: HubBuilder.Layout,
+	zoneIds: { string },
+	color: { number },
+	material: string
+): { Spec }
+	local out: { Spec } = {}
+	local th = Decor.CLAD
+	local function topOf(zone: HubBuilder.Zone): number
+		return zone.floorY + (if zone.stairs then zone.stairs.rise else 0) + zone.wallHeight
+	end
+	for _, id in zoneIds do
+		local zone = assert(HubBuilder.findZone(layout, id), "Unknown zone " .. id)
+		local a = zone.area
+		local top = topOf(zone)
+		for _, side in { "north", "south", "west", "east" } do
+			local alongX = side == "north" or side == "south"
+			local line = if side == "north"
+				then a.minZ
+				elseif side == "south" then a.maxZ
+				elseif side == "west" then a.minX
+				else a.maxX
+			local outward = if side == "north" or side == "west" then -1 else 1
+			local s0, s1 = if alongX then a.minX else a.minZ, if alongX then a.maxX else a.maxZ
+			local function face(r0: number, r1: number, y0: number, y1: number)
+				if r1 - r0 < 1e-6 or y1 - y0 < 1e-6 then
+					return
+				end
+				local f0, f1 = line, line + outward * th
+				local lo, hi = math.min(f0, f1), math.max(f0, f1)
+				table.insert(out, {
+					name = "Facing",
+					kind = "decor",
+					zone = id,
+					pos = if alongX
+						then { (r0 + r1) / 2, (y0 + y1) / 2, (lo + hi) / 2 }
+						else { (lo + hi) / 2, (y0 + y1) / 2, (r0 + r1) / 2 },
+					size = if alongX then { r1 - r0, y1 - y0, th } else { th, y1 - y0, r1 - r0 },
+					color = color,
+					material = material,
+					collide = false,
+				})
+			end
+			local touching: { { number } } = {}
+			for _, other in layout.zones do
+				local b = other.area
+				if other.id ~= id then
+					local meets = if side == "north"
+						then math.abs(b.maxZ - line) < 1e-6
+						elseif side == "south" then math.abs(b.minZ - line) < 1e-6
+						elseif side == "west" then math.abs(b.maxX - line) < 1e-6
+						else math.abs(b.minX - line) < 1e-6
+					local o0 = math.max(s0, if alongX then b.minX else b.minZ)
+					local o1 = math.min(s1, if alongX then b.maxX else b.maxZ)
+					if meets and o1 > o0 then
+						table.insert(touching, { o0, o1 })
+						local otherTop = topOf(other)
+						if otherTop < top then
+							-- Faced above the lower neighbor, and above its doorways' heads.
+							local doors: { { number } } = {}
+							for _, door in layout.doors do
+								local pair = door.between
+								if
+									(pair[1] == id and pair[2] == other.id)
+									or (pair[2] == id and pair[1] == other.id)
+								then
+									local c = if alongX then door.x else door.z
+									local d0, d1 =
+										math.max(o0, c - door.width / 2), math.min(o1, c + door.width / 2)
+									table.insert(doors, { d0, d1 })
+									local head = HubBuilder.heightAt(zone, door.x, door.z) + Decor.DOOR_HEAD
+									face(d0, d1, math.max(otherTop, head), top)
+								end
+							end
+							for _, seg in HubBuilder.cutSegment(o0, o1, doors) do
+								face(seg[1], seg[2], otherTop, top)
+							end
+						end
+					end
+				end
+			end
+			for _, seg in HubBuilder.cutSegment(s0, s1, touching) do
+				face(seg[1], seg[2], 0, top)
+			end
+		end
+	end
+	return out
+end
+
+-- Should the roofs be hidden for someone standing in this zone? Yes inside any roofed zone.
+function Decor.roofHidden(roofs: { Roof }, zoneId: string?): boolean
+	for _, r in roofs do
+		if r.over == zoneId then
+			return true
+		end
+	end
+	return false
+end
+
 -- The axis-aligned box around a (maybe turned) spec, as a spec HubBuilder.overlaps understands.
 function Decor.bounds(spec: Spec): HubBuilder.PartSpec
 	local hx, hy, hz = spec.size[1] / 2, spec.size[2] / 2, spec.size[3] / 2
@@ -318,6 +504,11 @@ function Decor.validate(
 		local zone = HubBuilder.findZone(layout, p.zone)
 		if kits[p.kit] == nil then
 			bad(what, "unknown kit")
+		elseif p.zone == Decor.OUTSIDE then
+			local inside = HubBuilder.zoneAt(layout, p.x, p.z)
+			if inside then
+				bad(what, "is outside but sits in " .. inside.id)
+			end
 		elseif zone == nil then
 			bad(what, "unknown zone " .. tostring(p.zone))
 		else

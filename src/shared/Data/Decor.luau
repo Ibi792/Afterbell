@@ -185,6 +185,68 @@ add({ kit = "Hoop", zone = "Street", x = 158.3, z = 6, yaw = -90 })
 add({ kit = "Hoop", zone = "Street", x = 137.7, z = 6, yaw = 90 })
 add({ kit = "Bleachers", zone = "Street", x = 146, z = -13.3 }) -- Coach Dale
 
+-- Outside of the school. The building is Classroom + Hallway + Stairs + Rooftop. Outer faces:
+-- hallway south z = 8, classroom north z = -40, west x = -24, east x = 24, stairs z = -5 and 5,
+-- rooftop block north z = -20, south z = 20, west x = -132. Window kits go just past the brick facing.
+local OUT = "Outside"
+local F = 0.16 -- past the facing
+for _, x in { -50, -28, 6, 18 } do
+	add({ kit = "OuterWindow", zone = OUT, x = x, z = 8 + F, y = 3.6 })
+end
+for _, x in { -14, 0, 14 } do
+	add({ kit = "OuterWindow", zone = OUT, x = x, z = -40 - F, y = 4, yaw = 180 })
+end
+for _, z in { -34, -24, -14 } do
+	add({ kit = "OuterWindow", zone = OUT, x = -24 - F, z = z, y = 3.6, yaw = -90 })
+	add({ kit = "OuterWindow", zone = OUT, x = 24 + F, z = z, y = 4, yaw = 90 })
+end
+for _, x in { -48, -40 } do
+	add({ kit = "OuterWindow", zone = OUT, x = x, z = -8 - F, y = 4, yaw = 180 })
+	add({ kit = "OuterWindow", zone = OUT, x = -x, z = -8 - F, y = 4, yaw = 180 })
+end
+add({ kit = "OuterWindow", zone = OUT, x = -84, z = -5 - F, y = 16.5, yaw = 180 })
+add({ kit = "OuterWindow", zone = OUT, x = -72, z = 5 + F, y = 10.5 })
+for _, x in { -124, -112, -100 } do
+	add({ kit = "OuterWindow", zone = OUT, x = x, z = -20 - F, y = 6, yaw = 180 })
+	add({ kit = "OuterWindow", zone = OUT, x = x, z = 20 + F, y = 6 })
+end
+for _, z in { -10, 10 } do
+	add({ kit = "OuterWindow", zone = OUT, x = -132 - F, z = z, y = 6, yaw = -90 })
+end
+-- The front door to the street: a frame with the school's name, a canopy, and the big sign on the roof.
+add({ kit = "DoorFrame", zone = "Hallway", x = 60, z = 0, yaw = 90, text = "Afterbell" })
+add({ kit = "Canopy", zone = "Street", x = 60.2, z = 0, yaw = 90 })
+add({ kit = "SchoolSign", zone = "Hallway", x = 59.2, z = 0, y = 12.7, yaw = 90 })
+-- Trees all around.
+for _, t in
+	{
+		{ -18, -48 },
+		{ 2, -50 },
+		{ 18, -47 },
+		{ -40, -24 },
+		{ -52, -16 },
+		{ 40, -26 },
+		{ 52, -16 },
+		{ -44, 16 },
+		{ -12, 18 },
+		{ 22, 16 },
+		{ 48, 18 },
+		{ -76, -13 },
+		{ -78, 13 },
+		{ -114, -28 },
+		{ -104, 28 },
+		{ -141, 12 },
+		{ -140, -14 },
+		{ 88, 23 },
+		{ 120, 22 },
+		{ 150, 24 },
+		{ 104, -23 },
+		{ 142, -22 },
+	}
+do
+	add({ kit = "Tree", zone = OUT, x = t[1], z = t[2] })
+end
+
 -- Wainscoting (lower wall panels) per zone: { height, panel color, rail color }.
 local wainscot = {
 	Classroom = { height = 3, panel = { 162, 198, 172 }, rail = { 200, 160, 115 } },
@@ -196,8 +258,22 @@ local tiles = {
 	Hallway = { size = 4, color = { 176, 192, 214 }, border = { 150, 166, 190 } },
 }
 
+-- The school's roofs (Decor.roofs) and outside brick (Decor.cladding).
+local roofs: { Decor.Roof } = {
+	{ over = "Classroom", color = { 150, 96, 86 }, rim = { 225, 222, 215 } },
+	{ over = "Hallway", color = { 150, 96, 86 }, rim = { 225, 222, 215 } },
+	{ over = "Stairs", color = { 150, 96, 86 }, rim = { 225, 222, 215 } },
+}
+local cladding = {
+	zones = { "Classroom", "Hallway", "Stairs", "Rooftop" },
+	color = { 196, 120, 96 },
+	material = "Brick",
+}
+
 return {
 	placements = placements,
 	wainscot = wainscot,
 	tiles = tiles,
+	roofs = roofs,
+	cladding = cladding,
 }

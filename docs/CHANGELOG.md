@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-22: The school looks like a building now
+
+- Brick on all the outside walls, windows on the outside, and flat roofs with a light trim on the classroom, hallway and stairs.
+- The roofs disappear while you're inside so the camera can still see you, and come back when you step out.
+- The front door to the street has a frame, a canopy with lamps, and a big "AFTERBELL SCHOOL" sign on the roof.
+- The ground is grass now, with trees all around the school and the street.
+- **Try it:** walk out onto the street and turn around to look at the school. Then walk back inside and check the roof vanishes so you can see yourself.
+
 ## 2026-12-22: The town street
 
 - Sidewalks on both sides with curbs, a road with a dashed middle line, and a zebra crosswalk where Grandpa Joe stands, with a "Slow, kids" sign.

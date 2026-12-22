@@ -1392,4 +1392,47 @@ Kits.Lawn = {
 	flat("Grass", { 0, 0, 0 }, 23, 30, { 120, 186, 100 }, { material = "Grass" }),
 }
 
+-- Outside of the school ------------------------------------------------------------------------
+
+-- A window seen from outside (no curtains): glass in a white frame with a sill. Faces +Z.
+-- Place it on the outer wall facing with y = the sill height.
+Kits.OuterWindow = {
+	block("Frame", { 0, 2.4, 0.05 }, { 5, 4.8, 0.1 }, WHITE, { collide = false, material = "Wood" }),
+	block("Glass", { 0, 2.4, 0.12 }, { 4.4, 4.2, 0.06 }, { 150, 190, 225 }, {
+		collide = false,
+		material = "Glass",
+		reflectance = 0.2,
+	}),
+	block("Bar", { 0, 2.4, 0.17 }, { 4.4, 0.2, 0.06 }, WHITE, DECO),
+	block(
+		"Sill",
+		{ 0, -0.1, 0.25 },
+		{ 5.6, 0.25, 0.5 },
+		{ 225, 222, 215 },
+		{ collide = false, material = "Concrete" }
+	),
+}
+
+-- The school's name on the roof edge, facing +Z. Place it on the roof with y = the roof's top.
+Kits.SchoolSign = {
+	block("Board", { 0, 1.9, 0.4 }, { 15, 2.6, 0.3 }, { 60, 74, 120 }, {
+		collide = false,
+		text = { text = "AFTERBELL SCHOOL", font = "FredokaOne", color = { 255, 236, 170 } },
+	}),
+	block("Leg", { -6, 0.4, 0.2 }, { 0.3, 0.8, 0.3 }, METAL, { collide = false, material = "Metal" }),
+	block("Leg", { 6, 0.4, 0.2 }, { 0.3, 0.8, 0.3 }, METAL, { collide = false, material = "Metal" }),
+}
+
+-- A canopy over the front door, sticking out toward +Z, with two lamps under it.
+Kits.Canopy = {
+	block("Canopy", { 0, 9, 1.8 }, { 11, 0.4, 3.6 }, { 60, 74, 120 }, { collide = false }),
+	block("Edge", { 0, 8.75, 3.55 }, { 11, 0.6, 0.12 }, { 255, 214, 120 }, DECO),
+	ball("Lamp", { -3.5, 8.5, 2 }, 0.6, { 255, 236, 190 }, {
+		collide = false,
+		material = "Neon",
+		light = { range = 12, brightness = 0.7, color = { 255, 226, 180 } },
+	}),
+	ball("Lamp", { 3.5, 8.5, 2 }, 0.6, { 255, 236, 190 }, { collide = false, material = "Neon" }),
+}
+
 return Kits

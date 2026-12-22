@@ -21,6 +21,13 @@ local function allDecor()
 			table.insert(specs, s)
 		end
 	end
+	local c = DecorData.cladding
+	for _, s in Decor.cladding(HubLayout, c.zones, c.color, c.material) do
+		table.insert(specs, s)
+	end
+	for _, s in Decor.roofs(HubLayout, DecorData.roofs) do
+		table.insert(specs, s)
+	end
 	return specs
 end
 
@@ -296,6 +303,76 @@ return function(t)
 				t.ok(box.pos[3] + box.size[3] / 2 <= 7 + 0.01, spec.name .. " is in the south wall")
 			end
 		end
+	end)
+
+	t.test("roofs cover their zones, with a rim only on the outside edges", function()
+		local specs = Decor.roofs(HubLayout, DecorData.roofs)
+		local roofs, rims = {}, {}
+		for _, s in specs do
+			t.eq(s.collide, false, "roofs aren't solid")
+			if s.name == "Roof" then
+				roofs[s.zone] = s
+			else
+				table.insert(rims, s)
+			end
+		end
+		local hall = roofs.Hallway
+		t.ok(hall ~= nil, "hallway has a roof")
+		t.ok(near(hall.size[1], 120) and near(hall.size[3], 16), "hallway roof covers the hallway")
+		t.ok(near(hall.pos[2] - hall.size[2] / 2, 12), "sits on the walls")
+		t.ok(near(roofs.Stairs.pos[2] - roofs.Stairs.size[2] / 2, 24), "stairs roof sits on its taller walls")
+		for _, r in rims do
+			-- No rim on the line where the classroom and hallway roofs meet (z = -8, x -24 to 24).
+			local onSeam = math.abs(r.pos[3] - -8) < 1
+				and r.pos[1] + r.size[1] / 2 > -24 + 1e-6
+				and r.pos[1] - r.size[1] / 2 < 24 - 1e-6
+			t.ok(not onSeam, "rim across the classroom/hallway seam")
+		end
+	end)
+
+	t.test("roofs hide only while you're inside", function()
+		t.ok(Decor.roofHidden(DecorData.roofs, "Hallway"))
+		t.ok(Decor.roofHidden(DecorData.roofs, "Classroom"))
+		t.ok(not Decor.roofHidden(DecorData.roofs, "Street"))
+		t.ok(not Decor.roofHidden(DecorData.roofs, "Rooftop"))
+		t.ok(not Decor.roofHidden(DecorData.roofs, nil))
+	end)
+
+	t.test("brick facing covers the outside and keeps the street door open", function()
+		local c = DecorData.cladding
+		local specs = Decor.cladding(HubLayout, c.zones, c.color, c.material)
+		t.ok(#specs > 0)
+		local streetDoor = HubBuilder.doorPassage(HubLayout, HubLayout.doors[4], 4)
+		t.eq(HubLayout.doors[4].between[2], "Street")
+		local southHall = 0
+		for _, s in specs do
+			t.eq(s.collide, false)
+			t.ok(not HubBuilder.overlaps(Decor.bounds(s), streetDoor), "facing over the street door")
+			-- Facing is always outside every zone's floor area, or above a lower zone's walls.
+			if s.zone == "Hallway" and s.pos[3] > 8 then
+				southHall += s.size[1]
+				t.ok(near(s.pos[2] - s.size[2] / 2, 0) and near(s.pos[2] + s.size[2] / 2, 12), "full height")
+			end
+			if s.zone == "Hallway" and s.pos[1] > 59 then
+				t.ok(s.pos[2] - s.size[2] / 2 >= 4 - 1e-6, "street side starts above the fence")
+			end
+		end
+		t.ok(near(southHall, 120), "the whole south side of the hallway is faced")
+	end)
+
+	t.test("outside placements stay out of the zones", function()
+		local problems = Decor.validate(HubLayout, Kits, {
+			{ kit = "Tree", zone = Decor.OUTSIDE, x = 0, z = 0 },
+			{ kit = "Tree", zone = Decor.OUTSIDE, x = 0, z = 100 },
+		})
+		t.eq(#problems, 1)
+		local outside = 0
+		for _, p in DecorData.placements do
+			if p.zone == Decor.OUTSIDE then
+				outside += 1
+			end
+		end
+		t.ok(outside > 20, "trees and windows outside")
 	end)
 
 	t.test("mood values are sane", function()
