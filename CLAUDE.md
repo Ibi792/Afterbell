@@ -40,7 +40,8 @@ If it can't, still lint before pushing: copy `src` to a temp folder with a `sele
 - **Server is the source of truth** for combat, rewards, saves, and time. Clients only request; the server validates.
 - Use `--!strict` and typed exports.
 - **Mobile first:** big tap targets (at least 56 px tall), main actions in bottom-right thumb reach, nothing hover-only.
-- UI styling is placeholder. Isaac owns the final look. Keep visuals simple and easy to restyle.
+- **Look and feel matter now** (Isaac, 2026-12-22). Claude styles the UI: bold, animated, full of attitude, in the spirit of Persona but our own design (no copied layouts, fonts or logos). Keep the colors and fonts in `src/client/Theme.luau` so Isaac can tweak them.
+- **Look at what you build.** For map, Underside or battle changes, render preview screenshots and check them before pushing (see the backlog's preview item once it exists).
 
 ## Content rules
 
