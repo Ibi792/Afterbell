@@ -184,7 +184,7 @@ Isaac: hands off. Claude makes original sounds and a GitHub job uploads them to 
 - [x] **Upload job.** Uploads new files in `assets/sounds/` with Open Cloud, waits for Roblox to approve them, and saves the ids for the game to use.
 - [x] **Music.** Short original loops for the day, the Underside, battles and bosses, on the Music group.
 - [x] **More sound cues.** Found while adding sounds: talks, the Underside (gift, stairs, rest), Rush and Echo asks had none. Six more originals, played from the client (and from UndersideService's notices).
-- [ ] **Hub ambience.** Quiet looping sounds that fade with distance: birds outside, bleeps by the arcade, wind on the rooftop. On the Effects group.
+- [x] **Hub ambience.** Quiet looping sounds that fade with distance: birds outside, bleeps by the arcade, wind on the rooftop. On the Effects group.
 
 ## Questions
 

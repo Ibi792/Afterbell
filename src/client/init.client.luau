@@ -1,6 +1,7 @@
 --!strict
 -- Client entry point. Starts UI controllers.
 
+local AmbienceController = require(script.Controllers.AmbienceController)
 local BattleHud = require(script.Controllers.BattleHud)
 local BondHud = require(script.Controllers.BondHud)
 local CalendarHud = require(script.Controllers.CalendarHud)
@@ -24,6 +25,7 @@ local ZoneHud = require(script.Controllers.ZoneHud)
 
 task.spawn(SoundController.start)
 task.spawn(MusicController.start)
+task.spawn(AmbienceController.start)
 task.spawn(CalendarHud.start)
 task.spawn(StatsHud.start)
 task.spawn(ZoneHud.start)

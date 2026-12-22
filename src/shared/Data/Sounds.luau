@@ -36,6 +36,10 @@ local Sounds: { [string]: Sound } = {
 	rest = { file = "rest.ogg", group = "Effects", volume = 0.5 },
 	echo_join = { file = "echo_join.ogg", group = "Effects", volume = 0.5 },
 	rush = { file = "rush.ogg", group = "Effects", volume = 0.65 },
+	-- Hub ambience loops (Data/Ambience places them; they fade with distance)
+	amb_birds = { file = "amb_birds.ogg", group = "Effects", volume = 0.3, looped = true },
+	amb_arcade = { file = "amb_arcade.ogg", group = "Effects", volume = 0.25, looped = true },
+	amb_wind = { file = "amb_wind.ogg", group = "Effects", volume = 0.3, looped = true },
 	-- Music loops (Logic/SoundCues.music picks one)
 	music_day = { file = "music_day.ogg", group = "Music", volume = 0.35, looped = true },
 	music_underside = { file = "music_underside.ogg", group = "Music", volume = 0.35, looped = true },

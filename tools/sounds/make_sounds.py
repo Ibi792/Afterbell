@@ -4,6 +4,7 @@ Run:  python3 tools/sounds/make_sounds.py            (all)
       python3 tools/sounds/make_sounds.py tap win     (just these)
 Needs numpy and ffmpeg (with libvorbis). Writes .ogg files to assets/sounds/.
 Everything is synthesized here, so it's all ours. Change notes, tempos and tones freely.
+Only remake the sounds you changed: a remade file is a new file, and the upload job uploads it again.
 """
 import os
 import subprocess
@@ -411,12 +412,76 @@ MUSIC = {
 }
 
 
+# ---------------------------------------------------------------- ambience loops (quiet, fade with distance)
+
+
+def seamless(make, seconds, fade=1.0):
+    """Makes `seconds + fade` of sound and crossfades the extra onto the start, so it loops without a seam."""
+    x = make(seconds + fade)
+    n, f = int(seconds * RATE), int(fade * RATE)
+    head = x[:f] * np.linspace(0, 1, f) + x[n : n + f] * np.linspace(1, 0, f)
+    return np.concatenate([head, x[f:n]])
+
+
+def amb_birds_raw(seconds):
+    r = np.random.default_rng(3)
+    b = np.zeros(int(seconds * RATE) + RATE)
+    when = 0.2
+    while when < seconds:
+        base = r.uniform(2400, 3600)
+        for k in range(int(r.integers(2, 5))):
+            d = r.uniform(0.05, 0.11)
+            m = int(d * RATE)
+            up = r.random() < 0.5
+            sweep = np.linspace(base * (0.8 if up else 1.25), base * (1.25 if up else 0.8), m)
+            mix_at(b, osc("sine", sweep, d) * np.sin(np.linspace(0, np.pi, m)), when + k * (d + 0.03), r.uniform(0.3, 0.7))
+        when += r.uniform(0.6, 2.2)
+    return b[: int(seconds * RATE)]
+
+
+def amb_birds():
+    return seamless(amb_birds_raw, 12)
+
+
+def amb_arcade_raw(seconds):
+    r = np.random.default_rng(9)
+    b = np.zeros(int(seconds * RATE) + RATE)
+    when = 0.1
+    scale = [72, 74, 76, 79, 81, 84, 86, 88]
+    while when < seconds:
+        for k in range(int(r.integers(2, 6))):
+            note = scale[int(r.integers(0, len(scale)))]
+            mix_at(b, tone(note, 0.09, "square", 25, 0.25), when + k * 0.08, 0.5)
+        when += r.uniform(0.5, 1.6)
+    return b[: int(seconds * RATE)]
+
+
+def amb_arcade():
+    return seamless(amb_arcade_raw, 8)
+
+
+def amb_wind_raw(seconds):
+    n = int(seconds * RATE)
+    swell = 0.55 + 0.45 * np.sin(2 * np.pi * t(seconds) / 6.5) * np.sin(2 * np.pi * t(seconds) / 2.9 + 1)
+    return lowpass(noise(seconds), 600) * swell[:n]
+
+
+def amb_wind():
+    return seamless(amb_wind_raw, 13)
+
+
+AMBIENCE = {"amb_birds": amb_birds, "amb_arcade": amb_arcade, "amb_wind": amb_wind}
+
+
 def main(names):
-    every = {**SFX, **MUSIC}
+    global rng
+    every = {**SFX, **MUSIC, **AMBIENCE}
     for name in names or every:
         if name not in every:
             sys.exit("Unknown sound " + name)
-        save(name, every[name](), peak=0.7 if name.startswith("music_") else 0.89)
+        # Same noise for the same name every time, however many sounds are made in one go.
+        rng = np.random.default_rng(sum(ord(c) * (i + 1) for i, c in enumerate(name)))
+        save(name, every[name](), peak=0.7 if name.startswith(("music_", "amb_")) else 0.89)
 
 
 if __name__ == "__main__":

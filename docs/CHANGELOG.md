@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-22: Hub ambience
+
+- Quiet looping sounds that get louder as you walk up to them: birds around the school and the street, little bleeps by the arcade door, and wind on the rooftop.
+- They're on the Sound effects volume, so turning that down quiets them too.
+- The talk, gift, stairs, rest, Rush and Echo sounds from the last entry are uploaded and come with this update. The ambience uploads now and comes with the next one.
+- **Try it:** walk out onto the grass or the street and listen for birds, stand by the arcade, then go up to the roof for the wind.
+
 ## 2026-12-22: More sounds: talks, Underside, Rush and Echoes
 
 - A soft blip when each talk line starts.

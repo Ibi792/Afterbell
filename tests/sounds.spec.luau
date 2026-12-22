@@ -2,6 +2,9 @@ local fs = require("@lune/fs")
 local Sounds = require("../src/shared/Data/Sounds")
 local SoundIds = require("../src/shared/Data/SoundIds")
 local SoundCues = require("../src/shared/Logic/SoundCues")
+local Ambience = require("../src/shared/Data/Ambience")
+local HubBuilder = require("../src/shared/Logic/HubBuilder")
+local HubLayout = require("../src/shared/Data/HubLayout")
 
 return function(t)
 	t.test("every sound has its file, and every file is a sound", function()
@@ -65,7 +68,39 @@ return function(t)
 			t.ok(def and def.group == "Music" and def.looped == true, name)
 		end
 		for name, def in Sounds do
-			t.eq(def.group == "Music", def.looped == true, name .. ": only music loops")
+			local ambience = string.sub(name, 1, 4) == "amb_"
+			t.eq(
+				def.group == "Music" or ambience,
+				def.looped == true,
+				name .. ": only music and ambience loop"
+			)
+		end
+	end)
+
+	t.test("hub ambience is quiet, looping and near the hub", function()
+		t.ok(#Ambience >= 3)
+		local kinds = {}
+		for i, spot in Ambience do
+			local def = Sounds[spot.sound]
+			t.ok(def ~= nil, "ambience " .. i .. " unknown sound " .. spot.sound)
+			t.ok(def.looped == true and def.group == "Effects", spot.sound .. " loops on Effects")
+			t.ok(def.volume <= 0.4, spot.sound .. " stays quiet")
+			t.ok(spot.range >= 10 and spot.range <= 120, "ambience " .. i .. " range")
+			t.ok(
+				math.abs(spot.pos[1]) < 256 and math.abs(spot.pos[3]) < 256,
+				"ambience " .. i .. " is on the map"
+			)
+			kinds[spot.sound] = true
+		end
+		t.ok(kinds.amb_birds and kinds.amb_arcade and kinds.amb_wind, "birds, arcade and wind")
+		-- The wind is on the rooftop, the arcade by the arcade.
+		for _, spot in Ambience do
+			local zone = HubBuilder.zoneAt(HubLayout, spot.pos[1], spot.pos[3])
+			if spot.sound == "amb_wind" then
+				t.ok(zone and zone.id == "Rooftop", "wind on the rooftop")
+			elseif spot.sound == "amb_arcade" then
+				t.ok(zone and zone.id == "Street", "arcade sound on the street")
+			end
 		end
 	end)
 
