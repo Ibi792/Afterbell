@@ -39,6 +39,26 @@
     "sha256": "d4171ab248260b1f2b2d058a3add07801c40212e452aa15e2fd7c733b1d058a9",
     "state": "Reviewing"
   },
+  "music_battle.ogg": {
+    "assetId": 133180366274660,
+    "sha256": "86148e3836f5a1229411828ebb4669b228ec6ca21891de58c0c6eda27311d183",
+    "state": "Reviewing"
+  },
+  "music_boss.ogg": {
+    "assetId": 124556116175573,
+    "sha256": "811f82c48092f44dae153f72807c42b573f7ca6308b11f850d39733a569b8540",
+    "state": "Reviewing"
+  },
+  "music_day.ogg": {
+    "assetId": 97468926882747,
+    "sha256": "9c96dfd14dc850cb05f41335ebb8c06957d0d5197d41f812c9c074608a2bea0d",
+    "state": "Reviewing"
+  },
+  "music_underside.ogg": {
+    "assetId": 104726752971951,
+    "sha256": "e4f74e1f6763c2d84eff69c52708ba50e0c0dcd828f1d9cf56511f63c186a2c6",
+    "state": "Reviewing"
+  },
   "quiz_right.ogg": {
     "assetId": 81512112474026,
     "sha256": "7d6f75fe4adfff1763a492052c717be3b9003724c35ff61e7284308d5e4f340d",
