@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-22: Sound effects (made from scratch)
+
+- 13 original sound effects: button tap, confirm and back, hit, crit, heal, guard, level up, rank up, win, lose, and quiz right and wrong. They're all made by a script (`tools/sounds/make_sounds.py`), so they're ours and easy to tweak.
+- Every button makes a sound by itself. Close buttons sound different from "Buy" or "Team up".
+- Battles play hits, crits (and hits on a weakness), heals, guards, and a win or lose jingle. The quiz dings when you're right. Stat and Bond rank ups get a sparkle.
+- They play on the Effects group, so the Sound effects volume setting finally does something.
+- They stay quiet until the upload job (next entry) puts them on Roblox.
+- **Try it:** once the next entry says the sounds are up, tap around the menus, get into a fight and answer the Morning quiz.
+
 ## 2026-12-22: Underside rooms get dressed up
 
 - Every Underside room now has something in each corner and on each wall, in its world's style.

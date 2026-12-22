@@ -1,0 +1,34 @@
+--!strict
+-- Every sound in the game. The files are originals made by tools/sounds/make_sounds.py into assets/sounds/.
+-- The "Upload sounds" GitHub job uploads new or changed files to Roblox and writes their ids into
+-- Data/SoundIds. A sound with no id yet just stays quiet. `volume` evens out loud and soft files.
+-- group: the SoundService group the volume settings control ("Effects" or "Music").
+
+export type Sound = {
+	file: string, -- under assets/sounds/
+	group: "Effects" | "Music",
+	volume: number,
+	looped: boolean?,
+}
+
+local Sounds: { [string]: Sound } = {
+	-- Buttons
+	tap = { file = "tap.ogg", group = "Effects", volume = 0.35 },
+	confirm = { file = "confirm.ogg", group = "Effects", volume = 0.4 },
+	back = { file = "back.ogg", group = "Effects", volume = 0.4 },
+	-- Battle
+	hit = { file = "hit.ogg", group = "Effects", volume = 0.6 },
+	crit = { file = "crit.ogg", group = "Effects", volume = 0.7 },
+	heal = { file = "heal.ogg", group = "Effects", volume = 0.5 },
+	guard = { file = "guard.ogg", group = "Effects", volume = 0.6 },
+	win = { file = "win.ogg", group = "Effects", volume = 0.6 },
+	lose = { file = "lose.ogg", group = "Effects", volume = 0.55 },
+	-- Getting better at things
+	level_up = { file = "level_up.ogg", group = "Effects", volume = 0.6 },
+	rank_up = { file = "rank_up.ogg", group = "Effects", volume = 0.55 },
+	-- Morning quiz
+	quiz_right = { file = "quiz_right.ogg", group = "Effects", volume = 0.55 },
+	quiz_wrong = { file = "quiz_wrong.ogg", group = "Effects", volume = 0.35 },
+}
+
+return Sounds

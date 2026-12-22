@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 local Stats = require(ReplicatedStorage.Shared.Logic.Stats)
 local Echoes = require(ReplicatedStorage.Shared.Data.Echoes)
 local Theme = require(script.Parent.Parent.Theme)
+local SoundController = require(script.Parent.SoundController)
 
 local StatsHud = {}
 
@@ -156,6 +157,7 @@ local function makeLevelRow(parent: Instance, player: Player)
 end
 
 local function showRankUp(gui: ScreenGui, name: Stats.StatName, rank: number)
+	SoundController.play("rank_up")
 	local toast = Instance.new("TextLabel")
 	toast.Name = "RankUpToast"
 	toast.AnchorPoint = Vector2.new(0.5, 0.5)

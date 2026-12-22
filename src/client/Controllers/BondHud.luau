@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Theme = require(script.Parent.Parent.Theme)
+local SoundController = require(script.Parent.SoundController)
 
 local Bonds = require(ReplicatedStorage.Shared.Logic.Bonds)
 local Names = require(ReplicatedStorage.Shared.Logic.Names)
@@ -281,6 +282,7 @@ function BondHud.start()
 			refresh(id)
 			local rank = currentRank()
 			if rank and lastRank and rank > lastRank then
+				SoundController.play("rank_up")
 				local who = Names.short(id, SideBondDefs)
 				for r = lastRank + 1, rank do
 					local row = 0

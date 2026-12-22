@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Theme = require(script.Parent.Parent.Theme)
+local SoundController = require(script.Parent.SoundController)
 
 local QuizHud = {}
 
@@ -190,6 +191,7 @@ function QuizHud.start()
 	end
 
 	local function showFeedback(feedback: Feedback)
+		SoundController.play(if feedback.correct then "quiz_right" else "quiz_wrong")
 		for i, button in buttons do
 			button.AutoButtonColor = false
 			if i == feedback.correctIndex then

@@ -180,7 +180,7 @@ Isaac: hands off. Claude builds the map in code: kits (furniture recipes) in `Da
 
 Isaac: hands off. Claude makes original sounds and a GitHub job uploads them to Roblox. The API key already has asset read and write.
 
-- [ ] **Sound effects.** Generate originals (tap, confirm, back, hit, crit, heal, guard, level up, rank up, win, lose, quiz right and wrong). Files in `assets/sounds/`, a `Data/Sounds` list, and a client controller that plays them on the Effects group.
+- [x] **Sound effects.** Generate originals (tap, confirm, back, hit, crit, heal, guard, level up, rank up, win, lose, quiz right and wrong). Files in `assets/sounds/`, a `Data/Sounds` list, and a client controller that plays them on the Effects group.
 - [ ] **Upload job.** Uploads new files in `assets/sounds/` with Open Cloud, waits for Roblox to approve them, and saves the ids for the game to use.
 - [ ] **Music.** Short original loops for the day, the Underside, battles and bosses, on the Music group.
 
@@ -194,7 +194,7 @@ Isaac: hands off. Claude makes original sounds and a GitHub job uploads them to 
 
 - [x] Priya's Echo evolution. Isaac: yes, Day Off at Bond 5 (guarding also heals her 10%, new skill Recess). Her world idea, "a test that never ends", is saved for world 2.
 
-- [ ] `[needs-isaac]` Music and sound effects: the game has none yet, so the volume settings don't change anything you can hear. Want me to wire up sounds? You'd pick the tracks or effects from the Roblox Creator Store (or upload your own) and put the IDs in the backlog, and I'll hook them to the Music and Effects groups.
+- [x] Music and sound effects: the game has none yet, so the volume settings don't change anything you can hear. Want me to wire up sounds? You'd pick the tracks or effects from the Roblox Creator Store (or upload your own) and put the IDs in the backlog, and I'll hook them to the Music and Effects groups. Isaac: Claude makes originals instead (Slice: sound).
 
 - [x] What's next after side Bonds? Isaac: Gear. Weapon and charm, simple stat boosts, from Underside drops, a hub shop and side Bond gifts. The outfit slot waits for his art. Other ideas for later: Juno and Theo's Echo evolutions past Bond 5, world 2, a third classmate.
 

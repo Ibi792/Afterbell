@@ -1,0 +1,364 @@
+"""Makes Afterbell's original sound effects and music loops from scratch (no samples).
+
+Run:  python3 tools/sounds/make_sounds.py            (all)
+      python3 tools/sounds/make_sounds.py tap win     (just these)
+Needs numpy and ffmpeg (with libvorbis). Writes .ogg files to assets/sounds/.
+Everything is synthesized here, so it's all ours. Change notes, tempos and tones freely.
+"""
+import os
+import subprocess
+import sys
+import tempfile
+import wave
+
+import numpy as np
+
+RATE = 44100
+OUT = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "sounds")
+rng = np.random.default_rng(7)
+
+# ---------------------------------------------------------------- building blocks
+
+
+def hz(note):
+    """MIDI note number to frequency."""
+    return 440.0 * 2 ** ((note - 69) / 12)
+
+
+def t(seconds):
+    return np.arange(int(seconds * RATE)) / RATE
+
+
+def osc(kind, freq, seconds, duty=0.5):
+    """freq may be a number or an array (for glides)."""
+    n = int(seconds * RATE)
+    f = np.broadcast_to(np.asarray(freq, dtype=float), (n,)) if np.ndim(freq) else np.full(n, float(freq))
+    phase = np.cumsum(f) / RATE % 1.0
+    if kind == "sine":
+        return np.sin(2 * np.pi * phase)
+    if kind == "square":
+        return np.where(phase < duty, 1.0, -1.0) * 0.6
+    if kind == "tri":
+        return 4 * np.abs(phase - 0.5) - 1
+    if kind == "saw":
+        return (2 * phase - 1) * 0.6
+    raise ValueError(kind)
+
+
+def noise(seconds):
+    return rng.uniform(-1, 1, int(seconds * RATE))
+
+
+def env(n, attack=0.005, decay=0.1, sustain=0.6, release=0.05, hold=None):
+    """ADSR over n samples. hold = seconds at sustain before release (default: fill)."""
+    a, d, r = int(attack * RATE), int(decay * RATE), int(release * RATE)
+    s = max(0, n - a - d - r) if hold is None else int(hold * RATE)
+    e = np.concatenate(
+        [np.linspace(0, 1, max(a, 1)), np.linspace(1, sustain, max(d, 1)), np.full(s, sustain), np.linspace(sustain, 0, max(r, 1))]
+    )
+    if len(e) < n:
+        e = np.concatenate([e, np.zeros(n - len(e))])
+    return e[:n]
+
+
+def pluck(n, speed=12.0):
+    return np.exp(-np.arange(n) / RATE * speed)
+
+
+def lowpass(x, cutoff):
+    a = np.exp(-2 * np.pi * cutoff / RATE)
+    y = np.empty_like(x)
+    acc = 0.0
+    for i, v in enumerate(x):
+        acc = (1 - a) * v + a * acc
+        y[i] = acc
+    return y
+
+
+def mix_at(buf, sound, start_seconds, gain=1.0):
+    i = int(start_seconds * RATE)
+    end = min(len(buf), i + len(sound))
+    if end > i:
+        buf[i:end] += sound[: end - i] * gain
+    return buf
+
+
+def tone(note, seconds, kind="square", speed=8.0, duty=0.5, vib=0.0):
+    n = int(seconds * RATE)
+    f = hz(note)
+    if vib:
+        f = f * (1 + vib * np.sin(2 * np.pi * 5.5 * t(seconds)))
+    return osc(kind, f, seconds, duty) * pluck(n, speed) * env(n, 0.003, 0.02, 1.0, 0.02)
+
+
+def save(name, x, peak=0.89):
+    x = x - np.mean(x)
+    m = np.max(np.abs(x)) or 1.0
+    x = x / m * peak
+    os.makedirs(OUT, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, name + ".wav")
+        with wave.open(wav, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(RATE)
+            w.writeframes((x * 32767).astype("<i2").tobytes())
+        out = os.path.join(OUT, name + ".ogg")
+        subprocess.run(
+            ["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "libvorbis", "-q:a", "4", "-map_metadata", "-1", out],
+            check=True,
+        )
+    print("wrote", os.path.relpath(out))
+
+
+# ---------------------------------------------------------------- sound effects
+
+
+def sfx_tap():
+    return tone(84, 0.06, "square", speed=60, duty=0.25)
+
+
+def sfx_confirm():
+    b = np.zeros(int(0.22 * RATE))
+    mix_at(b, tone(76, 0.1, "square", 25, 0.25), 0)
+    mix_at(b, tone(83, 0.14, "square", 18, 0.25), 0.07)
+    return b
+
+
+def sfx_back():
+    b = np.zeros(int(0.2 * RATE))
+    mix_at(b, tone(79, 0.09, "tri", 25), 0)
+    mix_at(b, tone(72, 0.12, "tri", 20), 0.06)
+    return b
+
+
+def sfx_hit():
+    s = 0.18
+    n = int(s * RATE)
+    thump = osc("sine", np.linspace(180, 50, n), s) * pluck(n, 22)
+    crack = lowpass(noise(s), 3000) * pluck(n, 45)
+    return thump + crack * 0.8
+
+
+def sfx_crit():
+    s = 0.45
+    n = int(s * RATE)
+    b = np.zeros(n)
+    mix_at(b, sfx_hit() * 1.2, 0)
+    m = int(0.3 * RATE)
+    zing = osc("square", np.linspace(hz(84), hz(96), m), 0.3, 0.2) * pluck(m, 9)
+    mix_at(b, zing, 0.05, 0.5)
+    return b
+
+
+def sfx_heal():
+    b = np.zeros(int(0.7 * RATE))
+    for i, note in enumerate([72, 76, 79, 84, 88]):
+        mix_at(b, tone(note, 0.35, "tri", 7, vib=0.01), i * 0.07)
+    shimmer = lowpass(noise(0.7), 6000) * np.linspace(0, 1, int(0.7 * RATE)) ** 2 * pluck(int(0.7 * RATE), 3) * 0.15
+    return b + shimmer
+
+
+def sfx_guard():
+    s = 0.35
+    n = int(s * RATE)
+    clank = sum(osc("sine", f, s) * pluck(n, 14 + i * 4) for i, f in enumerate([523, 1180, 1710, 2460]))
+    return clank * 0.5 + lowpass(noise(s), 5000) * pluck(n, 60) * 0.5
+
+
+def sfx_level_up():
+    b = np.zeros(int(1.3 * RATE))
+    for i, note in enumerate([72, 76, 79, 84]):
+        mix_at(b, tone(note, 0.18, "square", 12, 0.25), i * 0.09)
+    for note in [72, 76, 79, 84, 88]:
+        mix_at(b, tone(note, 0.9, "square" if note == 88 else "tri", 3.5, 0.25, vib=0.008), 0.4, 0.7)
+    return b
+
+
+def sfx_rank_up():
+    b = np.zeros(int(0.9 * RATE))
+    for i, note in enumerate([79, 83, 86, 91]):
+        mix_at(b, tone(note, 0.4, "tri", 6, vib=0.01), i * 0.08)
+    mix_at(b, tone(91, 0.5, "square", 5, 0.125), 0.32, 0.4)
+    return b
+
+
+def sfx_win():
+    b = np.zeros(int(2.4 * RATE))
+    melody = [(72, 0, 0.12), (72, 0.13, 0.12), (72, 0.26, 0.12), (72, 0.39, 0.3), (68, 0.72, 0.3), (70, 1.05, 0.3), (72, 1.38, 0.18), (70, 1.57, 0.12), (72, 1.72, 0.65)]
+    for note, start, dur in melody:
+        mix_at(b, tone(note + 4, dur + 0.05, "square", 3 / dur, 0.25), start)
+    for note, start in [(48, 0), (44, 0.72), (46, 1.05), (48, 1.38)]:
+        mix_at(b, tone(note, 0.4 if start < 1.3 else 0.9, "tri", 3), start, 0.8)
+    return b
+
+
+def sfx_lose():
+    b = np.zeros(int(1.8 * RATE))
+    for i, note in enumerate([71, 70, 69]):
+        mix_at(b, tone(note, 0.32, "tri", 5, vib=0.015), i * 0.33)
+    mix_at(b, tone(68, 0.85, "tri", 2.2, vib=0.03), 0.99)
+    mix_at(b, tone(44, 1.0, "tri", 2.5), 0.99, 0.6)
+    return b
+
+
+def sfx_quiz_right():
+    b = np.zeros(int(0.5 * RATE))
+    mix_at(b, tone(84, 0.25, "sine", 9) + tone(96, 0.25, "sine", 12) * 0.3, 0)
+    mix_at(b, tone(88, 0.35, "sine", 7) + tone(100, 0.35, "sine", 10) * 0.3, 0.1)
+    return b
+
+
+def sfx_quiz_wrong():
+    b = np.zeros(int(0.45 * RATE))
+    mix_at(b, lowpass(tone(55, 0.18, "square", 8, 0.4), 1500), 0)
+    mix_at(b, lowpass(tone(52, 0.25, "square", 7, 0.4), 1500), 0.17)
+    return b
+
+
+SFX = {
+    "tap": sfx_tap,
+    "confirm": sfx_confirm,
+    "back": sfx_back,
+    "hit": sfx_hit,
+    "crit": sfx_crit,
+    "heal": sfx_heal,
+    "guard": sfx_guard,
+    "level_up": sfx_level_up,
+    "rank_up": sfx_rank_up,
+    "win": sfx_win,
+    "lose": sfx_lose,
+    "quiz_right": sfx_quiz_right,
+    "quiz_wrong": sfx_quiz_wrong,
+}
+
+# ---------------------------------------------------------------- music loops
+# Each loop is a whole number of bars, so it repeats cleanly. Chords are (root, quality) per bar.
+
+MAJOR = [0, 2, 4, 5, 7, 9, 11]
+MINOR = [0, 2, 3, 5, 7, 8, 10]
+
+
+def chord_tones(root, quality):
+    third = 4 if quality == "maj" else 3
+    return [root, root + third, root + 7]
+
+
+def kick(s=0.25):
+    n = int(s * RATE)
+    return osc("sine", np.linspace(120, 40, n), s) * pluck(n, 18)
+
+
+def snare(s=0.2):
+    n = int(s * RATE)
+    return lowpass(noise(s), 5000) * pluck(n, 22) * 0.6 + osc("tri", 190, s) * pluck(n, 30) * 0.3
+
+
+def hat(s=0.05):
+    n = int(s * RATE)
+    x = noise(s)
+    return (x - lowpass(x, 6000)) * pluck(n, 80) * 0.5
+
+
+def song(bpm, bars, key, scale, chords, lead_kind, seed, drums, arp=False, lead_gain=0.5, bass_style="root"):
+    beat = 60 / bpm
+    total = bars * 4 * beat
+    b = np.zeros(int(total * RATE) + 1)
+    r = np.random.default_rng(seed)
+    # A short motif that repeats with small changes, so it sounds like a tune and not noodling.
+    motif_rhythm = [0, 1, 1.5, 2, 3] if bpm < 120 else [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]
+    motif = [int(r.integers(0, 5)) for _ in motif_rhythm]
+    for bar in range(bars):
+        root, quality = chords[bar % len(chords)]
+        start = bar * 4 * beat
+        tones = chord_tones(key + root, quality)
+        # Bass
+        if bass_style == "eighths":
+            for k in range(8):
+                note = tones[0] - 24 + (12 if k % 4 == 3 else 0)
+                mix_at(b, tone(note, beat / 2, "tri", 6), start + k * beat / 2, 0.55)
+        else:
+            for k, off in enumerate([0, 2]):
+                note = tones[0] - 24 if k == 0 else tones[2] - 24
+                mix_at(b, tone(note, beat * 1.9, "tri", 2.5), start + off * beat, 0.6)
+        # Chord pad or arpeggio
+        if arp:
+            for k in range(8):
+                note = tones[k % 3] + (12 if k >= 4 else 0)
+                mix_at(b, tone(note, beat / 2, "square", 14, 0.125), start + k * beat / 2, 0.16)
+        else:
+            for note in tones:
+                mix_at(b, lowpass(tone(note, beat * 3.8, "saw", 1.2), 1800), start, 0.08)
+        # Lead: the motif, shifted to fit this bar's chord, resting every 4th bar's second half
+        if bar % 8 not in (3, 7) or bpm >= 120:
+            for k, (pos, step) in enumerate(zip(motif_rhythm, motif)):
+                if bar % 4 == 3 and pos >= 2:
+                    continue
+                degree = (step + (bar % 2) * (k % 2)) % len(scale)
+                note = key + 12 + scale[degree]
+                # Snap toward the nearest chord tone on strong beats
+                if pos in (0, 2):
+                    note = min((c + 12 for c in tones), key=lambda c: abs(c - note))
+                length = (motif_rhythm[k + 1] if k + 1 < len(motif_rhythm) else 4) - pos
+                mix_at(b, tone(note, beat * length * 0.95, lead_kind, 4 / length, 0.25, vib=0.006), start + pos * beat, lead_gain)
+        # Drums
+        for k in range(8):
+            when = start + k * beat / 2
+            if drums == "soft":
+                if k % 2 == 1:
+                    mix_at(b, hat(), when, 0.35)
+                if k == 0 or k == 5:
+                    mix_at(b, kick(), when, 0.5)
+            elif drums == "pulse":
+                if k in (0, 4):
+                    mix_at(b, kick(), when, 0.35)
+                if k % 2 == 1:
+                    mix_at(b, hat(), when, 0.2)
+            elif drums in ("drive", "heavy"):
+                mix_at(b, hat(), when, 0.35)
+                if k in (0, 3, 4) or (drums == "heavy" and k == 7):
+                    mix_at(b, kick(), when, 0.7)
+                if k in (2, 6):
+                    mix_at(b, snare(), when, 0.6)
+    # Wrap the tail of the last notes back to the start so the loop has no click.
+    n = int(total * RATE)
+    tail = b[n:]
+    b = b[:n]
+    b[: len(tail)] += tail
+    return b
+
+
+def music_day():
+    return song(108, 16, 60, MAJOR, [(0, "maj"), (9, "min"), (5, "maj"), (7, "maj")], "square", 11, "soft")
+
+
+def music_underside():
+    return song(92, 16, 57, MINOR, [(0, "min"), (8, "maj"), (3, "maj"), (10, "maj")], "tri", 23, "pulse", arp=True, lead_gain=0.4)
+
+
+def music_battle():
+    return song(144, 16, 64, MINOR, [(0, "min"), (10, "maj"), (8, "maj"), (10, "maj")], "square", 5, "drive", arp=True, bass_style="eighths")
+
+
+def music_boss():
+    return song(152, 16, 62, MINOR, [(0, "min"), (8, "maj"), (5, "min"), (7, "maj")], "saw", 41, "heavy", arp=True, lead_gain=0.45, bass_style="eighths")
+
+
+MUSIC = {
+    "music_day": music_day,
+    "music_underside": music_underside,
+    "music_battle": music_battle,
+    "music_boss": music_boss,
+}
+
+
+def main(names):
+    every = {**SFX, **MUSIC}
+    for name in names or every:
+        if name not in every:
+            sys.exit("Unknown sound " + name)
+        save(name, every[name](), peak=0.7 if name.startswith("music_") else 0.89)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

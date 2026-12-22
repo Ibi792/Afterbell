@@ -15,6 +15,8 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Theme = require(script.Parent.Parent.Theme)
+local SoundController = require(script.Parent.SoundController)
+local SoundCues = require(ReplicatedStorage.Shared.Logic.SoundCues)
 local TimingTap = require(ReplicatedStorage.Shared.Logic.TimingTap)
 local BattlePace = require(ReplicatedStorage.Shared.Logic.BattlePace)
 local CombatMath = require(ReplicatedStorage.Shared.Logic.CombatMath)
@@ -938,6 +940,10 @@ function BattleHud.start()
 	end
 
 	local function finish(won: boolean, reward: Reward?)
+		SoundController.play(SoundCues.forBattleEnd(won))
+		if won and reward and reward.levelUp then
+			task.delay(2.2, SoundController.play, "level_up")
+		end
 		clearActions()
 		highlight(nil)
 		banner.Text = if won then "Victory!" else "Knocked out... you'll get them next time."
@@ -1056,6 +1062,7 @@ function BattleHud.start()
 	end
 
 	local function playEvent(e: Event)
+		SoundController.play(SoundCues.forBattleEvent(e))
 		local text = describe(e)
 		if text then
 			banner.Text = text
