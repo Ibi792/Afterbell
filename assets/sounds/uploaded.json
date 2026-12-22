@@ -14,6 +14,16 @@
     "sha256": "3dc6393174331be1dd0d4a44931b4bb0f19dd7894ff61fb8f33304f956ad0f4d",
     "state": "Reviewing"
   },
+  "echo_join.ogg": {
+    "assetId": 120469674424766,
+    "sha256": "4b7b8a2d71a0ccd4fa5b83c6bdbf3b392ad7579a25211fe579b7c3b35d76cf73",
+    "state": "Reviewing"
+  },
+  "gift.ogg": {
+    "assetId": 137221686446946,
+    "sha256": "70c0b33f51533e76e3c90157f50702866079bc02f6f27266be84394046086ddd",
+    "state": "Reviewing"
+  },
   "guard.ogg": {
     "assetId": 93514917381182,
     "sha256": "5506970a57af4772449a36bcc83d77f94a8c39c1c2224443b1761f35e77681aa",
@@ -72,6 +82,26 @@
   "rank_up.ogg": {
     "assetId": 102501800053635,
     "sha256": "88f8bbb7f5c560524a1a8be2c5a4dc6f4a3ee8388deacbb78338330243730ad9",
+    "state": "Reviewing"
+  },
+  "rest.ogg": {
+    "assetId": 139506218962486,
+    "sha256": "6e5db5a4f71b0431f4ff4ccd5028defc383e30701e6d324f13dd25c0383a797e",
+    "state": "Reviewing"
+  },
+  "rush.ogg": {
+    "assetId": 129127795125762,
+    "sha256": "1066e14f68c368dd06416f777f69d5c90833ab3beb6da6045a15a10081e0b7c4",
+    "state": "Reviewing"
+  },
+  "stairs.ogg": {
+    "assetId": 117236177712701,
+    "sha256": "efd53c1ef417e7a74b9ca1f78226d97e86eaede5e3ef66fba09322146d7fb3de",
+    "state": "Reviewing"
+  },
+  "talk.ogg": {
+    "assetId": 135973188646025,
+    "sha256": "fbe0bc5b9bd8133e929590afd9cab1a8af2b7beb19c0c1932d3064be1aaa628d",
     "state": "Reviewing"
   },
   "tap.ogg": {
