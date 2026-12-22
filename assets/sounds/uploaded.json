@@ -1,0 +1,67 @@
+{
+  "back.ogg": {
+    "assetId": 127533548007794,
+    "sha256": "2285b805228200d5c8db495b2630f262c3f6b783da57a76c89e5db377f681baa",
+    "state": "Reviewing"
+  },
+  "confirm.ogg": {
+    "assetId": 100460944930765,
+    "sha256": "9f63241677953ca6500ee54a4d366a6dbbfd165ea0d18f28ff9df1eb755f7123",
+    "state": "Reviewing"
+  },
+  "crit.ogg": {
+    "assetId": 83638127596292,
+    "sha256": "3dc6393174331be1dd0d4a44931b4bb0f19dd7894ff61fb8f33304f956ad0f4d",
+    "state": "Reviewing"
+  },
+  "guard.ogg": {
+    "assetId": 93514917381182,
+    "sha256": "5506970a57af4772449a36bcc83d77f94a8c39c1c2224443b1761f35e77681aa",
+    "state": "Reviewing"
+  },
+  "heal.ogg": {
+    "assetId": 101693831897999,
+    "sha256": "6399f1cefd771b7a87dfa83dda504c66a6717d13289c46d68a6e784338c63a52",
+    "state": "Reviewing"
+  },
+  "hit.ogg": {
+    "assetId": 84567398312831,
+    "sha256": "16b6bfd3dec3b207b3d9afdadb677ab117bef21a581f064854e5fc1e2b0eb3cc",
+    "state": "Reviewing"
+  },
+  "level_up.ogg": {
+    "assetId": 82572478239739,
+    "sha256": "694bbb59a7213c4e8da3c71590262ed9a90cef5b351ed04c4c1e01e272fe50f3",
+    "state": "Reviewing"
+  },
+  "lose.ogg": {
+    "assetId": 136755814590390,
+    "sha256": "d4171ab248260b1f2b2d058a3add07801c40212e452aa15e2fd7c733b1d058a9",
+    "state": "Reviewing"
+  },
+  "quiz_right.ogg": {
+    "assetId": 81512112474026,
+    "sha256": "7d6f75fe4adfff1763a492052c717be3b9003724c35ff61e7284308d5e4f340d",
+    "state": "Reviewing"
+  },
+  "quiz_wrong.ogg": {
+    "assetId": 109544352377081,
+    "sha256": "e6ee0ec6298fcc848856fa6ea520aec1ad5cc618baf5d6e5353bf093a9e7a724",
+    "state": "Reviewing"
+  },
+  "rank_up.ogg": {
+    "assetId": 102501800053635,
+    "sha256": "88f8bbb7f5c560524a1a8be2c5a4dc6f4a3ee8388deacbb78338330243730ad9",
+    "state": "Reviewing"
+  },
+  "tap.ogg": {
+    "assetId": 103126437439936,
+    "sha256": "0168e7bf8be862117d5e4750da1bd0e32eaaa13a3cbe9f00fab6c2b57a666b9c",
+    "state": "Reviewing"
+  },
+  "win.ogg": {
+    "assetId": 109062248075318,
+    "sha256": "cf8231d0da37be04f765ff7f69cee92c83f342a806e9855562ec1226d603227f",
+    "state": "Reviewing"
+  }
+}
