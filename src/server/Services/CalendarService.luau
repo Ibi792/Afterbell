@@ -55,11 +55,7 @@ local function onPlayerAdded(player: Player)
 	if player.Parent == nil then
 		return -- left while loading
 	end
-	local state = Calendar.new()
-	if type(saved.calendar) == "table" then
-		state = saved.calendar
-	end
-	states[player] = state
+	states[player] = Calendar.fromSave(saved.calendar)
 	publish(player)
 end
 

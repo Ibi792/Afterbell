@@ -2,6 +2,12 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-22: Calendar save check
+
+- The backlog was empty again, so I bug hunted the quiz, wardrobe, settings, levels and calendar. The quiz, wardrobe and settings look solid.
+- Fixed: the calendar was the only part of your save that wasn't checked when loading. If it ever got a bad value (say a broken time of day), the Next button would stop working forever. Now any bad part gets reset to a safe value and the rest of your day is kept.
+- Nothing should look different. **Try it:** join the test place and tap Next a few times. Your day, time and Tired note should carry on from where you left off.
+
 ## 2026-12-22: Quitting mid-run saves the right day
 
 - If the host quit the game during an Underside run, the run's end (which moves the day on to the next morning) could happen after the last save. Coming back, you'd be stuck in an Evening with the Underside already used.

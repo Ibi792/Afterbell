@@ -35,6 +35,35 @@ function Calendar.new(): State
 	}
 end
 
+local function wholeNumber(value: any): number?
+	if type(value) ~= "number" or value ~= value or value == math.huge or value == -math.huge then
+		return nil
+	end
+	return math.floor(value)
+end
+
+-- Cleans a saved calendar. Anything missing or broken falls back to the new-game value for that
+-- field only, so one bad field can't lock time (an unknown block used to make every "Next" tap fail).
+function Calendar.fromSave(saved: any): State
+	local state = Calendar.new()
+	if type(saved) ~= "table" then
+		return state
+	end
+	local day = wholeNumber(saved.day)
+	if day and day >= 1 then
+		state.day = day
+	end
+	if type(saved.block) == "string" and Calendar.BlockLabels[saved.block :: Block] then
+		state.block = saved.block
+	end
+	state.wentToUndersideToday = saved.wentToUndersideToday == true
+	local fatigue = wholeNumber(saved.fatigue)
+	if fatigue then
+		state.fatigue = math.clamp(fatigue, 0, Calendar.FATIGUE_MAX)
+	end
+	return state
+end
+
 local function blockIndex(block: Block): number
 	for i, b in Calendar.Blocks do
 		if b == block then

@@ -96,4 +96,47 @@ return function(t)
 		t.eq(s.day, 5)
 		t.eq(Calendar.isPastSlice(s), false)
 	end)
+
+	t.test("fromSave keeps a good save as is", function()
+		local saved = { day = 9, block = "Evening", wentToUndersideToday = true, fatigue = 4 }
+		local s = Calendar.fromSave(saved)
+		t.eq(s.day, 9)
+		t.eq(s.block, "Evening")
+		t.eq(s.wentToUndersideToday, true)
+		t.eq(s.fatigue, 4)
+		t.eq(Calendar.label(s), "Day 9 · Evening · Tired")
+	end)
+
+	t.test("fromSave fixes broken fields one at a time", function()
+		local s = Calendar.fromSave({ day = 7, block = "Lunch", fatigue = 2 })
+		t.eq(s.day, 7, "good day kept")
+		t.eq(s.block, "Morning", "unknown block falls back")
+		t.eq(s.wentToUndersideToday, false)
+		t.eq(s.fatigue, 2)
+		-- time can move again after the fix
+		t.eq(Calendar.advance(s).block, "AfterSchool")
+
+		s = Calendar.fromSave({ day = 0 / 0, block = "AfterSchool", fatigue = 40 })
+		t.eq(s.day, 1, "NaN day falls back")
+		t.eq(s.block, "AfterSchool")
+		t.eq(s.fatigue, Calendar.FATIGUE_MAX, "fatigue capped")
+
+		s = Calendar.fromSave({ day = 3.7, fatigue = -5, wentToUndersideToday = "yes" })
+		t.eq(s.day, 3)
+		t.eq(s.fatigue, 0)
+		t.eq(s.wentToUndersideToday, false)
+
+		t.eq(Calendar.fromSave({ day = math.huge }).day, 1)
+		t.eq(Calendar.fromSave({ day = -2 }).day, 1)
+	end)
+
+	t.test("fromSave with no save starts a new game", function()
+		t.eq(Calendar.fromSave(nil).day, 1)
+		for _, junk in { "x", 5, true } do
+			local s = Calendar.fromSave(junk)
+			t.eq(s.day, 1)
+			t.eq(s.block, "Morning")
+			t.eq(s.fatigue, 0)
+		end
+	end)
 end

@@ -1,7 +1,7 @@
 --!strict
 -- Player settings (see Logic/Settings). Saved as the "settings" section.
--- Makes the "Music" and "Effects" SoundGroups in SoundService. There are no sounds yet: when Isaac adds
--- music or sound effects, set each Sound's SoundGroup to one of these and the volume settings just work.
+-- Makes the "Music" and "Effects" SoundGroups in SoundService. Every Sound in the game uses one of them,
+-- so the volume settings just work.
 -- The client reads the "MusicVolume", "EffectsVolume" and "TutorialSeen" player attributes.
 --
 -- Remotes:
