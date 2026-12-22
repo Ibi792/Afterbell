@@ -35,7 +35,7 @@ Slice = 5 days, one world, 2 classmates, about 90 minutes.
 - Themes: sadness, corruption, and others in that family, handled the way good all-ages stories do.
 - Models: Persona's structure and tone as the baseline; JoJo (parts 4, 7, 8) for ideas and flair.
 - There's an overarching RPG story that keeps the game going past each world. A short cinematic intro sets up the world and the stakes before you play.
-- Written up in `docs/STORY.md` (once it exists).
+- Written up in `docs/STORY.md`.
 
 ## Combat
 

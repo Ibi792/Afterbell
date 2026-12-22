@@ -2,6 +2,12 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-22: The story
+
+- Wrote the whole story in `docs/STORY.md`: the town of Kessler going quiet, the Afterbell only some kids hear, Hollows that make people grey out, the crew, and Stillwater, the company making money off everyone's buried feelings. Plus the shot list for a 60 to 90 second intro.
+- Nothing changes in the game yet. The intro and Act 1 story bits come next.
+- **Try it:** read STORY.md on GitHub and tell me in FEEDBACK.md if anything should change.
+
 ## 2026-12-22: The Underside gets a mood
 
 - Down in the Underside it's night now: dark, foggy and glowing. Each world has its own mood: purple haze for the After-Party, green chalk dust for the Endless Exam, velvet red for the Big Stage.
