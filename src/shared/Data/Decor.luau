@@ -90,12 +90,64 @@ add({ kit = "Easel", zone = "Classroom", x = 20.6, z = -37.4, yaw = -37 }) -- Ro
 add({ kit = "RobotBolt", zone = "Classroom", x = 22.4, z = -20, y = 3, yaw = -90 }) -- Dex's robot table
 add({ kit = "CouncilStuff", zone = "Classroom", x = -17, z = -38.3, y = 3 }) -- Priya's council table
 
+-- Hallway (x -60 to 60, z -8 to 8; the classroom door is on the north wall at x = 0, spawn in the middle).
+-- Inside wall faces: north z = -7, south z = 7. North wall kits use yaw 0, south wall kits yaw 180.
+local LOCKERS = {
+	{ -52, { 90, 120, 170 } },
+	{ -42, { 120, 150, 255 } },
+	{ -14, { 86, 170, 186 } },
+	{ 14, { 250, 150, 120 } },
+	{ 42, { 180, 150, 230 } },
+	{ 52, { 90, 120, 170 } },
+}
+for _, l in LOCKERS do
+	add({ kit = "LockerBank", zone = "Hallway", x = l[1], z = -7, accent = l[2] })
+end
+add({ kit = "NoticeBoard", zone = "Hallway", x = -26, z = -7, y = 5.5 }) -- Priya
+add({ kit = "TrophyCase", zone = "Hallway", x = 30, z = -7 })
+for i, x in { -50, -28, 6, 18 } do
+	add({ kit = "Window", zone = "Hallway", x = x, z = 7, y = 3.6, yaw = 180, accent = SEATS[i] })
+end
+add({ kit = "BookCart", zone = "Hallway", x = -40.4, z = 5.2 }) -- Ms. Okafor
+add({ kit = "LostAndFound", zone = "Hallway", x = 32, z = 7, yaw = 180 }) -- Pip
+add({ kit = "LunchCounter", zone = "Hallway", x = 46, z = 7, yaw = 180 }) -- Mrs. Lim
+add({ kit = "SnackFront", zone = "Hallway", x = -10, z = 4.75, yaw = 180 }) -- on the SnackMachine prop
+add({ kit = "GearDisplay", zone = "Hallway", x = -18, z = 7, yaw = 180 }) -- behind the GearStand prop
+add({ kit = "Plant", zone = "Hallway", x = -57.6, z = 5.4 })
+add({ kit = "Plant", zone = "Hallway", x = 57.6, z = 5.4 })
+add({ kit = "Bin", zone = "Hallway", x = -6, z = 6 })
+add({
+	kit = "Poster",
+	zone = "Hallway",
+	x = -34,
+	z = -7,
+	y = 5.5,
+	text = "Reading week!",
+	accent = { 170, 210, 255 },
+})
+add({
+	kit = "Poster",
+	zone = "Hallway",
+	x = 22,
+	z = -7,
+	y = 5.5,
+	text = "Go team!",
+	accent = { 250, 180, 210 },
+})
+
 -- Wainscoting (lower wall panels) per zone: { height, panel color, rail color }.
 local wainscot = {
 	Classroom = { height = 3, panel = { 162, 198, 172 }, rail = { 200, 160, 115 } },
+	Hallway = { height = 3, panel = { 176, 196, 226 }, rail = { 200, 160, 115 } },
+}
+
+-- Checkered floor tiles per zone (Decor.tiles): tile size, the second tile color, and a border strip.
+local tiles = {
+	Hallway = { size = 4, color = { 176, 192, 214 }, border = { 150, 166, 190 } },
 }
 
 return {
 	placements = placements,
 	wainscot = wainscot,
+	tiles = tiles,
 }

@@ -195,6 +195,59 @@ function Decor.wainscot(
 	return out
 end
 
+-- Checkered floor tiles inside a zone's walls: every other tile in `color` (the floor shows between them),
+-- with an optional border strip of `border` color along the walls. Tiles are flat and not solid.
+-- The tile size is stretched a little so a whole number of tiles fits each way.
+function Decor.tiles(
+	layout: HubBuilder.Layout,
+	zoneId: string,
+	size: number,
+	color: { number },
+	border: { number }?
+): { Spec }
+	local zone = assert(HubBuilder.findZone(layout, zoneId), "Unknown zone " .. zoneId)
+	assert(zone.stairs == nil, "Tiles only go on flat floors")
+	assert(size > 0, "Tile size must be above 0")
+	local a = zone.area
+	local t = HubBuilder.WALL_THICKNESS
+	local top = zone.floorY + (if zone.floorY == 0 then HubBuilder.FLOOR_LIP else 0)
+	local thick = 0.04
+	local y = top + thick / 2
+	local out: { Spec } = {}
+	local function flat(name: string, x0: number, x1: number, z0: number, z1: number, c: { number })
+		table.insert(out, {
+			name = name,
+			kind = "decor",
+			zone = zoneId,
+			pos = { (x0 + x1) / 2, y, (z0 + z1) / 2 },
+			size = { x1 - x0, thick, z1 - z0 },
+			color = c,
+			material = "SmoothPlastic",
+			collide = false,
+		})
+	end
+	local x0, x1, z0, z1 = a.minX + t, a.maxX - t, a.minZ + t, a.maxZ - t
+	if border then
+		local b = math.min(0.6, size / 4)
+		flat("TileBorder", x0, x1, z0, z0 + b, border)
+		flat("TileBorder", x0, x1, z1 - b, z1, border)
+		flat("TileBorder", x0, x0 + b, z0 + b, z1 - b, border)
+		flat("TileBorder", x1 - b, x1, z0 + b, z1 - b, border)
+		x0, x1, z0, z1 = x0 + b, x1 - b, z0 + b, z1 - b
+	end
+	local cols = math.max(1, math.round((x1 - x0) / size))
+	local rows = math.max(1, math.round((z1 - z0) / size))
+	local w, d = (x1 - x0) / cols, (z1 - z0) / rows
+	for i = 0, cols - 1 do
+		for j = 0, rows - 1 do
+			if (i + j) % 2 == 0 then
+				flat("Tile", x0 + i * w, x0 + (i + 1) * w, z0 + j * d, z0 + (j + 1) * d, color)
+			end
+		end
+	end
+	return out
+end
+
 -- The axis-aligned box around a (maybe turned) spec, as a spec HubBuilder.overlaps understands.
 function Decor.bounds(spec: Spec): HubBuilder.PartSpec
 	local hx, hy, hz = spec.size[1] / 2, spec.size[2] / 2, spec.size[3] / 2

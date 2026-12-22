@@ -16,7 +16,17 @@ local function allDecor()
 			table.insert(specs, s)
 		end
 	end
+	for zoneId, tile in DecorData.tiles do
+		for _, s in Decor.tiles(HubLayout, zoneId, tile.size, tile.color, tile.border) do
+			table.insert(specs, s)
+		end
+	end
 	return specs
+end
+
+-- Flat, walk-through floor details (tiles) may go anywhere.
+local function flatFloor(spec)
+	return not spec.collide and spec.pos[2] + spec.size[2] / 2 <= 0.3
 end
 
 return function(t)
@@ -149,7 +159,9 @@ return function(t)
 			material = "SmoothPlastic",
 		}
 		for _, spec in allDecor() do
-			t.ok(not HubBuilder.overlaps(spawn, Decor.bounds(spec)), spec.name .. " is on the spawn")
+			if not flatFloor(spec) then
+				t.ok(not HubBuilder.overlaps(spawn, Decor.bounds(spec)), spec.name .. " is on the spawn")
+			end
 		end
 	end)
 
@@ -167,6 +179,88 @@ return function(t)
 		local decor = #allDecor()
 		local hub = #HubBuilder.build(HubLayout)
 		t.ok(decor + hub < 1500, "too many parts: " .. (decor + hub))
+	end)
+
+	t.test("floor tiles make a checker inside the walls", function()
+		local specs = Decor.tiles(HubLayout, "Hallway", 4, { 1, 2, 3 }, { 4, 5, 6 })
+		local tiles, borders = {}, 0
+		for _, s in specs do
+			t.eq(s.collide, false, "tiles aren't solid")
+			t.ok(flatFloor(s), "tiles are flat")
+			t.ok(
+				s.pos[1] - s.size[1] / 2 >= -59 - 1e-6 and s.pos[1] + s.size[1] / 2 <= 59 + 1e-6,
+				"inside in X"
+			)
+			t.ok(
+				s.pos[3] - s.size[3] / 2 >= -7 - 1e-6 and s.pos[3] + s.size[3] / 2 <= 7 + 1e-6,
+				"inside in Z"
+			)
+			if s.name == "Tile" then
+				table.insert(tiles, s)
+			else
+				borders += 1
+			end
+		end
+		t.eq(borders, 4)
+		-- 117.8 x 12.8 inside the border with ~4 stud tiles: 29 x 3, half of them colored.
+		t.eq(#tiles, math.ceil(29 * 3 / 2))
+		for i = 1, #tiles do
+			for j = i + 1, #tiles do
+				t.ok(not HubBuilder.overlaps(tiles[i], tiles[j]), "tiles overlap")
+			end
+		end
+		local plain = Decor.tiles(HubLayout, "Classroom", 4, { 1, 2, 3 })
+		t.eq(#plain, math.ceil(12 * 8 / 2), "no border: 46 x 30 makes 12 x 8")
+	end)
+
+	t.test("the snack machine and gear stand keep their names for the prompts", function()
+		for _, spec in allDecor() do
+			t.ok(
+				spec.name ~= "SnackMachine" and spec.name ~= "GearStand",
+				"a decor part took the name " .. spec.name
+			)
+		end
+		local names = {}
+		for _, prop in HubLayout.props do
+			names[prop.name] = (names[prop.name] or 0) + 1
+		end
+		t.eq(names.SnackMachine, 1)
+		t.eq(names.GearStand, 1)
+	end)
+
+	t.test("each hallway hangout spot has its own furniture nearby", function()
+		local wanted = {
+			NoticeBoard = "NoticeBoard",
+			LunchCounter = "LunchCounter",
+			LostAndFound = "LostAndFound",
+			BookCart = "BookCart",
+		}
+		for spotId, kit in wanted do
+			local spot
+			for _, s in HubLayout.spots do
+				if s.id == spotId then
+					spot = s
+				end
+			end
+			t.ok(spot ~= nil, spotId .. " spot exists")
+			local found = false
+			for _, p in DecorData.placements do
+				if p.kit == kit and math.abs(p.x - spot.x) + math.abs(p.z - spot.z) <= 8 then
+					found = true
+				end
+			end
+			t.ok(found, spotId .. " has a " .. kit .. " nearby")
+		end
+	end)
+
+	t.test("hallway furniture stays out of the walls", function()
+		for _, spec in Decor.build(HubLayout, Kits, DecorData.placements) do
+			if spec.zone == "Hallway" and spec.collide then
+				local box = Decor.bounds(spec)
+				t.ok(box.pos[3] - box.size[3] / 2 >= -7 - 0.01, spec.name .. " is in the north wall")
+				t.ok(box.pos[3] + box.size[3] / 2 <= 7 + 0.01, spec.name .. " is in the south wall")
+			end
+		end
 	end)
 
 	t.test("mood values are sane", function()

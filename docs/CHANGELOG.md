@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-22: The hallway gets a makeover
+
+- Checkered floor tiles with a border, and soft blue wall panels like the classroom.
+- Real lockers now: rows of doors with vents and handles, each row its own color.
+- A trophy case with a light inside (cups, a star trophy, a medal, a spelling bee plaque), and windows with curtains on the outside wall.
+- Each hangout spot has its own furniture: Priya's notice board full of notes, Mrs. Lim's lunch counter with food trays and a menu, Pip's lost and found box (with a hoodie on a hook), and Ms. Okafor's book cart on wheels.
+- The snack machine has a glass front full of snacks, a keypad and a glowing sign. The gear stand has a pegboard with a foam bat, ruler, bubble wand and megaphone, and charms on the counter. Both still open their menus like before.
+- **Try it:** open Afterbell Test, look around the hallway where you spawn, then walk up to the snack machine and gear stand to check the buy buttons still pop up. A phone screenshot is perfect if anything looks off.
+
 ## 2026-12-21: Classroom 2-B makeover
 
 - The classroom isn't grey boxes anymore. Real desks and chairs in fun colors, the teacher's desk with an apple, a globe and a stack of books, a framed chalkboard with a note on it, a wall clock, windows with curtains, a bookshelf with a reading corner, posters and plants.

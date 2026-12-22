@@ -193,6 +193,11 @@ local function buildDecor(zoneFolders: { [string]: Folder }, hub: Instance)
 			WorldBuilder.makePart(spec, folderFor(zoneId))
 		end
 	end
+	for zoneId, tile in DecorData.tiles do
+		for _, spec in Decor.tiles(HubLayout, zoneId, tile.size, tile.color, tile.border) do
+			WorldBuilder.makePart(spec, folderFor(zoneId))
+		end
+	end
 	for _, spec in Decor.build(HubLayout, Kits, DecorData.placements) do
 		WorldBuilder.makePart(spec, folderFor(spec.zone))
 	end

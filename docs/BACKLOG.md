@@ -170,7 +170,7 @@ Isaac: built from Theo's problem. A theater where the show never ends and the cr
 Isaac: hands off. Claude builds the map in code: kits (furniture recipes) in `Data/Kits`, where they go in `Data/Decor`, built by `Logic/Decor`, and the lighting mood in `Data/Mood`. One area per session. Isaac sends a phone screenshot or a quick note when something looks off.
 
 - [x] **Classroom 2-B.** Desks and chairs, teacher's desk, framed chalkboard, clock, windows, bookshelf and reading corner, posters, plants, Rosa's easel, Bolt on Dex's table. Warm afternoon lighting for the whole hub. Publishing retries when Roblox is busy.
-- [ ] **Hallway.** Tile pattern, real lockers, trophy case, windows. Give each spot its own furniture: notice board (Priya), lunch counter (Mrs. Lim), lost and found (Pip), book cart (Ms. Okafor). Snack machine and gear stand with real shapes (keep the part names `SnackMachine` and `GearStand`).
+- [x] **Hallway.** Tile pattern, real lockers, trophy case, windows. Give each spot its own furniture: notice board (Priya), lunch counter (Mrs. Lim), lost and found (Pip), book cart (Ms. Okafor). Snack machine and gear stand with real shapes (keep the part names `SnackMachine` and `GearStand`).
 - [ ] **Stairs and rooftop.** Railings, water tank, benches, plants, a view over town.
 - [ ] **Town street.** Sidewalks and road lines, the crosswalk (Grandpa Joe), arcade and sneaker shop fronts with signs, skate spot, basketball court with a hoop, bleachers (Coach Dale), street lights, trees.
 - [ ] **Outside of the school.** Outer walls and roof so the school looks like a building from the street, trees around the edges.

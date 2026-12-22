@@ -186,20 +186,7 @@ table.insert(props, {
 
 -- Student desks, the teacher desk and other furniture are kits in Data/Decor.
 
--- Hallway lockers along the north wall, leaving the classroom door clear
-for _, x in { -52, -42, -32, -22, -12, 12, 22, 32, 42, 52 } do
-	table.insert(props, {
-		name = "Lockers",
-		zone = "Hallway",
-		x = x,
-		z = -6,
-		w = 8,
-		d = 2,
-		h = 7,
-		color = { 90, 120, 170 },
-		material = "Metal",
-	})
-end
+-- Hallway lockers, the trophy case and the hangout furniture are kits in Data/Decor too.
 
 local HubLayout: HubBuilder.Layout = {
 	spawnZone = "Hallway",

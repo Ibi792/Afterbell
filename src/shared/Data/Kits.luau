@@ -449,4 +449,462 @@ Kits.Bin = {
 	post("Lid", { 0, 1.44, 0 }, 0.1, 1.2, { 70, 96, 140 }, { collide = false, material = "Metal" }),
 }
 
+-- Hallway ------------------------------------------------------------------------------------------
+
+local PAPER = { 255, 250, 236 }
+local INK = { 40, 40, 60 }
+local GOLD = { 246, 196, 72 }
+
+-- A bank of five lockers standing against a wall (doors take the accent color).
+local lockers: { Piece } = {
+	block("Body", { 0, 3.5, 1 }, { 8, 7, 1.9 }, METAL, { material = "Metal" }),
+	block(
+		"Cap",
+		{ 0, 7.1, 1.02 },
+		{ 8.2, 0.2, 2.05 },
+		{ 60, 66, 80 },
+		{ collide = false, material = "Metal" }
+	),
+	block(
+		"Kick",
+		{ 0, 0.3, 1.97 },
+		{ 8, 0.6, 0.06 },
+		{ 60, 66, 80 },
+		{ collide = false, material = "Metal" }
+	),
+}
+for i = 1, 5 do
+	local x = -3.2 + (i - 1) * 1.6
+	table.insert(
+		lockers,
+		block("Door", { x, 3.85, 1.99 }, { 1.45, 6.3, 0.1 }, { 90, 120, 170 }, {
+			collide = false,
+			material = "Metal",
+			accent = true,
+		})
+	)
+	table.insert(lockers, block("Vent", { x, 6.3, 2.06 }, { 0.9, 0.55, 0.04 }, { 50, 56, 70 }, DECO))
+	table.insert(
+		lockers,
+		block(
+			"Handle",
+			{ x + 0.45, 3.7, 2.09 },
+			{ 0.14, 0.8, 0.12 },
+			STEEL,
+			{ collide = false, material = "Metal" }
+		)
+	)
+end
+Kits.LockerBank = lockers
+
+-- A cork notice board with notes pinned on it. Place it on a wall with y = its middle.
+local function note(text: string, x: number, y: number, tilt: number, color: { number }): { Piece }
+	return {
+		block("Note", { x, y, 0.2 }, { 1.6, 1.3, 0.04 }, color, {
+			collide = false,
+			rot = { 0, 0, tilt },
+			text = { text = text, font = "PatrickHand", color = INK },
+		}),
+		ball("Pin", { x, y + 0.5, 0.25 }, 0.18, { 222, 60, 60 }, DECO),
+	}
+end
+local board: { Piece } = {
+	block(
+		"Cork",
+		{ 0, 0, 0.08 },
+		{ 6, 3.6, 0.15 },
+		{ 196, 150, 100 },
+		{ collide = false, material = "Fabric" }
+	),
+	block(
+		"FrameTop",
+		{ 0, 1.9, 0.12 },
+		{ 6.4, 0.2, 0.24 },
+		WOOD_DARK,
+		{ collide = false, material = "Wood" }
+	),
+	block(
+		"FrameBottom",
+		{ 0, -1.9, 0.12 },
+		{ 6.4, 0.2, 0.24 },
+		WOOD_DARK,
+		{ collide = false, material = "Wood" }
+	),
+	block("FrameL", { -3.1, 0, 0.12 }, { 0.2, 3.6, 0.24 }, WOOD_DARK, { collide = false, material = "Wood" }),
+	block("FrameR", { 3.1, 0, 0.12 }, { 0.2, 3.6, 0.24 }, WOOD_DARK, { collide = false, material = "Wood" }),
+	block("Header", { 0, 2.45, 0.1 }, { 3, 0.7, 0.1 }, { 60, 74, 120 }, {
+		collide = false,
+		text = { text = "NOTICES", font = "FredokaOne", color = PAPER },
+	}),
+}
+for _, n in
+	{
+		note("Student council vote Friday!", -1.9, 0.65, 4, PAPER),
+		note("Bake sale at lunch", 0.1, 0.75, -3, { 255, 214, 120 }),
+		note("Robot club: room 2-B", 2, 0.45, 5, { 190, 230, 170 }),
+		note("Art show next week", -1, -0.95, -5, { 250, 180, 210 }),
+		note("Lost: blue scarf", 1.3, -1, 3, { 170, 210, 255 }),
+	}
+do
+	for _, piece in n do
+		table.insert(board, piece)
+	end
+end
+Kits.NoticeBoard = board
+
+-- A glass trophy case against a wall, lit from inside.
+local function cup(name: string, x: number, y: number, size: number): { Piece }
+	local shiny = { collide = false, material = "Metal", reflectance = 0.25 }
+	return {
+		post(name .. "Base", { x, y + 0.15 * size, 1 }, 0.3 * size, 0.8 * size, WOOD_DARK, DECO),
+		post(name .. "Stem", { x, y + 0.55 * size, 1 }, 0.5 * size, 0.22 * size, GOLD, shiny),
+		ball(name .. "Bowl", { x, y + 1.15 * size, 1 }, 0.9 * size, GOLD, shiny),
+		block(
+			name .. "Handle",
+			{ x - 0.55 * size, y + 1.2 * size, 1 },
+			{ 0.15, 0.5 * size, 0.15 },
+			GOLD,
+			shiny
+		),
+		block(
+			name .. "Handle",
+			{ x + 0.55 * size, y + 1.2 * size, 1 },
+			{ 0.15, 0.5 * size, 0.15 },
+			GOLD,
+			shiny
+		),
+	}
+end
+local case: { Piece } = {
+	block("Cabinet", { 0, 1.25, 1 }, { 8, 2.5, 2 }, WOOD_DARK, { material = "Wood" }),
+	block("Back", { 0, 5, 0.1 }, { 7.6, 5, 0.2 }, { 54, 70, 130 }, { collide = false, material = "Fabric" }),
+	block("Side", { -3.9, 5, 1 }, { 0.2, 5, 2 }, WOOD_DARK, { material = "Wood" }),
+	block("Side", { 3.9, 5, 1 }, { 0.2, 5, 2 }, WOOD_DARK, { material = "Wood" }),
+	block("Top", { 0, 7.6, 1.05 }, { 8.2, 0.2, 2.1 }, WOOD_DARK, {
+		material = "Wood",
+		light = { range = 7, brightness = 0.8, color = { 255, 232, 190 } },
+	}),
+	block("Shelf", { 0, 5, 1 }, { 7.6, 0.12, 1.8 }, { 200, 220, 235 }, {
+		collide = false,
+		material = "Glass",
+		transparency = 0.5,
+	}),
+	block("Front", { 0, 5, 1.95 }, { 7.6, 5, 0.1 }, { 200, 220, 235 }, {
+		material = "Glass",
+		transparency = 0.8,
+		reflectance = 0.1,
+	}),
+	block("Plaque", { 0, 8.15, 0.6 }, { 3.2, 0.9, 0.12 }, GOLD, {
+		collide = false,
+		material = "Metal",
+		text = { text = "Trophies", font = "FredokaOne", color = INK },
+	}),
+	-- Bottom shelf: a big cup, a star trophy and a spelling bee plaque.
+	post("StarBase", { 0, 2.8, 1 }, 0.6, 1, WOOD_DARK, DECO),
+	post("StarPost", { 0, 3.6, 1 }, 1, 0.3, GOLD, { collide = false, material = "Metal" }),
+	block("Star", { 0, 4.45, 1.05 }, { 1.1, 1.1, 0.1 }, WHITE, {
+		collide = false,
+		transparency = 1,
+		text = { text = "★", font = "GothamBlack", color = GOLD },
+	}),
+	block("BeePlaque", { 2.5, 3.7, 0.3 }, { 1.8, 2, 0.15 }, WOOD, {
+		collide = false,
+		material = "Wood",
+		text = { text = "Spelling Bee\n1st", font = "FredokaOne", color = INK },
+	}),
+	-- Top shelf: a small cup, a medal and a ball.
+	block("Ribbon", { -2.3, 6.3, 0.25 }, { 0.4, 1.3, 0.05 }, { 222, 70, 70 }, DECO),
+	block(
+		"Medal",
+		{ -2.3, 5.6, 0.3 },
+		{ 0.08, 0.7, 0.7 },
+		GOLD,
+		{ collide = false, shape = "Cylinder", material = "Metal", rot = { 0, 90, 0 } }
+	),
+	ball("Ball", { 2.3, 5.5, 1 }, 0.9, WHITE, DECO),
+	ball("Patch", { 2.45, 5.65, 1.25 }, 0.35, INK, DECO),
+}
+for _, list in { cup("Cup", -2.4, 2.5, 1.3), cup("SmallCup", 0, 5.06, 0.8) } do
+	for _, piece in list do
+		table.insert(case, piece)
+	end
+end
+Kits.TrophyCase = case
+
+-- Ms. Okafor's book cart: two shelves of books on wheels, handle on the +X end.
+local cart: { Piece } = {
+	block("Tray", { 0, 3, 0 }, { 4, 0.2, 1.8 }, WOOD, { material = "Wood" }),
+	block("Shelf", { 0, 1, 0 }, { 4, 0.2, 1.8 }, WOOD, { material = "Wood" }),
+	block("End", { -1.95, 2, 0 }, { 0.15, 2.4, 1.8 }, { 70, 120, 170 }, { material = "Metal" }),
+	block("End", { 1.95, 2, 0 }, { 0.15, 2.4, 1.8 }, { 70, 120, 170 }, { material = "Metal" }),
+	block(
+		"HandlePost",
+		{ 2.1, 3.4, -0.7 },
+		{ 0.12, 0.8, 0.12 },
+		STEEL,
+		{ collide = false, material = "Metal" }
+	),
+	block(
+		"HandlePost",
+		{ 2.1, 3.4, 0.7 },
+		{ 0.12, 0.8, 0.12 },
+		STEEL,
+		{ collide = false, material = "Metal" }
+	),
+	block("Handle", { 2.1, 3.85, 0 }, { 0.15, 0.15, 1.6 }, STEEL, { collide = false, material = "Metal" }),
+}
+for _, w in { { -1.6, -0.7 }, { 1.6, -0.7 }, { -1.6, 0.7 }, { 1.6, 0.7 } } do
+	table.insert(
+		cart,
+		block("Wheel", { w[1], 0.3, w[2] }, { 0.2, 0.6, 0.6 }, INK, { collide = false, shape = "Cylinder" })
+	)
+end
+local bx = -1.7
+for i = 1, 6 do
+	local width = 0.3 + (i * 7 % 3) * 0.08
+	local height = 1.1 + (i * 5 % 4) * 0.12
+	table.insert(
+		cart,
+		block(
+			"Book",
+			{ bx + width / 2, 3.1 + height / 2, 0 },
+			{ width, height, 1.3 },
+			BOOKS[i % #BOOKS + 1],
+			DECO
+		)
+	)
+	bx += width + 0.06
+end
+table.insert(
+	cart,
+	block("Book", { 1.35, 3.25, 0 }, { 1, 0.3, 1 }, BOOKS[4], { collide = false, rot = { 0, 12, 0 } })
+)
+for i, y in { 1.25, 1.55, 1.85 } do
+	table.insert(cart, block("Book", { -0.8, y, 0 }, { 1.4, 0.3, 1.1 }, BOOKS[i + 1], DECO))
+end
+table.insert(cart, block("Book", { 0.9, 1.25, 0 }, { 1.3, 0.3, 1 }, BOOKS[6], DECO))
+Kits.BookCart = cart
+
+-- Pip's lost and found: a box of stuff against a wall, a sign and a hoodie on a hook.
+Kits.LostAndFound = {
+	block("Box", { 0, 1.2, 1.2 }, { 3.4, 2.4, 2 }, { 196, 160, 110 }, { material = "Fabric" }),
+	block(
+		"Flap",
+		{ -1.95, 2.55, 1.2 },
+		{ 0.8, 0.08, 2 },
+		{ 180, 144, 98 },
+		{ collide = false, rot = { 0, 0, 40 } }
+	),
+	block(
+		"Flap",
+		{ 1.95, 2.55, 1.2 },
+		{ 0.8, 0.08, 2 },
+		{ 180, 144, 98 },
+		{ collide = false, rot = { 0, 0, -40 } }
+	),
+	ball("Ball", { 0.8, 2.6, 1.3 }, 1.1, { 240, 120, 70 }, DECO),
+	block("Scarf", { -0.2, 2.45, 1.8 }, { 2.4, 0.25, 0.45 }, { 74, 128, 214 }, {
+		collide = false,
+		material = "Fabric",
+		rot = { 0, 0, -12 },
+	}),
+	post("Bottle", { -1, 2.8, 0.8 }, 1.1, 0.45, { 90, 190, 200 }, DECO),
+	post("Cap", { -0.4, 2.55, 1.1 }, 0.5, 0.9, { 96, 176, 120 }, { collide = false, material = "Fabric" }),
+	block("Sneaker", { 2.5, 0.35, 1.5 }, { 0.6, 0.5, 1.3 }, WHITE, { collide = false, rot = { 0, 20, 0 } }),
+	block(
+		"Sole",
+		{ 2.5, 0.06, 1.5 },
+		{ 0.65, 0.12, 1.35 },
+		{ 222, 86, 86 },
+		{ collide = false, rot = { 0, 20, 0 } }
+	),
+	block("Sign", { 0, 5.4, 0.06 }, { 4, 1.2, 0.1 }, { 255, 214, 120 }, {
+		collide = false,
+		text = { text = "LOST & FOUND", font = "FredokaOne", color = INK },
+	}),
+	block(
+		"HookRack",
+		{ 0, 4.2, 0.08 },
+		{ 3.6, 0.3, 0.14 },
+		WOOD_DARK,
+		{ collide = false, material = "Wood" }
+	),
+	block("Hoodie", { 1.1, 3.4, 0.25 }, { 1.3, 1.5, 0.3 }, { 170, 110, 220 }, {
+		collide = false,
+		material = "Fabric",
+		accent = true,
+	}),
+	ball(
+		"Hood",
+		{ 1.1, 4.1, 0.25 },
+		0.7,
+		{ 170, 110, 220 },
+		{ collide = false, material = "Fabric", accent = true }
+	),
+}
+
+-- Mrs. Lim's lunch counter against a wall: food trays behind a sneeze guard, the kitchen hatch and a menu.
+local counter: { Piece } = {
+	block("Counter", { 0, 1.6, 1.3 }, { 10, 3.2, 2.2 }, { 250, 214, 140 }),
+	block(
+		"Stripe",
+		{ 0, 2.4, 2.42 },
+		{ 10, 0.4, 0.05 },
+		{ 240, 140, 70 },
+		{ collide = false, accent = true }
+	),
+	block("Kick", { 0, 0.25, 2.42 }, { 10, 0.5, 0.05 }, METAL, { collide = false, material = "Metal" }),
+	block("Top", { 0, 3.3, 1.35 }, { 10.4, 0.2, 2.5 }, STEEL, { collide = false, material = "Metal" }),
+	block("Guard", { 0, 4.5, 1.9 }, { 9.6, 1.3, 0.08 }, { 200, 220, 235 }, {
+		collide = false,
+		material = "Glass",
+		transparency = 0.6,
+	}),
+	block(
+		"GuardPost",
+		{ -4.7, 4.1, 1.9 },
+		{ 0.12, 1.6, 0.12 },
+		STEEL,
+		{ collide = false, material = "Metal" }
+	),
+	block(
+		"GuardPost",
+		{ 4.7, 4.1, 1.9 },
+		{ 0.12, 1.6, 0.12 },
+		STEEL,
+		{ collide = false, material = "Metal" }
+	),
+	block("Hatch", { 0, 6.2, 0.06 }, { 7.4, 2.8, 0.06 }, { 255, 236, 200 }, {
+		collide = false,
+		light = { kind = "Surface", face = "Back", range = 10, brightness = 0.6, color = { 255, 226, 180 } },
+	}),
+	block("HatchTop", { 0, 7.7, 0.15 }, { 8, 0.3, 0.3 }, WHITE, { collide = false, material = "Wood" }),
+	block("HatchL", { -3.85, 6.1, 0.15 }, { 0.3, 3, 0.3 }, WHITE, { collide = false, material = "Wood" }),
+	block("HatchR", { 3.85, 6.1, 0.15 }, { 0.3, 3, 0.3 }, WHITE, { collide = false, material = "Wood" }),
+	block("Menu", { 0, 9.3, 0.08 }, { 6, 2, 0.12 }, { 40, 70, 55 }, {
+		collide = false,
+		text = { text = "TODAY\nPasta, fruit cup, milk", font = "PatrickHand", color = PAPER },
+	}),
+	block("Tray", { -3, 3.47, 1.1 }, { 2.4, 0.14, 1.4 }, { 96, 176, 120 }, DECO),
+	block("Tray", { 0, 3.47, 1.1 }, { 2.4, 0.14, 1.4 }, { 74, 128, 214 }, DECO),
+	block("Tray", { 3, 3.47, 1.1 }, { 2.4, 0.14, 1.4 }, { 240, 140, 70 }, DECO),
+	ball("Bell", { 4.4, 3.55, 2.2 }, 0.4, GOLD, { collide = false, material = "Metal" }),
+}
+for _, x in { -3.7, -3, -2.3 } do
+	table.insert(counter, ball("Apple", { x, 3.85, 1.1 }, 0.6, { 222, 60, 60 }, DECO))
+end
+for _, x in { -0.6, 0.6 } do
+	table.insert(counter, block("Bread", { x, 3.75, 1.1 }, { 0.9, 0.4, 0.9 }, { 236, 200, 140 }, DECO))
+	table.insert(counter, block("Filling", { x, 3.75, 1.1 }, { 0.92, 0.1, 0.92 }, { 110, 186, 110 }, DECO))
+end
+for _, x in { 2.4, 3, 3.6 } do
+	table.insert(counter, block("Milk", { x, 3.95, 1.1 }, { 0.45, 0.8, 0.45 }, WHITE, DECO))
+	table.insert(counter, block("MilkTop", { x, 4.4, 1.1 }, { 0.45, 0.12, 0.45 }, { 74, 128, 214 }, DECO))
+end
+Kits.LunchCounter = counter
+
+-- The front of the snack machine (the HubLayout prop named "SnackMachine" is its body).
+-- Place it on the machine's front face, facing the hallway. Nothing here may be named "SnackMachine".
+local snack: { Piece } = {
+	block("Inside", { -0.5, 4.2, 0.03 }, { 3.2, 4.4, 0.05 }, { 40, 44, 60 }, DECO),
+	block("Glass", { -0.5, 4.2, 0.35 }, { 3.3, 4.5, 0.08 }, { 200, 220, 235 }, {
+		collide = false,
+		material = "Glass",
+		transparency = 0.7,
+		reflectance = 0.15,
+		light = { kind = "Surface", face = "Back", range = 6, brightness = 0.5, color = { 220, 235, 255 } },
+	}),
+	block("Keypad", { 1.6, 4.6, 0.08 }, { 1, 2, 0.12 }, { 60, 66, 80 }, {
+		collide = false,
+		text = { text = "1 2 3\n4 5 6\n7 8 9", font = "GothamBlack", color = PAPER },
+	}),
+	block("CoinSlot", { 1.6, 3.2, 0.12 }, { 0.3, 0.5, 0.06 }, STEEL, { collide = false, material = "Metal" }),
+	block("Pickup", { -0.5, 1.1, 0.08 }, { 3.2, 1, 0.12 }, { 40, 44, 60 }, DECO),
+	block("Sign", { 0, 6.65, 0.08 }, { 4.6, 0.6, 0.1 }, { 255, 120, 170 }, {
+		collide = false,
+		material = "Neon",
+		text = { text = "SNACKS", font = "FredokaOne", color = PAPER },
+	}),
+}
+for row = 0, 3 do
+	table.insert(snack, block("Rail", { -0.5, 2.4 + row * 1.05, 0.12 }, { 3.1, 0.06, 0.2 }, STEEL, DECO))
+	for col = 0, 2 do
+		table.insert(
+			snack,
+			block(
+				"Snack",
+				{ -1.5 + col * 1, 2.75 + row * 1.05, 0.15 },
+				{ 0.7, 0.6, 0.15 },
+				BOOKS[(row * 3 + col) % #BOOKS + 1],
+				DECO
+			)
+		)
+	end
+end
+Kits.SnackFront = snack
+
+-- The gear stand's pegboard and goods (the HubLayout prop named "GearStand" is the counter).
+-- Place it on the wall behind the counter. Nothing here may be named "GearStand".
+Kits.GearDisplay = {
+	block("CounterTop", { 0, 4.1, 1.5 }, { 6.4, 0.2, 2.2 }, WOOD, { collide = false, material = "Wood" }),
+	block("Trim", { 0, 2, 2.53 }, { 6.05, 0.5, 0.06 }, GOLD, { collide = false, accent = true }),
+	block(
+		"Pegboard",
+		{ 0, 7, 0.08 },
+		{ 6, 4.6, 0.15 },
+		{ 222, 196, 150 },
+		{ collide = false, material = "Wood" }
+	),
+	block("Header", { 0, 9.75, 0.12 }, { 4, 0.9, 0.12 }, { 60, 170, 160 }, {
+		collide = false,
+		text = { text = "GEAR", font = "FredokaOne", color = PAPER },
+	}),
+	block(
+		"FoamBat",
+		{ -1.9, 7, 0.4 },
+		{ 3.4, 0.5, 0.5 },
+		{ 240, 140, 70 },
+		{ collide = false, shape = "Cylinder", material = "Fabric", rot = { 0, 0, 65 } }
+	),
+	block("Ruler", { -0.4, 7, 0.27 }, { 0.5, 3.8, 0.1 }, GOLD, {
+		collide = false,
+		material = "Wood",
+		text = { text = "1\n2\n3\n4\n5", font = "GothamBlack", color = INK },
+	}),
+	block("WandStick", { 0.8, 6.4, 0.27 }, { 0.12, 2.2, 0.12 }, { 250, 160, 200 }, DECO),
+	ball("Bubble", { 0.8, 7.95, 0.35 }, 0.9, { 150, 220, 250 }, {
+		collide = false,
+		material = "Glass",
+		transparency = 0.5,
+	}),
+	block(
+		"Megaphone",
+		{ 2.1, 7.7, 0.6 },
+		{ 1.4, 0.9, 0.9 },
+		{ 222, 70, 70 },
+		{ collide = false, shape = "Cylinder", rot = { 0, 90, 0 } }
+	),
+	block("MegaphoneGrip", { 2.1, 7, 0.6 }, { 0.25, 0.7, 0.25 }, INK, DECO),
+	block("Star", { -1.8, 4.6, 1.2 }, { 0.9, 0.9, 0.1 }, WHITE, {
+		collide = false,
+		transparency = 1,
+		text = { text = "★", font = "GothamBlack", color = GOLD },
+	}),
+	block(
+		"Bracelet",
+		{ -0.2, 4.25, 1.3 },
+		{ 0.12, 0.8, 0.8 },
+		{ 120, 250, 160 },
+		{ collide = false, shape = "Cylinder", material = "Neon", rot = { 0, 0, 90 } }
+	),
+	block("Eraser", { 1.5, 4.38, 1.3 }, { 0.8, 0.35, 0.45 }, { 250, 160, 200 }, DECO),
+	block(
+		"Laces",
+		{ 2.5, 4.25, 1.1 },
+		{ 0.9, 0.1, 0.25 },
+		{ 90, 190, 200 },
+		{ collide = false, rot = { 0, 30, 0 } }
+	),
+}
+
 return Kits
