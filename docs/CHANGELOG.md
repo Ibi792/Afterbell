@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-22: Stairs and rooftop
+
+- The stairs have wooden handrails on both sides, windows, and a sign pointing up to the roof.
+- The rooftop has a real railing on its low wall, a water tank on legs with a ladder, three benches, planters full of flowers, and an air vent.
+- Two of the benches face out over a little town in the distance, with hills behind it.
+- **Try it:** walk from the hallway up the stairs to the rooftop, sit on a bench by the west railing and look out at the town.
+
 ## 2026-12-22: The hallway gets a makeover
 
 - Checkered floor tiles with a border, and soft blue wall panels like the classroom.

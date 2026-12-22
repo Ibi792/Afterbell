@@ -128,21 +128,50 @@ return function(t)
 		end
 	end)
 
-	t.test("solid furniture doesn't sit inside other solid furniture or props", function()
+	t.test("solid furniture doesn't sit inside other solid furniture", function()
 		local solid = {}
-		for _, spec in Decor.build(HubLayout, Kits, DecorData.placements) do
-			if spec.collide then
-				table.insert(solid, { spec = spec, box = Decor.bounds(spec) })
+		for i, p in DecorData.placements do
+			for _, spec in Decor.expand(HubLayout, Kits, p) do
+				if spec.collide then
+					table.insert(solid, { spec = spec, box = Decor.bounds(spec), from = i })
+				end
 			end
 		end
 		for i = 1, #solid do
 			for j = i + 1, #solid do
 				local a, b = solid[i], solid[j]
 				-- Pieces of the same kit may touch or overlap (chair legs under a seat), different kits may not.
-				local ax, bx = a.spec.pos, b.spec.pos
-				local far = math.abs(ax[1] - bx[1]) + math.abs(ax[3] - bx[3]) > 6
-				if far then
-					t.ok(not HubBuilder.overlaps(a.box, b.box), a.spec.name .. " overlaps " .. b.spec.name)
+				if a.from ~= b.from then
+					t.ok(
+						not HubBuilder.overlaps(a.box, b.box),
+						string.format(
+							"%s (%s) overlaps %s (%s)",
+							a.spec.name,
+							DecorData.placements[a.from].kit,
+							b.spec.name,
+							DecorData.placements[b.from].kit
+						)
+					)
+				end
+			end
+		end
+	end)
+
+	t.test("solid furniture stays out of the hub's solid props", function()
+		local props = {}
+		for _, s in HubBuilder.build(HubLayout) do
+			if s.kind == "prop" then
+				table.insert(props, s)
+			end
+		end
+		for _, spec in Decor.build(HubLayout, Kits, DecorData.placements) do
+			if spec.collide then
+				local box = Decor.bounds(spec)
+				for _, prop in props do
+					t.ok(
+						not HubBuilder.overlaps(box, prop),
+						spec.name .. " is inside the " .. prop.name .. " prop"
+					)
 				end
 			end
 		end

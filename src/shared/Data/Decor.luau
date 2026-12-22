@@ -135,6 +135,30 @@ add({
 	accent = { 250, 180, 210 },
 })
 
+-- Stairs (x -92 to -60, z -5 to 5, climbing 16 studs toward -X). Inside wall faces z = -4 and 4.
+add({ kit = "HandrailN", zone = "Stairs", x = -76, z = -4 })
+add({ kit = "HandrailS", zone = "Stairs", x = -76, z = 4, yaw = 180 })
+add({ kit = "ArrowSign", zone = "Stairs", x = -65, z = -4, y = 5.5, text = "Up to the roof!" })
+add({ kit = "Window", zone = "Stairs", x = -84, z = -4, y = 4.5, accent = SEATS[2] })
+add({ kit = "Window", zone = "Stairs", x = -72, z = 4, y = 4.5, yaw = 180, accent = SEATS[4] })
+
+-- Rooftop (x -132 to -92, z -20 to 20, floor 16). Low walls 1 stud thick with a railing on top.
+add({ kit = "Railing40", zone = "Rooftop", x = -112, z = -19.5, y = 3 })
+add({ kit = "Railing40", zone = "Rooftop", x = -112, z = 19.5, y = 3 })
+add({ kit = "Railing38", zone = "Rooftop", x = -131.5, z = 0, y = 3, yaw = 90 })
+add({ kit = "Railing15", zone = "Rooftop", x = -92.5, z = -11.5, y = 3, yaw = 90 })
+add({ kit = "Railing15", zone = "Rooftop", x = -92.5, z = 11.5, y = 3, yaw = 90 })
+add({ kit = "WaterTank", zone = "Rooftop", x = -124, z = -12 })
+add({ kit = "Bench", zone = "Rooftop", x = -124, z = 6, yaw = -90 }) -- looking out over town
+add({ kit = "Bench", zone = "Rooftop", x = -124, z = -2, yaw = -90 })
+add({ kit = "Bench", zone = "Rooftop", x = -112, z = 17, yaw = 180 })
+add({ kit = "Planter", zone = "Rooftop", x = -123, z = 17.6, accent = { 250, 150, 190 } })
+add({ kit = "Planter", zone = "Rooftop", x = -101, z = 17.6, accent = { 250, 220, 90 } })
+add({ kit = "Planter", zone = "Rooftop", x = -110, z = -17.6, accent = { 190, 150, 250 } })
+add({ kit = "Planter", zone = "Rooftop", x = -101, z = -17.6, accent = { 250, 140, 110 } })
+add({ kit = "RoofVent", zone = "Rooftop", x = -100, z = -9 })
+add({ kit = "TownView", zone = "Rooftop", x = -131, z = 0, y = -16 })
+
 -- Wainscoting (lower wall panels) per zone: { height, panel color, rail color }.
 local wainscot = {
 	Classroom = { height = 3, panel = { 162, 198, 172 }, rail = { 200, 160, 115 } },

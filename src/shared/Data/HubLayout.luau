@@ -16,9 +16,7 @@ local HubBuilder = if script
 type Prop = HubBuilder.Prop
 
 local CREAM = { 245, 238, 222 }
-local WOOD = { 196, 150, 104 }
 local TILE = { 214, 222, 230 }
-local SKY = { 170, 200, 235 }
 
 local props: { Prop } = {
 	-- Classroom
@@ -32,30 +30,6 @@ local props: { Prop } = {
 		h = 6,
 		lift = 3,
 		color = { 40, 70, 55 },
-	},
-
-	-- Rooftop
-	{
-		name = "WaterTank",
-		zone = "Rooftop",
-		x = -124,
-		z = -12,
-		w = 8,
-		d = 8,
-		h = 10,
-		color = { 150, 160, 170 },
-		material = "Metal",
-	},
-	{
-		name = "Bench",
-		zone = "Rooftop",
-		x = -112,
-		z = 15,
-		w = 8,
-		d = 2,
-		h = 2,
-		color = WOOD,
-		material = "Wood",
 	},
 
 	-- Town street (shops sit along the north fence)
@@ -229,9 +203,9 @@ local HubLayout: HubBuilder.Layout = {
 			label = "Rooftop",
 			area = { minX = -132, minZ = -20, maxX = -92, maxZ = 20 },
 			floorY = 16,
-			wallHeight = 3, -- railing
+			wallHeight = 3, -- low wall, with a railing on top (Data/Decor)
 			floorColor = { 180, 180, 185 },
-			wallColor = SKY,
+			wallColor = { 205, 200, 192 },
 			floorMaterial = "Concrete",
 		},
 		{

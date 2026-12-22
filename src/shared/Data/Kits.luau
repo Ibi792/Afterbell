@@ -907,4 +907,167 @@ Kits.GearDisplay = {
 	),
 }
 
+-- Stairs and rooftop ---------------------------------------------------------------------------
+
+-- A metal railing along X, `length` long, for the top of a low wall (place it with y = the wall's top).
+-- Posts stay a little inside the ends so a railing can stop right at a doorway.
+local function railing(length: number): { Piece }
+	local rail = { material = "Metal" }
+	local out: { Piece } = {
+		block("TopRail", { 0, 1.5, 0 }, { length, 0.3, 0.3 }, { 70, 120, 170 }, rail),
+		block(
+			"MidRail",
+			{ 0, 0.75, 0 },
+			{ length - 0.6, 0.15, 0.15 },
+			STEEL,
+			{ collide = false, material = "Metal" }
+		),
+	}
+	local posts = math.max(1, math.round(length / 5))
+	local step = (length - 0.6) / posts
+	for i = 0, posts do
+		table.insert(
+			out,
+			block("Post", { -length / 2 + 0.3 + i * step, 0.7, 0 }, { 0.25, 1.4, 0.25 }, STEEL, rail)
+		)
+	end
+	return out
+end
+Kits.Railing40 = railing(40)
+Kits.Railing38 = railing(38)
+Kits.Railing15 = railing(15)
+
+-- A handrail up the stairs, on a side wall (+Z into the stairwell). The stairs climb toward -X,
+-- 1 stud up for every 2 across, and the kit's origin is the floor height at its middle.
+local SLOPE = math.deg(math.atan(0.5))
+local function handrailKit(dir: number): { Piece }
+	-- dir 1: on a north wall (yaw 0). dir -1: on a south wall (yaw 180), where the kit's X is flipped.
+	local out: { Piece } = {
+		block("Handrail", { 0, 3, 0.45 }, { 35.8, 0.3, 0.3 }, WOOD, {
+			collide = false,
+			material = "Wood",
+			rot = { 0, 0, -SLOPE * dir },
+		}),
+	}
+	for _, dx in { -14, -7, 0, 7, 14 } do
+		table.insert(
+			out,
+			block(
+				"Bracket",
+				{ dx, 2.5 - dir * dx / 2, 0.25 },
+				{ 0.15, 1, 0.4 },
+				STEEL,
+				{ collide = false, material = "Metal" }
+			)
+		)
+	end
+	return out
+end
+Kits.HandrailN = handrailKit(1)
+Kits.HandrailS = handrailKit(-1)
+
+-- A big arrow sign for the stairwell wall. Place it with y = its middle; `text` changes the words.
+Kits.ArrowSign = {
+	block("Sign", { 0, 0, 0.06 }, { 5, 1.4, 0.1 }, { 70, 120, 200 }, {
+		collide = false,
+		text = { text = "Roof", font = "FredokaOne", color = WHITE },
+	}),
+}
+
+-- A rooftop water tank on legs, with a ladder on its +Z side.
+local tank: { Piece } = {
+	block("Deck", { 0, 3.1, 0 }, { 7, 0.3, 7 }, METAL, { material = "Metal" }),
+	post("Tank", { 0, 7.2, 0 }, 8, 6.4, { 150, 172, 190 }, { material = "Metal" }),
+	post("Band", { 0, 5.5, 0 }, 0.3, 6.6, METAL, { collide = false, material = "Metal" }),
+	post("Band", { 0, 9, 0 }, 0.3, 6.6, METAL, { collide = false, material = "Metal" }),
+	post("Lid", { 0, 11.4, 0 }, 0.4, 7, { 130, 150, 168 }, { collide = false, material = "Metal" }),
+	ball("Cap", { 0, 11.6, 0 }, 1.2, METAL, { collide = false, material = "Metal" }),
+	block("RailL", { -0.7, 6, 3.55 }, { 0.15, 9, 0.15 }, STEEL, { collide = false, material = "Metal" }),
+	block("RailR", { 0.7, 6, 3.55 }, { 0.15, 9, 0.15 }, STEEL, { collide = false, material = "Metal" }),
+}
+for _, c in { { -3, -3 }, { 3, -3 }, { -3, 3 }, { 3, 3 } } do
+	table.insert(tank, block("Leg", { c[1], 1.5, c[2] }, { 0.5, 3, 0.5 }, METAL, { material = "Metal" }))
+end
+for y = 2, 10, 1.6 do
+	table.insert(
+		tank,
+		block("Rung", { 0, y, 3.55 }, { 1.4, 0.12, 0.12 }, STEEL, { collide = false, material = "Metal" })
+	)
+end
+Kits.WaterTank = tank
+
+-- A park bench (sit side is +Z).
+Kits.Bench = {
+	block("Seat", { 0, 1.7, 0.2 }, { 7, 0.25, 1.6 }, WOOD, { material = "Wood" }),
+	block("Back", { 0, 2.9, -0.65 }, { 7, 1.2, 0.2 }, WOOD, { material = "Wood", rot = { -10, 0, 0 } }),
+	block("Leg", { -3, 0.8, 0 }, { 0.3, 1.6, 1.6 }, METAL, { material = "Metal" }),
+	block("Leg", { 3, 0.8, 0 }, { 0.3, 1.6, 1.6 }, METAL, { material = "Metal" }),
+	block("Arm", { -3.4, 2.3, 0.1 }, { 0.25, 0.2, 1.6 }, METAL, { collide = false, material = "Metal" }),
+	block("Arm", { 3.4, 2.3, 0.1 }, { 0.25, 0.2, 1.6 }, METAL, { collide = false, material = "Metal" }),
+}
+
+-- A long planter box with bushes and flowers (accent color).
+local planter: { Piece } = {
+	block("Box", { 0, 0.9, 0 }, { 6, 1.8, 2 }, WOOD_DARK, { material = "Wood" }),
+	block("Soil", { 0, 1.82, 0 }, { 5.6, 0.06, 1.6 }, { 100, 70, 50 }, DECO),
+}
+for i, x in { -2, 0, 2 } do
+	table.insert(
+		planter,
+		ball("Bush", { x, 2.4, 0 }, 1.7 - (i % 2) * 0.3, LEAF, { collide = false, material = "Grass" })
+	)
+end
+for _, f in { { -1, 3.1, 0.5 }, { 1, 3, -0.4 }, { 2.6, 2.7, 0.5 }, { -2.6, 2.8, -0.3 } } do
+	table.insert(planter, ball("Flower", f, 0.5, { 250, 150, 190 }, { collide = false, accent = true }))
+end
+Kits.Planter = planter
+
+-- An air vent box, the kind every school roof has.
+Kits.RoofVent = {
+	block("Box", { 0, 1.2, 0 }, { 3, 2.4, 2.4 }, { 190, 196, 204 }, { material = "Metal" }),
+	block("Grille", { 0, 1.2, 1.22 }, { 2.4, 1.6, 0.05 }, METAL, { collide = false, material = "Metal" }),
+	post("Fan", { 0, 2.5, 0 }, 0.2, 1.8, METAL, { collide = false, material = "Metal" }),
+}
+
+-- The town seen from the rooftop: a row of simple buildings and hills far off toward -X, on the ground.
+-- Place it at the roof's edge with y = minus the roof's height so it sits on the ground.
+local town: { Piece } = {}
+local TOWN = {
+	{ 70, 100, 12, 28, { 236, 180, 150 } },
+	{ 66, 60, 18, 20, { 170, 200, 230 } },
+	{ 76, 30, 10, 24, { 250, 220, 150 } },
+	{ 68, 0, 22, 22, { 200, 180, 230 } },
+	{ 74, -32, 14, 26, { 180, 220, 180 } },
+	{ 64, -62, 16, 18, { 240, 190, 200 } },
+	{ 72, -96, 12, 30, { 220, 210, 190 } },
+	{ 96, 80, 26, 24, { 190, 200, 220 } },
+	{ 100, 20, 30, 30, { 210, 190, 170 } },
+	{ 98, -50, 24, 26, { 200, 220, 230 } },
+}
+for _, b in TOWN do
+	local x, z, h, w, c = -b[1], b[2], b[3], b[4], b[5]
+	table.insert(
+		town,
+		block("Building", { x, h / 2, z }, { 14, h, w }, c, { collide = false, material = "Concrete" })
+	)
+	for y = 4, h - 4, 5 do
+		table.insert(
+			town,
+			block("Windows", { x + 7.05, y, z }, { 0.1, 1.8, w - 4 }, { 255, 236, 180 }, {
+				collide = false,
+				material = "Glass",
+				transparency = 0.2,
+			})
+		)
+	end
+	table.insert(town, block("RoofTop", { x, h + 0.3, z }, { 15, 0.6, w + 1 }, { 120, 110, 110 }, DECO))
+end
+for _, h in { { -150, -90 }, { -165, 0 }, { -150, 90 } } do
+	table.insert(
+		town,
+		ball("Hill", { h[1], -12, h[2] }, 70, { 140, 190, 120 }, { collide = false, material = "Grass" })
+	)
+end
+Kits.TownView = town
+
 return Kits
