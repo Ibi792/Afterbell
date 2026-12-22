@@ -1,0 +1,65 @@
+name: Upload sounds
+
+# Uploads new or changed files in assets/sounds/ to Roblox with Open Cloud, waits for Roblox to
+# approve them, and commits their ids to src/shared/Data/SoundIds.luau on dev (tools/sounds/upload.py).
+# The ids reach the test place with the next push to dev (a commit made by this job doesn't start CI).
+# Needs: secret ROBLOX_API_KEY (asset read and write). Who owns the sounds: variable
+# ROBLOX_CREATOR_USER_ID or ROBLOX_CREATOR_GROUP_ID, or it's looked up from ROBLOX_UNIVERSE_ID.
+# Run it by hand (Actions > Upload sounds > Run workflow) to re-check sounds still in review.
+
+on:
+  push:
+    branches: [dev]
+    paths:
+      - "assets/sounds/**"
+      - "src/shared/Data/Sounds.luau"
+      - "tools/sounds/upload.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upload-sounds
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+
+      - name: Check the upload script
+        run: python3 tools/sounds/test_upload.py
+
+      - name: Upload new sounds
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          ROBLOX_UNIVERSE_ID: ${{ vars.ROBLOX_UNIVERSE_ID }}
+          ROBLOX_CREATOR_USER_ID: ${{ vars.ROBLOX_CREATOR_USER_ID }}
+          ROBLOX_CREATOR_GROUP_ID: ${{ vars.ROBLOX_CREATOR_GROUP_ID }}
+        run: |
+          if [ -z "$ROBLOX_API_KEY" ]; then
+            echo "::warning::No ROBLOX_API_KEY secret, so nothing was uploaded."
+            exit 0
+          fi
+          python3 tools/sounds/upload.py
+
+      - name: Save the ids
+        if: always()
+        run: |
+          git add -A assets/sounds src/shared/Data/SoundIds.luau
+          if git diff --cached --quiet; then
+            echo "No new ids."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sound ids from the upload job"
+          for i in 1 2 3; do
+            git pull --rebase origin dev && git push origin HEAD:dev && exit 0
+            sleep 5
+          done
+          exit 1

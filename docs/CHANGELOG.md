@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-22: Sounds upload to Roblox by themselves
+
+- New GitHub job, "Upload sounds". When a sound file is added or changed, it uploads it to Roblox, waits for Roblox to approve it, and saves the id in the game.
+- The ids show up in the test place with the next push to dev.
+- If Roblox is still reviewing a sound, run the job again later from GitHub (Actions > Upload sounds > Run workflow).
+- **Try it:** nothing to do on your phone yet. Once the job is green and the next update is out, the menus and battles should make sounds.
+
 ## 2026-12-22: Sound effects (made from scratch)
 
 - 13 original sound effects: button tap, confirm and back, hit, crit, heal, guard, level up, rank up, win, lose, and quiz right and wrong. They're all made by a script (`tools/sounds/make_sounds.py`), so they're ours and easy to tweak.
