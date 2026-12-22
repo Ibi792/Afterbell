@@ -46,6 +46,14 @@ local loading: { [Player]: boolean } = {}
 local saving: { [Player]: boolean } = {}
 local owned: { [Player]: boolean } = {} -- we hold this player's lock and may write
 local leaving: { [number]: number } = {} -- UserId -> last saves still being written after they left
+-- Things that must finish before the last save when someone leaves (a run ending moves their day on).
+local leaveSteps: { (Player) -> () } = {}
+
+-- Runs `step` when a player leaves, before their last save is collected. Use this instead of
+-- Players.PlayerRemoving for anything that changes saved data on the way out, so the order is fixed.
+function SaveService.beforeLeave(step: (Player) -> ())
+	table.insert(leaveSteps, step)
+end
 
 local function keyFor(player: Player): string
 	return "player_" .. player.UserId
@@ -180,6 +188,12 @@ end
 local function onPlayerRemoving(player: Player)
 	local userId = player.UserId
 	leaving[userId] = (leaving[userId] or 0) + 1
+	for _, step in leaveSteps do
+		local stepOk, stepErr = pcall(step, player)
+		if not stepOk then
+			warn("[SaveService] A leave step went wrong for", player.Name, stepErr)
+		end
+	end
 	-- pcall so an error can't leave `leaving` stuck, which would block their next load.
 	local success, err = pcall(function()
 		while loading[player] do

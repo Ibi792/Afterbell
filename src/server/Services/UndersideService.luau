@@ -18,7 +18,6 @@
 --   UndersideState (server -> client): { floor: string, host: boolean, notice: string? } or nil when out
 --   RequestUnderside (client -> server): resend the state
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Underside = require(ReplicatedStorage.Shared.Logic.Underside)
@@ -41,6 +40,7 @@ local DialogueService = require(script.Parent.DialogueService)
 local InventoryService = require(script.Parent.InventoryService)
 local WorldBuilder = require(script.Parent.WorldBuilder)
 local SideBondService = require(script.Parent.SideBondService)
+local SaveService = require(script.Parent.SaveService)
 
 local UndersideService = {}
 
@@ -712,7 +712,9 @@ function UndersideService.start(remotes: Folder)
 	-- No skipping time while you're down there.
 	CalendarService.addAdvanceGuard(UndersideService.isInRun)
 
-	Players.PlayerRemoving:Connect(function(player: Player)
+	-- Through SaveService so a host leaving mid-run ends the run (and moves their day on) before the
+	-- last save is collected, not maybe after it.
+	SaveService.beforeLeave(function(player: Player)
 		lastEnter[player] = nil
 		local r = playerRun[player]
 		if r == nil then

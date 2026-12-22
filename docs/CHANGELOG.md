@@ -2,6 +2,12 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-22: Quitting mid-run saves the right day
+
+- If the host quit the game during an Underside run, the run's end (which moves the day on to the next morning) could happen after the last save. Coming back, you'd be stuck in an Evening with the Underside already used.
+- Now anything that changes your save when you leave happens before the last save, always in that order.
+- **Try it:** start an Underside run, quit the game, and rejoin. It should be the next morning.
+
 ## 2026-12-22: Underside fixes
 
 - The backlog was empty, so I went bug hunting in the snack machine, gear stand and Underside. The snack machine and gear stand look solid.
