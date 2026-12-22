@@ -3,6 +3,9 @@
 -- Sound name (Data/Sounds) -> Roblox asset id.
 
 local SoundIds: { [string]: number } = {
+	amb_arcade = 97604394157656,
+	amb_birds = 97031431418841,
+	amb_wind = 106007389498425,
 	back = 127533548007794,
 	confirm = 100460944930765,
 	crit = 83638127596292,
