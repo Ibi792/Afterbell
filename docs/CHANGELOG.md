@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-22: The town street
+
+- Sidewalks on both sides with curbs, a road with a dashed middle line, and a zebra crosswalk where Grandpa Joe stands, with a "Slow, kids" sign.
+- The arcade has a glowing pink sign, light bulbs and a purple window. The sneaker shop has a striped awning and shoes on shelves in the window.
+- Mr. Hollis has his own prize counter between the two shops now.
+- Street lights, trees, a bench by the courtyard, a skate spot with a ramp, a ledge and a rail, and a little park with a basketball court (two hoops, lines, a ball) and bleachers for Coach Dale.
+- Small fix: things lying flat on the floor (like the rug in the classroom reading corner) were hidden under the floor. They show now.
+- **Try it:** walk out the hallway's east door onto the street. Cross at the crosswalk, check out the shop fronts, then go shoot hoops at the park end.
+
 ## 2026-12-22: Stairs and rooftop
 
 - The stairs have wooden handrails on both sides, windows, and a sign pointing up to the roof.

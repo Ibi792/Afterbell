@@ -80,13 +80,18 @@ function Decor.turn(x: number, z: number, yaw: number): (number, number)
 	return x * c + z * s, -x * s + z * c
 end
 
+-- The top of a zone's floor at a point: ground floors poke FLOOR_LIP above the baseplate.
+function Decor.floorTop(zone: HubBuilder.Zone, x: number, z: number): number
+	local lip = if zone.floorY == 0 and zone.stairs == nil then HubBuilder.FLOOR_LIP else 0
+	return HubBuilder.heightAt(zone, x, z) + lip
+end
+
 -- Every part for one placement.
 function Decor.expand(layout: HubBuilder.Layout, kits: { [string]: { Piece } }, p: Placement): { Spec }
 	local kit = kits[p.kit]
 	assert(kit, "Unknown kit " .. tostring(p.kit))
 	local zone = HubBuilder.findZone(layout, p.zone)
-	local floor = if zone then HubBuilder.heightAt(zone, p.x, p.z) else 0
-	local baseY = floor + (p.y or 0)
+	local baseY = (if zone then Decor.floorTop(zone, p.x, p.z) else 0) + (p.y or 0)
 	local yaw = p.yaw or 0
 	local out: { Spec } = {}
 	for _, piece in kit do
@@ -210,7 +215,7 @@ function Decor.tiles(
 	assert(size > 0, "Tile size must be above 0")
 	local a = zone.area
 	local t = HubBuilder.WALL_THICKNESS
-	local top = zone.floorY + (if zone.floorY == 0 then HubBuilder.FLOOR_LIP else 0)
+	local top = Decor.floorTop(zone, a.minX, a.minZ)
 	local thick = 0.04
 	local y = top + thick / 2
 	local out: { Spec } = {}

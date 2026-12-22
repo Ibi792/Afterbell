@@ -77,29 +77,6 @@ local props: { Prop } = {
 		color = { 90, 160, 90 },
 		material = "Grass",
 	},
-	{
-		name = "SkateRamp",
-		zone = "Street",
-		x = 129,
-		z = 11,
-		w = 8,
-		d = 6,
-		h = 1.5,
-		color = { 160, 160, 170 },
-		material = "Concrete",
-	},
-	{ name = "Court", zone = "Street", x = 148, z = 6, w = 20, d = 16, h = 0.1, color = { 200, 110, 70 } },
-	{
-		name = "HoopPole",
-		zone = "Street",
-		x = 157,
-		z = 6,
-		w = 1,
-		d = 1,
-		h = 10,
-		color = { 60, 60, 70 },
-		material = "Metal",
-	},
 }
 
 -- The snack machine (ShopService puts a prompt on the part named "SnackMachine"). South wall, near spawn.
@@ -239,12 +216,12 @@ local HubLayout: HubBuilder.Layout = {
 		{ id = "BookCart", label = "Book cart", zone = "Hallway", x = -36, z = 3 }, -- Ms. Okafor
 		{ id = "Bleachers", label = "Bleachers", zone = "Street", x = 146, z = -10 }, -- Coach Dale
 		{ id = "LostAndFound", label = "Lost and found", zone = "Hallway", x = 32, z = 3 }, -- Pip
-		{ id = "ArcadeCounter", label = "Arcade counter", zone = "Street", x = 100, z = 4 }, -- Mr. Hollis
+		{ id = "ArcadeCounter", label = "Arcade counter", zone = "Street", x = 100, z = -3.6 }, -- Mr. Hollis
 		{ id = "SkateSpot", label = "Skate spot", zone = "Street", x = 129, z = 4 },
 		{ id = "CouncilTable", label = "Council table", zone = "Classroom", x = -17, z = -35 }, -- Priya
 		{ id = "NoticeBoard", label = "Notice board", zone = "Hallway", x = -26, z = -3 }, -- Priya
 		{ id = "LunchCounter", label = "Lunch counter", zone = "Hallway", x = 46, z = 3 }, -- Mrs. Lim
-		{ id = "Crosswalk", label = "Crosswalk", zone = "Street", x = 66, z = -10 }, -- Grandpa Joe
+		{ id = "Crosswalk", label = "Crosswalk", zone = "Street", x = 69, z = -4 }, -- Grandpa Joe
 		{ id = "RobotTable", label = "Robot table", zone = "Classroom", x = 19.5, z = -20 }, -- Dex
 		{ id = "BasketballCourt", label = "Basketball court", zone = "Street", x = 146, z = 6 },
 	},

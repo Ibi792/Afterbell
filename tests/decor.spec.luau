@@ -48,9 +48,15 @@ return function(t)
 			{ kit = "Box", zone = "Classroom", x = 10, z = -20, y = 3, yaw = 90 }
 		)
 		t.eq(#specs, 1)
-		t.ok(near(specs[1].pos[1], 10) and near(specs[1].pos[2], 3.5) and near(specs[1].pos[3], -21))
+		-- 3.6: the classroom floor's top is 0.1 above the baseplate (FLOOR_LIP).
+		t.ok(near(specs[1].pos[1], 10) and near(specs[1].pos[2], 3.6) and near(specs[1].pos[3], -21))
 		t.eq(specs[1].rot[2], 90)
 		t.eq(specs[1].collide, true)
+	end)
+
+	t.test("flat things like rugs show above the floor", function()
+		local rug = Decor.expand(HubLayout, Kits, { kit = "Rug", zone = "Classroom", x = 0, z = -20 })[1]
+		t.ok(rug.pos[2] - rug.size[2] / 2 >= HubBuilder.FLOOR_LIP - 1e-6, "rug is under the floor")
 	end)
 
 	t.test("accent colors and poster text come from the placement", function()

@@ -1070,4 +1070,326 @@ for _, h in { { -150, -90 }, { -165, 0 }, { -150, 90 } } do
 end
 Kits.TownView = town
 
+-- Town street ----------------------------------------------------------------------------------
+
+local LINE = { 245, 245, 240 }
+local PAVE = { 196, 192, 186 }
+
+-- A flat strip on the ground (sidewalks, road lines, crosswalk stripes). Not solid, so it never trips anyone.
+-- Place it with `y` for layering: sidewalks 0, lines 0.02 and so on.
+local function flat(
+	name: string,
+	pos: { number },
+	w: number,
+	d: number,
+	color: { number },
+	extra: any?
+): Piece
+	local piece = block(name, { pos[1], (pos[2] or 0) + 0.03, pos[3] }, { w, 0.06, d }, color, extra)
+	piece.collide = false
+	return piece
+end
+
+-- Sidewalks along both sides of the road (place at the road's middle, x = 98.5, z = 3).
+-- The road runs x 61 to 136 and z -2 to 8; the park (court, bleachers) is east of it.
+Kits.Sidewalks = {
+	flat("Sidewalk", { 0, 0, -11.5 }, 75, 13, PAVE, { material = "Concrete" }),
+	flat("Curb", { 0, 0.02, -5.1 }, 75, 0.4, { 225, 222, 215 }, { material = "Concrete" }),
+	flat("Sidewalk", { 0, 0, 8.5 }, 75, 7, PAVE, { material = "Concrete" }),
+	flat("Curb", { 0, 0.02, 5.2 }, 75, 0.4, { 225, 222, 215 }, { material = "Concrete" }),
+}
+
+-- Road markings: a dashed middle line and solid edge lines. Same origin as Sidewalks.
+local road: { Piece } = {
+	flat("EdgeLine", { 0, 0.02, -4.6 }, 75, 0.3, LINE),
+	flat("EdgeLine", { 0, 0.02, 4.6 }, 75, 0.3, { 250, 214, 90 }),
+}
+for x = -34, 34, 6 do
+	if math.abs(x - -25) > 4 then -- no dash on the crosswalk
+		table.insert(road, flat("Dash", { x, 0.02, 0 }, 3, 0.3, LINE))
+	end
+end
+Kits.RoadLines = road
+
+-- Zebra stripes across the road (place at the crosswalk's middle on the road).
+local zebra: { Piece } = {}
+for i = 0, 5 do
+	table.insert(zebra, flat("Stripe", { 0, 0.04, -4.2 + i * 1.7 }, 4, 0.8, LINE))
+end
+Kits.Crosswalk = zebra
+
+-- A crossing sign on a pole.
+Kits.CrossingSign = {
+	post("Pole", { 0, 3.5, 0 }, 7, 0.3, STEEL, { material = "Metal" }),
+	block("Sign", { 0, 6.3, 0.2 }, { 1.8, 1.8, 0.1 }, { 250, 214, 90 }, {
+		collide = false,
+		rot = { 0, 0, 45 },
+	}),
+	block("Words", { 0, 6.3, 0.27 }, { 1.6, 0.8, 0.05 }, WHITE, {
+		collide = false,
+		transparency = 1,
+		text = { text = "SLOW\nKIDS", font = "GothamBlack", color = INK },
+	}),
+}
+
+-- A street light. The arm reaches toward +Z, over the road.
+Kits.StreetLight = {
+	post("Pole", { 0, 4.5, 0 }, 9, 0.4, { 60, 74, 90 }, { material = "Metal" }),
+	post("Foot", { 0, 0.3, 0 }, 0.6, 0.8, { 60, 74, 90 }, { collide = false, material = "Metal" }),
+	block("Arm", { 0, 8.9, 1.2 }, { 0.2, 0.2, 2.6 }, { 60, 74, 90 }, { collide = false, material = "Metal" }),
+	block(
+		"Hood",
+		{ 0, 8.8, 2.4 },
+		{ 1.2, 0.3, 1.2 },
+		{ 60, 74, 90 },
+		{ collide = false, material = "Metal" }
+	),
+	block("Lamp", { 0, 8.55, 2.4 }, { 0.9, 0.2, 0.9 }, { 255, 236, 190 }, {
+		collide = false,
+		material = "Neon",
+		light = { range = 16, brightness = 0.8, color = { 255, 226, 180 } },
+	}),
+}
+
+-- A street tree in a little square of dirt.
+Kits.Tree = {
+	flat("Pit", { 0, 0.01, 0 }, 3, 3, { 120, 90, 64 }),
+	post("Trunk", { 0, 2.6, 0 }, 5.2, 0.8, WOOD_DARK, { material = "Wood" }),
+	ball("Leaves", { 0, 6.2, 0 }, 4.6, LEAF, { collide = false, material = "Grass" }),
+	ball("Leaves", { 1.2, 7.2, 0.6 }, 3.4, { 110, 186, 104 }, { collide = false, material = "Grass" }),
+	ball("Leaves", { -1, 7.4, -0.8 }, 3.2, { 84, 156, 90 }, { collide = false, material = "Grass" }),
+}
+
+-- The arcade's front (the HubLayout prop "Arcade" is the building). Place it on the front face.
+local arcade: { Piece } = {
+	block("Window", { -3.5, 3.6, 0.06 }, { 7, 4.4, 0.1 }, { 70, 40, 120 }, {
+		collide = false,
+		material = "Glass",
+		text = { text = "GAMES\nPRIZES", font = "FredokaOne", color = { 120, 250, 240 } },
+		light = { kind = "Surface", face = "Back", range = 10, brightness = 0.7, color = { 200, 120, 255 } },
+	}),
+	block("Door", { 4, 3.5, 0.06 }, { 3, 7, 0.1 }, { 40, 30, 70 }, { collide = false, material = "Glass" }),
+	block("Handle", { 2.9, 3.5, 0.15 }, { 0.15, 1.2, 0.15 }, STEEL, { collide = false, material = "Metal" }),
+	block("Sign", { 0, 9.4, 0.3 }, { 12, 2.4, 0.4 }, { 255, 90, 170 }, {
+		collide = false,
+		material = "Neon",
+		text = { text = "ARCADE", font = "FredokaOne", color = WHITE },
+	}),
+}
+for i = 0, 7 do
+	table.insert(
+		arcade,
+		ball(
+			"Bulb",
+			{ -5.6 + i * 1.6, 7.8, 0.3 },
+			0.45,
+			if i % 2 == 0 then { 255, 230, 120 } else { 120, 240, 255 },
+			{ collide = false, material = "Neon" }
+		)
+	)
+end
+Kits.ArcadeFront = arcade
+
+-- The sneaker shop's front (the HubLayout prop "SneakerShop" is the building): a display window
+-- with shoes on shelves, a striped awning and a sign.
+local shop: { Piece } = {
+	block("Back", { -3, 3.6, 0.06 }, { 7, 4.4, 0.1 }, { 250, 240, 225 }, DECO),
+	block("ShelfLow", { -3, 2.5, 0.5 }, { 6.6, 0.15, 0.8 }, WOOD, { collide = false, material = "Wood" }),
+	block("ShelfHigh", { -3, 4.2, 0.5 }, { 6.6, 0.15, 0.8 }, WOOD, { collide = false, material = "Wood" }),
+	block("Glass", { -3, 3.6, 1.0 }, { 7.2, 4.6, 0.1 }, { 200, 220, 235 }, {
+		collide = false,
+		material = "Glass",
+		transparency = 0.75,
+	}),
+	block("Sill", { -3, 1.25, 0.55 }, { 7.6, 0.3, 1.2 }, { 230, 120, 60 }, { collide = false }),
+	block(
+		"Door",
+		{ 4.5, 3.5, 0.06 },
+		{ 3, 7, 0.1 },
+		{ 170, 200, 220 },
+		{ collide = false, material = "Glass" }
+	),
+	block("Handle", { 3.4, 3.5, 0.15 }, { 0.15, 1.2, 0.15 }, STEEL, { collide = false, material = "Metal" }),
+	block("Sign", { 0, 10, 0.25 }, { 12, 2, 0.3 }, WHITE, {
+		collide = false,
+		text = { text = "SNEAKERS", font = "FredokaOne", color = { 230, 120, 60 } },
+	}),
+}
+for row, y in { 2.82, 4.52 } do
+	for i = 0, 3 do
+		table.insert(
+			shop,
+			block(
+				"Sneaker",
+				{ -5.4 + i * 1.6, y, 0.5 },
+				{ 1.1, 0.5, 0.5 },
+				BOOKS[(row * 4 + i) % #BOOKS + 1],
+				DECO
+			)
+		)
+	end
+end
+for i = 0, 5 do
+	table.insert(
+		shop,
+		block(
+			"Awning",
+			{ -6.67 + i * 2.67, 7.9, 1.2 },
+			{ 2.67, 0.15, 2.6 },
+			if i % 2 == 0 then { 230, 120, 60 } else WHITE,
+			{ collide = false, material = "Fabric", rot = { 20, 0, 0 } }
+		)
+	)
+end
+Kits.SneakerFront = shop
+
+-- Mr. Hollis's prize counter between the shops. Its counter front is at the origin, facing +Z.
+local kiosk: { Piece } = {
+	block("Counter", { 0, 1.6, -1.3 }, { 5, 3.2, 2.6 }, { 120, 80, 200 }),
+	block("Top", { 0, 3.3, -1.2 }, { 5.4, 0.2, 2.9 }, WOOD, { collide = false, material = "Wood" }),
+	block("Stripe", { 0, 2.2, 0.03 }, { 5, 0.5, 0.06 }, { 255, 230, 120 }, DECO),
+	block("Roof", { 0, 7.6, -1.2 }, { 5.6, 0.3, 3.2 }, { 255, 90, 170 }, { collide = false }),
+	block("Post", { -2.6, 5.4, -0.1 }, { 0.2, 4.2, 0.2 }, STEEL, { collide = false, material = "Metal" }),
+	block("Post", { 2.6, 5.4, -0.1 }, { 0.2, 4.2, 0.2 }, STEEL, { collide = false, material = "Metal" }),
+	block("Sign", { 0, 8.3, 0.2 }, { 4, 1, 0.15 }, WHITE, {
+		collide = false,
+		text = { text = "PRIZES", font = "FredokaOne", color = { 120, 80, 200 } },
+	}),
+	ball("Plush", { -1.6, 3.85, -1.8 }, 0.9, { 250, 180, 210 }, DECO),
+	ball("Plush", { -0.6, 3.8, -1.9 }, 0.8, { 170, 210, 255 }, DECO),
+	ball("Plush", { 1.5, 3.85, -1.8 }, 0.9, { 190, 230, 170 }, DECO),
+	block("TicketRoll", { 0.6, 3.6, -0.6 }, { 0.6, 0.5, 0.5 }, { 250, 120, 100 }, DECO),
+}
+Kits.PrizeCounter = kiosk
+
+-- Bleachers: three rising rows of seats, facing +Z.
+local bleachers: { Piece } = {}
+for i = 0, 2 do
+	local z = 1.1 - i * 1.1
+	table.insert(
+		bleachers,
+		block("Step", { 0, (i + 1) / 2, z }, { 14, i + 1, 1.1 }, { 160, 168, 180 }, { material = "Metal" })
+	)
+	table.insert(
+		bleachers,
+		block(
+			"Seat",
+			{ 0, i + 1 + 0.08, z + 0.05 },
+			{ 14, 0.15, 1 },
+			if i % 2 == 0 then { 74, 128, 214 } else { 250, 214, 90 },
+			{ collide = false }
+		)
+	)
+end
+table.insert(bleachers, block("BackRail", { 0, 4.2, -1.6 }, { 14, 0.2, 0.2 }, STEEL, { material = "Metal" }))
+for _, x in { -6.9, 0, 6.9 } do
+	table.insert(
+		bleachers,
+		block("RailPost", { x, 3.6, -1.6 }, { 0.2, 1.2, 0.2 }, STEEL, { material = "Metal" })
+	)
+end
+Kits.Bleachers = bleachers
+
+-- A basketball court with lines (20 by 16, long side along X), plus a ball. Flat, so it's all walk-through.
+local COURT = { 200, 110, 70 }
+local court: { Piece } = {
+	flat("Court", { 0, 0.05, 0 }, 20, 16, COURT),
+	flat("Line", { 0, 0.1, -7.85 }, 20, 0.3, LINE),
+	flat("Line", { 0, 0.1, 7.85 }, 20, 0.3, LINE),
+	flat("Line", { -9.85, 0.1, 0 }, 0.3, 15.4, LINE),
+	flat("Line", { 9.85, 0.1, 0 }, 0.3, 15.4, LINE),
+	flat("Line", { 0, 0.1, 0 }, 0.3, 15.4, LINE),
+	block(
+		"Circle",
+		{ 0, 0.18, 0 },
+		{ 0.06, 4, 4 },
+		LINE,
+		{ collide = false, shape = "Cylinder", rot = { 0, 0, 90 } }
+	),
+	block(
+		"Dot",
+		{ 0, 0.19, 0 },
+		{ 0.06, 3.4, 3.4 },
+		COURT,
+		{ collide = false, shape = "Cylinder", rot = { 0, 0, 90 } }
+	),
+	flat("Key", { 7.5, 0.1, 0 }, 4.4, 4, { 222, 86, 86 }),
+	flat("Key", { -7.5, 0.1, 0 }, 4.4, 4, { 222, 86, 86 }),
+	ball("Basketball", { -3, 0.85, 2 }, 1.2, { 240, 120, 50 }, DECO),
+}
+Kits.Court = court
+
+-- A basketball hoop on a pole. The rim reaches toward +Z.
+Kits.Hoop = {
+	post("Pole", { 0, 4.5, 0 }, 9, 0.5, { 60, 74, 90 }, { material = "Metal" }),
+	block("Arm", { 0, 8.4, 0.9 }, { 0.3, 0.3, 1.8 }, { 60, 74, 90 }, { collide = false, material = "Metal" }),
+	block("Board", { 0, 8.6, 1.9 }, { 4, 2.8, 0.15 }, WHITE, { collide = false }),
+	block(
+		"Square",
+		{ 0, 8.2, 1.99 },
+		{ 1.4, 1, 0.04 },
+		{ 222, 60, 60 },
+		{ collide = false, transparency = 0 }
+	),
+	block("SquareIn", { 0, 8.3, 2.02 }, { 1.1, 0.8, 0.04 }, WHITE, DECO),
+	block("RimBack", { 0, 7.5, 2.1 }, { 1.6, 0.1, 0.1 }, { 240, 110, 40 }, DECO),
+	block("RimFront", { 0, 7.5, 3.6 }, { 1.6, 0.1, 0.1 }, { 240, 110, 40 }, DECO),
+	block("RimL", { -0.75, 7.5, 2.85 }, { 0.1, 0.1, 1.6 }, { 240, 110, 40 }, DECO),
+	block("RimR", { 0.75, 7.5, 2.85 }, { 0.1, 0.1, 1.6 }, { 240, 110, 40 }, DECO),
+	block(
+		"Net",
+		{ 0, 6.9, 2.85 },
+		{ 1.3, 1.1, 1.3 },
+		WHITE,
+		{ collide = false, transparency = 0.6, material = "Fabric" }
+	),
+}
+
+-- The skate spot: a concrete pad, a kicker ramp, a ledge and a grind rail along +Z.
+local KICK = 18
+Kits.SkateSpot = {
+	flat("Pad", { 0, 0.04, 0 }, 12, 7, { 214, 214, 220 }, { material = "Concrete" }),
+	block(
+		"Kicker",
+		{ -3.5, 0.5 * 4 * math.sin(math.rad(KICK)) + 0.2, 0 },
+		{ 4, 0.4, 3.5 },
+		{ 160, 160, 170 },
+		{
+			material = "Concrete",
+			rot = { 0, 0, KICK },
+		}
+	),
+	block("KickerBase", { -1.95, 0.55, 0 }, { 0.5, 1.1, 3.5 }, { 140, 140, 150 }, { material = "Concrete" }),
+	block("Ledge", { 2.5, 0.75, -0.5 }, { 4, 1.5, 2.4 }, { 180, 180, 188 }, { material = "Concrete" }),
+	block(
+		"Coping",
+		{ 2.5, 1.53, -0.5 },
+		{ 4.05, 0.08, 2.45 },
+		STEEL,
+		{ collide = false, material = "Metal" }
+	),
+	block("Rail", { 0, 1.2, 2.6 }, { 8, 0.2, 0.2 }, { 222, 86, 86 }, { material = "Metal" }),
+	block("RailPost", { -3.5, 0.55, 2.6 }, { 0.2, 1.1, 0.2 }, STEEL, { material = "Metal" }),
+	block("RailPost", { 3.5, 0.55, 2.6 }, { 0.2, 1.1, 0.2 }, STEEL, { material = "Metal" }),
+	block(
+		"Deck",
+		{ 5.2, 0.35, 2 },
+		{ 2.4, 0.1, 0.7 },
+		{ 74, 128, 214 },
+		{ collide = false, rot = { 0, 15, 0 } }
+	),
+	block(
+		"Wheels",
+		{ 5.2, 0.18, 2 },
+		{ 1.8, 0.25, 0.75 },
+		{ 250, 214, 90 },
+		{ collide = false, rot = { 0, 15, 0 } }
+	),
+}
+
+-- A grassy patch (the little park at the end of the street).
+Kits.Lawn = {
+	flat("Grass", { 0, 0, 0 }, 23, 30, { 120, 186, 100 }, { material = "Grass" }),
+}
+
 return Kits

@@ -159,6 +159,32 @@ add({ kit = "Planter", zone = "Rooftop", x = -101, z = -17.6, accent = { 250, 14
 add({ kit = "RoofVent", zone = "Rooftop", x = -100, z = -9 })
 add({ kit = "TownView", zone = "Rooftop", x = -131, z = 0, y = -16 })
 
+-- Town street (x 60 to 160, z -16 to 16, low fence walls). Shops on the north side (fronts at z = -6),
+-- the road from x 61 to 136 (z -2 to 8), sidewalks on both sides, and a little park at the east end.
+add({ kit = "Sidewalks", zone = "Street", x = 98.5, z = 3 })
+add({ kit = "RoadLines", zone = "Street", x = 98.5, z = 3 })
+add({ kit = "Crosswalk", zone = "Street", x = 73, z = 3 }) -- Grandpa Joe
+add({ kit = "CrossingSign", zone = "Street", x = 71.5, z = -5.4 })
+add({ kit = "ArcadeFront", zone = "Street", x = 88, z = -6 })
+add({ kit = "SneakerFront", zone = "Street", x = 112, z = -6 })
+add({ kit = "PrizeCounter", zone = "Street", x = 100, z = -6 }) -- Mr. Hollis
+for _, x in { 78, 122, 134 } do
+	add({ kit = "StreetLight", zone = "Street", x = x, z = -5 })
+end
+for _, x in { 90, 108, 121 } do
+	add({ kit = "StreetLight", zone = "Street", x = x, z = 9.5, yaw = 180 })
+end
+for _, p in { { 84, 12.5 }, { 99, 12.5 }, { 114, 12.5 }, { 75, -11 } } do
+	add({ kit = "Tree", zone = "Street", x = p[1], z = p[2] })
+end
+add({ kit = "Bench", zone = "Street", x = 78, z = 13.6, yaw = 180 }) -- the courtyard
+add({ kit = "SkateSpot", zone = "Street", x = 130, z = 11.5 })
+add({ kit = "Lawn", zone = "Street", x = 147.5, z = 0 })
+add({ kit = "Court", zone = "Street", x = 148, z = 6 })
+add({ kit = "Hoop", zone = "Street", x = 158.3, z = 6, yaw = -90 })
+add({ kit = "Hoop", zone = "Street", x = 137.7, z = 6, yaw = 90 })
+add({ kit = "Bleachers", zone = "Street", x = 146, z = -13.3 }) -- Coach Dale
+
 -- Wainscoting (lower wall panels) per zone: { height, panel color, rail color }.
 local wainscot = {
 	Classroom = { height = 3, panel = { 162, 198, 172 }, rail = { 200, 160, 115 } },
