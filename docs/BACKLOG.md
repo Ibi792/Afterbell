@@ -211,13 +211,13 @@ Isaac: hands off. Claude makes original sounds and a GitHub job uploads them to 
 
 - [x] Swap details. Isaac: Swap is free, once per turn (then you still act). Each Echo has its own level. About a 1 in 4 chance an enemy's Echo asks to join after a win, and the boss always asks the first time. Both crew players can get the ask.
 - [x] Echo roots. Isaac: keep Ariadne for Mixtape (and Side B). No other changes asked for.
-- [ ] `[needs-isaac]` Test place publishing is off: CI is green but says the Roblox publish settings are missing. Add the `ROBLOX_API_KEY` secret and the `ROBLOX_UNIVERSE_ID` / `ROBLOX_TEST_PLACE_ID` variables (README > Publishing setup).
+- [x] Test place publishing was off (Roblox publish settings missing). Done: every green push to `dev` publishes now (checked 2026-12-22, test place version 19).
 - [x] How does the player get their Echo? Isaac: pick one of Reverb, Bookmark, Vandal, Tardy on day 1.
 - [x] Can players ever hold more than one Echo? Isaac: yes, only the main character, like Persona. Won from enemies after fights.
 - [x] How do players get more items? Isaac: go with the proposal, enemies sometimes drop them in the Underside, plus a snack machine in the hub that costs Marks.
 - [x] Drip's Style stacks only build when Theo moves before every enemy. Isaac: keep Drip as is, and Flow (his evolved form) builds a stack for moving before at least one enemy.
 - [ ] `[needs-isaac]` Sound reviews: the upload job can upload sounds, but Roblox says the API key isn't allowed to read an asset's review result (403 on `assets/v1/assets/{id}`). Not urgent, the sounds still work once Roblox approves them. If you want the job to wait and tell you about rejected sounds, add the **asset read** permission to the key on the Creator Dashboard (Open Cloud > API Keys). If a sound stays silent, check it under Creations > Audio.
-- [ ] `[needs-isaac]` Maps: build in Studio and export as `.rbxm` to `assets/maps/` (see README).
+- [x] Maps from Studio. Not needed: Claude builds the whole map in code (Slice: the real hub). If Isaac ever builds something in Studio, he saves it as `.rbxm` to `assets/maps/` and Claude wires it up (see README).
 - [x] What happens after day 5? Isaac: keep going with world 1 until world 2 exists.
 - [x] Wardrobe. Isaac: yes, with simple color swaps until his art is ready. See Slice: wardrobe.
 - [x] Echo levels for crew guests. Isaac: keep full XP for guests. Story credit stays host only.
