@@ -1,4 +1,84 @@
 {
+  "Dale_normal.png": {
+    "assetId": 84343984666288,
+    "sha256": "b3e302a97e0e458f4d86ada7e6c3c5bcdefa5965f0afec989923eb4310840662",
+    "state": "Reviewing"
+  },
+  "Dale_shocked.png": {
+    "assetId": 124435756643069,
+    "sha256": "12337e61ed3774f04e9f3e63b4d080f18043677673c790cd1df850c7c92e6a7b",
+    "state": "Reviewing"
+  },
+  "Dale_smirk.png": {
+    "assetId": 117521234795872,
+    "sha256": "c9364e9de7e4cd8d6a5deabcb8f4a0857bf52b8aaae0053e3f93000b37d27186",
+    "state": "Reviewing"
+  },
+  "Dale_worried.png": {
+    "assetId": 126110660915962,
+    "sha256": "cc465016efacbe215b69172960cc9d7ff5697f8193a3ffbf813e59fbf60e3bc7",
+    "state": "Reviewing"
+  },
+  "Dex_normal.png": {
+    "assetId": 131385068268588,
+    "sha256": "e80e4f6119305353b2ec89828a430130a36188bfe84fe8dae8be1bbb0181c14d",
+    "state": "Reviewing"
+  },
+  "Dex_shocked.png": {
+    "assetId": 107828236651928,
+    "sha256": "bab552670384a0755d6203c6265a77d189313035f23e513eb2d4fa1f382def72",
+    "state": "Reviewing"
+  },
+  "Dex_smirk.png": {
+    "assetId": 90233983874929,
+    "sha256": "96952db36564a4114d49a26516a897147fce068995891ef68cf9a55f0c41eaea",
+    "state": "Reviewing"
+  },
+  "Dex_worried.png": {
+    "assetId": 83707343942470,
+    "sha256": "312b7b62acd8bd2a65dbd68c429e506b8f884ad87838b63c09c7a0fa76523035",
+    "state": "Reviewing"
+  },
+  "Hollis_normal.png": {
+    "assetId": 109830504010795,
+    "sha256": "25c6164999db2ae741f6f7e0511f7d059b9a26530b55e00bdcd3fe31556981e5",
+    "state": "Reviewing"
+  },
+  "Hollis_shocked.png": {
+    "assetId": 137328859056326,
+    "sha256": "ddf93e76070ebc009f136f771e821c5e8a07c3803e75923caef72ce8713f1ecc",
+    "state": "Reviewing"
+  },
+  "Hollis_smirk.png": {
+    "assetId": 98667056768269,
+    "sha256": "f5f6f0a0ab9332e8fcd449043979ca2def674f87539ce2874ae6db675dccd755",
+    "state": "Reviewing"
+  },
+  "Hollis_worried.png": {
+    "assetId": 90090523297916,
+    "sha256": "4e29a0879b22daa3455e85c499c0baae67ad86e007c9b7040ad6220d4bd587c6",
+    "state": "Reviewing"
+  },
+  "Joe_normal.png": {
+    "assetId": 135271899964815,
+    "sha256": "6f050a2bbaf1aa8dd5c849f9e322e47f1a348eecdbebce773a08aab96bc30882",
+    "state": "Reviewing"
+  },
+  "Joe_shocked.png": {
+    "assetId": 93837524528396,
+    "sha256": "2168caf6c2ddbfd1298274ecad2966e09e69bd13276fab73e034e5769fcc84af",
+    "state": "Reviewing"
+  },
+  "Joe_smirk.png": {
+    "assetId": 85973705503678,
+    "sha256": "45399fbc65e14544ed43c821198909a0a1b6f8826dd16b0acc67410539945e37",
+    "state": "Reviewing"
+  },
+  "Joe_worried.png": {
+    "assetId": 106812298893815,
+    "sha256": "99b767bf8af96e3df4d9449323b3cb27b5c2d0eac4d14e97df5678125898e1fb",
+    "state": "Reviewing"
+  },
   "Juno_normal.png": {
     "assetId": 115932137140990,
     "sha256": "7d98013697fd7706dddf55901f77b8f0cd24ba9674fc359285b0e44bb12f0b47",
@@ -19,6 +99,66 @@
     "sha256": "b2796fb10f972a53072c509d237434afbee4b1a59942810ff4b8f54d14470fa3",
     "state": "Reviewing"
   },
+  "Lim_normal.png": {
+    "assetId": 109854630860657,
+    "sha256": "044701dfae00bff2d64b25221d188964bda5e8d90c95e837bae4cbb158f7a91d",
+    "state": "Reviewing"
+  },
+  "Lim_shocked.png": {
+    "assetId": 76914280444356,
+    "sha256": "1fbaf076da1794a8391e20638640499473638b80e9be84617d027925fd93229c",
+    "state": "Reviewing"
+  },
+  "Lim_smirk.png": {
+    "assetId": 124120676913478,
+    "sha256": "5d46a5d750edca168da57f66661a30fe4170851931e9b497d7f0d8a4569d7b50",
+    "state": "Reviewing"
+  },
+  "Lim_worried.png": {
+    "assetId": 130276086476755,
+    "sha256": "67906a0fb8600600694ff10de686f65592d14bfbe6a8bc2370fe389aa155ef68",
+    "state": "Reviewing"
+  },
+  "Okafor_normal.png": {
+    "assetId": 128384336427988,
+    "sha256": "6b0603166db4f213591e1ee9c6c2c07553d5e54cb39996b8f8648b528da18ed0",
+    "state": "Reviewing"
+  },
+  "Okafor_shocked.png": {
+    "assetId": 110604531914262,
+    "sha256": "a053272824946de5facbdcef39980f613995e0798f15b5f8369d4b5a07214d99",
+    "state": "Reviewing"
+  },
+  "Okafor_smirk.png": {
+    "assetId": 133807554885818,
+    "sha256": "b818b93c4d3949b12378dddc33a8b518e1876fbadf2b437a7a9c1a36b2d4c0fa",
+    "state": "Reviewing"
+  },
+  "Okafor_worried.png": {
+    "assetId": 84091392400262,
+    "sha256": "eaaacb3465f8216350f2b668febff0d1c27b9b11ce18e02c2cbaaa9ee1fb911f",
+    "state": "Reviewing"
+  },
+  "Pip_normal.png": {
+    "assetId": 122205041350021,
+    "sha256": "625d1681243d7433ba8590d8b6466dce56911b874685748a225bc7567bf7b20e",
+    "state": "Reviewing"
+  },
+  "Pip_shocked.png": {
+    "assetId": 81982574348725,
+    "sha256": "408d10c4aad94d3da695e8ffe1314102fe7bfc13ca37177f34fab908189a1245",
+    "state": "Reviewing"
+  },
+  "Pip_smirk.png": {
+    "assetId": 97083127966158,
+    "sha256": "36aca949d0ef3d966bbe6dcba2b1b03a049779cae042796d1d1b6187bc4ddf35",
+    "state": "Reviewing"
+  },
+  "Pip_worried.png": {
+    "assetId": 86054734332794,
+    "sha256": "978a477b54763577584ada6b6dbdadbb15bb1f923f0952fd6e228c2466a4e1dc",
+    "state": "Reviewing"
+  },
   "Priya_normal.png": {
     "assetId": 118384977874251,
     "sha256": "bf0c5e4777a725ebd3a04b3dfa68854a2565466c90e817c263393961c7cba39b",
@@ -37,6 +177,26 @@
   "Priya_worried.png": {
     "assetId": 127556766691529,
     "sha256": "060f6522ad78236e466b968b75a0a969072e16bc48945d45b92cabb53cb8cc3b",
+    "state": "Reviewing"
+  },
+  "Rosa_normal.png": {
+    "assetId": 101371541802017,
+    "sha256": "8588d37b5acf0286bb6b124fe6582a9afadf606eb42d30367b9dac0e453af2d7",
+    "state": "Reviewing"
+  },
+  "Rosa_shocked.png": {
+    "assetId": 102326624476772,
+    "sha256": "8b9106ef961ec62e148dbd89ca131189a80bc4e1c281ef2be34a9c4f49aca02b",
+    "state": "Reviewing"
+  },
+  "Rosa_smirk.png": {
+    "assetId": 109665303178316,
+    "sha256": "652667a2cafadfc3e14de94212213cfbcc4ef5671e7b7f80b6de301726fcbea8",
+    "state": "Reviewing"
+  },
+  "Rosa_worried.png": {
+    "assetId": 137570730781550,
+    "sha256": "ad173a3db55a54b00183200987b1aadbadc2b31c366fadb1f91b1fb91c8e7760",
     "state": "Reviewing"
   },
   "Theo_normal.png": {
