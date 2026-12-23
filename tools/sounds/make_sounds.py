@@ -270,6 +270,73 @@ def sfx_rush():
     return b
 
 
+def bell(note, seconds, bright=1.0):
+    """A struck bell: a few inharmonic partials that ring and fade at different speeds."""
+    n = int(seconds * RATE)
+    f0 = hz(note)
+    out = np.zeros(n)
+    for ratio, gain, fade in [(0.5, 0.5, 0.6), (1.0, 1.0, 1.0), (1.19, 0.5 * bright, 1.6), (1.5, 0.4 * bright, 2.0),
+                              (2.0, 0.35 * bright, 2.6), (2.74, 0.2 * bright, 3.5)]:
+        decay = np.exp(-t(seconds) * fade * 3.0 / seconds)
+        out += osc("sine", f0 * ratio, seconds) * gain * decay
+    strike = int(0.004 * RATE)
+    out[:strike] *= np.linspace(0, 1, strike)
+    return out
+
+
+def sfx_bell_school():
+    """The normal school bell: bright, quick double ring."""
+    b = np.zeros(int(2.4 * RATE))
+    for i in range(6):
+        mix_at(b, bell(88, 0.5, 1.2), i * 0.11, 0.7)
+    mix_at(b, bell(88, 1.8, 1.2), 0.66, 0.9)
+    return b
+
+
+def sfx_bell_after():
+    """The Afterbell: deep, slow and a little wrong (the overtones are bent out of tune)."""
+    s = 5.0
+    n = int(s * RATE)
+    b = np.zeros(n)
+    for i, start in enumerate([0.0, 1.6]):
+        ring = bell(43, s - start, 0.8)
+        wobble = 1 + 0.004 * np.sin(2 * np.pi * 0.7 * t(s - start))
+        bent = osc("sine", hz(43) * 1.13 * wobble, s - start) * np.exp(-t(s - start) * 0.9) * 0.4
+        mix_at(b, ring + bent, start, 1.0 - 0.25 * i)
+    hum = osc("sine", hz(31), s) * env(n, 0.8, 0.5, 0.5, 2.0) * 0.25
+    return b + hum
+
+
+def sfx_drop():
+    """Falling through the floor: a watery ripple, then a long downward whoosh."""
+    s = 2.6
+    n = int(s * RATE)
+    b = np.zeros(n)
+    for i in range(5):
+        m = int(0.25 * RATE)
+        drip = osc("sine", np.linspace(hz(84 - i * 3), hz(72 - i * 3), m), 0.25) * pluck(m, 14)
+        mix_at(b, drip, i * 0.09, 0.4)
+    whoosh = lowpass(noise(2.0), 900) * env(int(2.0 * RATE), 0.6, 0.2, 0.7, 1.0)
+    mix_at(b, whoosh, 0.5, 0.9)
+    m = int(2.0 * RATE)
+    mix_at(b, osc("tri", np.linspace(hz(62), hz(30), m), 2.0) * env(m, 0.4, 0.2, 0.6, 1.0), 0.5, 0.35)
+    return b
+
+
+def sfx_echo_burst():
+    """Your Echo bursting out for the first time: a rising swell, a big hit and a bright shimmer."""
+    s = 2.0
+    n = int(s * RATE)
+    b = np.zeros(n)
+    m = int(0.6 * RATE)
+    mix_at(b, lowpass(noise(0.6), 2500) * np.linspace(0, 1, m) ** 2, 0, 0.6)
+    mix_at(b, osc("saw", np.linspace(hz(48), hz(72), m), 0.6) * np.linspace(0, 1, m) ** 2, 0, 0.3)
+    mix_at(b, sfx_hit() * 1.4, 0.58)
+    for i, note in enumerate([79, 83, 86, 91, 95]):
+        mix_at(b, tone(note, 0.7, "tri", 4), 0.62 + i * 0.05, 0.45)
+    return b
+
+
 SFX = {
     "tap": sfx_tap,
     "confirm": sfx_confirm,
@@ -290,6 +357,10 @@ SFX = {
     "rest": sfx_rest,
     "echo_join": sfx_echo_join,
     "rush": sfx_rush,
+    "bell_school": sfx_bell_school,
+    "bell_after": sfx_bell_after,
+    "drop": sfx_drop,
+    "echo_burst": sfx_echo_burst,
 }
 
 # ---------------------------------------------------------------- music loops

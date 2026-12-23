@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Theme = require(script.Parent.Parent.Theme)
+local IntroGate = require(script.Parent.Parent.IntroGate)
 
 local EchoPickHud = {}
 
@@ -191,6 +192,7 @@ function EchoPickHud.start()
 
 	showRemote.OnClientEvent:Connect(function(cards: { Card }?)
 		if cards then
+			IntroGate.wait() -- the opening cinematic ends on this screen
 			render(cards)
 			gui.Enabled = true
 			ProximityPromptService.Enabled = false

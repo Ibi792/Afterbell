@@ -111,7 +111,7 @@ local function underside(world: any): any
 	return { parts = parts, rooms = rooms, name = world.name, room = UndersideBuilder.ROOM, mood = Mood.underside[world.id] }
 end
 
-local scenes = { hub = hub(), underside = {} }
+local scenes = { hub = hub(), underside = {}, intro = require("../../src/shared/Data/Intro") }
 for _, world in Worlds do
 	table.insert(scenes.underside, underside(world))
 end

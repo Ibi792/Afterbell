@@ -66,8 +66,11 @@ end
 
 -- Which music loop to play. `battle` is the player's "Battle" attribute ("fight", "boss" or nil),
 -- `inUnderside` their "InUnderside" attribute.
-function SoundCues.music(battle: string?, inUnderside: boolean): string
-	if battle == "boss" then
+-- `override` (the opening cinematic's choice) wins over everything: a music name, or "none" for quiet.
+function SoundCues.music(battle: string?, inUnderside: boolean, override: string?): string
+	if override ~= nil and override ~= "" then
+		return override
+	elseif battle == "boss" then
 		return "music_boss"
 	elseif battle ~= nil then
 		return "music_battle"

@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-23: The opening
+
+- New players now get a short opening movie (about a minute, with a Skip button) before picking their Echo: black screen and a school bell, quick shots of Juno, Theo, Priya, the quiet arcade and the Stillwater billboard, you walking up to school, then the classroom at 5:59 PM when the second bell rings. Title card, the floor turns to water, you fall into the Underside past everyone's buried words, a huge Hollow looms, and four lights ask who you are.
+- Picking your Echo now ends with a white flash and a big hit as it bursts out, then Juno's scene.
+- Four new sounds for it (school bell, the deep Afterbell, falling, the Echo burst). They stay quiet until the upload job gets them approved by Roblox.
+- **Try it:** it only plays on a brand new save. Easiest: join with a second account (or wipe your save), watch it on your phone, and tap Skip once to make sure that works too.
+
 ## 2026-12-23: The story starts showing up
 
 - Right after you pick your Echo, you wake up at your desk and Juno is in the doorway: "You heard it too, didn't you?" It plays once, before the first quiz. Old saves get it the next time they join.

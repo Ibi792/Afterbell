@@ -1,6 +1,7 @@
 // Renders preview screenshots of the hub and Underside so Claude (and Isaac) can see the map.
 // From the repo root:
-//   lune run tools/preview/export && node tools/preview/render.js [hub|underside|all] [ZoneId ...]
+//   lune run tools/preview/export && node tools/preview/render.js [hub|underside|intro|all] [ZoneId ...]
+// intro: the start and end frame of every intro shot that shows the hub (Data/Intro).
 // Pictures land in tools/preview/out/*.png (not committed). Not Roblox: no real materials, sky or
 // lighting engine, but every part's position, size, color, shape and rotation matches the game.
 const fs = require('fs');
@@ -44,6 +45,17 @@ function hubShots(hub) {
   return shots;
 }
 
+function introShots(intro) {
+  const shots = [];
+  intro.forEach((s, i) => {
+    if (!s.camera) return;
+    const c = s.camera, n = String(i + 1).padStart(2, '0');
+    shots.push({ name: `intro${n}-${s.id}-start`, roofs: false, fov: c.fov, from: c.from, at: c.at });
+    if (c.to || c.atTo) shots.push({ name: `intro${n}-${s.id}-end`, roofs: false, fov: c.fov, from: c.to || c.from, at: c.atTo || c.at });
+  });
+  return shots;
+}
+
 function undersideShots(u, i) {
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
   for (const r of u.rooms) {
@@ -64,6 +76,7 @@ function undersideShots(u, i) {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const jobs = [];
   if (which === 'all' || which === 'hub') jobs.push({ kind: 'hub', scene: scenes.hub, shots: hubShots(scenes.hub) });
+  if (which === 'intro') jobs.push({ kind: 'hub', scene: scenes.hub, shots: introShots(scenes.intro) });
   if ((which === 'all' || which === 'underside') && onlyZones.length === 0) {
     scenes.underside.forEach((u, i) => jobs.push({ kind: 'underside', scene: u, shots: undersideShots(u, i + 1) }));
   }

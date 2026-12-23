@@ -33,9 +33,11 @@ function MusicController.start()
 
 	local function refresh()
 		local battle = player:GetAttribute("Battle")
+		local override = player:GetAttribute("IntroMusic") -- set locally by IntroController
 		local name = SoundCues.music(
 			if type(battle) == "string" then battle else nil,
-			player:GetAttribute("InUnderside") == true
+			player:GetAttribute("InUnderside") == true,
+			if type(override) == "string" then override else nil
 		)
 		if name == current then
 			return
@@ -68,6 +70,7 @@ function MusicController.start()
 
 	player:GetAttributeChangedSignal("Battle"):Connect(refresh)
 	player:GetAttributeChangedSignal("InUnderside"):Connect(refresh)
+	player:GetAttributeChangedSignal("IntroMusic"):Connect(refresh)
 	refresh()
 end
 

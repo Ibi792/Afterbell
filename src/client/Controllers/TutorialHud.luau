@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Tutorial = require(ReplicatedStorage.Shared.Data.Tutorial)
 local Theme = require(script.Parent.Parent.Theme)
+local IntroGate = require(script.Parent.Parent.IntroGate)
 
 local TutorialHud = {}
 
@@ -162,11 +163,12 @@ function TutorialHud.start()
 
 	-- A brand new save: show the cards once, as soon as the save loads.
 	local function check()
-		if player:GetAttribute("TutorialSeen") == false and not gui.Enabled then
+		if player:GetAttribute("TutorialSeen") == false and not gui.Enabled and IntroGate.isDone() then
 			openCards()
 		end
 	end
 	player:GetAttributeChangedSignal("TutorialSeen"):Connect(check)
+	IntroGate.wait() -- after the opening cinematic
 	check()
 end
 

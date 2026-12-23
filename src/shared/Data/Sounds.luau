@@ -36,6 +36,11 @@ local Sounds: { [string]: Sound } = {
 	rest = { file = "rest.ogg", group = "Effects", volume = 0.5 },
 	echo_join = { file = "echo_join.ogg", group = "Effects", volume = 0.5 },
 	rush = { file = "rush.ogg", group = "Effects", volume = 0.65 },
+	-- The opening (Data/Intro)
+	bell_school = { file = "bell_school.ogg", group = "Effects", volume = 0.5 },
+	bell_after = { file = "bell_after.ogg", group = "Effects", volume = 0.7 },
+	drop = { file = "drop.ogg", group = "Effects", volume = 0.6 },
+	echo_burst = { file = "echo_burst.ogg", group = "Effects", volume = 0.65 },
 	-- Hub ambience loops (Data/Ambience places them; they fade with distance)
 	amb_birds = { file = "amb_birds.ogg", group = "Effects", volume = 0.3, looped = true },
 	amb_arcade = { file = "amb_arcade.ogg", group = "Effects", volume = 0.25, looped = true },
