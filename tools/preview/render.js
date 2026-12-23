@@ -1,6 +1,7 @@
 // Renders preview screenshots of the hub and Underside so Claude (and Isaac) can see the map.
 // From the repo root:
 //   lune run tools/preview/export && node tools/preview/render.js [hub|underside|intro|all] [ZoneId ...]
+// battle: each world's fight from the game camera, plus a lineup of every enemy in it.
 // intro: the start and end frame of every intro shot that shows the hub (Data/Intro).
 // Pictures land in tools/preview/out/*.png (not committed). Not Roblox: no real materials, sky or
 // lighting engine, but every part's position, size, color, shape and rotation matches the game.
@@ -79,6 +80,22 @@ function undersideShots(u, i) {
   if (which === 'intro') jobs.push({ kind: 'hub', scene: scenes.hub, shots: introShots(scenes.intro) });
   if ((which === 'all' || which === 'underside') && onlyZones.length === 0) {
     scenes.underside.forEach((u, i) => jobs.push({ kind: 'underside', scene: u, shots: undersideShots(u, i + 1) }));
+  }
+  if (which === 'battle') {
+    scenes.battle.forEach((b, i) => {
+      const w = i + 1, o = b.origin;
+      jobs.push({ kind: 'underside', scene: { parts: b.parts, mood: b.mood }, shots: [
+        { name: `battle${w}-wide`, fov: b.wide.fov, from: b.wide.from, at: b.wide.at },
+        { name: `battle${w}-enemies`, fov: 40, from: [o[0], o[1] + 6, o[2] + 14], at: [o[0], o[1] + 4, o[2] - 6] },
+      ] });
+      const half = Math.ceil(b.names.length / 2);
+      const shots = [];
+      for (const [k, from, to] of [[1, 0, half], [2, half, b.names.length]]) {
+        const x0 = b.xs[from], x1 = b.xs[to - 1], cx = (x0 + x1) / 2;
+        shots.push({ name: `battle${w}-lineup${k}`, fov: 40, from: [o[0] + cx, o[1] + 7, o[2] - 60 + 30 + (x1 - x0) * 0.6], at: [o[0] + cx, o[1] + 5, o[2] - 60] });
+      }
+      jobs.push({ kind: 'underside', scene: { parts: b.lineup.concat([{ name: 'Floor', pos: [o[0], o[1] - 0.5, o[2] - 60], size: [200, 1, 60], color: [40, 30, 60], material: 'SmoothPlastic', shape: 'Block', transparency: 0 }]), mood: b.mood }, shots });
+    });
   }
   for (const job of jobs) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });

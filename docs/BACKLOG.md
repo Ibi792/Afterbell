@@ -27,7 +27,8 @@ Top priority, in this order. See docs/FEEDBACK.md for his words.
   - [x] Underside HUD, Bond panel, Echo Book, Gear screen.
   - [x] Snack machine and gear stand, settings panel, crew list, how-to-play cards, zone tag.
   - [ ] Isaac may get the portraits redrawn by an artist later: the game swaps images by character and mood (`Data/PortraitIds`), so new art drops straight in.
-- [ ] **Battle presentation.** Enemy models built from parts per enemy, attack and hit animations, damage numbers, a camera that moves, effects per element, a big Rush splash.
+- [x] **Battle presentation.** Enemy models built from parts per enemy, attack and hit animations, damage numbers, a camera that moves, effects per element, a big Rush splash. (First pass: a 3D stage per world (`Data/BattleStages`), every enemy built from parts (`Data/EnemyLooks`), `Logic/BattleStage` for spots and camera shots, `src/client/BattleView` acts out the events. Preview with `render.js battle`.)
+- [ ] **Battle presentation, pass 2.** Each element its own effect shape (flames, ice shards, sparks, wind swirl, light rays, a void hole), enemies wind up before their attacks, little idle moves per enemy (the Jukebox's record spins, the curtain trembles, the disco ball turns), the Echo appearing behind its user on a skill, and a check on a real phone that the HUD doesn't hide the enemies.
 - [x] **Underside looks, first pass.** Checkered floors, glowing trim on every wall, corner pillars with glowing caps (`UndersideBuilder`, `Palette.trim`), and a night mood per world (`Data/Mood.underside`, `MoodController`, `UndersideWorld` attribute): dark, foggy, glowing.
 - [ ] **Underside centerpieces.** Rooms are still empty in the middle. Give each room kind a centerpiece per world (battle: an arena ring or dance floor, treasure: a pedestal, safe: a lit lounge, stairs: a glowing stairway, boss: a big set piece), and vary room shapes so floors aren't all squares.
 

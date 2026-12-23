@@ -192,6 +192,10 @@ local function snapshot(battle: Battle, player: Player, events: { BattleResolver
 				faded = f.faded == true,
 				weak = if scout and f.side == "enemy" then BattleResolver.weaknesses(f) else nil,
 				rare = f.rare == true,
+				-- Enemies: their Data/Enemies id, so the battle stage knows what to draw (Data/EnemyLooks).
+				look = if f.side == "enemy"
+					then battle.enemyDefs[tonumber(string.sub(f.id, 2)) or 0]
+					else nil,
 				skills = skills,
 			})
 		end

@@ -42,7 +42,7 @@ If it can't, still lint before pushing: copy `src` to a temp folder with a `sele
 - **Mobile first:** big tap targets (at least 56 px tall), main actions in bottom-right thumb reach, nothing hover-only.
 - **Look and feel matter now** (Isaac, 2026-12-22). Claude styles the UI: bold, animated, full of attitude, in the spirit of Persona but our own design (no copied layouts, fonts or logos). Keep the colors and fonts in `src/client/Theme.luau` so Isaac can tweak them.
 - **Look at what you build.** For any map, Underside or decor change, render previews and actually look at them (Read the PNGs) before pushing:
-  `cd tools/preview && npm install` once, then from the repo root `lune run tools/preview/export && node tools/preview/render.js` (add `hub Street` for one zone, or `intro` for the opening's camera shots after changing the map or Data/Intro).
+  `cd tools/preview && npm install` once, then from the repo root `lune run tools/preview/export && node tools/preview/render.js` (add `hub Street` for one zone, `intro` for the opening's camera shots after changing the map or Data/Intro, or `battle` for the fight stages and enemy models after changing Data/BattleStages or Data/EnemyLooks).
   Pictures land in `tools/preview/out/` (not committed). Positions, sizes, colors and shapes match the game; lighting and materials are rough.
 
 ## Content rules

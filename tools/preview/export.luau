@@ -19,6 +19,9 @@ local Worlds = require("../../src/shared/Data/Worlds")
 local Enemies = require("../../src/shared/Data/Enemies")
 local FloorPieces = require("../../src/shared/Data/FloorPieces")
 local UndersideDressing = require("../../src/shared/Data/UndersideDecor")
+local BattleStage = require("../../src/shared/Logic/BattleStage")
+local BattleStages = require("../../src/shared/Data/BattleStages")
+local EnemyLooks = require("../../src/shared/Data/EnemyLooks")
 
 local function part(spec: any): any
 	return {
@@ -108,12 +111,108 @@ local function underside(world: any): any
 		local c = UndersideBuilder.roomCenter(room, origin)
 		table.insert(rooms, { id = room.id, kind = room.kind, piece = room.piece, center = c })
 	end
-	return { parts = parts, rooms = rooms, name = world.name, room = UndersideBuilder.ROOM, mood = Mood.underside[world.id] }
+	return {
+		parts = parts,
+		rooms = rooms,
+		name = world.name,
+		room = UndersideBuilder.ROOM,
+		mood = Mood.underside[world.id],
+	}
 end
 
-local scenes = { hub = hub(), underside = {}, intro = require("../../src/shared/Data/Intro") }
+-- A crew stand-in for previews (the game uses each player's own character).
+local function standIn(pos: any, color: any): { any }
+	return {
+		part({
+			name = "Legs",
+			pos = { pos[1], pos[2] + 1, pos[3] },
+			size = { 2, 2, 1 },
+			color = { 40, 40, 60 },
+		}),
+		part({ name = "Body", pos = { pos[1], pos[2] + 3, pos[3] }, size = { 2, 2, 1 }, color = color }),
+		part({
+			name = "Head",
+			pos = { pos[1], pos[2] + 4.6, pos[3] },
+			size = { 1.2, 1.2, 1.2 },
+			color = { 200, 150, 110 },
+		}),
+	}
+end
+
+-- One fight per world as the game camera sees it (three normal enemies, a crew of three), and a lineup of
+-- every enemy in that world for checking the designs.
+local function battle(world: any): any
+	local parts = {}
+	for _, spec in BattleStage.place(BattleStages[world.id], BattleStage.ORIGIN, 0) do
+		table.insert(parts, part(spec))
+	end
+	local regular, special = {}, {}
+	for id, e in Enemies do
+		if e.world == world.id then
+			table.insert(if e.boss or e.rare then special else regular, id)
+		end
+	end
+	table.sort(regular)
+	table.sort(special)
+	local who = {
+		{ id = "p1", side = "party" },
+		{ id = "p2", side = "party" },
+		{ id = "p3", side = "party" },
+	}
+	for i = 1, 3 do
+		table.insert(who, { id = regular[i], side = "enemy" })
+	end
+	local spots = BattleStage.layout(who)
+	local colors = { { 255, 79, 154 }, { 18, 181, 176 }, { 255, 225, 77 } }
+	for i = 1, 3 do
+		for _, p in standIn(spots["p" .. i].pos, colors[i]) do
+			table.insert(parts, p)
+		end
+		local id = regular[i]
+		for _, spec in BattleStage.place(EnemyLooks[id], spots[id].pos, 0, BattleStage.scaleOf(Enemies[id])) do
+			table.insert(parts, part(spec))
+		end
+	end
+	-- The lineup: everyone in the world, side by side, a little further back.
+	local lineup = {}
+	local all = table.clone(regular)
+	for _, id in special do
+		table.insert(all, id)
+	end
+	local widths = {}
+	for _, id in all do
+		table.insert(widths, if Enemies[id].boss then 26 else 14)
+	end
+	local xs = BattleStage.row(widths)
+	local o = BattleStage.ORIGIN
+	for i, id in all do
+		for _, spec in
+			BattleStage.place(
+				EnemyLooks[id],
+				{ o[1] + xs[i], o[2], o[3] - 60 },
+				0,
+				BattleStage.scaleOf(Enemies[id])
+			)
+		do
+			table.insert(lineup, part(spec))
+		end
+	end
+	local wide = BattleStage.wide()
+	return {
+		parts = parts,
+		lineup = lineup,
+		wide = wide,
+		origin = o,
+		names = all,
+		xs = xs,
+		mood = Mood.underside[world.id],
+	}
+end
+
+local scenes = { hub = hub(), underside = {}, battle = {}, intro = require("../../src/shared/Data/Intro") }
 for _, world in Worlds do
 	table.insert(scenes.underside, underside(world))
+	table.insert(scenes.battle, battle(world))
 end
 
 fs.writeDir("tools/preview/out")

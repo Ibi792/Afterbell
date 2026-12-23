@@ -1,0 +1,199 @@
+--!strict
+-- The stage each Underside world fights on (Data/Worlds ids). Pieces like Data/Kits, around the stage's
+-- center with the floor top at y = 0. The crew stands at +Z looking toward -Z, enemies at -Z facing them
+-- (Logic/BattleStage). A dark box all around hides the sky. Change freely.
+
+-- selene: allow(incorrect_standard_library_use)
+local Decor = if script then require(script.Parent.Parent.Logic.Decor) else require("../Logic/Decor")
+
+type Piece = Decor.Piece
+
+local function block(name: string, pos: { number }, size: { number }, color: { number }, extra: any?): Piece
+	local piece: any = { name = name, pos = pos, size = size, color = color }
+	for k, v in extra or {} do
+		piece[k] = v
+	end
+	return piece :: Piece
+end
+
+-- A flat round floor (a short cylinder stood on its end).
+local function round(
+	name: string,
+	y: number,
+	width: number,
+	thick: number,
+	color: { number },
+	extra: any?
+): Piece
+	local piece = block(name, { 0, y - thick / 2, 0 }, { thick, width, width }, color, extra)
+	piece.shape = "Cylinder"
+	piece.rot = { 0, 0, 90 }
+	return piece
+end
+
+-- The dark box around every stage, and a glowing rim round the floor in the world's main color.
+local function shell(list: { Piece }, dark: { number }, rim: { number }, floor: { number })
+	table.insert(list, block("Ground", { 0, -1.5, 0 }, { 140, 1, 140 }, dark))
+	table.insert(list, block("BackWall", { 0, 22, -30 }, { 140, 50, 2 }, dark))
+	table.insert(list, block("SideWall", { -40, 22, 0 }, { 2, 50, 140 }, dark))
+	table.insert(list, block("SideWall", { 40, 22, 0 }, { 2, 50, 140 }, dark))
+	table.insert(list, block("FrontWall", { 0, 22, 45 }, { 140, 50, 2 }, dark))
+	table.insert(list, block("Ceiling", { 0, 46, 0 }, { 140, 2, 140 }, dark))
+	table.insert(list, round("Rim", 0, 47, 1.2, rim, { material = "Neon" }))
+	table.insert(list, round("Floor", 0.05, 46, 1.2, floor))
+end
+
+local Stages: { [number]: { Piece } } = {}
+
+do -- The After-Party: a light-up dance floor, speaker stacks, a disco ball.
+	local DARK, PINK, CYAN, LIME = { 16, 10, 30 }, { 255, 95, 210 }, { 79, 240, 255 }, { 200, 255, 77 }
+	local l: { Piece } = {}
+	shell(l, DARK, PINK, { 34, 22, 56 })
+	local glow = { PINK, CYAN, LIME }
+	for gx = -3, 3 do
+		for gz = -2, 1 do
+			if (gx + gz) % 2 == 0 then
+				local c = glow[(gx + gz + 10) % 3 + 1]
+				table.insert(
+					l,
+					block("Tile", { gx * 4, 0.08, -6 + gz * 4 }, { 3.8, 0.1, 3.8 }, c, {
+						material = "Neon",
+						transparency = 0.3,
+					})
+				)
+			end
+		end
+	end
+	for _, side in { -1, 1 } do
+		local x = side * 17
+		table.insert(l, block("Speaker", { x, 3, -14 }, { 6, 6, 4 }, { 30, 22, 44 }))
+		table.insert(l, block("Speaker", { x, 8.5, -14 }, { 5, 5, 4 }, { 30, 22, 44 }))
+		table.insert(
+			l,
+			block("Cone", { x, 3, -11.9 }, { 3.6, 3.6, 0.2 }, PINK, { material = "Neon", transparency = 0.2 })
+		)
+		table.insert(
+			l,
+			block("Cone", { x, 8.5, -11.9 }, { 3, 3, 0.2 }, CYAN, { material = "Neon", transparency = 0.2 })
+		)
+	end
+	table.insert(l, block("Chain", { 0, 20, -6 }, { 0.2, 8, 0.2 }, { 120, 120, 130 }))
+	table.insert(
+		l,
+		block("DiscoBall", { 0, 15, -6 }, { 3, 3, 3 }, { 230, 230, 245 }, {
+			shape = "Ball",
+			material = "Foil",
+			reflectance = 0.6,
+			light = { kind = "Point", range = 30, brightness = 2, color = PINK },
+		})
+	)
+	for i = -4, 4 do
+		table.insert(
+			l,
+			block("Stripe", { i * 8, 14, -28.8 }, { 0.6, 28, 0.2 }, if i % 2 == 0 then PINK else CYAN, {
+				material = "Neon",
+				transparency = 0.4,
+				rot = { 0, 0, 20 },
+			})
+		)
+	end
+	Stages[1] = l
+end
+
+do -- The Endless Exam: a giant chalkboard, rows of empty desks, a clock that never moves.
+	local DARK, MINT, GOLD = { 8, 20, 15 }, { 107, 227, 160 }, { 255, 211, 77 }
+	local l: { Piece } = {}
+	shell(l, DARK, MINT, { 20, 40, 30 })
+	table.insert(
+		l,
+		block("BoardFrame", { 0, 12, -27.5 }, { 46, 18, 1 }, { 140, 100, 60 }, { material = "Wood" })
+	)
+	table.insert(
+		l,
+		block("Board", { 0, 12, -26.9 }, { 44, 16, 0.4 }, { 30, 70, 50 }, {
+			text = { text = "SHOW YOUR WORK", color = { 242, 245, 232 }, font = "PermanentMarker" },
+		})
+	)
+	table.insert(
+		l,
+		block("ClockFace", { 15, 24, -27.2 }, { 0.3, 6, 6 }, { 255, 255, 250 }, {
+			shape = "Cylinder",
+			rot = { 0, 90, 0 },
+		})
+	)
+	table.insert(
+		l,
+		block("ClockRim", { 15, 24, -27.4 }, { 0.3, 6.6, 6.6 }, GOLD, {
+			shape = "Cylinder",
+			material = "Neon",
+			rot = { 0, 90, 0 },
+		})
+	)
+	for _, side in { -1, 1 } do
+		for row = 0, 2 do
+			local x, z = side * (20 + row * 5), -14 + row * 8
+			table.insert(
+				l,
+				block("Desk", { x, 2.4, z }, { 4, 0.4, 3 }, { 200, 160, 110 }, { material = "Wood" })
+			)
+			table.insert(
+				l,
+				block("DeskLeg", { x, 1.1, z }, { 0.4, 2.2, 0.4 }, { 90, 90, 100 }, { material = "Metal" })
+			)
+			table.insert(
+				l,
+				block("Paper", { x, 2.65, z }, { 1.6, 0.05, 2 }, { 255, 246, 168 }, {
+					material = "Neon",
+					transparency = 0.2,
+					rot = { 0, side * 15, 0 },
+				})
+			)
+		end
+	end
+	for i = 0, 5 do
+		table.insert(
+			l,
+			block("Line", { 0, 0.08, -18 + i * 6 }, { 44, 0.1, 0.25 }, MINT, {
+				material = "Neon",
+				transparency = 0.5,
+			})
+		)
+	end
+	Stages[2] = l
+end
+
+do -- The Big Stage: wooden boards, red curtains, footlights, and spotlights from above.
+	local DARK, RED, GOLD, CREAM = { 20, 6, 10 }, { 150, 18, 40 }, { 255, 194, 77 }, { 255, 243, 214 }
+	local l: { Piece } = {}
+	shell(l, DARK, { 255, 77, 94 }, { 120, 70, 45 })
+	for i = -5, 5 do
+		table.insert(l, block("Board", { i * 4, 0.07, 0 }, { 0.15, 0.1, 44 }, { 80, 45, 30 }))
+	end
+	for i = -9, 9 do
+		local deep = if i % 2 == 0 then 0.8 else 0
+		table.insert(
+			l,
+			block("Curtain", { i * 3, 18, -25 + deep }, { 3.2, 38, 1.2 }, RED, { material = "Fabric" })
+		)
+	end
+	table.insert(l, block("Valance", { 0, 34, -23.5 }, { 60, 5, 2 }, GOLD, { material = "Fabric" }))
+	for i = -6, 6 do
+		table.insert(
+			l,
+			block("Footlight", { i * 3.2, 0.5, 18 }, { 1.2, 0.8, 0.8 }, CREAM, { material = "Neon" })
+		)
+	end
+	for _, x in { -12, 0, 12 } do
+		table.insert(
+			l,
+			block("Spot", { x, 13, -6 }, { 6, 26, 6 }, CREAM, {
+				material = "Neon",
+				transparency = 0.85,
+				rot = { 0, 0, x * 1.2 },
+			})
+		)
+	end
+	Stages[3] = l
+end
+
+return Stages

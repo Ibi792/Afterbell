@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-23: Fights happen on a stage now
+
+- Battles aren't just a screen over the map anymore. When a fight starts, the camera cuts to a stage for that world: a light-up dance floor with speakers and a disco ball (After-Party), a giant chalkboard with empty desks (Endless Exam), or red curtains, footlights and spotlights (Big Stage).
+- Every enemy is built as a real model: the Party Popper with streamers, the shy Wallflower in a pot, a scratched record on legs, a bedsheet ghost in a party hat, the Final Exam with a clock face and pencil arms, giant opera glasses for The Critic, and the rest. The Collector is a grey suit with no face holding an empty jar.
+- Your own avatar stands in front with your classmates. When someone attacks they lunge, the camera swings in, the target flashes and shakes, a burst pops in the move's element color, and a big number flies up (yellow with WEAK! on a weakness). Knocked down enemies tip over, beaten ones fall and fade. Rush sends the whole crew charging. Win and everyone jumps.
+- **Try it:** go down to the Underside and start any fight. Try a weakness and a Rush.
+
 ## 2026-12-23: Shops, Settings, crew cards, how-to-play and zone tag restyled
 
 - The snack machine and gear stand are tilted paper stickers now: the name on a slanted pink (snacks) or teal (gear) band, your Marks on a highlighter swipe, and each item a sticker row with an ink edge that squishes when you tap it. Sold out or too pricey ones go pale.

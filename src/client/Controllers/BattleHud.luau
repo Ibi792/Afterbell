@@ -19,6 +19,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Theme = require(script.Parent.Parent.Theme)
 local PortraitView = require(script.Parent.Parent.PortraitView)
+local BattleView = require(script.Parent.Parent.BattleView)
 local Portraits = require(ReplicatedStorage.Shared.Data.Portraits)
 local Portrait = require(ReplicatedStorage.Shared.Logic.Portrait)
 local SoundController = require(script.Parent.SoundController)
@@ -90,6 +91,7 @@ type FighterView = {
 	faded: boolean?, -- Wisp faded out: enemies can't pick it until its next turn
 	weak: string?, -- Grandpa Joe's scout perk: "Frost, Blaze"
 	rare: boolean?, -- a Collector
+	look: string?, -- enemies: Data/Enemies id, for the 3D stage (BattleView)
 	skills: { SkillView },
 }
 type ItemView = { id: string, name: string, count: number, target: string, effect: string }
@@ -428,6 +430,14 @@ function BattleHud.start()
 	actionsLayout.Parent = actions
 
 	-- Repaints the fixed parts in the world's colors (a new fight in another world).
+	-- With the 3D stage up, the page goes see-through so the fight shows behind the HUD.
+	local function showStage(on: boolean)
+		backdrop.BackgroundTransparency = if on then 1 else 0.04
+		for _, stripe in stripes do
+			stripe.Visible = not on
+		end
+	end
+
 	local function repaint()
 		backdrop.BackgroundColor3 = W.bg
 		for _, stripe in stripes do
@@ -1293,6 +1303,8 @@ function BattleHud.start()
 	end
 
 	local function closeScreen()
+		BattleView.close()
+		showStage(false)
 		clearActions()
 		clearVictory()
 		rewardLabel.Text = ""
@@ -1350,6 +1362,7 @@ function BattleHud.start()
 
 	local function finish(won: boolean, reward: Reward?)
 		SoundController.play(SoundCues.forBattleEnd(won))
+		BattleView.finish(won)
 		if won and reward and reward.levelUp then
 			task.delay(2.2, SoundController.play, "level_up")
 		end
@@ -1473,6 +1486,7 @@ function BattleHud.start()
 
 	local function playEvent(e: Event)
 		SoundController.play(SoundCues.forBattleEvent(e))
+		BattleView.play(e)
 		local text = describe(e)
 		if text then
 			banner.Text = text
@@ -1694,12 +1708,13 @@ function BattleHud.start()
 			rewardLabel.Text = ""
 			clearVictory()
 			-- Paint the screen in this Underside world's colors.
-			setWorld(
-				if player:GetAttribute("InUnderside") == true
-					then player:GetAttribute("UndersideWorld")
-					else 1
-			)
+			local worldId = if player:GetAttribute("InUnderside") == true
+				then player:GetAttribute("UndersideWorld")
+				else 1
+			setWorld(worldId)
 			repaint()
+			-- The fight plays out on a 3D stage behind the HUD. If it can't build, keep the plain backdrop.
+			showStage(BattleView.open(s.fighters :: any, tonumber(worldId) or 1))
 			fighters = {}
 			for _, f in s.fighters do
 				fighters[f.id] = table.clone(f)
@@ -1722,6 +1737,7 @@ function BattleHud.start()
 			fighters[f.id] = table.clone(f)
 			refreshCard(f)
 		end
+		BattleView.settle(s.fighters :: any)
 		roundLabel.Text = "round " .. s.round
 		if s.score then -- Perfect Ten is counting hits
 			roundLabel.Text ..= string.format(" · score %d/10", s.score)

@@ -1,0 +1,653 @@
+--!strict
+-- What each enemy looks like in battle: a recipe of parts (same pieces as Data/Kits), standing on the
+-- ground at y = 0 and facing +Z (toward the crew). Logic/BattleStage places them on the stage.
+-- Cartoon party leftovers come to life: big eyes, bold shapes, a little neon. Change freely; tests check
+-- every enemy has a look and that it fits on the stage. Words go on the Back face: in Roblox that's +Z.
+
+-- selene: allow(incorrect_standard_library_use)
+local Decor = if script then require(script.Parent.Parent.Logic.Decor) else require("../Logic/Decor")
+
+type Piece = Decor.Piece
+
+local WHITE = { 250, 248, 242 }
+local INK = { 27, 21, 48 }
+local GOLD = { 255, 204, 64 }
+local GREY = { 150, 154, 162 }
+
+local function block(name: string, pos: { number }, size: { number }, color: { number }, extra: any?): Piece
+	local piece: any = { name = name, pos = pos, size = size, color = color, collide = false }
+	for k, v in extra or {} do
+		piece[k] = v
+	end
+	return piece :: Piece
+end
+
+local function ball(name: string, pos: { number }, size: number, color: { number }, extra: any?): Piece
+	local piece = block(name, pos, { size, size, size }, color, extra)
+	piece.shape = "Ball"
+	return piece
+end
+
+-- An upright cylinder (Roblox cylinders run along X, so it's stood on its end).
+local function post(
+	name: string,
+	pos: { number },
+	height: number,
+	width: number,
+	color: { number },
+	extra: any?
+): Piece
+	local piece = block(name, pos, { height, width, width }, color, extra)
+	piece.shape = "Cylinder"
+	piece.rot = { 0, 0, 90 }
+	return piece
+end
+
+-- A disc facing the crew (+Z): records, clock faces, lenses.
+local function disc(
+	name: string,
+	pos: { number },
+	thick: number,
+	width: number,
+	color: { number },
+	extra: any?
+): Piece
+	local piece = block(name, pos, { thick, width, width }, color, extra)
+	piece.shape = "Cylinder"
+	piece.rot = { 0, 90, 0 }
+	return piece
+end
+
+-- Two cartoon eyes on a face at height y, front surface z. `look` nudges the pupils sideways.
+local function eyes(
+	list: { Piece },
+	y: number,
+	z: number,
+	spread: number,
+	size: number,
+	look: number?,
+	cx: number?
+)
+	for _, side in { -1, 1 } do
+		local x = (cx or 0) + side * spread
+		table.insert(list, ball("Eye", { x, y, z }, size, WHITE))
+		table.insert(
+			list,
+			ball("Pupil", { x + (look or 0) * size * 0.2, y, z + size * 0.32 }, size * 0.5, INK)
+		)
+	end
+end
+
+-- Angry or worried brows over the eyes. tilt > 0 is cross, < 0 is sad.
+local function brows(list: { Piece }, y: number, z: number, spread: number, width: number, tilt: number)
+	for _, side in { -1, 1 } do
+		table.insert(
+			list,
+			block(
+				"Brow",
+				{ side * spread, y, z },
+				{ width, width * 0.22, 0.3 },
+				INK,
+				{ rot = { 0, 0, -side * tilt } }
+			)
+		)
+	end
+end
+
+local Looks: { [string]: { Piece } } = {}
+
+-- World 1: the After-Party --------------------------------------------------------------------------
+
+do -- A party popper with streamers bursting out the top.
+	local PINK, PINK_DARK = { 255, 95, 190 }, { 200, 50, 140 }
+	local l: { Piece } = {
+		post("Base", { 0, 0.6, 0 }, 1.2, 3.6, PINK_DARK),
+		post("Body", { 0, 2.2, 0 }, 2.2, 3, PINK),
+		post("Stripe", { 0, 2.2, 0 }, 0.4, 3.1, GOLD),
+		post("Neck", { 0, 3.9, 0 }, 1.2, 2.2, PINK),
+		post("Lip", { 0, 4.6, 0 }, 0.3, 2.5, GOLD),
+		block(
+			"Streamer",
+			{ -0.9, 5.8, 0 },
+			{ 0.25, 2.4, 0.25 },
+			{ 79, 240, 255 },
+			{ material = "Neon", rot = { 0, 0, 25 } }
+		),
+		block(
+			"Streamer",
+			{ 0.9, 5.9, 0.2 },
+			{ 0.25, 2.6, 0.25 },
+			{ 200, 255, 77 },
+			{ material = "Neon", rot = { 0, 0, -30 } }
+		),
+		block(
+			"Streamer",
+			{ 0, 6.1, -0.3 },
+			{ 0.25, 2.8, 0.25 },
+			GOLD,
+			{ material = "Neon", rot = { 15, 0, 5 } }
+		),
+		ball("Confetti", { -1.6, 6.6, 0.4 }, 0.4, { 79, 240, 255 }, { material = "Neon" }),
+		ball("Confetti", { 1.7, 6.9, -0.2 }, 0.4, { 255, 95, 190 }, { material = "Neon" }),
+		ball("Confetti", { 0.3, 7.4, 0.3 }, 0.35, { 200, 255, 77 }, { material = "Neon" }),
+	}
+	eyes(l, 3.1, 1.35, 0.6, 0.9)
+	brows(l, 3.75, 1.5, 0.6, 0.8, 18)
+	Looks.PartyPopper = l
+end
+
+do -- A shy potted plant, flower face turned a little away.
+	local POT, LEAF, PETAL = { 214, 110, 70 }, { 96, 200, 110 }, { 255, 140, 200 }
+	local l: { Piece } = {
+		post("Pot", { 0, 0.9, 0 }, 1.8, 2.6, POT),
+		post("PotRim", { 0, 1.9, 0 }, 0.4, 2.9, { 240, 140, 96 }),
+		post("Soil", { 0, 2.12, 0 }, 0.1, 2.5, { 90, 60, 40 }),
+		block("Stem", { 0, 3.4, 0 }, { 0.3, 2.6, 0.3 }, LEAF),
+		block("Leaf", { -0.8, 3.1, 0 }, { 1.4, 0.2, 0.7 }, LEAF, { rot = { 0, 0, 25 } }),
+		block("Leaf", { 0.8, 3.6, 0 }, { 1.4, 0.2, 0.7 }, LEAF, { rot = { 0, 0, -25 } }),
+		disc("Face", { 0, 5.2, 0 }, 0.5, 2.2, GOLD, { rot = { 0, 70, 0 } }),
+	}
+	for i = 0, 5 do
+		local a = math.rad(i * 60)
+		table.insert(l, ball("Petal", { math.cos(a) * 1.35, 5.2 + math.sin(a) * 1.35, -0.1 }, 1.1, PETAL))
+	end
+	eyes(l, 5.3, 0.35, 0.45, 0.6, -1)
+	table.insert(l, ball("Blush", { -0.75, 4.85, 0.3 }, 0.35, { 255, 120, 150 }))
+	table.insert(l, ball("Blush", { 0.75, 4.85, 0.3 }, 0.35, { 255, 120, 150 }))
+	Looks.Wallflower = l
+end
+
+do -- A scratched record on little legs.
+	local l: { Piece } = {
+		block("Leg", { -0.8, 0.7, 0 }, { 0.35, 1.4, 0.35 }, INK),
+		block("Leg", { 0.8, 0.7, 0 }, { 0.35, 1.4, 0.35 }, INK),
+		block("Shoe", { -0.8, 0.2, 0.25 }, { 0.8, 0.4, 1 }, { 255, 95, 190 }),
+		block("Shoe", { 0.8, 0.2, 0.25 }, { 0.8, 0.4, 1 }, { 255, 95, 190 }),
+		disc("Record", { 0, 4.3, 0 }, 0.4, 6, { 30, 26, 40 }),
+		disc("Groove", { 0, 4.3, 0.05 }, 0.4, 4.6, { 52, 46, 66 }),
+		disc("Groove", { 0, 4.3, 0.1 }, 0.4, 3.6, { 30, 26, 40 }),
+		disc("Label", { 0, 4.3, 0.15 }, 0.4, 2.4, { 255, 80, 90 }),
+		disc("Hole", { 0, 4.3, 0.2 }, 0.4, 0.3, INK),
+		block(
+			"Scratch",
+			{ 1.6, 5.6, 0.25 },
+			{ 2.2, 0.15, 0.1 },
+			{ 79, 240, 255 },
+			{ material = "Neon", rot = { 0, 0, -35 } }
+		),
+		block(
+			"Scratch",
+			{ -1.7, 3, 0.25 },
+			{ 1.4, 0.15, 0.1 },
+			{ 79, 240, 255 },
+			{ material = "Neon", rot = { 0, 0, 20 } }
+		),
+	}
+	eyes(l, 4.6, 0.5, 0.5, 0.6)
+	brows(l, 5.1, 0.6, 0.5, 0.6, -15)
+	Looks.SkipTrack = l
+end
+
+do -- A bedsheet ghost in a party hat.
+	local SHEET = { 236, 240, 255 }
+	local l: { Piece } = {
+		ball("Head", { 0, 4.6, 0 }, 3.2, SHEET),
+		block("Sheet", { 0, 2.6, 0 }, { 3.2, 3, 3 }, SHEET),
+		ball("Hem", { -1.1, 1.1, 0.4 }, 1.2, SHEET),
+		ball("Hem", { 0, 1.0, 0.6 }, 1.2, SHEET),
+		ball("Hem", { 1.1, 1.1, 0.4 }, 1.2, SHEET),
+		post("Hat", { 0.4, 6.4, 0 }, 0.8, 1.1, { 79, 240, 255 }, { rot = { 0, 0, 78 } }),
+		post("Hat", { 0.55, 7.1, 0 }, 0.7, 0.7, { 255, 95, 190 }, { rot = { 0, 0, 78 } }),
+		post("Hat", { 0.7, 7.7, 0 }, 0.6, 0.35, { 79, 240, 255 }, { rot = { 0, 0, 78 } }),
+		ball("Pom", { 0.8, 8.1, 0 }, 0.5, GOLD, { material = "Neon" }),
+		ball("Eye", { -0.55, 4.7, 1.45 }, 0.6, INK),
+		ball("Eye", { 0.55, 4.7, 1.45 }, 0.6, INK),
+		ball("Mouth", { 0, 3.95, 1.5 }, 0.45, INK),
+	}
+	Looks.GhostGuest = l
+end
+
+do -- A glass punch bowl sloshing with neon punch and a ladle.
+	local GLASS = { 200, 235, 255 }
+	local l: { Piece } = {
+		post("Foot", { 0, 0.3, 0 }, 0.6, 2, GLASS, { material = "Glass", transparency = 0.2 }),
+		post("Stem", { 0, 1, 0 }, 1, 0.9, GLASS, { material = "Glass", transparency = 0.2 }),
+		post("Bowl", { 0, 2.5, 0 }, 2, 5, GLASS, { material = "Glass", transparency = 0.35 }),
+		post("Punch", { 0, 2.8, 0 }, 1.6, 4.6, { 255, 60, 140 }, { material = "Neon", transparency = 0.15 }),
+		block(
+			"Ice",
+			{ -1, 3.7, 0.6 },
+			{ 0.8, 0.8, 0.8 },
+			GLASS,
+			{ material = "Glass", transparency = 0.3, rot = { 20, 30, 10 } }
+		),
+		block(
+			"Ice",
+			{ 0.9, 3.7, -0.5 },
+			{ 0.7, 0.7, 0.7 },
+			GLASS,
+			{ material = "Glass", transparency = 0.3, rot = { 10, 50, 30 } }
+		),
+		block(
+			"Ladle",
+			{ 1.6, 4.4, -0.4 },
+			{ 0.2, 3.2, 0.2 },
+			{ 220, 220, 230 },
+			{ material = "Metal", rot = { 0, 0, -25 } }
+		),
+		ball("LadleCup", { 2.3, 5.9, -0.4 }, 0.8, { 220, 220, 230 }, { material = "Metal" }),
+	}
+	eyes(l, 2.6, 2.45, 0.8, 0.9, 1)
+	table.insert(l, block("Grin", { 0, 1.85, 2.4 }, { 1.4, 0.25, 0.2 }, INK))
+	Looks.PunchBowl = l
+end
+
+do -- The world 1 boss: a huge glowing jukebox that won't let the song end.
+	local WOOD, CHROME = { 120, 60, 140 }, { 230, 230, 240 }
+	local l: { Piece } = {
+		block("Base", { 0, 0.8, 0 }, { 9, 1.6, 5 }, { 80, 40, 100 }),
+		block("Body", { 0, 5.6, 0 }, { 8, 8, 4.4 }, WOOD),
+		disc("Arch", { 0, 9.6, 0 }, 4.4, 8, WOOD, { rot = { 0, 90, 0 } }),
+		block("Grille", { 0, 3.6, 2.25 }, { 6, 3.4, 0.2 }, { 40, 24, 50 }),
+		block(
+			"Window",
+			{ 0, 8.4, 2.25 },
+			{ 5, 3.2, 0.2 },
+			{ 255, 230, 160 },
+			{ material = "Neon", transparency = 0.1 }
+		),
+		disc("Record", { 0, 8.4, 2.4 }, 0.15, 2.4, INK),
+		block("Buttons", { 0, 6.1, 2.3 }, { 5.4, 0.7, 0.3 }, CHROME, { material = "Metal" }),
+		block("Tube", { -4.15, 6, 2.1 }, { 0.5, 9, 0.5 }, { 255, 95, 210 }, { material = "Neon" }),
+		block("Tube", { 4.15, 6, 2.1 }, { 0.5, 9, 0.5 }, { 255, 95, 210 }, { material = "Neon" }),
+		disc("TubeArch", { 0, 10.4, 2.1 }, 0.5, 8.6, { 79, 240, 255 }, { material = "Neon" }),
+		disc("TubeArchInside", { 0, 10.4, 2.15 }, 0.5, 7.6, WOOD),
+	}
+	for i = -2, 2 do
+		table.insert(
+			l,
+			block("Slat", { i * 1.1, 3.6, 2.4 }, { 0.3, 3, 0.15 }, { 255, 95, 210 }, { material = "Neon" })
+		)
+	end
+	eyes(l, 8.6, 2.5, 1.2, 1.4)
+	brows(l, 9.7, 2.6, 1.2, 1.3, -18)
+	table.insert(l, ball("Tear", { 1.9, 7.6, 2.7 }, 0.5, { 79, 240, 255 }, { material = "Neon" }))
+	Looks.LonelyJukebox = l
+end
+
+-- World 2: the Endless Exam ---------------------------------------------------------------------------
+
+do -- A sheet of paper jumping out yelling QUESTION ONE.
+	local PAPER = { 252, 250, 240 }
+	local l: { Piece } = {
+		block("Leg", { -0.7, 0.8, 0 }, { 0.3, 1.6, 0.3 }, INK),
+		block("Leg", { 0.7, 0.8, 0 }, { 0.3, 1.6, 0.3 }, INK, { rot = { 0, 0, -15 } }),
+		block("Sheet", { 0, 4.2, 0 }, { 3.8, 5, 0.3 }, PAPER, { rot = { 0, 0, -6 } }),
+		block("Fold", { 1.6, 6.5, 0.1 }, { 0.8, 0.8, 0.25 }, { 225, 222, 210 }, { rot = { 0, 0, 39 } }),
+		block("Title", { -0.1, 5.7, 0.2 }, { 2.6, 1.1, 0.1 }, PAPER, {
+			rot = { 0, 0, -6 },
+			text = { text = "Q1!", color = { 220, 40, 60 }, font = "LuckiestGuy" },
+		}),
+		block("Arm", { -2.3, 4.6, 0 }, { 1.6, 0.25, 0.25 }, INK, { rot = { 0, 0, 40 } }),
+		block("Arm", { 2.3, 4.2, 0 }, { 1.6, 0.25, 0.25 }, INK, { rot = { 0, 0, -30 } }),
+	}
+	for i = 0, 2 do
+		table.insert(
+			l,
+			block(
+				"Line",
+				{ 0, 2.4 + i * 0.5, 0.2 },
+				{ 3, 0.08, 0.05 },
+				{ 120, 160, 230 },
+				{ rot = { 0, 0, -6 } }
+			)
+		)
+	end
+	eyes(l, 4.4, 0.35, 0.65, 0.8)
+	brows(l, 5, 0.45, 0.65, 0.7, 20)
+	table.insert(l, ball("Mouth", { 0, 3.5, 0.3 }, 0.7, INK))
+	Looks.PopQuiz = l
+end
+
+do -- A cross red pen with its own circle of shame floating behind it.
+	local RED = { 230, 40, 60 }
+	local l: { Piece } = {
+		post("Barrel", { 0, 3.6, 0 }, 5.6, 1.6, RED),
+		post("Grip", { 0, 1.4, 0 }, 1.2, 1.7, { 60, 60, 70 }),
+		post("TipCone", { 0, 0.55, 0 }, 0.5, 1, { 220, 220, 230 }, { material = "Metal" }),
+		ball("Tip", { 0, 0.25, 0 }, 0.5, RED, { material = "Neon" }),
+		post("Cap", { 0, 6.8, 0 }, 1, 1.8, { 180, 20, 40 }),
+		block("Clip", { 0, 5.9, 0.95 }, { 0.3, 2.2, 0.2 }, { 220, 220, 230 }, { material = "Metal" }),
+	}
+	for i = 0, 9 do
+		local a = math.rad(i * 36)
+		table.insert(
+			l,
+			ball(
+				"Circle",
+				{ math.cos(a) * 3.2, 4.2 + math.sin(a) * 3.2, -1.2 },
+				0.6,
+				RED,
+				{ material = "Neon" }
+			)
+		)
+	end
+	eyes(l, 4.4, 0.8, 0.45, 0.65, 1)
+	brows(l, 5, 0.9, 0.45, 0.6, 25)
+	Looks.RedPen = l
+end
+
+do -- A school bell that rings the second you sit down.
+	local BRASS = { 240, 190, 70 }
+	local l: { Piece } = {
+		block("Pole", { 0, 2.2, -1 }, { 0.5, 4.4, 0.5 }, GREY, { material = "Metal" }),
+		block("Plate", { 0, 5.2, -0.9 }, { 2.4, 2.4, 0.4 }, { 120, 124, 134 }, { material = "Metal" }),
+		ball("Dome", { 0, 5.2, 0.4 }, 3.4, BRASS, { material = "Metal" }),
+		ball("Clapper", { 0, 3.5, 0.9 }, 0.8, { 120, 124, 134 }, { material = "Metal" }),
+		block("Ring", { -2.8, 6, 0.5 }, { 1.2, 0.2, 0.2 }, GOLD, { material = "Neon", rot = { 0, 0, -30 } }),
+		block("Ring", { -2.9, 4.8, 0.5 }, { 1.2, 0.2, 0.2 }, GOLD, { material = "Neon", rot = { 0, 0, 15 } }),
+		block("Ring", { 2.8, 6, 0.5 }, { 1.2, 0.2, 0.2 }, GOLD, { material = "Neon", rot = { 0, 0, 30 } }),
+		block("Ring", { 2.9, 4.8, 0.5 }, { 1.2, 0.2, 0.2 }, GOLD, { material = "Neon", rot = { 0, 0, -15 } }),
+	}
+	eyes(l, 5.6, 1.95, 0.6, 0.8)
+	brows(l, 6.3, 2, 0.6, 0.7, 22)
+	Looks.LateBell = l
+end
+
+do -- A library book so stuffed with homework it can barely open.
+	local COVER, PAGES = { 60, 120, 200 }, { 250, 244, 225 }
+	local l: { Piece } = {
+		block("Pages", { 0, 2.4, 0 }, { 3.6, 4.4, 2 }, PAGES),
+		block("Cover", { 0, 2.5, 1.15 }, { 4, 4.8, 0.3 }, COVER),
+		block("Cover", { 0, 2.5, -1.15 }, { 4, 4.8, 0.3 }, COVER),
+		block("Spine", { -2, 2.5, 0 }, { 0.3, 4.8, 2.6 }, { 40, 90, 160 }),
+		block("Homework", { 0.4, 4.9, 0.2 }, { 3, 0.4, 1.8 }, WHITE, { rot = { 0, 10, 6 } }),
+		block("Homework", { 0.2, 5.3, -0.1 }, { 2.8, 0.4, 1.6 }, { 255, 246, 168 }, { rot = { 0, -14, -4 } }),
+		block("Homework", { 0.5, 5.7, 0.1 }, { 2.6, 0.4, 1.5 }, WHITE, { rot = { 0, 20, 3 } }),
+		block("Ribbon", { 1.2, 0.75, 1.3 }, { 0.3, 1.4, 0.1 }, { 230, 40, 60 }),
+		block("Stamp", { 0.6, 1.5, 1.32 }, { 2.4, 0.9, 0.05 }, COVER, {
+			text = { text = "LATE", color = { 230, 40, 60 }, font = "LuckiestGuy" },
+		}),
+	}
+	eyes(l, 3.2, 1.45, 0.7, 0.85, -1)
+	brows(l, 3.9, 1.55, 0.7, 0.7, -20)
+	Looks.OverdueBook = l
+end
+
+do -- A wobbly line that keeps moving the goal up.
+	local LINE = { 107, 227, 160 }
+	local l: { Piece } = {}
+	local points = { { -2.6, 0.6 }, { -1.4, 2.2 }, { -0.4, 1.6 }, { 0.6, 3.6 }, { 1.6, 3.0 }, { 2.4, 5.2 } }
+	for i = 1, #points - 1 do
+		local a, b = points[i], points[i + 1]
+		local dx, dy = b[1] - a[1], b[2] - a[2]
+		local length = math.sqrt(dx * dx + dy * dy)
+		local angle = math.deg(math.atan2(dy, dx))
+		table.insert(
+			l,
+			block("Line", { (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, 0 }, { length + 0.4, 0.5, 0.5 }, LINE, {
+				material = "Neon",
+				rot = { 0, 0, angle },
+			})
+		)
+	end
+	table.insert(l, ball("Head", { 2.4, 6.2, 0 }, 2, LINE))
+	table.insert(l, block("Goal", { 2.4, 8.1, -0.2 }, { 1.8, 0.25, 0.25 }, GOLD, { material = "Neon" }))
+	table.insert(l, block("Arrow", { 2.4, 7.6, 0 }, { 0.3, 0.9, 0.3 }, GOLD, { material = "Neon" }))
+	eyes(l, 6.35, 0.85, 0.4, 0.6, -1, 2.4)
+	Looks.GradeCurve = l
+end
+
+do -- The world 2 boss: a giant test booklet with a ticking clock for a face, pencils for arms.
+	local BOOK, CLOCK = { 245, 242, 230 }, { 255, 255, 250 }
+	local l: { Piece } = {
+		block("Legs", { 0, 1, 0 }, { 6, 2, 3 }, { 60, 60, 70 }),
+		block("Booklet", { 0, 7.5, 0 }, { 10, 11, 3 }, BOOK),
+		block("Cover", { 0, 7.5, 1.55 }, { 10.2, 11.2, 0.2 }, { 90, 140, 110 }),
+		block("Title", { 0, 12, 1.7 }, { 8, 1.4, 0.1 }, { 90, 140, 110 }, {
+			text = { text = "FINAL EXAM", color = { 255, 246, 168 }, font = "LuckiestGuy" },
+		}),
+		disc("Clock", { 0, 7.4, 1.8 }, 0.4, 6.4, CLOCK),
+		disc("ClockRim", { 0, 7.4, 1.7 }, 0.4, 7, { 255, 211, 77 }, { material = "Neon" }),
+		block("HandHour", { 0.6, 7.9, 2.1 }, { 0.3, 1.8, 0.1 }, INK, { rot = { 0, 0, -35 } }),
+		block("HandMinute", { -0.9, 8.6, 2.1 }, { 0.25, 2.8, 0.1 }, { 230, 40, 60 }, { rot = { 0, 0, 30 } }),
+		block("Pencil", { -6.6, 7.2, 0 }, { 0.8, 6, 0.8 }, GOLD, { rot = { 0, 0, 35 } }),
+		block("Pencil", { 6.6, 7.2, 0 }, { 0.8, 6, 0.8 }, GOLD, { rot = { 0, 0, -35 } }),
+		ball("Eraser", { -8.3, 9.7, 0 }, 1, { 255, 140, 170 }),
+		ball("Eraser", { 8.3, 9.7, 0 }, 1, { 255, 140, 170 }),
+	}
+	for i = 0, 11 do
+		local a = math.rad(i * 30)
+		table.insert(
+			l,
+			block("Tick", { math.sin(a) * 2.75, 7.4 + math.cos(a) * 2.75, 2.05 }, { 0.2, 0.5, 0.1 }, INK, {
+				rot = { 0, 0, -i * 30 },
+			})
+		)
+	end
+	eyes(l, 6.6, 2.2, 1.3, 1.2)
+	brows(l, 7.6, 2.3, 1.3, 1.2, 25)
+	Looks.FinalExam = l
+end
+
+-- World 3: the Big Stage -------------------------------------------------------------------------------
+
+do -- A stage light that hogs the attention, on a tripod.
+	local CAN = { 50, 50, 60 }
+	local l: { Piece } = {
+		block("Leg", { -1, 1.4, -0.6 }, { 0.25, 3, 0.25 }, GREY, { material = "Metal", rot = { 0, 0, 20 } }),
+		block("Leg", { 1, 1.4, -0.6 }, { 0.25, 3, 0.25 }, GREY, { material = "Metal", rot = { 0, 0, -20 } }),
+		block("Leg", { 0, 1.4, 0.6 }, { 0.25, 3, 0.25 }, GREY, { material = "Metal", rot = { 20, 0, 0 } }),
+		block("Yoke", { 0, 3.6, 0 }, { 3.4, 0.3, 0.4 }, GREY, { material = "Metal" }),
+		block("YokeSide", { -1.6, 4.4, 0 }, { 0.3, 1.8, 0.4 }, GREY, { material = "Metal" }),
+		block("YokeSide", { 1.6, 4.4, 0 }, { 0.3, 1.8, 0.4 }, GREY, { material = "Metal" }),
+		disc("Can", { 0, 4.8, 0 }, 3.6, 2.9, CAN, { rot = { -12, 90, 0 } }),
+		disc(
+			"Lens",
+			{ 0, 5.2, 1.8 },
+			0.3,
+			2.5,
+			{ 255, 246, 168 },
+			{ material = "Neon", rot = { -12, 90, 0 } }
+		),
+		block(
+			"Beam",
+			{ 0, 5.9, 5 },
+			{ 3, 0.4, 6 },
+			{ 255, 246, 168 },
+			{ material = "Neon", transparency = 0.75, rot = { -12, 0, 0 } }
+		),
+	}
+	eyes(l, 6.6, 0.6, 0.55, 0.7)
+	brows(l, 7.2, 0.7, 0.55, 0.6, 25)
+	Looks.SpotlightHog = l
+end
+
+do -- A grumpy red velvet theater seat that boos everything.
+	local VELVET, TRIM = { 180, 30, 60 }, { 255, 204, 64 }
+	local l: { Piece } = {
+		block("Seat", { 0, 1.6, 0.4 }, { 3.6, 1, 3 }, VELVET),
+		block("Back", { 0, 4, -1 }, { 3.6, 4.6, 0.8 }, VELVET),
+		block("Arm", { -2.1, 2.4, 0.2 }, { 0.6, 0.4, 3.4 }, TRIM, { material = "Metal" }),
+		block("Arm", { 2.1, 2.4, 0.2 }, { 0.6, 0.4, 3.4 }, TRIM, { material = "Metal" }),
+		block("Leg", { -1.6, 0.55, 0.4 }, { 0.4, 1.1, 2.6 }, INK),
+		block("Leg", { 1.6, 0.55, 0.4 }, { 0.4, 1.1, 2.6 }, INK),
+		block("Number", { 0, 6.5, -1 }, { 1.6, 0.6, 0.3 }, TRIM, { material = "Metal" }),
+		block("Mouth", { 0, 3.2, -0.55 }, { 1.6, 0.9, 0.2 }, INK),
+		block("Boo", { 0, 8, -0.6 }, { 3.6, 1.4, 0.1 }, { 26, 7, 12 }, {
+			rot = { 0, 0, 6 },
+			text = { text = "BOOO!", color = { 255, 77, 109 }, font = "LuckiestGuy" },
+		}),
+	}
+	eyes(l, 4.7, -0.5, 0.8, 0.85)
+	brows(l, 5.45, -0.42, 0.8, 0.8, 28)
+	Looks.Heckler = l
+end
+
+do -- An APPLAUSE sign ringed with bulbs, unlit and sulking.
+	local FRAME = { 60, 40, 50 }
+	local l: { Piece } = {
+		block("Post", { -2.6, 1.8, 0 }, { 0.3, 3.6, 0.3 }, INK),
+		block("Post", { 2.6, 1.8, 0 }, { 0.3, 3.6, 0.3 }, INK),
+		block("Box", { 0, 4.8, 0 }, { 7, 2.6, 1.2 }, FRAME),
+		block("Face", { 0, 4.8, 0.62 }, { 6.2, 1.8, 0.05 }, { 90, 70, 80 }, {
+			text = { text = "APPLAUSE", color = { 140, 120, 125 }, font = "LuckiestGuy" },
+		}),
+	}
+	for i = -3, 3 do
+		table.insert(
+			l,
+			ball(
+				"Bulb",
+				{ i * 1, 6.25, 0.5 },
+				0.4,
+				{ 255, 246, 168 },
+				{ material = if i % 2 == 0 then "Neon" else "SmoothPlastic" }
+			)
+		)
+		table.insert(
+			l,
+			ball(
+				"Bulb",
+				{ i * 1, 3.35, 0.5 },
+				0.4,
+				{ 255, 246, 168 },
+				{ material = if i % 2 ~= 0 then "Neon" else "SmoothPlastic" }
+			)
+		)
+	end
+	eyes(l, 6.9, 0.1, 0.7, 0.8, 1)
+	brows(l, 7.5, 0.2, 0.7, 0.6, -15)
+	Looks.ApplauseSign = l
+end
+
+do -- A microphone on a stand that screeches.
+	local l: { Piece } = {
+		post("Base", { 0, 0.15, 0 }, 0.3, 2.6, INK, { material = "Metal" }),
+		block("Pole", { 0, 2.5, 0 }, { 0.3, 4.6, 0.3 }, GREY, { material = "Metal" }),
+		post("Handle", { 0, 5.6, 0 }, 2, 0.9, { 40, 40, 50 }),
+		ball("Grille", { 0, 7.2, 0 }, 2.4, { 200, 204, 214 }, { material = "DiamondPlate" }),
+		block("Band", { 0, 6.45, 0 }, { 1.4, 0.3, 1.4 }, { 255, 77, 109 }, { material = "Neon" }),
+	}
+	for _, side in { -1, 1 } do
+		for i = 0, 2 do
+			table.insert(
+				l,
+				block(
+					"Screech",
+					{ side * (2 + i * 0.7), 7.2 + (if i % 2 == 0 then 0.4 else -0.4), 0 },
+					{ 0.9, 0.2, 0.2 },
+					{ 255, 77, 109 },
+					{
+						material = "Neon",
+						rot = { 0, 0, side * (if i % 2 == 0 then 45 else -45) },
+					}
+				)
+			)
+		end
+	end
+	eyes(l, 7.4, 1.05, 0.45, 0.6)
+	brows(l, 7.95, 1.1, 0.45, 0.5, 25)
+	table.insert(l, ball("Mouth", { 0, 6.8, 1.1 }, 0.5, INK))
+	Looks.MicFeedback = l
+end
+
+do -- A trembling stage curtain, peeking out between its folds.
+	local VELVET, GOLD_TRIM = { 170, 20, 50 }, { 255, 204, 64 }
+	local l: { Piece } = {
+		block("Valance", { 0, 7.6, 0.3 }, { 6.6, 1, 1 }, GOLD_TRIM, { material = "Fabric" }),
+		block("Rod", { 0, 8.2, 0 }, { 7, 0.3, 0.3 }, GREY, { material = "Metal" }),
+	}
+	for i = -3, 3 do
+		local deep = if i % 2 == 0 then 0.4 else 0
+		table.insert(
+			l,
+			block("Fold", { i * 0.9, 3.6, deep }, { 0.95, 7.2, 0.8 }, VELVET, { material = "Fabric" })
+		)
+	end
+	table.insert(l, block("Gap", { 0.45, 3.6, 0.6 }, { 0.2, 6.8, 0.2 }, INK))
+	eyes(l, 5, 0.9, 0.4, 0.55, 1)
+	brows(l, 5.55, 1, 0.4, 0.45, -25)
+	Looks.StageFright = l
+end
+
+do -- The world 3 boss: giant opera glasses holding a scorecard that never says ten.
+	local BRASS, VELVET = { 230, 180, 70 }, { 120, 20, 40 }
+	local l: { Piece } = {
+		block(
+			"Stick",
+			{ 4.4, 4.5, -0.4 },
+			{ 0.8, 9, 0.8 },
+			BRASS,
+			{ material = "Metal", rot = { 0, 0, -12 } }
+		),
+		disc("Barrel", { -2.6, 10, 0 }, 3, 4.6, VELVET),
+		disc("Barrel", { 2.6, 10, 0 }, 3, 4.6, VELVET),
+		disc("Rim", { -2.6, 10, 1.55 }, 0.4, 5, BRASS, { material = "Metal" }),
+		disc("Rim", { 2.6, 10, 1.55 }, 0.4, 5, BRASS, { material = "Metal" }),
+		disc(
+			"Lens",
+			{ -2.6, 10, 1.7 },
+			0.2,
+			4.2,
+			{ 200, 240, 255 },
+			{ material = "Glass", transparency = 0.2 }
+		),
+		disc(
+			"Lens",
+			{ 2.6, 10, 1.7 },
+			0.2,
+			4.2,
+			{ 200, 240, 255 },
+			{ material = "Glass", transparency = 0.2 }
+		),
+		block("Bridge", { 0, 10.6, 0 }, { 1.6, 1, 1.4 }, BRASS, { material = "Metal" }),
+		ball("Pupil", { -2.4, 9.6, 1.9 }, 1.6, INK),
+		ball("Pupil", { 2.8, 9.6, 1.9 }, 1.6, INK),
+		ball("Glint", { -2, 10.1, 2.4 }, 0.5, WHITE, { material = "Neon" }),
+		ball("Glint", { 3.2, 10.1, 2.4 }, 0.5, WHITE, { material = "Neon" }),
+		block("Card", { -6.6, 6.6, 0.6 }, { 4, 5, 0.3 }, WHITE, {
+			rot = { 0, 15, 8 },
+			text = { text = "3", color = { 230, 40, 60 }, font = "LuckiestGuy" },
+		}),
+		block(
+			"CardArm",
+			{ -4.6, 7.8, 0 },
+			{ 2.6, 0.4, 0.4 },
+			BRASS,
+			{ material = "Metal", rot = { 0, 0, 20 } }
+		),
+	}
+	brows(l, 13.1, 1.4, 2.6, 2.4, 22)
+	Looks.TheCritic = l
+end
+
+-- The Collector: a grey suit with no face, holding an empty jar. Same in every world.
+do
+	local SUIT, DARK = { 150, 152, 160 }, { 100, 102, 110 }
+	local l: { Piece } = {
+		block("Leg", { -0.6, 1.4, 0 }, { 0.9, 2.8, 0.9 }, DARK),
+		block("Leg", { 0.6, 1.4, 0 }, { 0.9, 2.8, 0.9 }, DARK),
+		block("Jacket", { 0, 4.4, 0 }, { 2.8, 3.4, 1.4 }, SUIT),
+		block("Tie", { 0, 4.8, 0.72 }, { 0.4, 2, 0.1 }, DARK),
+		block("Arm", { -1.7, 4.2, 0 }, { 0.7, 3, 0.8 }, SUIT),
+		block("Arm", { 1.6, 4.6, 0.8 }, { 0.7, 0.8, 2 }, SUIT),
+		ball("Head", { 0, 6.9, 0 }, 1.8, { 170, 172, 178 }),
+		post("HatBrim", { 0, 7.75, 0 }, 0.15, 2.6, DARK),
+		post("Hat", { 0, 8.25, 0 }, 0.9, 1.6, DARK),
+		post(
+			"Jar",
+			{ 1.6, 4.8, 2.1 },
+			1.8,
+			1.5,
+			{ 220, 226, 235 },
+			{ material = "Glass", transparency = 0.45 }
+		),
+		post("Lid", { 1.6, 5.8, 2.1 }, 0.3, 1.6, DARK, { material = "Metal" }),
+	}
+	Looks.CollectorW1 = l
+	Looks.CollectorW2 = l
+	Looks.CollectorW3 = l
+end
+
+return Looks
