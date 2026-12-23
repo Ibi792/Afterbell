@@ -7,3 +7,4 @@ roblox.yml
 .DS_Store
 tools/preview/node_modules/
 tools/preview/out/
+__pycache__/

@@ -20,7 +20,8 @@ Top priority, in this order. See docs/FEEDBACK.md for his words.
   - [x] Portraits (`Data/Portraits`, `Logic/Portrait`, `PortraitView`) and moods on dialogue nodes. Dialogue restyled.
   - [x] Battle: YOUR MOVE banner, turn order strip (`BattleResolver.previewOrder`), HP and SP numbers, fanned commands, WEAK! stamp, world colors.
   - [x] RUSH! splash with crew cut-ins, and the Victory screen.
-  - [ ] Portraits, v2: Isaac wants more detail and style (keep the designs). Real line art and cel shading.
+  - [x] Portraits, take 2: line art, cel shading, swag outfits (`tools/portraits/make_portraits.py`), uploaded as images by the Upload portraits job (`Data/PortraitIds`), frame portraits as the fallback.
+  - [ ] Portraits for side Bond people (Rosa, Ms. Okafor, Coach Dale, Pip, Mr. Hollis, Mrs. Lim, Grandpa Joe, Dex) in the same style.
   - [ ] Calendar, stats and NEXT (hub HUD).
   - [ ] The rest (Gear, Echo Book, shops, quiz, settings, Underside HUD, Echo pick).
 - [ ] **Battle presentation.** Enemy models built from parts per enemy, attack and hit animations, damage numbers, a camera that moves, effects per element, a big Rush splash.

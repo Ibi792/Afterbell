@@ -1,0 +1,63 @@
+name: Upload portraits
+
+# Uploads new or changed portrait images in assets/portraits/ to Roblox with Open Cloud (as Image assets),
+# waits for Roblox to approve them, and commits their ids to src/shared/Data/PortraitIds.luau on dev
+# (tools/portraits/upload.py). Works like the Upload sounds job and uses the same key and owner settings.
+# The ids reach the test place with the next push to dev (a commit made by this job doesn't start CI).
+# Run it by hand (Actions > Upload portraits > Run workflow) to re-check images still in review.
+
+on:
+  push:
+    branches: [dev]
+    paths:
+      - "assets/portraits/**.png"
+      - "tools/portraits/upload.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upload-portraits
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+
+      - name: Check the upload script
+        run: python3 tools/portraits/test_upload.py
+
+      - name: Upload new portraits
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          ROBLOX_UNIVERSE_ID: ${{ vars.ROBLOX_UNIVERSE_ID }}
+          ROBLOX_CREATOR_USER_ID: ${{ vars.ROBLOX_CREATOR_USER_ID }}
+          ROBLOX_CREATOR_GROUP_ID: ${{ vars.ROBLOX_CREATOR_GROUP_ID }}
+        run: |
+          if [ -z "$ROBLOX_API_KEY" ]; then
+            echo "::warning::No ROBLOX_API_KEY secret, so nothing was uploaded."
+            exit 0
+          fi
+          python3 tools/portraits/upload.py
+
+      - name: Save the ids
+        if: always()
+        run: |
+          git add -A assets/portraits src/shared/Data/PortraitIds.luau
+          if git diff --cached --quiet; then
+            echo "No new ids."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Portrait ids from the upload job"
+          for i in 1 2 3; do
+            git pull --rebase origin dev && git push origin HEAD:dev && exit 0
+            sleep 5
+          done
+          exit 1

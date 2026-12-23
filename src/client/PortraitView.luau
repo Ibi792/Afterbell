@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Portrait = require(ReplicatedStorage.Shared.Logic.Portrait)
+local PortraitIds = require(ReplicatedStorage.Shared.Data.PortraitIds)
 
 local PortraitView = {}
 
@@ -57,6 +58,30 @@ function PortraitView.draw(canvas: Frame, def: any, mood: string?)
 		end
 		f.Parent = canvas
 	end
+end
+
+-- The drawn art for `who` in `mood` (tools/portraits, uploaded by the Upload portraits job) when Roblox
+-- has it, else the frame version above. Falls back to the normal face if that mood isn't uploaded yet.
+function PortraitView.drawFor(canvas: Frame, who: string, def: any, mood: string?)
+	local ids = PortraitIds[who]
+	local id = if ids then (ids[mood or "normal"] or ids.normal) else nil
+	if id == nil then
+		PortraitView.draw(canvas, def, mood)
+		return
+	end
+	for _, child in canvas:GetChildren() do
+		if child:IsA("GuiObject") then
+			child:Destroy()
+		end
+	end
+	local image = Instance.new("ImageLabel")
+	image.Name = "Art"
+	image.BackgroundTransparency = 1
+	image.Size = UDim2.fromScale(1, 1)
+	image.ScaleType = Enum.ScaleType.Fit
+	image.Image = "rbxassetid://" .. tostring(id)
+	image.ZIndex = canvas.ZIndex + 1
+	image.Parent = canvas
 end
 
 -- A new transparent 300 x 330 canvas holding the portrait.

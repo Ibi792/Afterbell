@@ -393,7 +393,7 @@ function DialogueHud.start()
 		if def and face ~= shownFace then
 			local newSpeaker = string.split(shownFace, ":")[1] ~= view.speaker
 			shownFace = face
-			PortraitView.draw(canvas, def, view.mood)
+			PortraitView.drawFor(canvas, view.speaker, def, view.mood)
 			if newSpeaker then
 				nameStamp.Text = string.upper(Names.full(view.speaker, Classmates, SideBonds))
 				Theme.slideIn(holder, Vector2.new(-260, 0))

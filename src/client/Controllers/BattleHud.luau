@@ -567,7 +567,7 @@ function BattleHud.start()
 			local faceScale = Instance.new("UIScale")
 			faceScale.Scale = math.clamp(gui.AbsoluteSize.Y * 0.8 / Portrait.HEIGHT, 0.5, 1.4)
 			faceScale.Parent = face
-			PortraitView.draw(face, def, "smirk")
+			PortraitView.drawFor(face, f.name, def, "smirk")
 			local tag = label(strip, "Name", FONTS.Display, 26)
 			tag.Text = if isMe then "YOU" else string.upper(f.name)
 			tag.AnchorPoint = Vector2.new(0.5, 1)

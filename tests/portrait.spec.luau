@@ -85,4 +85,15 @@ return function(t)
 		end
 		t.ok(found, "validator catches an unknown mood")
 	end)
+
+	t.test("uploaded portrait ids are for drawn characters and real moods", function()
+		local PortraitIds = require("../src/shared/Data/PortraitIds")
+		for who, moods in PortraitIds do
+			t.ok(Portraits[who] ~= nil, who .. " has a portrait")
+			for mood, id in moods do
+				t.ok(Portrait.isMood(mood), who .. " mood " .. tostring(mood))
+				t.ok(type(id) == "number" and id > 0, who .. " " .. mood .. " id")
+			end
+		end
+	end)
 end

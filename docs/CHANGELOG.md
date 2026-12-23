@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-23: Portraits with swag (take 2)
+
+- Redrew Juno, Theo and Priya as real art: ink line art, cel shading, hair highlights, detailed eyes, and outfits with attitude. Juno has a wolf cut with teal tips, chunky headphones and a mustard bomber. Theo has a high-top, shades pushed up, a varsity jacket and a gold chain. Priya has a sleek ponytail, gold glasses, a blazer with a loose tie and a council armband. Four moods each.
+- They're drawn in code (tools/portraits) and turned into images. A new GitHub job uploads them to Roblox like the sounds. Until Roblox approves them, talks show the simpler shape portraits.
+- Preview them on the canvas: https://claude.ai/artifact/T64xecss2rQkUz5mHDtJgu (bottom row).
+- **Try it:** once the Upload portraits job is green and the next push lands, talk to Juno, Theo or Priya, or pull off a RUSH! with them.
+
 ## 2026-12-23: New-look battles
 
 - Battles are restyled in the v2 look, in each world's own colors: pink and cyan at the After-Party, chalk green and gold in the Endless Exam, velvet red in the Big Stage.
