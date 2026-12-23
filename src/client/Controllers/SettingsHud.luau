@@ -61,6 +61,7 @@ function SettingsHud.start()
 	open.TextColor3 = PAPER
 	open.Text = "Settings"
 	open.Parent = gui
+	Theme.tab(open, Theme.Riot.Day.Paper, Theme.Riot.Day.Ink, -2)
 	corner(open, Theme.Radius.Medium)
 
 	local menuGui = Instance.new("ScreenGui")

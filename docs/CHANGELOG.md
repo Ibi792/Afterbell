@@ -2,6 +2,12 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-23: HUD tabs, and the town's faces go live
+
+- The Settings, Gear and Echo Book buttons top right are now tilted stickers (paper, teal, pink) with ink outlines, and they stamp when tapped.
+- This push also brings all 44 portrait images to the test place (crew and side Bond people, four moods each).
+- **Try it:** tap the Gear and Echo Book tabs, then hang out with Rosa or Coach Dale to see their faces.
+
 ## 2026-12-23: The whole town gets faces
 
 - All eight side Bond people now have portraits in the same style, four moods each: Rosa, Ms. Okafor, Coach Dale, Pip, Mr. Hollis, Mrs. Lim, Grandpa Joe and Dex. They show up in their talks once Roblox approves the images.

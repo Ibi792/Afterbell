@@ -230,6 +230,32 @@ function Theme.misprint(label: TextLabel, color: Color3, offset: number?)
 	return label
 end
 
+-- The small HUD tabs (Settings, Gear, Echo Book): a hard-edged sticker with an ink outline, caps, a tilt,
+-- and a stamp when tapped. Removes any rounded corner the caller added.
+function Theme.tab(button: TextButton, fill: Color3, words: Color3, tilt: number)
+	button.BackgroundColor3 = fill
+	button.BorderSizePixel = 0
+	button.AutoButtonColor = false
+	button.TextColor3 = words
+	button.Font = Theme.Riot.Fonts.Display
+	button.TextSize = 20
+	button.Text = string.upper(button.Text)
+	button.Rotation = tilt
+	local stroke = button:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke")
+	stroke.Color = Theme.Riot.Day.Ink
+	stroke.Thickness = 3
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = button
+	Theme.stampOnTap(button)
+	task.defer(function()
+		for _, c in button:GetChildren() do
+			if c:IsA("UICorner") then
+				c:Destroy()
+			end
+		end
+	end)
+end
+
 -- A tilt for the i-th sticker in a row, so neighbors never sit at the same angle.
 function Theme.tilt(i: number): number
 	local tilts = Theme.Riot.Tilts

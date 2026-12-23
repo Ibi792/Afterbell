@@ -111,6 +111,7 @@ function GearHud.start()
 	open.Text = "Gear"
 	open.Visible = false
 	open.Parent = gui
+	Theme.tab(open, Theme.Riot.Day.Teal, Theme.Riot.Day.Ink, 3)
 	corner(open, Theme.Radius.Medium)
 
 	local overlay = Instance.new("TextButton") -- a button so taps don't fall through to the world
