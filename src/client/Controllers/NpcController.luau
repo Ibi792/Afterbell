@@ -6,6 +6,8 @@
 -- Side Bonds (Data/SideBonds, like Rosa) are drawn the same way at their spot for your day, and hidden on
 -- their days off. Their prompt says "Hang out" in After school and in an Evening you haven't spent in the
 -- Underside. Tapping one asks SideBondService.
+-- Crewmates whose Hollow is still up are greyed out (Logic/Story): their colors drain until you beat the
+-- boss of the world built from their problem. Read from the "BossesCleared" attribute, so it's per player.
 -- Placeholder block figures. Isaac owns the final look.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +18,8 @@ local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
 local SideBonds = require(ReplicatedStorage.Shared.Logic.SideBonds)
 local SideBondDefs = require(ReplicatedStorage.Shared.Data.SideBonds)
 local HubSpots = require(ReplicatedStorage.Shared.HubSpots)
+local Story = require(ReplicatedStorage.Shared.Logic.Story)
+local Worlds = require(ReplicatedStorage.Shared.Data.Worlds)
 local Theme = require(script.Parent.Parent.Theme)
 
 local NpcController = {}
@@ -134,6 +138,38 @@ function NpcController.start()
 		end)
 		sideNpcs[id].model.Parent = nil -- until we know the day
 	end
+
+	-- Greying out. Each part remembers its real color so it comes back exactly.
+	local realColors: { [BasePart]: Color3 } = {}
+	for _, npc in npcs do
+		for _, d in npc.model:GetDescendants() do
+			if d:IsA("BasePart") then
+				realColors[d] = d.Color
+			end
+		end
+	end
+	local player = game:GetService("Players").LocalPlayer
+	local function updateGrey()
+		local cleared = Story.decodeCleared(player:GetAttribute("BossesCleared"))
+		for id, npc in npcs do
+			local grey = Story.greyedOut(Worlds, id, cleared)
+			for p, real in realColors do
+				if p:IsDescendantOf(npc.model) then
+					if grey then
+						local c = Story.drain({ real.R * 255, real.G * 255, real.B * 255 })
+						p.Color = Color3.fromRGB(c[1], c[2], c[3])
+					else
+						p.Color = real
+					end
+				end
+			end
+			npc.prompt.ObjectText = if grey
+				then Classmates[id].name .. " (greyed out)"
+				else Classmates[id].name
+		end
+	end
+	player:GetAttributeChangedSignal("BossesCleared"):Connect(updateGrey)
+	updateGrey()
 
 	local shownDay = -1
 	calendarChanged.OnClientEvent:Connect(

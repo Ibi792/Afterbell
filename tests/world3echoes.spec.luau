@@ -96,7 +96,7 @@ return function(t)
 			)
 		end
 		for id, enemy in Enemies do
-			if enemy.world == 3 then
+			if enemy.world == 3 and not enemy.rare then
 				t.ok(EchoJoin.echoFor(id, Echoes) ~= nil, id .. " has an Echo")
 			end
 		end

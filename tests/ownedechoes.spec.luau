@@ -17,7 +17,7 @@ return function(t)
 	t.test("every world 1 and 2 enemy has exactly one Echo you can win", function()
 		local count = 0
 		for id, def in Enemies do
-			if def.world == 1 or def.world == 2 then
+			if (def.world == 1 or def.world == 2) and not def.rare then
 				local found = 0
 				for _, echo in Echoes do
 					if echo.joinsFrom == id then

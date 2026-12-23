@@ -1,6 +1,7 @@
 --!strict
 -- What dresses up each world's Underside rooms (Logic/UndersideDecor). Kits live in Data/Kits.
 -- corners: floor kits, one in each corner of a room, picked in turn so neighbors differ.
+--   GreyJars in every world is a story hint (docs/STORY.md): someone is bottling feelings down here.
 -- walls: wall kits, one on each wall to one side of the door gap. `y` is the height of their middle.
 -- accents: colors handed to kits that take one (balloons, curtains, seats...).
 -- Placeholder art. Isaac owns the final look.
@@ -14,7 +15,7 @@ export type Dressing = {
 local UndersideDecor: { [number]: Dressing } = {
 	-- World 1, the After-Party: the party nobody wanted to leave early from.
 	[1] = {
-		corners = { "BalloonBunch", "SpeakerStack", "PartyTable", "GiftPile" },
+		corners = { "BalloonBunch", "SpeakerStack", "PartyTable", "GiftPile", "GreyJars" },
 		walls = {
 			{ kit = "Bunting", y = 9 },
 			{ kit = "DiscoLight", y = 9 },
@@ -24,7 +25,7 @@ local UndersideDecor: { [number]: Dressing } = {
 	},
 	-- World 2, the Endless Exam: a school where every room is a test.
 	[2] = {
-		corners = { "DeskStack", "GiantPencil", "PaperPile", "BookTower" },
+		corners = { "DeskStack", "GiantPencil", "PaperPile", "BookTower", "GreyJars" },
 		walls = {
 			{ kit = "MiniBoard", y = 6 },
 			{ kit = "WallClock", y = 8 },
@@ -35,7 +36,7 @@ local UndersideDecor: { [number]: Dressing } = {
 	},
 	-- World 3, the Big Stage: a theater where every room has an audience.
 	[3] = {
-		corners = { "SpotlightStand", "CostumeRack", "PropTrunk", "TheaterSeats" },
+		corners = { "SpotlightStand", "CostumeRack", "PropTrunk", "TheaterSeats", "GreyJars" },
 		walls = {
 			{ kit = "WallCurtain", y = 5.5 },
 			{ kit = "ShowPoster", y = 5.5 },

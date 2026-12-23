@@ -31,6 +31,7 @@ export type EnemyDef = {
 	drops: { string }?, -- Data/Items ids it can drop after a win (Logic/Loot picks one)
 	dropChance: number?, -- percent; Loot.DROP_CHANCE if missing. Bosses always drop (100)
 	boss: boolean?, -- the world's boss: only waits at the top of the Underside, never in normal fights
+	rare: boolean?, -- turns up now and then (Encounters.RARE_ODDS) and never has an Echo to give
 }
 
 local Enemies: { [string]: EnemyDef } = {
@@ -404,6 +405,72 @@ local Enemies: { [string]: EnemyDef } = {
 		drops = { "TrailMix" },
 		dropChance = 100,
 		boss = true,
+	},
+	-- Collectors (docs/STORY.md): Stillwater's faceless workers in grey suits, one per world, tuned to it.
+	-- They bottle up the feelings people bury. Rare, and they never have an Echo to give: there's
+	-- nothing inside. Weak to Radiant (being seen) and Gale (things getting stirred up).
+	CollectorW1 = {
+		id = "CollectorW1",
+		name = "Collector",
+		world = 1,
+		blurb = "A grey suit with no face, carrying an empty jar. It wants what you won't say.",
+		level = 3,
+		hp = 70,
+		attack = 14,
+		defense = 14,
+		speed = 11,
+		affinities = { Radiant = "weak", Gale = "weak", Void = "null" },
+		skills = {
+			{ id = "bottleUp", name = "Bottle Up", element = "Void", power = 30, target = "one" },
+			{ id = "hush", name = "Hush", element = "Physical", power = 18, target = "all" },
+		},
+		xp = 22,
+		marks = 25,
+		drops = { "FizzyPop", "TrailMix" },
+		dropChance = 60,
+		rare = true,
+	},
+	CollectorW2 = {
+		id = "CollectorW2",
+		name = "Collector",
+		world = 2,
+		blurb = "A grey suit with no face, carrying an empty jar. It wants what you won't say.",
+		level = 8,
+		hp = 105,
+		attack = 22,
+		defense = 17,
+		speed = 16,
+		affinities = { Radiant = "weak", Gale = "weak", Void = "null" },
+		skills = {
+			{ id = "bottleUp", name = "Bottle Up", element = "Void", power = 36, target = "one" },
+			{ id = "hush", name = "Hush", element = "Physical", power = 24, target = "all" },
+		},
+		xp = 40,
+		marks = 40,
+		drops = { "FizzyPop", "TrailMix" },
+		dropChance = 60,
+		rare = true,
+	},
+	CollectorW3 = {
+		id = "CollectorW3",
+		name = "Collector",
+		world = 3,
+		blurb = "A grey suit with no face, carrying an empty jar. It wants what you won't say.",
+		level = 13,
+		hp = 170,
+		attack = 26,
+		defense = 24,
+		speed = 18,
+		affinities = { Radiant = "weak", Gale = "weak", Void = "null" },
+		skills = {
+			{ id = "bottleUp", name = "Bottle Up", element = "Void", power = 42, target = "one" },
+			{ id = "hush", name = "Hush", element = "Physical", power = 28, target = "all" },
+		},
+		xp = 56,
+		marks = 52,
+		drops = { "FizzyPop", "TrailMix" },
+		dropChance = 60,
+		rare = true,
 	},
 }
 

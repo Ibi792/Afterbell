@@ -296,6 +296,9 @@ local ground: { Placement } = {
 	{ kit = "GatePosts", zone = "Street", x = 131.6, z = 22.4 },
 	{ kit = "GatePath", zone = OUT, x = 131.6, z = 34.8 },
 	{ kit = "TownCrosswalk", zone = OUT, x = 131.6, z = 62 },
+	-- Stillwater's billboard (docs/STORY.md) over the street's north fence, facing the street and the
+	-- school's front door, so it's the first thing you see outside.
+	{ kit = "StillwaterBillboard", zone = OUT, x = 140, z = -42 },
 	-- Invisible walls at the baseplate's edge (it's 512 across), so the open town has an end.
 	{ kit = "TownEdge", zone = OUT, x = 0, z = -255 },
 	{ kit = "TownEdge", zone = OUT, x = 0, z = 255 },

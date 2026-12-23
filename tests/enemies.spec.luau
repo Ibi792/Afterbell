@@ -10,7 +10,7 @@ return function(t)
 	t.test("world 1 has 5 enemy types and 1 boss", function()
 		local count, bosses = 0, 0
 		for _, enemy in Enemies do
-			if enemy.world == 1 then
+			if enemy.world == 1 and not enemy.rare then
 				if enemy.boss then
 					bosses += 1
 				else
@@ -119,7 +119,7 @@ return function(t)
 			end
 		end
 		for id, e in Enemies do
-			if e.world == 2 then
+			if e.world == 2 and not e.rare then
 				if e.boss then
 					bosses += 1
 					t.eq(e.dropChance, 100, id .. " boss always drops")
@@ -155,7 +155,7 @@ return function(t)
 			end
 		end
 		for id, e in Enemies do
-			if e.world == 3 then
+			if e.world == 3 and not e.rare then
 				if e.boss then
 					bosses += 1
 				else
@@ -167,4 +167,32 @@ return function(t)
 		t.eq(normal, 5)
 		t.eq(bosses, 1)
 	end)
+
+	t.test(
+		"each world has one rare Collector: no Echo, a weakness to Radiant, its world's level range",
+		function()
+			local Echoes = require("../src/shared/Data/Echoes")
+			for world = 1, 3 do
+				local rares = {}
+				local lo, hi = math.huge, 0
+				for id, e in Enemies do
+					if e.world == world and e.rare then
+						table.insert(rares, id)
+					elseif e.world == world and not e.boss then
+						lo = math.min(lo, e.level)
+						hi = math.max(hi, e.level)
+					end
+				end
+				t.eq(#rares, 1, "world " .. world .. " rare count")
+				local c = Enemies[rares[1]]
+				t.eq(c.name, "Collector")
+				t.ok(not c.boss)
+				t.eq(c.affinities.Radiant, "weak")
+				t.ok(c.level >= lo and c.level <= hi, c.id .. " level in range")
+				for _, echo in Echoes do
+					t.ok(echo.joinsFrom ~= c.id, c.id .. " has no Echo")
+				end
+			end
+		end
+	)
 end

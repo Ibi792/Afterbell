@@ -14,6 +14,9 @@ return function(t)
 	t.test("roll picks real enemies from the right world", function()
 		local calls = 0
 		local function rng(min, max)
+			if max == Encounters.RARE_ODDS then
+				return max -- not a rare slot
+			end
 			calls += 1
 			return if calls == 1 then min else max
 		end
@@ -56,5 +59,31 @@ return function(t)
 		local pair = Encounters.practice(Enemies, 1, "Volt", always)
 		t.eq(pair[1], pair[2])
 		t.eq(#Encounters.practice(Enemies, 1, "Nothing", always), 2, "falls back to random")
+	end)
+
+	t.test("a rare slot brings the world's Collector, and only now and then", function()
+		local ids = Encounters.roll(Enemies, 2, 3, function(min, _max)
+			return min -- every slot rolls rare
+		end)
+		for _, id in ids do
+			t.eq(id, "CollectorW2")
+		end
+		t.eq(#Encounters.rarePool(Enemies, 1), 1)
+		t.eq(table.find(Encounters.pool(Enemies, 1), "CollectorW1"), nil, "not in the normal pool")
+		local n, rare, total = 7, 0, 0
+		local function lcg(min, max)
+			n = (n * 1103515245 + 12345) % 2147483648
+			return min + (n // 65536) % (max - min + 1) -- high bits: the low ones of an LCG repeat
+		end
+		for _ = 1, 600 do
+			for _, id in Encounters.roll(Enemies, 1, 2, lcg) do
+				total += 1
+				if Enemies[id].rare then
+					rare += 1
+				end
+			end
+		end
+		local share = rare / total
+		t.ok(share > 0.03 and share < 0.15, "about 1 in " .. Encounters.RARE_ODDS .. ", got " .. share)
 	end)
 end

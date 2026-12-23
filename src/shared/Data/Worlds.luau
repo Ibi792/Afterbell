@@ -31,7 +31,7 @@ local Worlds: { World } = {
 		name = "The Big Stage",
 		from = "Theo",
 		pieces = "World3",
-		clearedText = "You beat The Critic! The curtain finally comes down. You head home.",
+		clearedText = "You beat The Critic! The curtain comes down, and a grey suit in the wings drops something as it fades. You head home.",
 	},
 }
 

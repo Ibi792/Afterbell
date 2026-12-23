@@ -1,0 +1,120 @@
+--!strict
+-- The main story's moving parts (docs/STORY.md), as pure logic.
+--
+-- Greying out: while a crewmate's Hollow (the boss of the world built from their problem, Data/Worlds
+-- `from`) is still up, their color drains a little in the hub. Beating it brings their color back.
+-- Each player has their own progress, so the client tints its own view from the "BossesCleared"
+-- player attribute ("1,3"), which LevelService keeps up to date.
+--
+-- Story beats: short scenes the server plays once per save, when their moment comes (StoryService).
+
+local Story = {}
+
+Story.GREY = 0.7 -- how far a greyed-out person's colors move toward grey (0 = none, 1 = fully grey)
+
+export type Beat = {
+	id: string, -- also the dialogue flag that marks it as seen
+	dialogue: string, -- Data/Dialogue id
+	after: "echoPick" | "boss", -- when it plays
+	world: number?, -- "boss": whose boss
+}
+
+-- In order. "echoPick": as soon as the player has an Echo (right after the day 1 pick, or on the next
+-- join for saves from before the beat existed). "boss": back in the hub after `world`'s boss is beaten.
+local BEATS: { Beat } = {
+	{ id = "storyHeardIt", dialogue = "JunoHeardIt", after = "echoPick" },
+	-- The end of Act 1: The Critic falls and a Collector drops a Stillwater badge.
+	{ id = "storyBadge", dialogue = "TheBadge", after = "boss", world = 3 },
+}
+Story.BEATS = BEATS
+
+-- "1,3" from a set of cleared world ids. Sorted so it only changes when the set does.
+function Story.encodeCleared(cleared: { [number]: boolean }): string
+	local ids = {}
+	for id, on in cleared do
+		if on then
+			table.insert(ids, id)
+		end
+	end
+	table.sort(ids)
+	local parts = {}
+	for _, id in ids do
+		table.insert(parts, tostring(id))
+	end
+	return table.concat(parts, ",")
+end
+
+-- Reads encodeCleared's string back. Anything that isn't a whole number is skipped.
+function Story.decodeCleared(text: any): { [number]: boolean }
+	local out: { [number]: boolean } = {}
+	if type(text) ~= "string" then
+		return out
+	end
+	for digits in string.gmatch(text, "%d+") do
+		local n = tonumber(digits)
+		if n then
+			out[n] = true
+		end
+	end
+	return out
+end
+
+-- The world built from this person's problem, or nil if they don't have one.
+function Story.hollowWorld(worlds: { any }, who: string): number?
+	for _, w in worlds do
+		if w.from == who then
+			return w.id
+		end
+	end
+	return nil
+end
+
+-- True while this person's Hollow is still up.
+function Story.greyedOut(worlds: { any }, who: string, cleared: { [number]: boolean }): boolean
+	local world = Story.hollowWorld(worlds, who)
+	return world ~= nil and cleared[world] ~= true
+end
+
+-- A color pulled toward its own grey (same brightness, less color). Works on { r, g, b } in 0 to 255.
+function Story.drain(rgb: { number }, amount: number?): { number }
+	local t = math.clamp(amount or Story.GREY, 0, 1)
+	local r, g, b = rgb[1], rgb[2], rgb[3]
+	local grey = 0.3 * r + 0.59 * g + 0.11 * b
+	local function mix(c: number): number
+		return math.floor(c + (grey - c) * t + 0.5)
+	end
+	return { mix(r), mix(g), mix(b) }
+end
+
+-- Whether a beat's moment has come.
+function Story.ready(beat: Beat, hasEcho: boolean, cleared: { [number]: boolean }): boolean
+	if not hasEcho then
+		return false
+	elseif beat.after == "boss" then
+		return beat.world ~= nil and cleared[beat.world] == true
+	end
+	return true
+end
+
+-- The story beat to play now, or nil. `seen` holds dialogue flags, `hasEcho` is whether the pick is
+-- made, `cleared` the worlds whose boss is beaten.
+function Story.nextBeat(seen: { [string]: boolean }, hasEcho: boolean, cleared: { [number]: boolean }?): Beat?
+	for _, beat in Story.BEATS do
+		if not seen[beat.id] and Story.ready(beat, hasEcho, cleared or {}) then
+			return beat
+		end
+	end
+	return nil
+end
+
+-- Whether any beat is still waiting (seen or not yet ready). The server stops watching once this is false.
+function Story.anyLeft(seen: { [string]: boolean }): boolean
+	for _, beat in Story.BEATS do
+		if not seen[beat.id] then
+			return true
+		end
+	end
+	return false
+end
+
+return Story

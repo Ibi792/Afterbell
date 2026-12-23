@@ -4,12 +4,26 @@
 local Encounters = {}
 
 Encounters.PRACTICE_SIZE = 2
+Encounters.RARE_ODDS = 12 -- each enemy slot is a rare enemy (a Collector) 1 time in this many
 
--- Enemy ids from a world, sorted so the same rng gives the same pick everywhere. Bosses are left out.
+-- Enemy ids from a world, sorted so the same rng gives the same pick everywhere. Bosses and rare
+-- enemies are left out.
 function Encounters.pool(enemies: { [string]: any }, world: number): { string }
 	local ids = {}
 	for id, def in enemies do
-		if def.world == world and not def.boss then
+		if def.world == world and not def.boss and not def.rare then
+			table.insert(ids, id)
+		end
+	end
+	table.sort(ids)
+	return ids
+end
+
+-- A world's rare enemies (Collectors), sorted.
+function Encounters.rarePool(enemies: { [string]: any }, world: number): { string }
+	local ids = {}
+	for id, def in enemies do
+		if def.world == world and def.rare and not def.boss then
 			table.insert(ids, id)
 		end
 	end
@@ -18,6 +32,7 @@ function Encounters.pool(enemies: { [string]: any }, world: number): { string }
 end
 
 -- `count` random enemies from a world. Repeats are allowed (two Party Poppers is fine).
+-- Each slot has a 1 in RARE_ODDS chance to be one of the world's rare enemies instead.
 function Encounters.roll(
 	enemies: { [string]: any },
 	world: number,
@@ -26,9 +41,14 @@ function Encounters.roll(
 ): { string }
 	local pool = Encounters.pool(enemies, world)
 	assert(#pool > 0, "No enemies in world " .. world)
+	local rare = Encounters.rarePool(enemies, world)
 	local out = {}
 	for _ = 1, count do
-		table.insert(out, pool[rng(1, #pool)])
+		if #rare > 0 and rng(1, Encounters.RARE_ODDS) == 1 then
+			table.insert(out, rare[rng(1, #rare)])
+		else
+			table.insert(out, pool[rng(1, #pool)])
+		end
 	end
 	return out
 end

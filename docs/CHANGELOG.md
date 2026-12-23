@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-23: The story starts showing up
+
+- Right after you pick your Echo, you wake up at your desk and Juno is in the doorway: "You heard it too, didn't you?" It plays once, before the first quiz. Old saves get it the next time they join.
+- Juno, Priya and Theo are greyed out (their colors drained) until you beat the boss of the world built from their problem. Beat it and their color comes back.
+- A Stillwater billboard ("Feel less. Live more.") now towers over the street.
+- Down in the Underside: crates of grey jars in the corners of every world, a tiny Stillwater logo on the party speakers, and now and then a grey enemy symbol: a Collector. They hit hard, drop good stuff, and never have an Echo to give.
+- Beat The Critic and, back in town, Juno looks at the badge a Collector dropped. That's the end of Act 1.
+- **Try it:** join the test place (Juno's scene plays on join for your save). Look at Juno, Priya and Theo in the hub, then look up from the street for the billboard. Keep an eye out for grey symbols in the Underside.
+
 ## 2026-12-23: A way out to town
 
 - The street isn't boxed in anymore: there's a gate in the south fence with brick posts and lamps, a path out to the town road, and a crosswalk across it.

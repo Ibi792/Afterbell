@@ -16,6 +16,7 @@ local LevelService = require(script.Parent.LevelService)
 local EchoService = {}
 
 local picks: { [Player]: string } = {}
+local pickedHooks: { (Player) -> () } = {}
 local loaded: { [Player]: boolean } = {}
 local showRemote: RemoteEvent
 
@@ -51,8 +52,18 @@ local function onPick(player: Player, id: any)
 	end
 	picks[player] = id
 	LevelService.setStarter(player, id) -- starts the owned Echoes collection (Swap)
+	-- Before mirror(): the quiz waits on NeedsEcho, and the story scene should come first.
+	for _, hook in pickedHooks do
+		hook(player)
+	end
 	mirror(player)
 	show(player)
+end
+
+-- Runs `hook` right after a player makes the day 1 pick (StoryService starts its scene here).
+-- Hooks must not yield.
+function EchoService.onPicked(hook: (Player) -> ())
+	table.insert(pickedHooks, hook)
 end
 
 local function onPlayerAdded(player: Player)

@@ -8,6 +8,7 @@
 -- The HUD reads these player attributes, so there's no remote:
 --   ActiveEcho (Echo id), Level (number), LevelXp (XP into this level), LevelNext (XP this level needs, 0 at the cap)
 --   EchoBook (every owned Echo and its level, "Reverb:3,Fanfare:2", see Logic/EchoBook)
+--   BossesCleared (world ids whose boss is beaten, "1,2", see Logic/Story)
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,6 +21,7 @@ local Echoes = require(ReplicatedStorage.Shared.Data.Echoes)
 local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
 local Worlds = require(ReplicatedStorage.Shared.Data.Worlds)
 local Underside = require(ReplicatedStorage.Shared.Logic.Underside)
+local Story = require(ReplicatedStorage.Shared.Logic.Story)
 local SaveService = require(script.Parent.SaveService)
 
 local LevelService = {}
@@ -42,6 +44,12 @@ local function publish(player: Player, state: OwnedEchoes.State)
 	player:SetAttribute("WorldsOpen", #Underside.openWorlds(Worlds, function(world: number): boolean
 		return OwnedEchoes.hasClearedBoss(state, world)
 	end))
+	-- Which worlds' bosses are beaten ("1,2"). The client greys out crewmates whose Hollow is still up.
+	local cleared = {}
+	for _, w in Worlds do
+		cleared[w.id] = OwnedEchoes.hasClearedBoss(state, w.id)
+	end
+	player:SetAttribute("BossesCleared", Story.encodeCleared(cleared))
 end
 
 -- The player's owned Echoes, or nil before the day 1 pick (or before the save loads).

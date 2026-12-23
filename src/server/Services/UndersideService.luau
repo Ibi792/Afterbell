@@ -273,6 +273,14 @@ end
 local function makeSymbol(r: Run, group: Underside.Group)
 	local folder = r.folder :: Folder
 	local first = Enemies[group.enemies[1]]
+	-- A Collector in the group: the ball goes flat grey and its tag says so (docs/STORY.md hint).
+	local collector: any = nil
+	for _, id in group.enemies do
+		if Enemies[id] and Enemies[id].rare then
+			collector = Enemies[id]
+			first = collector
+		end
+	end
 	local size = if group.boss then 9 else 4
 	local start = if group.boss then roomCenter(r, group.room) else spotIn(r, group.room)
 	local ball = Instance.new("Part")
@@ -282,8 +290,11 @@ local function makeSymbol(r: Run, group: Underside.Group)
 	ball.CanCollide = false
 	ball.Size = Vector3.new(size, size, size)
 	ball.Position = start + Vector3.new(0, size / 2, 0)
-	ball.Color = if group.boss then Color3.fromRGB(230, 70, 140) else Color3.fromRGB(240, 120, 60)
-	ball.Material = Enum.Material.Neon
+	ball.Color = if group.boss
+		then Color3.fromRGB(230, 70, 140)
+		elseif collector then Color3.fromRGB(150, 152, 158)
+		else Color3.fromRGB(240, 120, 60)
+	ball.Material = if collector then Enum.Material.SmoothPlastic else Enum.Material.Neon
 	ball.Parent = folder
 	local tag = if #group.enemies > 1
 		then string.format("%s +%d", first.name, #group.enemies - 1)

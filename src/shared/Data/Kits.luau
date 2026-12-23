@@ -1445,6 +1445,42 @@ Kits.TownEdgeSide = {
 	block("Edge", { 0, 15, 0 }, { 508, 30, 1 }, WHITE, { transparency = 1, material = "SmoothPlastic" }),
 }
 
+-- Stillwater's billboard (docs/STORY.md): the company moving into Kessler. Calm, pale, a little too
+-- clean next to the rest of town. The logo is a flat ring, like a ripple that stopped. Faces +Z.
+local CALM = { 222, 230, 236 }
+local SLATE = { 70, 90, 110 }
+Kits.StillwaterBillboard = {
+	post("Leg", { -8, 11, 0 }, 22, 0.8, STEEL, { material = "Metal" }),
+	post("Leg", { 8, 11, 0 }, 22, 0.8, STEEL, { material = "Metal" }),
+	block("Catwalk", { 0, 21.8, 0.9 }, { 24, 0.2, 1.4 }, STEEL, { collide = false, material = "Metal" }),
+	block("Board", { 0, 27, 0 }, { 26, 10, 0.6 }, CALM, {
+		material = "SmoothPlastic",
+		light = { kind = "Surface", face = "Back", range = 14, brightness = 0.5, color = { 220, 235, 255 } },
+	}),
+	block("Frame", { 0, 32.15, 0 }, { 26.4, 0.3, 0.8 }, SLATE, DECO),
+	block("Frame", { 0, 21.85, 0 }, { 26.4, 0.3, 0.8 }, SLATE, DECO),
+	block("Ring", { -8.5, 27, 0.32 }, { 0.1, 6.5, 6.5 }, { 120, 150, 175 }, {
+		collide = false,
+		shape = "Cylinder",
+		rot = { 0, 90, 0 },
+	}),
+	block("RingHole", { -8.5, 27, 0.38 }, { 0.1, 4.5, 4.5 }, CALM, {
+		collide = false,
+		shape = "Cylinder",
+		rot = { 0, 90, 0 },
+	}),
+	block("Name", { 3.5, 28.6, 0.33 }, { 15, 3.4, 0.05 }, CALM, {
+		collide = false,
+		transparency = 1,
+		text = { text = "STILLWATER", font = "GothamBlack", color = SLATE },
+	}),
+	block("Slogan", { 3.5, 25.4, 0.33 }, { 15, 2, 0.05 }, CALM, {
+		collide = false,
+		transparency = 1,
+		text = { text = "Feel less. Live more.", font = "Gotham", color = { 110, 130, 150 } },
+	}),
+}
+
 -- A bordered lawn. Placements pass w and d by picking the size kit (LawnS/M/L).
 local function lawn(w: number, d: number): { Piece }
 	local edge = { 170, 160, 148 }
@@ -1598,7 +1634,52 @@ Kits.SpeakerStack = {
 		{ 255, 90, 200 },
 		{ collide = false, material = "Neon", accent = true }
 	),
+	-- A tiny Stillwater ring on the top speaker (docs/STORY.md: the first hint who's behind this).
+	block(
+		"Logo",
+		{ 0.75, 4.9, 1.12 },
+		{ 0.05, 0.45, 0.45 },
+		{ 200, 210, 220 },
+		{ collide = false, shape = "Cylinder", rot = { 0, 90, 0 } }
+	),
+	block(
+		"LogoHole",
+		{ 0.75, 4.9, 1.14 },
+		{ 0.05, 0.28, 0.28 },
+		{ 40, 36, 52 },
+		{ collide = false, shape = "Cylinder", rot = { 0, 90, 0 } }
+	),
 }
+
+-- Grey jars (docs/STORY.md): a crate of glass jars with grey fog swirling inside, each with a Stillwater
+-- ring label. Someone has been bottling the feelings down here. Shows up in every world's corners.
+local jars: { Piece } = {
+	block("Crate", { 0, 0.6, 0 }, { 3.4, 1.2, 2.4 }, { 150, 150, 156 }, { material = "WoodPlanks" }),
+}
+for i, j in { { -0.9, 0.5, 1.7 }, { 0.9, 0.5, 1.5 }, { 0, -0.5, 2 }, { 1.4, 3.3, 0.9 } } do
+	local x, z, h = j[1], j[2], j[3]
+	local y = if i == 4 then 0 else 1.2
+	if i == 4 then
+		x, z = 2.5, 0.6 -- one jar on the floor beside the crate
+	end
+	table.insert(
+		jars,
+		post(
+			"Jar",
+			{ x, y + h / 2, z },
+			h,
+			1.1,
+			{ 200, 215, 225 },
+			{ material = "Glass", transparency = 0.5 }
+		)
+	)
+	table.insert(jars, post("Lid", { x, y + h + 0.1, z }, 0.2, 1.15, { 110, 115, 125 }, DECO))
+	table.insert(
+		jars,
+		ball("Fog", { x, y + h * 0.45, z }, 0.75, { 150, 150, 160 }, { collide = false, material = "Neon" })
+	)
+end
+Kits.GreyJars = jars
 
 Kits.PartyTable = {
 	post("Top", { 0, 2.6, 0 }, 0.2, 3.4, WHITE, {}),
