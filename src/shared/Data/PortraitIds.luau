@@ -28,10 +28,10 @@ local PortraitIds: { [string]: { [string]: number } } = {
 		worried = 133911379126656,
 	},
 	Juno = {
-		normal = 110100964917583,
-		shocked = 118155701285016,
-		smirk = 139828467466462,
-		worried = 76034408817844,
+		normal = 85297204445446,
+		shocked = 117017609822106,
+		smirk = 93842438992358,
+		worried = 87601330433676,
 	},
 	Lim = {
 		normal = 117481408204508,
