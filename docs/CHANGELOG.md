@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-23: Shops, Settings, crew cards, how-to-play and zone tag restyled
+
+- The snack machine and gear stand are tilted paper stickers now: the name on a slanted pink (snacks) or teal (gear) band, your Marks on a highlighter swipe, and each item a sticker row with an ink edge that squishes when you tap it. Sold out or too pricey ones go pale.
+- Settings is a paper sticker with chunky - and + buttons and the volume on a highlighter chip. HOW TO PLAY and CLOSE are tabs.
+- The how-to-play cards stamp in one by one, each at its own tilt, with the title on a pink band and the page count on tape.
+- Team up cards are paper stickers that stamp in, and the zone tag under the date is a strip of yellow tape in marker that stamps when you walk into a new spot.
+- With this, every screen in the game is on the new look.
+- **Try it:** walk to the snack machine and the gear stand in the hallway, open Settings top right, then tap How to play.
+
 ## 2026-12-23: Underside HUD, Bonds, Echo Book and Gear restyled
 
 - Down in the Underside, the floor number sits on a slanted banner top left, notices are tilted strips, and HEAD HOME is an outlined strip bottom right. All of it takes the colors of the world you're in, and HEAD HOME lights up when it asks "Sure?".

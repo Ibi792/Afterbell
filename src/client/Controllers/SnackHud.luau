@@ -2,7 +2,8 @@
 -- The snack machine menu. Opens when you use the machine's "Buy snacks" prompt (ShopService sends ShopOpen).
 -- One big button per snack with its price and how many you have; tapping buys one through ShopBuy,
 -- and the server answers with the new Marks and counts. Close is bottom-right under your thumb.
--- Placeholder styling. Isaac owns the final UI look.
+-- Notebook Riot v2: a tilted paper sticker with an ink edge, the name on a slanted band, Marks on a
+-- highlighter swipe, each item a sticker row with an ink edge; sold out or too pricey ones go pale.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,10 +13,11 @@ local Theme = require(script.Parent.Parent.Theme)
 
 local SnackHud = {}
 
-local INK = Theme.Colors.Ink
-local PAPER = Theme.Colors.Paper
-local MUTED = Theme.Colors.Muted
-local corner = Theme.corner
+local DAY = Theme.Riot.Day
+local FONTS = Theme.Riot.Fonts
+local INK = DAY.Ink
+local PAPER = DAY.Paper
+local MUTED = Color3.fromRGB(110, 100, 120)
 
 local ROW_HEIGHT = 58 -- each snack is one big tap target (fits 3 plus Close on a sideways phone)
 local BUTTON_HEIGHT = 56
@@ -31,7 +33,7 @@ local function text(parent: Instance, name: string, font: Enum.Font, size: numbe
 	l.BackgroundTransparency = 1
 	l.Font = font
 	l.TextSize = size
-	l.TextColor3 = PAPER
+	l.TextColor3 = INK
 	l.TextXAlignment = Enum.TextXAlignment.Left
 	l.TextWrapped = true
 	l.Parent = parent
@@ -66,9 +68,15 @@ function SnackHud.start()
 	panel.Position = UDim2.fromScale(0.5, 0.5)
 	panel.Size = UDim2.new(0, PANEL_WIDTH, 0, 0)
 	panel.AutomaticSize = Enum.AutomaticSize.Y
-	panel.BackgroundColor3 = INK
+	panel.BackgroundColor3 = PAPER
+	panel.BorderSizePixel = 0
+	panel.Rotation = -2
 	panel.Parent = gui
-	corner(panel, Theme.Radius.Medium)
+	local panelEdge = Instance.new("UIStroke")
+	panelEdge.Color = INK
+	panelEdge.Thickness = 4
+	panelEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	panelEdge.Parent = panel
 	local maxWidth = Instance.new("UISizeConstraint") -- narrow phones: never wider than the screen
 	maxWidth.MaxSize = Vector2.new(PANEL_WIDTH, math.huge)
 	maxWidth.Parent = panel
@@ -90,15 +98,24 @@ function SnackHud.start()
 	top.Size = UDim2.new(1, 0, 0, 28)
 	top.LayoutOrder = 1
 	top.Parent = panel
-	local title = text(top, "Title", Theme.Fonts.Title, 22)
-	title.Size = UDim2.new(0.55, 0, 1, 0)
-	title.Text = "Snack machine"
-	local marksLabel = text(top, "Marks", Theme.Fonts.Bold, 18)
+	local title = text(top, "Title", FONTS.Display, 24)
+	title.Position = UDim2.new(0, -16, 0, -4)
+	title.Size = UDim2.new(0.58, 0, 1, 8)
+	title.Rotation = -4
+	title.BackgroundTransparency = 0
+	title.BackgroundColor3 = DAY.Pink
+	local titlePad = Instance.new("UIPadding")
+	titlePad.PaddingLeft = UDim.new(0, 22)
+	titlePad.Parent = title
+	title.Text = "SNACK MACHINE"
+	local marksLabel = text(top, "Marks", FONTS.Hand, 18)
 	marksLabel.AnchorPoint = Vector2.new(1, 0)
 	marksLabel.Position = UDim2.fromScale(1, 0)
 	marksLabel.Size = UDim2.new(0.45, 0, 1, 0)
 	marksLabel.TextXAlignment = Enum.TextXAlignment.Right
-	marksLabel.TextColor3 = Theme.Colors.Talk
+	marksLabel.TextColor3 = INK
+	marksLabel.BackgroundTransparency = 0
+	marksLabel.BackgroundColor3 = DAY.Highlighter
 
 	-- Bottom line: what just happened on the left, Close on the right under your thumb.
 	local bottom = Instance.new("Frame")
@@ -107,7 +124,7 @@ function SnackHud.start()
 	bottom.Size = UDim2.new(1, 0, 0, BUTTON_HEIGHT)
 	bottom.LayoutOrder = 60
 	bottom.Parent = panel
-	local message = text(bottom, "Message", Theme.Fonts.Body, 15)
+	local message = text(bottom, "Message", FONTS.Hand, 16)
 	message.Size = UDim2.new(1, -140, 1, 0)
 	message.TextColor3 = MUTED
 	message.Text = ""
@@ -117,13 +134,9 @@ function SnackHud.start()
 	close.AnchorPoint = Vector2.new(1, 0)
 	close.Position = UDim2.fromScale(1, 0)
 	close.Size = UDim2.new(0, 128, 0, BUTTON_HEIGHT)
-	close.BackgroundColor3 = Theme.Colors.Button
-	close.Font = Theme.Fonts.Title
-	close.TextSize = 20
-	close.TextColor3 = PAPER
 	close.Text = "Close"
 	close.Parent = bottom
-	corner(close, Theme.Radius.Medium)
+	Theme.tab(close, DAY.Paper, INK, -3)
 
 	local busy = false
 	local render: (v: View) -> ()
@@ -162,24 +175,33 @@ function SnackHud.start()
 			row.LayoutOrder = 10 + i
 			row.Size = UDim2.new(1, 0, 0, ROW_HEIGHT)
 			row.Text = ""
-			row.BackgroundColor3 = if full or not canAfford then Theme.Colors.Dim else MACHINE_COLOR
-			row.AutoButtonColor = not full and canAfford
+			row.BackgroundColor3 = if full or not canAfford
+				then Color3.fromRGB(228, 218, 202)
+				else MACHINE_COLOR
+			row.BorderSizePixel = 0
+			row.Rotation = if i % 2 == 0 then 1 else -1
+			row.AutoButtonColor = false
 			row.Parent = panel
-			corner(row, Theme.Radius.Medium)
+			local rowEdge = Instance.new("UIStroke")
+			rowEdge.Color = INK
+			rowEdge.Thickness = 3
+			rowEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			rowEdge.Parent = row
+			Theme.stampOnTap(row)
 
-			local name = text(row, "Name", Theme.Fonts.Title, 19)
+			local name = text(row, "Name", FONTS.Display, 20)
 			name.Position = UDim2.new(0, 12, 0, 6)
 			name.Size = UDim2.new(1, -130, 0, 22)
 			name.Text = l.name
 
-			local price = text(row, "Price", Theme.Fonts.Title, 20)
+			local price = text(row, "Price", FONTS.Display, 20)
 			price.AnchorPoint = Vector2.new(1, 0)
 			price.Position = UDim2.new(1, -12, 0, 6)
 			price.Size = UDim2.new(0, 116, 0, 22)
 			price.TextXAlignment = Enum.TextXAlignment.Right
 			price.Text = if full then "FULL" else string.format("%d Marks", l.price)
 
-			local blurb = text(row, "Blurb", Theme.Fonts.Body, 14)
+			local blurb = text(row, "Blurb", FONTS.Body, 16)
 			blurb.Position = UDim2.new(0, 12, 0, 32)
 			blurb.Size = UDim2.new(1, -24, 0, 20)
 			blurb.TextWrapped = false
@@ -215,6 +237,7 @@ function SnackHud.start()
 		message.Text = ""
 		render(v)
 		gui.Enabled = true
+		Theme.stampIn(panel)
 		ProximityPromptService.Enabled = false -- no prompts popping up behind the menu
 	end)
 end

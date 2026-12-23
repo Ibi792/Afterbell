@@ -2,7 +2,7 @@
 -- Settings: a button in the top-right (left of Gear) opens Music and Sound effects volume (big minus and
 -- plus buttons, 0 to 10) and How to play. Volumes save on the server (SettingsSet remote) and this
 -- client applies them to the "Music" and "Effects" SoundGroups that SettingsService makes.
--- Placeholder styling. Isaac owns the final UI look.
+-- Notebook Riot v2: a tilted paper sticker, the title on a slanted ink band, chunky ink-edged buttons.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,8 +14,18 @@ local TutorialHud = require(script.Parent.TutorialHud)
 
 local SettingsHud = {}
 
-local PAPER = Theme.Colors.Paper
-local corner = Theme.corner
+local DAY = Theme.Riot.Day
+local FONTS = Theme.Riot.Fonts
+local PAPER = DAY.Paper
+local INK = DAY.Ink
+
+local function inkEdge(gui: GuiObject, thickness: number)
+	local edge = Instance.new("UIStroke")
+	edge.Color = INK
+	edge.Thickness = thickness
+	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	edge.Parent = gui
+end
 
 local BUTTON_HEIGHT = 56
 local PANEL_WIDTH = 420
@@ -30,12 +40,15 @@ local function bigButton(parent: Instance, name: string, label: string, color: C
 	b.Name = name
 	b.Size = UDim2.new(0, BUTTON_HEIGHT, 0, BUTTON_HEIGHT)
 	b.BackgroundColor3 = color
-	b.Font = Theme.Fonts.Title
-	b.TextSize = 28
-	b.TextColor3 = PAPER
+	b.BorderSizePixel = 0
+	b.AutoButtonColor = false
+	b.Font = FONTS.Display
+	b.TextSize = 32
+	b.TextColor3 = INK
 	b.Text = label
 	b.Parent = parent
-	corner(b, Theme.Radius.Medium)
+	inkEdge(b, 3)
+	Theme.stampOnTap(b)
 	return b
 end
 
@@ -61,8 +74,7 @@ function SettingsHud.start()
 	open.TextColor3 = PAPER
 	open.Text = "Settings"
 	open.Parent = gui
-	Theme.tab(open, Theme.Riot.Day.Paper, Theme.Riot.Day.Ink, -2)
-	corner(open, Theme.Radius.Medium)
+	Theme.tab(open, DAY.Paper, INK, -2)
 
 	local menuGui = Instance.new("ScreenGui")
 	menuGui.Name = "SettingsMenu"
@@ -86,9 +98,11 @@ function SettingsHud.start()
 	panel.Position = UDim2.fromScale(0.5, 0.5)
 	panel.Size = UDim2.new(0, PANEL_WIDTH, 0, 0)
 	panel.AutomaticSize = Enum.AutomaticSize.Y
-	panel.BackgroundColor3 = Theme.Colors.Ink
+	panel.BackgroundColor3 = PAPER
+	panel.BorderSizePixel = 0
+	panel.Rotation = -2
 	panel.Parent = menuGui
-	corner(panel, Theme.Radius.Medium)
+	inkEdge(panel, 4)
 	local maxWidth = Instance.new("UISizeConstraint")
 	maxWidth.MaxSize = Vector2.new(PANEL_WIDTH, math.huge)
 	maxWidth.Parent = panel
@@ -105,14 +119,15 @@ function SettingsHud.start()
 
 	local title = Instance.new("TextLabel")
 	title.Name = "Title"
-	title.BackgroundTransparency = 1
-	title.Size = UDim2.new(1, 0, 0, 28)
+	title.BackgroundColor3 = INK
+	title.BorderSizePixel = 0
+	title.Rotation = -3
+	title.Size = UDim2.new(0, 190, 0, 40)
 	title.LayoutOrder = 1
-	title.Font = Theme.Fonts.Title
-	title.TextSize = 22
-	title.TextColor3 = PAPER
-	title.TextXAlignment = Enum.TextXAlignment.Left
-	title.Text = "Settings"
+	title.Font = FONTS.Display
+	title.TextSize = 28
+	title.TextColor3 = DAY.Highlighter
+	title.Text = "SETTINGS"
 	title.Parent = panel
 
 	-- Local copies so fast taps don't wait on the server; the attributes catch up.
@@ -144,14 +159,14 @@ function SettingsHud.start()
 		name.Name = "Label"
 		name.BackgroundTransparency = 1
 		name.Size = UDim2.new(1, -(BUTTON_HEIGHT * 2 + 70), 1, 0)
-		name.Font = Theme.Fonts.Bold
-		name.TextSize = 19
-		name.TextColor3 = PAPER
+		name.Font = FONTS.Hand
+		name.TextSize = 20
+		name.TextColor3 = INK
 		name.TextXAlignment = Enum.TextXAlignment.Left
 		name.Text = row.label
 		name.Parent = line
 
-		local minus = bigButton(line, "Down", "-", Theme.Colors.Button)
+		local minus = bigButton(line, "Down", "-", DAY.Paper)
 		minus.AnchorPoint = Vector2.new(1, 0)
 		minus.Position = UDim2.new(1, -(BUTTON_HEIGHT + 62), 0, 0)
 
@@ -161,13 +176,17 @@ function SettingsHud.start()
 		value.AnchorPoint = Vector2.new(1, 0)
 		value.Position = UDim2.new(1, -(BUTTON_HEIGHT + 4), 0, 0)
 		value.Size = UDim2.new(0, 54, 1, 0)
-		value.Font = Theme.Fonts.Title
-		value.TextSize = 22
-		value.TextColor3 = Theme.Colors.Talk
+		value.BackgroundTransparency = 0
+		value.BackgroundColor3 = DAY.Highlighter
+		value.BorderSizePixel = 0
+		value.Rotation = 3
+		value.Font = FONTS.Display
+		value.TextSize = 24
+		value.TextColor3 = INK
 		value.Parent = line
 		valueLabels[row.kind] = value
 
-		local plus = bigButton(line, "Up", "+", Theme.Colors.Day)
+		local plus = bigButton(line, "Up", "+", DAY.Teal)
 		plus.AnchorPoint = Vector2.new(1, 0)
 		plus.Position = UDim2.fromScale(1, 0)
 
@@ -215,32 +234,25 @@ function SettingsHud.start()
 	local howTo = Instance.new("TextButton")
 	howTo.Name = "HowToPlay"
 	howTo.Size = UDim2.new(0, 160, 0, BUTTON_HEIGHT)
-	howTo.BackgroundColor3 = Theme.Colors.Night
-	howTo.Font = Theme.Fonts.Title
-	howTo.TextSize = 19
-	howTo.TextColor3 = PAPER
 	howTo.Text = "How to play"
 	howTo.Parent = bottom
-	corner(howTo, Theme.Radius.Medium)
+	Theme.tab(howTo, DAY.Teal, INK, 2)
 
 	local close = Instance.new("TextButton")
 	close.Name = "Close"
 	close.AnchorPoint = Vector2.new(1, 0)
 	close.Position = UDim2.fromScale(1, 0)
 	close.Size = UDim2.new(0, 128, 0, BUTTON_HEIGHT)
-	close.BackgroundColor3 = Theme.Colors.Button
-	close.Font = Theme.Fonts.Title
-	close.TextSize = 20
-	close.TextColor3 = PAPER
 	close.Text = "Close"
 	close.Parent = bottom
-	corner(close, Theme.Radius.Medium)
+	Theme.tab(close, DAY.Pink, INK, -3)
 
 	local function hide()
 		menuGui.Enabled = false
 	end
 	open.Activated:Connect(function()
 		menuGui.Enabled = true
+		Theme.stampIn(panel)
 	end)
 	close.Activated:Connect(hide)
 	shade.Activated:Connect(hide)

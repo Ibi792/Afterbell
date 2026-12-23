@@ -4,7 +4,7 @@
 -- While you're in a crew, a small panel lists who's in it with a Leave crew button.
 -- Everything sits top center under the date, away from the thumbstick (bottom-left) and the Next button
 -- (bottom-right). The crew panel is a small chip; tap it to show Leave crew. Names and buttons only, no typing.
--- Placeholder styling. Isaac owns the final UI look.
+-- Notebook Riot v2: cards are paper stickers with an ink edge, buttons are chunky ink-edged tabs.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,8 +17,18 @@ local WIDTH = 280
 local BUTTON_HEIGHT = 56
 local NOTICE_SECONDS = 4
 
-local INK = Theme.Colors.Ink
-local PAPER = Theme.Colors.Paper
+local DAY = Theme.Riot.Day
+local FONTS = Theme.Riot.Fonts
+local INK = DAY.Ink
+local PAPER = DAY.Paper
+
+local function inkEdge(gui: GuiObject, thickness: number)
+	local edge = Instance.new("UIStroke")
+	edge.Color = INK
+	edge.Thickness = thickness
+	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	edge.Parent = gui
+end
 
 local function text(parent: Instance, name: string, size: number, order: number): TextLabel
 	local l = Instance.new("TextLabel")
@@ -26,9 +36,9 @@ local function text(parent: Instance, name: string, size: number, order: number)
 	l.BackgroundTransparency = 1
 	l.Size = UDim2.new(1, 0, 0, 0)
 	l.AutomaticSize = Enum.AutomaticSize.Y
-	l.Font = Theme.Fonts.Bold
+	l.Font = FONTS.Hand
 	l.TextSize = size
-	l.TextColor3 = PAPER
+	l.TextColor3 = INK
 	l.TextWrapped = true
 	l.TextXAlignment = Enum.TextXAlignment.Left
 	l.LayoutOrder = order
@@ -41,13 +51,17 @@ local function button(parent: Instance, name: string, label: string, color: Colo
 	b.Name = name
 	b.Size = UDim2.new(1, 0, 0, BUTTON_HEIGHT)
 	b.BackgroundColor3 = color
-	b.Font = Theme.Fonts.Bold
-	b.TextSize = 18
-	b.TextColor3 = PAPER
-	b.Text = label
+	b.BorderSizePixel = 0
+	b.AutoButtonColor = false
+	b.Rotation = if order % 2 == 0 then -1.5 else 1.5
+	b.Font = FONTS.Display
+	b.TextSize = 20
+	b.TextColor3 = INK
+	b.Text = string.upper(label)
 	b.LayoutOrder = order
 	b.Parent = parent
-	Theme.corner(b, 12)
+	inkEdge(b, 3)
+	Theme.stampOnTap(b)
 	return b
 end
 
@@ -56,12 +70,13 @@ local function card(parent: Instance, name: string, order: number): Frame
 	f.Name = name
 	f.Size = UDim2.new(1, 0, 0, 0)
 	f.AutomaticSize = Enum.AutomaticSize.Y
-	f.BackgroundColor3 = INK
-	f.BackgroundTransparency = 0.1
+	f.BackgroundColor3 = PAPER
+	f.BorderSizePixel = 0
+	f.Rotation = if order % 2 == 0 then -2 else 1.5
 	f.LayoutOrder = order
 	f.Visible = false
 	f.Parent = parent
-	Theme.corner(f, 12)
+	inkEdge(f, 3)
 	local pad = Instance.new("UIPadding")
 	pad.PaddingTop = UDim.new(0, 10)
 	pad.PaddingBottom = UDim.new(0, 10)
@@ -104,26 +119,32 @@ function CrewHud.start()
 	columnList.VerticalAlignment = Enum.VerticalAlignment.Top
 	columnList.Parent = column
 
-	local notice = text(column, "Notice", 16, 1)
+	local notice = text(column, "Notice", 18, 1)
+	notice.BackgroundTransparency = 0
+	notice.BackgroundColor3 = DAY.Highlighter
+	notice.Rotation = -2
+	notice.TextXAlignment = Enum.TextXAlignment.Center
 	notice.Visible = false
 
 	-- "Team up with <name>?" after tapping someone.
 	local ask = card(column, "Ask", 2)
 	local askText = text(ask, "Text", 18, 1)
-	local askYes = button(ask, "Invite", "Team up", Theme.Colors.Night, 2)
-	local askNo = button(ask, "Cancel", "Never mind", Theme.Colors.Button, 3)
+	local askYes = button(ask, "Invite", "Team up", DAY.Teal, 2)
+	local askNo = button(ask, "Cancel", "Never mind", DAY.Pink, 3)
 
 	-- "<name> wants to team up!"
 	local incoming = card(column, "Incoming", 3)
 	local incomingText = text(incoming, "Text", 18, 1)
-	local accept = button(incoming, "Accept", "Team up", Theme.Colors.Night, 2)
-	local decline = button(incoming, "Decline", "No thanks", Theme.Colors.Button, 3)
+	local accept = button(incoming, "Accept", "Team up", DAY.Teal, 2)
+	local decline = button(incoming, "Decline", "No thanks", DAY.Pink, 3)
 
 	-- Your crew: a small chip. Tap it to show Leave crew (so a stray tap can't break up the crew).
 	local crewPanel = card(column, "Crew", 0)
-	local crewText = button(crewPanel, "Members", "", Theme.Colors.Night, 1)
+	local crewText = button(crewPanel, "Members", "", DAY.Teal, 1)
 	crewText.TextSize = 16
-	local leave = button(crewPanel, "Leave", "Leave crew", Theme.Colors.Button, 2)
+	crewText.Font = FONTS.Hand
+	crewText.BackgroundColor3 = DAY.Highlighter
+	local leave = button(crewPanel, "Leave", "Leave crew", DAY.Pink, 2)
 	leave.Visible = false
 	crewText.Activated:Connect(function()
 		leave.Visible = not leave.Visible
@@ -197,6 +218,7 @@ function CrewHud.start()
 		target = other
 		askText.Text = "Team up with " .. other.DisplayName .. "?"
 		ask.Visible = true
+		Theme.stampIn(ask)
 	end
 
 	UserInputService.TouchTapInWorld:Connect(function(position: Vector2, processedByUI: boolean)
@@ -231,6 +253,7 @@ function CrewHud.start()
 		if data.invite then
 			incomingText.Text = data.invite.name .. " wants to team up!"
 			incoming.Visible = inHub()
+			Theme.stampIn(incoming)
 			inviteToken += 1
 			local token = inviteToken
 			task.delay(data.invite.seconds, function()
