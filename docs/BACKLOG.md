@@ -22,7 +22,7 @@ Top priority, in this order. See docs/FEEDBACK.md for his words.
   - [x] RUSH! splash with crew cut-ins, and the Victory screen.
   - [x] Portraits, take 2: line art, cel shading, swag outfits (`tools/portraits/make_portraits.py`), uploaded as images by the Upload portraits job (`Data/PortraitIds`), frame portraits as the fallback.
   - [ ] Portraits for side Bond people (Rosa, Ms. Okafor, Coach Dale, Pip, Mr. Hollis, Mrs. Lim, Grandpa Joe, Dex) in the same style.
-  - [ ] Calendar, stats and NEXT (hub HUD).
+  - [x] Calendar, stats and NEXT (hub HUD). `Calendar.weekday`, `Calendar.nextLabel`.
   - [ ] The rest (Gear, Echo Book, shops, quiz, settings, Underside HUD, Echo pick).
 - [ ] **Battle presentation.** Enemy models built from parts per enemy, attack and hit animations, damage numbers, a camera that moves, effects per element, a big Rush splash.
 - [x] **Underside looks, first pass.** Checkered floors, glowing trim on every wall, corner pillars with glowing caps (`UndersideBuilder`, `Palette.trim`), and a night mood per world (`Data/Mood.underside`, `MoodController`, `UndersideWorld` attribute): dark, foggy, glowing.

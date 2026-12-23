@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-23: New-look hub HUD
+
+- The calendar is now a slanted ink band top left: the weekday in giant letters (WED), the day number on a yellow sticker, and the time of day on a highlighter swipe. It slides in each new day and shows TIRED when you are.
+- NEXT is a big pink cut-corner block bottom right that says where it goes ("to Evening") and gently breathes. In the Evening it turns into UNDERSIDE, with a SKIP TONIGHT strip above it. The world picker is a fan of strips in each world's colors.
+- Your stats are slanted ink strips under the band, with diamond pips in each stat's color. Your Echo's level sits on a paper strip, Marks on a highlighter swipe, and RANK UP stamps in.
+- Portraits take 2 are live in talks and RUSH! cut-ins now that Roblox has them.
+- **Try it:** join, tap NEXT through a day, and talk to Juno. A new save shows the opening and her new face.
+
 ## 2026-12-23: Portraits with swag (take 2)
 
 - Redrew Juno, Theo and Priya as real art: ink line art, cel shading, hair highlights, detailed eyes, and outfits with attitude. Juno has a wolf cut with teal tips, chunky headphones and a mustard bomber. Theo has a high-top, shades pushed up, a varsity jacket and a gold chain. Priya has a sleek ponytail, gold glasses, a blazer with a loose tie and a council armband. Four moods each.

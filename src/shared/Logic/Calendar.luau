@@ -116,6 +116,24 @@ function Calendar.isPastSlice(state: State): boolean
 	return state.day > Calendar.SLICE_DAYS
 end
 
+-- Day 1 is a Monday; the week keeps turning after that ("MON" .. "SUN"). For the calendar band.
+Calendar.WEEKDAYS = { "MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN" }
+
+function Calendar.weekday(day: number): string
+	local i = (math.max(1, math.floor(day)) - 1) % #Calendar.WEEKDAYS + 1
+	return Calendar.WEEKDAYS[i]
+end
+
+-- Where the NEXT button takes you: "to After school", "to Evening", "to tomorrow".
+function Calendar.nextLabel(state: State): string
+	if state.block == "Morning" then
+		return "to After school"
+	elseif state.block == "AfterSchool" then
+		return "to Evening"
+	end
+	return "to tomorrow"
+end
+
 function Calendar.label(state: State): string
 	local text = string.format("Day %d · %s", state.day, Calendar.BlockLabels[state.block])
 	if Calendar.isTired(state) then

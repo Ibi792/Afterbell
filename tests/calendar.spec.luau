@@ -139,4 +139,18 @@ return function(t)
 			t.eq(s.fatigue, 0)
 		end
 	end)
+
+	t.test("weekdays turn over and NEXT says where it goes", function()
+		t.eq(Calendar.weekday(1), "MON")
+		t.eq(Calendar.weekday(3), "WED")
+		t.eq(Calendar.weekday(7), "SUN")
+		t.eq(Calendar.weekday(8), "MON")
+		t.eq(Calendar.weekday(0), "MON", "never below day 1")
+		local s = Calendar.new()
+		t.eq(Calendar.nextLabel(s), "to After school")
+		s = Calendar.advance(s)
+		t.eq(Calendar.nextLabel(s), "to Evening")
+		s = Calendar.advance(s)
+		t.eq(Calendar.nextLabel(s), "to tomorrow")
+	end)
 end

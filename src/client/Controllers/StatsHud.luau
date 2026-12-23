@@ -2,7 +2,8 @@
 -- Small panel on the left: your active Echo's name and level with an XP bar on top, then the social stats
 -- (Nerve, Heart, Style, Smarts), plus a pop-up when a stat ranks up.
 -- The level comes from player attributes LevelService sets (ActiveEcho, Level, LevelXp, LevelNext).
--- Placeholder styling. Isaac owns the final UI look (see docs/DESIGN.md, Art section).
+-- Notebook Riot v2: slanted ink strips under the calendar band, the stat name in big letters, rank pips in
+-- the stat's color and a thin progress line; the Echo level on a paper strip; RANK UP stamps in.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,66 +16,65 @@ local SoundController = require(script.Parent.SoundController)
 
 local StatsHud = {}
 
-local INK = Theme.Colors.Ink
-local PAPER = Theme.Colors.Paper
-local DIM = Theme.Colors.Dim
+local DAY = Theme.Riot.Day
+local FONTS = Theme.Riot.Fonts
+local INK = DAY.Ink
+local PAPER = DAY.Paper
+local DIM = Color3.fromRGB(70, 62, 96)
 local COLORS = Theme.Colors.Stats
 
-local ROW_HEIGHT = 34
-local PANEL_WIDTH = 176
+local ROW_HEIGHT = 26
+local PANEL_WIDTH = 196
 
 type Row = {
 	pips: { Frame },
 	fill: Frame,
 }
 
-local corner = Theme.corner
-
 local function makeRow(parent: Instance, name: Stats.StatName, order: number): Row
 	local row = Instance.new("Frame")
 	row.Name = name
-	row.BackgroundTransparency = 1
-	row.Size = UDim2.new(1, 0, 0, ROW_HEIGHT)
+	row.BackgroundColor3 = INK
+	row.BorderSizePixel = 0
+	row.Size = UDim2.new(1, -(order % 2) * 10, 0, ROW_HEIGHT)
 	row.LayoutOrder = order
 	row.Parent = parent
 
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
-	label.Position = UDim2.new(0, 0, 0, 0)
-	label.Size = UDim2.new(0, 64, 0, 22)
-	label.Font = Theme.Fonts.Bold
-	label.TextSize = 15
+	label.Position = UDim2.new(0, 10, 0, 1)
+	label.Size = UDim2.new(0, 84, 0, 22)
+	label.Font = FONTS.Display
+	label.TextSize = 17
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.TextColor3 = PAPER
-	label.Text = name
+	label.Text = string.upper(name)
 	label.Parent = row
 
 	local pips = {}
 	for i = 1, Stats.MAX_RANK do
 		local pip = Instance.new("Frame")
-		pip.Size = UDim2.new(0, 14, 0, 14)
-		pip.Position = UDim2.new(0, 68 + (i - 1) * 18, 0, 4)
+		pip.Size = UDim2.new(0, 12, 0, 12)
+		pip.Position = UDim2.new(0, 96 + (i - 1) * 16, 0, 5)
+		pip.Rotation = 45 -- little diamonds
 		pip.BackgroundColor3 = DIM
 		pip.BorderSizePixel = 0
 		pip.Parent = row
-		corner(pip, 7)
 		table.insert(pips, pip)
 	end
 
 	local track = Instance.new("Frame")
-	track.Position = UDim2.new(0, 0, 0, 24)
-	track.Size = UDim2.new(1, 0, 0, 5)
+	track.Position = UDim2.new(0, 10, 1, -5)
+	track.Size = UDim2.new(1, -20, 0, 3)
 	track.BackgroundColor3 = DIM
 	track.BorderSizePixel = 0
 	track.Parent = row
-	corner(track, 3)
 
 	local fill = Instance.new("Frame")
 	fill.Size = UDim2.fromScale(0, 1)
 	fill.BackgroundColor3 = COLORS[name]
 	fill.BorderSizePixel = 0
 	fill.Parent = track
-	corner(fill, 3)
 
 	return { pips = pips, fill = fill }
 end
@@ -97,38 +97,43 @@ end
 local function makeLevelRow(parent: Instance, player: Player)
 	local row = Instance.new("Frame")
 	row.Name = "Level"
-	row.BackgroundTransparency = 1
-	row.Size = UDim2.new(1, 0, 0, 28)
+	row.BackgroundColor3 = PAPER
+	row.BorderSizePixel = 0
+	row.Size = UDim2.new(1, 0, 0, 30)
 	row.LayoutOrder = 0
 	row.Parent = parent
+	local edge = Instance.new("UIStroke")
+	edge.Color = INK
+	edge.Thickness = 3
+	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	edge.Parent = row
 
 	local text = Instance.new("TextLabel")
 	text.BackgroundTransparency = 1
-	text.Size = UDim2.new(1, 0, 0, 18)
-	text.Font = Theme.Fonts.Bold
-	text.TextSize = 15
+	text.Position = UDim2.new(0, 10, 0, 2)
+	text.Size = UDim2.new(1, -20, 0, 20)
+	text.Font = FONTS.Display
+	text.TextSize = 18
 	text.TextXAlignment = Enum.TextXAlignment.Left
-	text.TextColor3 = PAPER
-	text.TextScaled = true -- shrinks a little at big numbers so it fits the panel
+	text.TextColor3 = INK
+	text.TextScaled = true -- shrinks a little at big numbers so it fits the strip
 	text.Parent = row
 	local maxSize = Instance.new("UITextSizeConstraint")
-	maxSize.MaxTextSize = 15
+	maxSize.MaxTextSize = 18
 	maxSize.Parent = text
 
 	local track = Instance.new("Frame")
-	track.Position = UDim2.new(0, 0, 0, 20)
-	track.Size = UDim2.new(1, 0, 0, 5)
-	track.BackgroundColor3 = DIM
+	track.Position = UDim2.new(0, 10, 1, -7)
+	track.Size = UDim2.new(1, -20, 0, 4)
+	track.BackgroundColor3 = Color3.fromRGB(220, 210, 196)
 	track.BorderSizePixel = 0
 	track.Parent = row
-	corner(track, 3)
 
 	local fill = Instance.new("Frame")
 	fill.Size = UDim2.fromScale(0, 1)
-	fill.BackgroundColor3 = PAPER
+	fill.BackgroundColor3 = DAY.Pink
 	fill.BorderSizePixel = 0
 	fill.Parent = track
-	corner(fill, 3)
 
 	local function refresh()
 		local level = player:GetAttribute("Level")
@@ -138,15 +143,15 @@ local function makeLevelRow(parent: Instance, player: Player)
 		local echo = if type(activeId) == "string" then Echoes[activeId] else nil
 		local prefix = if echo then echo.name .. " " else ""
 		if type(level) ~= "number" then
-			text.Text = "Lv 1"
+			text.Text = "LV 1"
 			fill.Size = UDim2.fromScale(0, 1)
 			return
 		end
 		if type(needed) == "number" and needed > 0 and type(into) == "number" then
-			text.Text = string.format("%sLv %d · %d/%d XP", prefix, level, into, needed)
+			text.Text = string.upper(string.format("%sLv %d · %d/%d XP", prefix, level, into, needed))
 			fill.Size = UDim2.fromScale(math.clamp(into / needed, 0, 1), 1)
 		else
-			text.Text = string.format("%sLv %d · MAX", prefix, level)
+			text.Text = string.upper(string.format("%sLv %d · MAX", prefix, level))
 			fill.Size = UDim2.fromScale(1, 1)
 		end
 	end
@@ -162,15 +167,20 @@ local function showRankUp(gui: ScreenGui, name: Stats.StatName, rank: number)
 	toast.Name = "RankUpToast"
 	toast.AnchorPoint = Vector2.new(0.5, 0.5)
 	toast.Position = UDim2.fromScale(0.5, 0.35)
-	toast.Size = UDim2.new(0, 280, 0, 64)
+	toast.Size = UDim2.new(0, 320, 0, 70)
 	toast.BackgroundColor3 = COLORS[name]
-	toast.Rotation = -3
-	toast.Font = Theme.Fonts.Title
-	toast.TextColor3 = PAPER
-	toast.TextSize = 26
-	toast.Text = string.format("%s up! Rank %d", name, rank)
+	toast.Rotation = -6
+	toast.Font = FONTS.Display
+	toast.TextColor3 = INK
+	toast.TextSize = 32
+	toast.Text = string.upper(string.format("%s up! Rank %d", name, rank))
 	toast.Parent = gui
-	corner(toast, 12)
+	local edge = Instance.new("UIStroke")
+	edge.Color = INK
+	edge.Thickness = 4
+	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	edge.Parent = toast
+	Theme.stampIn(toast)
 
 	local fade = TweenService:Create(
 		toast,
@@ -195,25 +205,19 @@ function StatsHud.start()
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	-- Left side, below the date panel so they never overlap on a narrow phone.
+	-- Under the calendar band, tilted like it.
 	local panel = Instance.new("Frame")
 	panel.Name = "StatsPanel"
-	panel.Position = UDim2.new(0, 12, 0, 84)
+	panel.Position = UDim2.new(0, 12, 0, 148)
 	panel.Size = UDim2.new(0, PANEL_WIDTH, 0, 0)
 	panel.AutomaticSize = Enum.AutomaticSize.Y
-	panel.BackgroundColor3 = INK
-	panel.BackgroundTransparency = 0.15
+	panel.BackgroundTransparency = 1
+	panel.Rotation = -3
 	panel.Parent = gui
-	corner(panel, 10)
-
-	local pad = Instance.new("UIPadding")
-	pad.PaddingTop = UDim.new(0, 8)
-	pad.PaddingBottom = UDim.new(0, 4)
-	pad.PaddingLeft = UDim.new(0, 10)
-	pad.PaddingRight = UDim.new(0, 10)
-	pad.Parent = panel
 
 	local layout = Instance.new("UIListLayout")
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Padding = UDim.new(0, 3)
 	layout.Parent = panel
 
 	makeLevelRow(panel, player)
@@ -222,12 +226,19 @@ function StatsHud.start()
 	local marks = Instance.new("TextLabel")
 	marks.Name = "Marks"
 	marks.BackgroundTransparency = 1
-	marks.Size = UDim2.new(1, 0, 0, 22)
+	marks.Size = UDim2.new(0, 0, 0, 24)
+	marks.AutomaticSize = Enum.AutomaticSize.X
 	marks.LayoutOrder = 100
-	marks.Font = Theme.Fonts.Bold
-	marks.TextSize = 15
+	marks.Font = FONTS.Hand
+	marks.TextSize = 18
 	marks.TextXAlignment = Enum.TextXAlignment.Left
-	marks.TextColor3 = PAPER
+	marks.TextColor3 = INK
+	marks.BackgroundTransparency = 0
+	marks.BackgroundColor3 = DAY.Highlighter
+	local marksPad = Instance.new("UIPadding")
+	marksPad.PaddingLeft = UDim.new(0, 10)
+	marksPad.PaddingRight = UDim.new(0, 10)
+	marksPad.Parent = marks
 	marks.Parent = panel
 	local function refreshMarks()
 		local n = player:GetAttribute("Marks")
