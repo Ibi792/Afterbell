@@ -21,7 +21,7 @@ Top priority, in this order. See docs/FEEDBACK.md for his words.
   - [x] Battle: YOUR MOVE banner, turn order strip (`BattleResolver.previewOrder`), HP and SP numbers, fanned commands, WEAK! stamp, world colors.
   - [x] RUSH! splash with crew cut-ins, and the Victory screen.
   - [x] Portraits, take 2: line art, cel shading, swag outfits (`tools/portraits/make_portraits.py`), uploaded as images by the Upload portraits job (`Data/PortraitIds`), frame portraits as the fallback.
-  - [ ] Portraits for side Bond people (Rosa, Ms. Okafor, Coach Dale, Pip, Mr. Hollis, Mrs. Lim, Grandpa Joe, Dex) in the same style.
+  - [x] Portraits for side Bond people (Rosa, Ms. Okafor, Coach Dale, Pip, Mr. Hollis, Mrs. Lim, Grandpa Joe, Dex) in the same style.
   - [x] Calendar, stats and NEXT (hub HUD). `Calendar.weekday`, `Calendar.nextLabel`.
   - [x] Echo pick and Morning quiz.
   - [ ] The rest (Gear, Echo Book, snack machine, gear stand, settings, Underside HUD, Bond panel, crew, how-to-play cards).

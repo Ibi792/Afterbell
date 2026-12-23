@@ -2,6 +2,12 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-23: The whole town gets faces
+
+- All eight side Bond people now have portraits in the same style, four moods each: Rosa, Ms. Okafor, Coach Dale, Pip, Mr. Hollis, Mrs. Lim, Grandpa Joe and Dex. They show up in their talks once Roblox approves the images.
+- Preview: https://claude.ai/artifact/T64xecss2rQkUz5mHDtJgu (bottom row).
+- **Try it:** after the Upload portraits job is green and the next push lands, hang out with Rosa in the classroom or Mr. Hollis at the arcade.
+
 ## 2026-12-23: New-look Echo pick and quiz
 
 - Picking your Echo now carries on straight from the opening: "WHO ARE YOU, WHEN NOBODY'S WATCHING?" on a slanted banner, four tall tilted cards in their element's color (the one you tap pops forward), and a pink WAKE UP stamp in the corner.
