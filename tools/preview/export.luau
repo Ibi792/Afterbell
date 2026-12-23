@@ -106,6 +106,9 @@ local function underside(world: any): any
 	for _, spec in UndersideDecor.build(run.floor, origin, dressing, Kits) do
 		table.insert(parts, part(spec))
 	end
+	for _, spec in UndersideDecor.centers(run.floor, origin, dressing, Kits) do
+		table.insert(parts, part(spec))
+	end
 	local rooms = {}
 	for _, room in run.floor.rooms do
 		local c = UndersideBuilder.roomCenter(room, origin)
@@ -209,10 +212,48 @@ local function battle(world: any): any
 	}
 end
 
-local scenes = { hub = hub(), underside = {}, battle = {}, intro = require("../../src/shared/Data/Intro") }
+-- Every room kind's centerpiece for one world, as a row of six linked rooms (render.js centers).
+local CENTER_KINDS = { "start", "battle", "treasure", "safe", "stairs", "boss" }
+local function centers(world: any): any
+	local floor = { rooms = {} }
+	for i, kind in CENTER_KINDS do
+		local doors = {}
+		if i > 1 then
+			table.insert(doors, i - 1)
+		end
+		if i < #CENTER_KINDS then
+			table.insert(doors, i + 1)
+		end
+		table.insert(floor.rooms, { id = i, x = i, y = 1, kind = kind, piece = kind, doors = doors })
+	end
+	local origin = { 0, 0, 0 }
+	local parts = {}
+	local dressing = UndersideDressing[world.id] or UndersideDressing[1]
+	for _, spec in UndersideBuilder.build(floor, origin, world.id) do
+		table.insert(parts, part(spec))
+	end
+	for _, spec in UndersideDecor.build(floor, origin, dressing, Kits) do
+		table.insert(parts, part(spec))
+	end
+	for _, spec in UndersideDecor.centers(floor, origin, dressing, Kits) do
+		table.insert(parts, part(spec))
+	end
+	local rooms = {}
+	for _, room in floor.rooms do
+		table.insert(
+			rooms,
+			{ id = room.id, kind = room.kind, center = UndersideBuilder.roomCenter(room, origin) }
+		)
+	end
+	return { parts = parts, rooms = rooms, room = UndersideBuilder.ROOM, mood = Mood.underside[world.id] }
+end
+
+local scenes =
+	{ hub = hub(), underside = {}, battle = {}, centers = {}, intro = require("../../src/shared/Data/Intro") }
 for _, world in Worlds do
 	table.insert(scenes.underside, underside(world))
 	table.insert(scenes.battle, battle(world))
+	table.insert(scenes.centers, centers(world))
 end
 
 fs.writeDir("tools/preview/out")

@@ -4,12 +4,15 @@
 --   GreyJars in every world is a story hint (docs/STORY.md): someone is bottling feelings down here.
 -- walls: wall kits, one on each wall to one side of the door gap. `y` is the height of their middle.
 -- accents: colors handed to kits that take one (balloons, curtains, seats...).
+-- centers: the centerpiece kit in the middle of each kind of room (Logic/UndersideDecor.centers).
+--   `lift` raises the room's own prop (the gift) onto the kit. `accent` is the kit's glow color.
 -- Placeholder art. Isaac owns the final look.
 
 export type Dressing = {
 	corners: { string },
 	walls: { { kit: string, y: number } },
 	accents: { { number } },
+	centers: { [string]: { kit: string, lift: number?, accent: { number }? } },
 }
 
 local UndersideDecor: { [number]: Dressing } = {
@@ -22,6 +25,14 @@ local UndersideDecor: { [number]: Dressing } = {
 			{ kit = "PartySign", y = 6 },
 		},
 		accents = { { 255, 90, 170 }, { 120, 200, 255 }, { 190, 150, 250 }, { 250, 220, 90 } },
+		centers = {
+			start = { kit = "ArrivalCircle", accent = { 255, 80, 200 } },
+			battle = { kit = "DanceFloor", accent = { 255, 80, 200 } },
+			treasure = { kit = "Pedestal", lift = 1.2, accent = { 255, 210, 80 } },
+			safe = { kit = "Lounge", accent = { 90, 200, 170 } },
+			stairs = { kit = "Stairway", accent = { 120, 190, 255 } },
+			boss = { kit = "JukeboxStage", accent = { 255, 80, 200 } },
+		},
 	},
 	-- World 2, the Endless Exam: a school where every room is a test.
 	[2] = {
@@ -33,6 +44,14 @@ local UndersideDecor: { [number]: Dressing } = {
 			{ kit = "QuietSign", y = 8 },
 		},
 		accents = { { 250, 230, 140 }, { 190, 230, 170 }, { 170, 210, 255 } },
+		centers = {
+			start = { kit = "ArrivalCircle", accent = { 255, 220, 90 } },
+			battle = { kit = "ExamBubble", accent = { 255, 220, 90 } },
+			treasure = { kit = "Pedestal", lift = 1.2, accent = { 255, 220, 90 } },
+			safe = { kit = "Lounge", accent = { 120, 170, 200 } },
+			stairs = { kit = "Stairway", accent = { 255, 220, 90 } },
+			boss = { kit = "FinalExamStage", accent = { 255, 220, 90 } },
+		},
 	},
 	-- World 3, the Big Stage: a theater where every room has an audience.
 	[3] = {
@@ -43,6 +62,14 @@ local UndersideDecor: { [number]: Dressing } = {
 			{ kit = "DressingStar", y = 7 },
 		},
 		accents = { { 170, 30, 50 }, { 140, 30, 90 }, { 190, 60, 40 } },
+		centers = {
+			start = { kit = "ArrivalCircle", accent = { 255, 196, 120 } },
+			battle = { kit = "RoundStage", accent = { 255, 196, 120 } },
+			treasure = { kit = "Pedestal", lift = 1.2, accent = { 255, 196, 120 } },
+			safe = { kit = "Lounge", accent = { 150, 40, 60 } },
+			stairs = { kit = "Stairway", accent = { 255, 245, 210 } },
+			boss = { kit = "CriticStage", accent = { 255, 196, 120 } },
+		},
 	},
 }
 

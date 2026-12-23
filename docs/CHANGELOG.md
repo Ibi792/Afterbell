@@ -2,6 +2,18 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-23: Underside rooms get centerpieces
+
+- Rooms down in the Underside aren't empty in the middle anymore. Every kind of room has its own thing:
+  - Where you arrive: a glowing landing circle.
+  - Fight rooms: a light-up dance floor with a disco ball (After-Party), a giant answer bubble with pencils standing round it (Endless Exam), or a round stage with footlights and spotlights (Big Stage).
+  - Gift rooms: the gift sits on a lit pedestal now.
+  - Safe rooms: a little lounge round the bench, with a rug, beanbags and a lamp.
+  - Stairs: a column of light with glowing steps floating up round it.
+  - Boss rooms: a big stage with towers and a sign (LAST SONG, PENCILS UP, ONE NIGHT ONLY).
+- The middle stays easy to walk through: anything solid is off to the sides, never between the doors.
+- **Try it:** go down to the Underside and walk through a floor. Find the gift room and the stairs, and check out the boss room at the top.
+
 ## 2026-12-23: Fights happen on a stage now
 
 - Battles aren't just a screen over the map anymore. When a fight starts, the camera cuts to a stage for that world: a light-up dance floor with speakers and a disco ball (After-Party), a giant chalkboard with empty desks (Endless Exam), or red curtains, footlights and spotlights (Big Stage).

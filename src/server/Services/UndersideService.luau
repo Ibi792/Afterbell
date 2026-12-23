@@ -340,6 +340,10 @@ buildFloor = function(r: Run)
 	for _, spec in UndersideDecor.build(r.run.floor, origin, dressing, Kits) do
 		WorldBuilder.makePart(spec, decorFolder)
 	end
+	-- A centerpiece in the middle of each room (dance floor, pedestal, lounge, stairway, boss stage...).
+	for _, spec in UndersideDecor.centers(r.run.floor, origin, dressing, Kits) do
+		WorldBuilder.makePart(spec, decorFolder)
+	end
 	for _, room in r.run.floor.rooms do
 		local c = roomCenter(r, room.id)
 		WorldBuilder.makeSign(folder, "Room" .. room.id, room.piece, c + Vector3.new(0, 14, 0), true)
@@ -354,7 +358,8 @@ buildFloor = function(r: Run)
 				onRest(r, player)
 			end)
 		elseif room.kind == "treasure" and not r.run.treasureTaken then
-			local box = prop(folder, "Gift", c, Vector3.new(3, 3, 3), Color3.fromRGB(255, 210, 80))
+			local lift = Vector3.new(0, UndersideDecor.lift(dressing, "treasure"), 0)
+			local box = prop(folder, "Gift", c + lift, Vector3.new(3, 3, 3), Color3.fromRGB(255, 210, 80))
 			prompt(box, "Open", "Gift").Triggered:Connect(function(player: Player)
 				onTreasure(r, player, box)
 			end)

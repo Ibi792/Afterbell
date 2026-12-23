@@ -3,7 +3,9 @@
 -- specs, using the world's dressing (Data/UndersideDecor) and kits (Data/Kits). UndersideService builds them.
 --
 -- Each room gets a kit in each corner (facing the middle) and one wall kit per wall, beside the door gap.
--- The middle of the room stays clear for the stairs, the bench, the gift, the start spot and the enemies.
+-- The middle of the room stays clear of these for the stairs, the bench, the gift, the start spot and the enemies.
+-- The middle gets a centerpiece instead (`centers`): flat or low in the lanes between the doors, solid bits
+-- only in the diagonals.
 -- Same floor in, same decor out.
 
 -- selene: allow(incorrect_standard_library_use)
@@ -22,7 +24,11 @@ export type Dressing = {
 	corners: { string },
 	walls: { { kit: string, y: number } },
 	accents: { { number } },
+	centers: { [string]: { kit: string, lift: number?, accent: { number }? } }?,
 }
+
+UndersideDecor.CENTER_REACH = 13.5 -- centerpieces stay this close to the room's middle on both axes
+UndersideDecor.LANE = 5 -- solid centerpiece parts keep this far from the lines between the doors
 
 -- Where a room's kits go: a list of Decor placements around the room's middle (x, z).
 function UndersideDecor.placements(
@@ -70,6 +76,46 @@ function UndersideDecor.placements(
 			yaw = wall[3],
 			accent = accent(i + 4),
 		})
+	end
+	return out
+end
+
+-- How high the room's own prop (the gift) sits, so it rests on top of the centerpiece.
+function UndersideDecor.lift(dressing: Dressing, kind: string): number
+	local center = dressing.centers and dressing.centers[kind]
+	return if center and center.lift then center.lift else 0
+end
+
+-- The centerpiece placement for a room, or nil if its kind has none.
+function UndersideDecor.centerPlacement(
+	room: { id: number, kind: string },
+	cx: number,
+	cz: number,
+	dressing: Dressing
+): Decor.Placement?
+	local center = dressing.centers and dressing.centers[room.kind]
+	if not center then
+		return nil
+	end
+	return { kit = center.kit, zone = "Underside", x = cx, z = cz, accent = center.accent }
+end
+
+-- Every centerpiece part for a floor (the middle of each room). Same floor in, same parts out.
+function UndersideDecor.centers(
+	floor: any,
+	origin: { number },
+	dressing: Dressing,
+	kits: { [string]: { Decor.Piece } }
+): { Decor.Spec }
+	local out: { Decor.Spec } = {}
+	for _, room in floor.rooms do
+		local c = UndersideBuilder.roomCenter(room, origin)
+		local p = UndersideDecor.centerPlacement(room, c[1], c[3], dressing)
+		if p then
+			for _, spec in Decor.place(kits, p, c[2]) do
+				table.insert(out, spec)
+			end
+		end
 	end
 	return out
 end

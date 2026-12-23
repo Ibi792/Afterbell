@@ -1994,4 +1994,447 @@ Kits.ShowPoster = {
 	block("Frame", { 0, 0, 0.03 }, { 3.6, 4.8, 0.06 }, GOLD, { collide = false, material = "Metal" }),
 }
 
+-- Underside centerpieces: one per room kind in the middle of each room (Data/UndersideDecor `centers`).
+-- The middle stays walkable: anything solid and taller than a step stands in the diagonal corners of the
+-- middle, out of the straight lanes between the doors, and everything stays within 13.5 studs of the middle.
+
+-- A ring of thin flat segments lying on the floor (or floating at height y), radius r.
+local function ring(
+	name: string,
+	r: number,
+	n: number,
+	y: number,
+	size: { number },
+	color: { number },
+	extra: any?
+): { Piece }
+	local out: { Piece } = {}
+	for i = 0, n - 1 do
+		local a = 2 * math.pi * i / n
+		local piece = block(
+			name,
+			{ r * math.cos(a), y, r * math.sin(a) },
+			{ 2 * r * math.sin(math.pi / n) + 0.05, size[1], size[2] },
+			color,
+			extra
+		)
+		piece.rot = { 0, 90 - math.deg(a), 0 }
+		table.insert(out, piece)
+	end
+	return out
+end
+
+-- A flat round disc on the floor (a cylinder on its end).
+local function disc(
+	name: string,
+	y: number,
+	thick: number,
+	width: number,
+	color: { number },
+	extra: any?
+): Piece
+	return post(name, { 0, y, 0 }, thick, width, color, extra)
+end
+
+-- A glowing lamp post at (x, z): a pole with a neon ball on top.
+local function lampPost(x: number, z: number, height: number, color: { number }, light: boolean?): { Piece }
+	local top: any = { collide = false, material = "Neon", accent = true }
+	if light then
+		top.light = { range = 18, brightness = 1, color = color }
+	end
+	return {
+		post("Base", { x, 0.2, z }, 0.4, 1.6, METAL, { material = "Metal" }),
+		post("Pole", { x, height / 2, z }, height, 0.5, METAL, { material = "Metal" }),
+		ball("Glow", { x, height + 0.6, z }, 1.4, color, top),
+	}
+end
+
+local function join(...: { Piece }): { Piece }
+	local out: { Piece } = {}
+	for _, list in { ... } do
+		for _, piece in list do
+			table.insert(out, piece)
+		end
+	end
+	return out
+end
+
+local function diagonals(d: number, make: (x: number, z: number, i: number) -> { Piece }): { Piece }
+	local out: { Piece } = {}
+	for i, c in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
+		for _, piece in make(c[1] * d, c[2] * d, i) do
+			table.insert(out, piece)
+		end
+	end
+	return out
+end
+
+local NIGHT_INK = { 30, 24, 44 }
+
+-- Start: a glowing landing circle where you arrive.
+Kits.ArrivalCircle = join(
+	ring(
+		"Ring",
+		6,
+		16,
+		0.08,
+		{ 0.08, 0.5 },
+		{ 255, 80, 200 },
+		{ collide = false, material = "Neon", accent = true }
+	),
+	ring("Ring", 4, 12, 0.08, { 0.08, 0.25 }, WHITE, { collide = false, material = "Neon" }),
+	{ disc("Glow", 0.05, 0.06, 11, { 255, 80, 200 }, { collide = false, accent = true, transparency = 0.6 }) }
+)
+
+-- Treasure: a round pedestal for the gift (its top is 1.2 up: `lift` in Data/UndersideDecor),
+-- with a glowing lamp on each diagonal.
+Kits.Pedestal = join(
+	{
+		disc("Pedestal", 0.6, 1.2, 6, { 60, 56, 80 }, { material = "Slate" }),
+		disc("Rim", 1.22, 0.06, 6.2, { 255, 210, 80 }, { collide = false, material = "Neon", accent = true }),
+		disc(
+			"Glow",
+			0.05,
+			0.06,
+			12,
+			{ 255, 210, 80 },
+			{ collide = false, accent = true, transparency = 0.65 }
+		),
+	},
+	ring(
+		"Ring",
+		6,
+		16,
+		0.09,
+		{ 0.08, 0.4 },
+		{ 255, 210, 80 },
+		{ collide = false, material = "Neon", accent = true }
+	),
+	diagonals(7, function(x, z, i)
+		return lampPost(x, z, 3, { 255, 210, 80 }, i == 1)
+	end)
+)
+
+-- Safe: a lit lounge around the bench. A round rug, two beanbags and two floor lamps.
+Kits.Lounge = join({
+	disc("Rug", 0.05, 0.08, 16, { 90, 200, 170 }, { collide = false, material = "Fabric", accent = true }),
+	disc("RugEdge", 0.04, 0.06, 17, NIGHT_INK, { collide = false, material = "Fabric" }),
+	block(
+		"Beanbag",
+		{ -7.5, 1.2, 7 },
+		{ 3.4, 2.4, 3.4 },
+		{ 255, 140, 90 },
+		{ shape = "Ball", material = "Fabric" }
+	),
+	block(
+		"Beanbag",
+		{ 7.5, 1.2, 7 },
+		{ 3.4, 2.4, 3.4 },
+		{ 150, 120, 240 },
+		{ shape = "Ball", material = "Fabric" }
+	),
+	block("SideTable", { 7.5, 0.9, -7.5 }, { 2.2, 1.8, 2.2 }, WOOD_DARK, { material = "Wood" }),
+	post("Mug", { 7.3, 2.1, -7.4 }, 0.6, 0.5, WHITE, DECO),
+}, lampPost(-7.5, -7.5, 5, { 255, 220, 160 }, true), lampPost(7.5, 7.5 + 3.5, 4, { 255, 220, 160 }, false))
+
+-- Stairs: a column of light going up, with glowing steps spiraling around it into the dark.
+local stairway: { Piece } = {
+	post("Beam", { 0, 6.5, 0 }, 11, 4, { 120, 190, 255 }, {
+		collide = false,
+		material = "Neon",
+		accent = true,
+		transparency = 0.75,
+		light = { range = 20, brightness = 1.2, color = { 120, 190, 255 } },
+	}),
+	disc("Glow", 0.05, 0.06, 13, { 120, 190, 255 }, { collide = false, accent = true, transparency = 0.6 }),
+}
+for i = 0, 7 do
+	local a = math.rad(45 + i * 50)
+	local r = 6.5
+	local step = block(
+		"Step",
+		{ r * math.cos(a), 2.2 + i * 1.2, r * math.sin(a) },
+		{ 3, 0.4, 2 },
+		{ 70, 80, 120 },
+		{ collide = false }
+	)
+	step.rot = { 0, 90 - math.deg(a), 0 }
+	local edge = block(
+		"StepGlow",
+		{ r * math.cos(a), 2.2 + i * 1.2 + 0.22, r * math.sin(a) },
+		{ 3, 0.06, 2 },
+		{ 120, 190, 255 },
+		{ collide = false, material = "Neon", accent = true }
+	)
+	edge.rot = step.rot
+	table.insert(stairway, step)
+	table.insert(stairway, edge)
+end
+Kits.Stairway = join(
+	stairway,
+	ring(
+		"Ring",
+		6.5,
+		16,
+		0.08,
+		{ 0.08, 0.4 },
+		{ 120, 190, 255 },
+		{ collide = false, material = "Neon", accent = true }
+	),
+	diagonals(9.5, function(x, z)
+		return lampPost(x, z, 4, { 120, 190, 255 }, false)
+	end)
+)
+
+-- World 1 battle: a light-up dance floor, 5 by 5 squares, a disco ball over it and four light posts.
+local danceFloor: { Piece } = {}
+for i = -2, 2 do
+	for j = -2, 2 do
+		local lit = (i + j) % 2 == 0
+		table.insert(
+			danceFloor,
+			block(
+				"DanceTile",
+				{ i * 4, 0.1, j * 4 },
+				{ 3.8, 0.08, 3.8 },
+				if lit then { 255, 80, 200 } else { 60, 40, 110 },
+				{ collide = false, material = if lit then "Neon" else "SmoothPlastic", accent = lit }
+			)
+		)
+	end
+end
+Kits.DanceFloor = join(
+	danceFloor,
+	{
+		block("DanceEdge", { 0, 0.07, 0 }, { 21, 0.06, 21 }, NIGHT_INK, DECO),
+		block("Chain", { 0, 10.5, 0 }, { 0.15, 3, 0.15 }, STEEL, { collide = false, material = "Metal" }),
+		ball("DiscoBall", { 0, 8.4, 0 }, 2.4, STEEL, {
+			collide = false,
+			material = "Metal",
+			reflectance = 0.6,
+			light = { range = 22, brightness = 1.3, color = { 255, 120, 220 } },
+		}),
+	},
+	diagonals(12, function(x, z, i)
+		return lampPost(x, z, 3.5, if i % 2 == 0 then { 120, 200, 255 } else { 255, 80, 200 }, false)
+	end)
+)
+
+-- World 2 battle: a giant answer bubble on the floor, giant pencils standing guard, a hanging lamp.
+local function pencilAt(x: number, z: number): { Piece }
+	local out: { Piece } = {}
+	for _, piece in Kits.GiantPencil do
+		local copy = table.clone(piece)
+		copy.pos = { piece.pos[1] + x, piece.pos[2], piece.pos[3] + z }
+		table.insert(out, copy)
+	end
+	return out
+end
+Kits.ExamBubble = join(
+	ring("Bubble", 10, 24, 0.08, { 0.08, 0.9 }, { 50, 50, 60 }, DECO),
+	ring(
+		"Bubble",
+		4,
+		12,
+		0.08,
+		{ 0.08, 0.6 },
+		{ 255, 220, 90 },
+		{ collide = false, material = "Neon", accent = true }
+	),
+	{
+		disc(
+			"Fill",
+			0.06,
+			0.06,
+			7.4,
+			{ 255, 220, 90 },
+			{ collide = false, accent = true, transparency = 0.5 }
+		),
+		block("Cord", { 0, 11, 0 }, { 0.15, 2, 0.15 }, METAL, { collide = false, material = "Metal" }),
+		block(
+			"Shade",
+			{ 0, 9.6, 0 },
+			{ 1, 3, 3 },
+			{ 35, 75, 55 },
+			{ collide = false, shape = "Cylinder", rot = { 0, 0, 90 } }
+		),
+		ball("Bulb", { 0, 9, 0 }, 1.2, { 255, 240, 200 }, {
+			collide = false,
+			material = "Neon",
+			light = { range = 22, brightness = 1.2, color = { 255, 236, 190 } },
+		}),
+	},
+	pencilAt(-9, -9),
+	pencilAt(9, -9),
+	pencilAt(-9, 9),
+	pencilAt(9, 9)
+)
+
+-- World 3 battle: a round stage, a ring of footlights and four spotlight posts.
+Kits.RoundStage = join(
+	{
+		disc("Stage", 0.2, 0.4, 20, { 120, 70, 50 }, { collide = false, material = "WoodPlanks" }),
+		disc(
+			"Spot",
+			0.42,
+			0.04,
+			8,
+			{ 255, 245, 210 },
+			{ collide = false, material = "Neon", transparency = 0.5 }
+		),
+	},
+	ring("Edge", 10, 24, 0.2, { 0.42, 0.4 }, { 70, 30, 30 }, { collide = false, material = "Wood" }),
+	(function(): { Piece }
+		local out: { Piece } = {}
+		for i = 0, 11 do
+			local a = 2 * math.pi * (i + 0.5) / 12
+			table.insert(
+				out,
+				ball("Footlight", { 9.3 * math.cos(a), 0.6, 9.3 * math.sin(a) }, 0.5, { 255, 196, 120 }, {
+					collide = false,
+					material = "Neon",
+					accent = true,
+				})
+			)
+		end
+		return out
+	end)(),
+	diagonals(12, function(x, z, i)
+		return lampPost(x, z, 6, { 255, 245, 210 }, i == 1 or i == 4)
+	end)
+)
+
+-- Boss set pieces: a big disc for the boss to stand on and a backdrop on the north side (-Z) with a sign.
+-- The backdrop's towers stand beside the north lane; the arch over it is high enough to walk under.
+local function backdrop(
+	towerColor: { number },
+	towerMaterial: string,
+	sign: string,
+	glow: { number }
+): { Piece }
+	return {
+		block(
+			"Tower",
+			{ -10, 4.5, -11.5 },
+			{ 3, 9, 3 },
+			towerColor,
+			{ material = towerMaterial, accent = true }
+		),
+		block(
+			"Tower",
+			{ 10, 4.5, -11.5 },
+			{ 3, 9, 3 },
+			towerColor,
+			{ material = towerMaterial, accent = true }
+		),
+		block(
+			"TowerCap",
+			{ -10, 9.15, -11.5 },
+			{ 3.4, 0.3, 3.4 },
+			glow,
+			{ collide = false, material = "Neon" }
+		),
+		block(
+			"TowerCap",
+			{ 10, 9.15, -11.5 },
+			{ 3.4, 0.3, 3.4 },
+			glow,
+			{ collide = false, material = "Neon" }
+		),
+		block("Arch", { 0, 9.9, -11.5 }, { 23, 1.2, 1.6 }, NIGHT_INK, { collide = false }),
+		block("Sign", { 0, 9.9, -10.65 }, { 15, 1, 0.1 }, glow, {
+			collide = false,
+			material = "Neon",
+			text = { text = sign, font = "FredokaOne", color = NIGHT_INK },
+		}),
+	}
+end
+
+-- World 1 boss, the Lonely Jukebox: speaker towers, a giant record over the arch, a glowing dance disc.
+Kits.JukeboxStage = join(
+	{
+		disc("Disc", 0.1, 0.12, 22, { 60, 40, 110 }, DECO),
+		disc(
+			"DiscGlow",
+			0.17,
+			0.04,
+			14,
+			{ 255, 80, 200 },
+			{ collide = false, material = "Neon", accent = true, transparency = 0.4 }
+		),
+		block(
+			"Record",
+			{ 0, 9.9, -12.6 },
+			{ 0.2, 6, 6 },
+			{ 20, 20, 26 },
+			{ collide = false, shape = "Cylinder", rot = { 0, 90, 0 } }
+		),
+		block(
+			"Label",
+			{ 0, 9.9, -12.45 },
+			{ 0.12, 2, 2 },
+			{ 255, 80, 200 },
+			{ collide = false, shape = "Cylinder", material = "Neon", rot = { 0, 90, 0 } }
+		),
+	},
+	ring(
+		"DiscEdge",
+		11,
+		24,
+		0.12,
+		{ 0.14, 0.5 },
+		{ 255, 80, 200 },
+		{ collide = false, material = "Neon", accent = true }
+	),
+	backdrop({ 50, 36, 70 }, "SmoothPlastic", "LAST SONG", { 255, 80, 200 })
+)
+
+-- World 2 boss, The Final Exam: book-stack towers, a giant answer sheet with a gold star.
+Kits.FinalExamStage = join(
+	{
+		disc("Disc", 0.1, 0.12, 22, { 35, 75, 55 }, DECO),
+		disc(
+			"Star",
+			0.17,
+			0.04,
+			10,
+			{ 255, 220, 90 },
+			{ collide = false, material = "Neon", accent = true, transparency = 0.35 }
+		),
+		block("Sheet", { 0, 10.2, -12.6 }, { 12, 5, 0.2 }, PAPER, DECO),
+		block("Line", { 0, 11.4, -12.45 }, { 10, 0.25, 0.06 }, { 60, 60, 80 }, DECO),
+		block("Line", { 0, 10.4, -12.45 }, { 10, 0.25, 0.06 }, { 60, 60, 80 }, DECO),
+		ball("GoldStar", { 4.6, 11.9, -12.3 }, 1.4, { 255, 220, 90 }, { collide = false, material = "Neon" }),
+	},
+	ring(
+		"DiscEdge",
+		11,
+		24,
+		0.12,
+		{ 0.14, 0.5 },
+		{ 255, 220, 90 },
+		{ collide = false, material = "Neon", accent = true }
+	),
+	backdrop({ 170, 110, 220 }, "SmoothPlastic", "PENCILS UP", { 255, 220, 90 })
+)
+
+-- World 3 boss, The Critic: curtain towers, a gold frame over the arch, footlights round a big stage.
+Kits.CriticStage = join(
+	{
+		disc("Stage", 0.25, 0.5, 22, { 120, 70, 50 }, { collide = false, material = "WoodPlanks" }),
+		disc(
+			"Spot",
+			0.52,
+			0.04,
+			9,
+			{ 255, 245, 210 },
+			{ collide = false, material = "Neon", transparency = 0.45 }
+		),
+		block("Frame", { 0, 11, -12.6 }, { 9, 3.6, 0.3 }, GOLD, { collide = false, material = "Metal" }),
+		block("FrameInside", { 0, 11, -12.4 }, { 7.6, 2.4, 0.1 }, { 245, 240, 230 }, DECO),
+	},
+	ring("Edge", 11, 24, 0.25, { 0.52, 0.4 }, { 70, 30, 30 }, { collide = false, material = "Wood" }),
+	backdrop({ 170, 30, 50 }, "Fabric", "ONE NIGHT ONLY", { 255, 196, 120 })
+)
+
 return Kits

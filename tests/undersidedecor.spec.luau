@@ -106,4 +106,109 @@ return function(t)
 		end
 		t.ok(kinds >= 2, "first corner varies between rooms")
 	end)
+
+	t.test("every kind of room has a centerpiece in every world", function()
+		for world = 1, 3 do
+			local d = Dressing[world]
+			for _, kind in { "start", "battle", "treasure", "safe", "stairs", "boss" } do
+				local center = d.centers[kind]
+				t.ok(center ~= nil, string.format("world %d has a %s centerpiece", world, kind))
+				t.ok(Kits[center.kit] ~= nil, "unknown centerpiece kit " .. center.kit)
+			end
+		end
+		t.ok(
+			Dressing[1].centers.battle.kit ~= Dressing[2].centers.battle.kit,
+			"battle rooms differ per world"
+		)
+		t.ok(Dressing[1].centers.boss.kit ~= Dressing[3].centers.boss.kit, "boss rooms differ per world")
+	end)
+
+	t.test("centerpieces stay in the middle and keep the lanes between doors walkable", function()
+		local reach = UndersideDecor.CENTER_REACH
+		local lane = UndersideDecor.LANE
+		for world = 1, 3 do
+			for seed = 1, 6 do
+				local floor = FloorGen.generate(seed * 37 + world, FloorPieces["World" .. world])
+				local specs = UndersideDecor.centers(floor, ORIGIN, Dressing[world], Kits)
+				t.ok(#specs >= #floor.rooms, "every room gets something")
+				t.ok(#specs < 90 * #floor.rooms, "too many parts per room")
+				for _, spec in specs do
+					local box = Decor.bounds(spec)
+					local room, c = roomAt(floor, box.pos[1], box.pos[3])
+					t.ok(room ~= nil, spec.name .. " isn't in a room")
+					local dx, dz = math.abs(box.pos[1] - c[1]), math.abs(box.pos[3] - c[3])
+					local ex, ez = box.size[1] / 2, box.size[3] / 2
+					t.ok(
+						dx + ex <= reach + 1e-6 and dz + ez <= reach + 1e-6,
+						string.format("%s reaches too far (%.2f, %.2f)", spec.name, dx + ex, dz + ez)
+					)
+					t.ok(box.pos[2] - box.size[2] / 2 >= ORIGIN[2] - 0.05, spec.name .. " is under the floor")
+					-- Solid and taller than a step, below head height: only in the diagonals.
+					local bottom = box.pos[2] - box.size[2] / 2 - ORIGIN[2]
+					local top = box.pos[2] + box.size[2] / 2 - ORIGIN[2]
+					if spec.collide and top > 1.5 and bottom < 7 then
+						t.ok(
+							dx - ex >= lane - 1e-6 and dz - ez >= lane - 1e-6,
+							string.format("%s (%s) blocks a lane", spec.name, room.kind)
+						)
+					end
+				end
+			end
+		end
+	end)
+
+	t.test("every centerpiece kit (boss stages too) keeps the lanes walkable", function()
+		local reach = UndersideDecor.CENTER_REACH
+		local lane = UndersideDecor.LANE
+		for world = 1, 3 do
+			for kind, center in Dressing[world].centers do
+				for _, spec in Decor.place(Kits, { kit = center.kit, zone = "Underside", x = 0, z = 0 }, 0) do
+					local box = Decor.bounds(spec)
+					local dx, dz = math.abs(box.pos[1]), math.abs(box.pos[3])
+					local ex, ez = box.size[1] / 2, box.size[3] / 2
+					local bottom = box.pos[2] - box.size[2] / 2
+					local top = box.pos[2] + box.size[2] / 2
+					local what = string.format("%s.%s (world %d %s)", center.kit, spec.name, world, kind)
+					t.ok(dx + ex <= reach + 1e-6 and dz + ez <= reach + 1e-6, what .. " reaches too far")
+					t.ok(bottom >= -0.05, what .. " is under the floor")
+					t.ok(top < UndersideBuilder.WALL_HEIGHT + 1, what .. " pokes over the walls")
+					if spec.collide and top > 1.5 and bottom < 7 then
+						t.ok(dx - ex >= lane - 1e-6 and dz - ez >= lane - 1e-6, what .. " blocks a lane")
+					end
+				end
+			end
+		end
+	end)
+
+	t.test("the gift sits on top of the treasure pedestal", function()
+		for world = 1, 3 do
+			local d = Dressing[world]
+			local lift = UndersideDecor.lift(d, "treasure")
+			local top = 0
+			for _, spec in
+				Decor.place(Kits, { kit = d.centers.treasure.kit, zone = "Underside", x = 0, z = 0 }, 0)
+			do
+				local box = Decor.bounds(spec)
+				if spec.collide and math.abs(box.pos[1]) < 2 and math.abs(box.pos[3]) < 2 then
+					top = math.max(top, box.pos[2] + box.size[2] / 2)
+				end
+			end
+			t.ok(
+				math.abs(top - lift) < 0.05,
+				string.format("world %d gift lift %.2f, pedestal top %.2f", world, lift, top)
+			)
+			t.eq(UndersideDecor.lift(d, "battle"), 0)
+		end
+	end)
+
+	t.test("same floor, same centerpieces", function()
+		local floor = FloorGen.generate(9, FloorPieces.World3)
+		local a = UndersideDecor.centers(floor, ORIGIN, Dressing[3], Kits)
+		local b = UndersideDecor.centers(floor, ORIGIN, Dressing[3], Kits)
+		t.eq(#a, #b)
+		for i = 1, #a do
+			t.eq(a[i].name, b[i].name)
+			t.eq(a[i].pos[3], b[i].pos[3])
+		end
+	end)
 end

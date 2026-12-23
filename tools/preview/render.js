@@ -1,6 +1,7 @@
 // Renders preview screenshots of the hub and Underside so Claude (and Isaac) can see the map.
 // From the repo root:
-//   lune run tools/preview/export && node tools/preview/render.js [hub|underside|intro|all] [ZoneId ...]
+//   lune run tools/preview/export && node tools/preview/render.js [hub|underside|battle|centers|intro|all] [ZoneId ...]
+// centers: every room kind's centerpiece in each world, from the south side of the room.
 // battle: each world's fight from the game camera, plus a lineup of every enemy in it.
 // intro: the start and end frame of every intro shot that shows the hub (Data/Intro).
 // Pictures land in tools/preview/out/*.png (not committed). Not Roblox: no real materials, sky or
@@ -80,6 +81,15 @@ function undersideShots(u, i) {
   if (which === 'intro') jobs.push({ kind: 'hub', scene: scenes.hub, shots: introShots(scenes.intro) });
   if ((which === 'all' || which === 'underside') && onlyZones.length === 0) {
     scenes.underside.forEach((u, i) => jobs.push({ kind: 'underside', scene: u, shots: undersideShots(u, i + 1) }));
+  }
+  if (which === 'centers') {
+    scenes.centers.forEach((u, i) => {
+      const h = u.room / 2;
+      jobs.push({ kind: 'underside', scene: u, shots: u.rooms.map((r) => {
+        const c = r.center;
+        return { name: `centers${i + 1}-${r.kind}`, from: [c[0] + 6, c[1] + EYE + 3, c[2] + h - 3], at: [c[0], c[1] + 3, c[2] - h + 4] };
+      }) });
+    });
   }
   if (which === 'battle') {
     scenes.battle.forEach((b, i) => {
