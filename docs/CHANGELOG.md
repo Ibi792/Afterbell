@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-23: A look for the UI (your call)
+
+- Picked one bold direction for the whole UI and drew it up: **Notebook Riot**. In the day everything looks like a doodled school notebook: cream paper, thick ink outlines, pink, teal and highlighter yellow, tilted stickers with hard shadows. At night in the Underside it's the same notebook under blacklight: black pages and glowing neon lines.
+- Mockup of the hub HUD, a talk, a battle and the color and font kit: https://claude.ai/artifact/T64xecss2rQkUz5mHDtJgu
+- Nothing in the game looks different yet. If you don't veto it, the next sessions restyle the battle screen and calendar first.
+- **Try it:** open the mockup on your phone and tell me in FEEDBACK.md if it's a yes, a no, or "yes but".
+
 ## 2026-12-23: The opening
 
 - New players now get a short opening movie (about a minute, with a Skip button) before picking their Echo: black screen and a school bell, quick shots of Juno, Theo, Priya, the quiet arcade and the Stillwater billboard, you walking up to school, then the classroom at 5:59 PM when the second bell rings. Title card, the floor turns to water, you fall into the Underside past everyone's buried words, a huge Hollow looms, and four lights ask who you are.

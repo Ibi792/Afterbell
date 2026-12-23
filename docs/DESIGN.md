@@ -89,3 +89,16 @@ gear (weapon, charm, cosmetic outfit), currency = Marks. Monetization: cosmetics
 
 Bold angled UI, one signature color per world. Warm pastel days, saturated surreal nights.
 Echoes are glowing semi-transparent figures behind their user. Funny and heartfelt, never edgy.
+
+## UI direction: Notebook Riot (Claude, 2026-12-23, Isaac can veto)
+
+Mockup: https://claude.ai/artifact/T64xecss2rQkUz5mHDtJgu (hub HUD, dialogue, battle, kit). Tokens and helpers: `Theme.Riot`, `Theme.tilt`, `Theme.sticker` in `src/client/Theme.luau`.
+
+- **Day is a doodled notebook.** Cream paper, 3 px ink outlines, riso pink, teal and highlighter yellow. Panels are stickers: tilted -3 to 3 degrees (neighbors never at the same angle) with a hard 4 to 7 px ink shadow. Names sit on strips of tape. The dialogue box is ruled notebook paper with a margin line.
+- **Night is the same notebook under blacklight.** In the Underside the paper turns black, outlines glow (neon pink, cyan, lime), shadows become glow. Same shapes, so it reads as the same world flipped.
+- **Type** (all Roblox fonts): Luckiest Guy for titles and big buttons (caps), Permanent Marker for short hand notes (places, gains, timers), Fredoka One for dialogue and menus.
+- **Stillwater is flat grey** (#A9AEB8): no outline wobble, no tilt, no color. Anything of theirs (Collectors, the badge, the billboard) looks too neat on purpose.
+- **Moves:** sticker pop (scale 1.3 to 1 with overshoot, 0.2 s; leaving peels off), stamp for big moments (WEAK!, RANK UP, title cards: tilted, with a white flash), page flip for day to night (the page tears on a slant and the neon page shows through, with the Afterbell's ring).
+- **Layout:** calendar sticky note top left, stat stickers top right, place name bottom left, main action (NEXT, battle commands) bottom right in thumb reach. Every tap target 56 px or taller.
+- Original look: no copied layouts, fonts or logos from any other game.
+
