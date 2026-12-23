@@ -19,6 +19,7 @@ local TheBadge = {
 		},
 		look = {
 			speaker = "Juno",
+			mood = "worried",
 			lines = {
 				"That's the billboard company. Feel less, live more. The ones sponsoring our school now.",
 				"Why would someone like that be down there? With jars?",
@@ -44,6 +45,7 @@ local TheBadge = {
 		},
 		jars = {
 			speaker = "Juno",
+			mood = "smirk",
 			lines = {
 				"Nobody likes jars that much.",
 				"...Okay, my grandma does. But she makes pickles. This is different.",
@@ -52,6 +54,7 @@ local TheBadge = {
 		},
 		mistake = {
 			speaker = "Juno",
+			mood = "worried",
 			lines = {
 				"I want that to be true. I really do.",
 				"But there were a lot of grey suits for one mistake.",
@@ -60,6 +63,7 @@ local TheBadge = {
 		},
 		purpose = {
 			speaker = "Juno",
+			mood = "normal",
 			lines = {
 				"Think about it. The town goes quiet. People stop caring. And somebody sells them 'calm'.",
 				"It's not a monster. It's a business.",
@@ -68,6 +72,7 @@ local TheBadge = {
 		},
 		us = {
 			speaker = "Juno",
+			mood = "worried",
 			lines = {
 				"We pulled three people out of the Underside. Me, Priya, Theo. That's real.",
 				"But if Stillwater is down there taking feelings away, a whole town could go grey.",
@@ -87,6 +92,7 @@ local TheBadge = {
 		},
 		["end"] = {
 			speaker = "Juno",
+			mood = "smirk",
 			lines = {
 				"Yeah. Okay. I'm not leaving early on this one.",
 				"Keep the badge. And keep your eyes open around school. Something tells me they're closer than we think.",

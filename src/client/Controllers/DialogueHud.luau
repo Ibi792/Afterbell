@@ -1,8 +1,11 @@
 --!strict
--- Conversation UI. The server sends what to show (speaker, lines, options); this just draws it.
--- Phone layout: speech box along the bottom, tap anywhere to go to the next line,
--- big option buttons stacked bottom-right in thumb reach. Small "+1 Heart" notes pop up top-center.
--- Placeholder styling. Isaac owns the final UI look.
+-- Conversation UI (Notebook Riot v2, mockup "v2 Dialogue"). The server sends what to show (speaker, mood,
+-- lines, options); this just draws it.
+-- Layout: the speaker's portrait cuts in on the left behind a slanted ink panel, their name is stamped
+-- across the scene, the line sits on a slanted paper strip at the bottom (tap anywhere to go on), and the
+-- options fan in from the right as slanted strips in thumb reach. Nothing is pre-selected: a tap stamps.
+-- The Narrator has no portrait or name. Gains ("Heart +1") stamp in near the top.
+-- Colors and fonts come from Theme (Theme.Riot), so Isaac can retune them.
 
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
@@ -11,20 +14,21 @@ local TweenService = game:GetService("TweenService")
 
 local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
 local SideBonds = require(ReplicatedStorage.Shared.Data.SideBonds)
+local Portraits = require(ReplicatedStorage.Shared.Data.Portraits)
 local Names = require(ReplicatedStorage.Shared.Logic.Names)
+local Portrait = require(ReplicatedStorage.Shared.Logic.Portrait)
 local Theme = require(script.Parent.Parent.Theme)
+local PortraitView = require(script.Parent.Parent.PortraitView)
 local SoundController = require(script.Parent.SoundController)
 
 local DialogueHud = {}
 
-local INK = Theme.Colors.Ink
-local PAPER = Theme.Colors.Paper
-local ACCENT = Theme.Colors.Talk
-local BUTTON = Theme.Colors.Button
+local DAY = Theme.Riot.Day
+local FONTS = Theme.Riot.Fonts
 
-local BOX_HEIGHT = 150
+local BOX_HEIGHT = 156
 local OPTION_HEIGHT = 60
-local OPTION_WIDTH = 380
+local OPTION_WIDTH = 360
 local CHARS_PER_SECOND = 60
 -- Seconds a new node or its options must be up before a tap counts. Stops fast taps from picking an answer
 -- that just popped up, and keeps taps slower than the server's cooldown (DialogueService.CHOOSE_COOLDOWN).
@@ -33,12 +37,23 @@ local TAP_GUARD = 0.25
 type View = {
 	dialogueId: string,
 	speaker: string,
+	mood: string?,
 	lines: { string },
-	options: { { index: number, text: string } },
+	options: { { index: number, text: string, silly: boolean? } },
 	isLast: boolean,
 }
 
-local corner = Theme.corner
+local function speakerColor(id: string): { number }?
+	local side = SideBonds[id]
+	if side and side.color then
+		return side.color
+	end
+	local c = Theme.Colors.Classmates[id]
+	if c then
+		return { math.floor(c.R * 255), math.floor(c.G * 255), math.floor(c.B * 255) }
+	end
+	return nil
+end
 
 function DialogueHud.start()
 	local player = Players.LocalPlayer
@@ -59,83 +74,121 @@ function DialogueHud.start()
 	backdrop.Text = ""
 	backdrop.AutoButtonColor = false
 	backdrop.Size = UDim2.fromScale(1, 1)
-	backdrop.BackgroundColor3 = INK
-	backdrop.BackgroundTransparency = 0.6
+	backdrop.BackgroundColor3 = DAY.Ink
+	backdrop.BackgroundTransparency = 0.5
 	backdrop.Parent = gui
 
+	-- The portrait: a slanted ink panel on the left with the cut-out art standing in front of it.
+	local panel = Instance.new("Frame")
+	panel.Name = "PortraitPanel"
+	panel.AnchorPoint = Vector2.new(1, 0.5)
+	panel.Position = UDim2.new(0.36, 0, 0.5, 0)
+	panel.Size = UDim2.new(0.6, 0, 1.8, 0)
+	panel.Rotation = 12
+	panel.BackgroundColor3 = DAY.Ink
+	panel.BorderSizePixel = 0
+	panel.Parent = gui
+
+	local holder = Instance.new("Frame") -- sized in offset; a UIScale fits it to the screen height
+	holder.Name = "PortraitHolder"
+	holder.BackgroundTransparency = 1
+	holder.AnchorPoint = Vector2.new(0, 1)
+	holder.Position = UDim2.new(0, 8, 1, 0)
+	holder.Size = UDim2.fromOffset(Portrait.WIDTH, Portrait.HEIGHT)
+	holder.Parent = gui
+	local holderScale = Instance.new("UIScale")
+	holderScale.Parent = holder
+	local canvas = Instance.new("Frame")
+	canvas.Name = "Portrait"
+	canvas.BackgroundTransparency = 1
+	canvas.Size = UDim2.fromScale(1, 1)
+	canvas.Parent = holder
+
+	local function fitPortrait()
+		local h = gui.AbsoluteSize.Y
+		holderScale.Scale = math.clamp(h * 0.92 / Portrait.HEIGHT, 0.6, 1.6)
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitPortrait)
+
+	-- The speaker's name, stamped big across the scene, with a pink misprint behind it.
+	local nameStamp = Instance.new("TextLabel")
+	nameStamp.Name = "Speaker"
+	nameStamp.BackgroundTransparency = 1
+	nameStamp.AnchorPoint = Vector2.new(0, 1)
+	nameStamp.Position = UDim2.new(0.26, 0, 1, -BOX_HEIGHT + 4)
+	nameStamp.Size = UDim2.fromOffset(360, 74)
+	nameStamp.Rotation = -9
+	nameStamp.Font = FONTS.Display
+	nameStamp.TextSize = 64
+	nameStamp.TextXAlignment = Enum.TextXAlignment.Left
+	nameStamp.TextColor3 = DAY.Paper
+	nameStamp.TextStrokeColor3 = DAY.Ink
+	nameStamp.TextStrokeTransparency = 0
+	nameStamp.Parent = gui
+	Theme.misprint(nameStamp, DAY.Pink, 6)
+
+	-- The line, on a slanted paper strip along the bottom.
 	local box = Instance.new("TextButton")
 	box.Name = "SpeechBox"
 	box.Text = ""
 	box.AutoButtonColor = false
-	box.AnchorPoint = Vector2.new(0.5, 1)
-	box.Position = UDim2.new(0.5, 0, 1, -16)
-	box.Size = UDim2.new(1, -32, 0, BOX_HEIGHT)
-	box.BackgroundColor3 = PAPER
+	box.AnchorPoint = Vector2.new(0, 1)
+	box.Position = UDim2.new(0, -24, 1, 24)
+	box.Size = UDim2.new(0.66, 0, 0, BOX_HEIGHT + 24)
+	box.Rotation = -2
+	box.BackgroundColor3 = DAY.Paper
+	box.BorderSizePixel = 0
 	box.Parent = gui
-	corner(box, 14)
+	local boxEdge = Instance.new("UIStroke")
+	boxEdge.Color = DAY.Ink
+	boxEdge.Thickness = 4
+	boxEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	boxEdge.Parent = box
 	local maxWidth = Instance.new("UISizeConstraint")
-	maxWidth.MaxSize = Vector2.new(900, BOX_HEIGHT)
+	maxWidth.MaxSize = Vector2.new(760, BOX_HEIGHT + 24)
 	maxWidth.Parent = box
-
-	local nameTag = Instance.new("TextLabel")
-	nameTag.Name = "Speaker"
-	nameTag.Position = UDim2.new(0, 16, 0, -18)
-	nameTag.Size = UDim2.new(0, 170, 0, 36)
-	nameTag.AutomaticSize = Enum.AutomaticSize.X -- grows for long names
-	nameTag.Rotation = -2
-	nameTag.BackgroundColor3 = ACCENT
-	nameTag.Font = Theme.Fonts.Title
-	nameTag.TextSize = 20
-	nameTag.TextColor3 = INK
-	nameTag.Parent = box
-	corner(nameTag, 8)
-	local tagPad = Instance.new("UIPadding")
-	tagPad.PaddingLeft = UDim.new(0, 12)
-	tagPad.PaddingRight = UDim.new(0, 12)
-	tagPad.Parent = nameTag
 
 	local text = Instance.new("TextLabel")
 	text.Name = "Line"
 	text.BackgroundTransparency = 1
-	text.Position = UDim2.new(0, 20, 0, 26)
-	text.Size = UDim2.new(1, -40, 1, -46)
-	text.Font = Theme.Fonts.Body
+	text.Position = UDim2.new(0, 48, 0, 22)
+	text.Size = UDim2.new(1, -96, 1, -76)
+	text.Font = FONTS.Body
 	text.TextSize = 22
 	text.TextWrapped = true
 	text.TextXAlignment = Enum.TextXAlignment.Left
 	text.TextYAlignment = Enum.TextYAlignment.Top
-	text.TextColor3 = INK
+	text.TextColor3 = DAY.Ink
 	text.Parent = box
 
 	local hint = Instance.new("TextLabel")
 	hint.Name = "TapHint"
 	hint.BackgroundTransparency = 1
-	hint.AnchorPoint = Vector2.new(1, 1)
-	hint.Position = UDim2.new(1, -14, 1, -8)
-	hint.Size = UDim2.new(0, 120, 0, 20)
-	hint.Font = Theme.Fonts.Bold
-	hint.TextSize = 15
-	hint.TextXAlignment = Enum.TextXAlignment.Right
-	hint.TextColor3 = Theme.Colors.Muted
-	hint.Text = "tap to continue"
+	hint.Position = UDim2.new(0, 48, 1, -54)
+	hint.Size = UDim2.new(0, 200, 0, 24)
+	hint.Font = FONTS.Hand
+	hint.TextSize = 18
+	hint.TextXAlignment = Enum.TextXAlignment.Left
+	hint.TextColor3 = DAY.Ink
+	hint.Text = "tap to go on"
 	hint.Parent = box
 
-	-- Options stack upward from just above the speech box, right side.
+	-- Options fan in from the right, tilted, in thumb reach.
 	local optionList = Instance.new("Frame")
 	optionList.Name = "Options"
 	optionList.BackgroundTransparency = 1
-	optionList.AnchorPoint = Vector2.new(1, 1)
-	optionList.Position = UDim2.new(1, -16, 1, -(BOX_HEIGHT + 30))
-	optionList.Size = UDim2.new(0.9, 0, 0, 0)
+	optionList.AnchorPoint = Vector2.new(1, 0)
+	optionList.Position = UDim2.new(1, 14, 0, 18)
+	optionList.Size = UDim2.new(0.44, 0, 0, 0)
 	optionList.AutomaticSize = Enum.AutomaticSize.Y
+	optionList.Rotation = -8
 	optionList.Parent = gui
 	local optionWidth = Instance.new("UISizeConstraint")
 	optionWidth.MaxSize = Vector2.new(OPTION_WIDTH, math.huge)
 	optionWidth.Parent = optionList
 	local optionLayout = Instance.new("UIListLayout")
-	optionLayout.Padding = UDim.new(0, 10)
+	optionLayout.Padding = UDim.new(0, 12)
 	optionLayout.SortOrder = Enum.SortOrder.LayoutOrder
-	optionLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
 	optionLayout.Parent = optionList
 
 	local notesGui = Instance.new("ScreenGui")
@@ -149,10 +202,11 @@ function DialogueHud.start()
 	local typing: Tween? = nil
 	local waiting = false -- sent a choice, waiting for the server
 	local readyAt = 0 -- os.clock() time when the next choice may be sent (see TAP_GUARD)
+	local shownFace = "" -- speaker and mood on screen, so the art redraws only on a change
 
 	local function clearOptions()
 		for _, child in optionList:GetChildren() do
-			if child:IsA("GuiButton") then
+			if child:IsA("Frame") then
 				child:Destroy()
 			end
 		end
@@ -171,22 +225,49 @@ function DialogueHud.start()
 		clearOptions()
 		readyAt = os.clock() + TAP_GUARD
 		for order, option in view.options do
+			-- A slot in the list, so the button inside can slide in without fighting the layout.
+			local slot = Instance.new("Frame")
+			slot.Name = "Slot" .. option.index
+			slot.LayoutOrder = order
+			slot.BackgroundTransparency = 1
+			slot.Size = UDim2.new(1, 0, 0, OPTION_HEIGHT)
+			slot.Parent = optionList
+			local silly = option.silly == true
 			local button = Instance.new("TextButton")
 			button.Name = "Option" .. option.index
-			button.LayoutOrder = order
-			button.Size = UDim2.new(1, 0, 0, OPTION_HEIGHT)
-			button.BackgroundColor3 = BUTTON
-			button.Font = Theme.Fonts.Bold
-			button.TextSize = 19
+			button.Size = UDim2.fromScale(1, 1)
+			button.AutoButtonColor = false
+			button.BackgroundColor3 = if silly then DAY.Highlighter else DAY.Ink
+			button.BorderSizePixel = 0
+			button.Font = FONTS.Body
+			button.TextSize = 18
 			button.TextWrapped = true
-			button.TextColor3 = PAPER
+			button.TextXAlignment = Enum.TextXAlignment.Left
+			button.TextColor3 = if silly then DAY.Ink else DAY.Paper
 			button.Text = option.text
-			button.Parent = optionList
-			corner(button, 12)
+			button.Parent = slot
 			local pad = Instance.new("UIPadding")
-			pad.PaddingLeft = UDim.new(0, 14)
-			pad.PaddingRight = UDim.new(0, 14)
+			pad.PaddingLeft = UDim.new(0, if silly then 44 else 22)
+			pad.PaddingRight = UDim.new(0, 30)
 			pad.Parent = button
+			if silly then
+				-- A little doodled diamond marks the silly answer.
+				local mark = Instance.new("Frame")
+				mark.Name = "SillyMark"
+				mark.AnchorPoint = Vector2.new(0.5, 0.5)
+				mark.Position = UDim2.new(0, -22, 0.5, 0)
+				mark.Size = UDim2.fromOffset(14, 14)
+				mark.Rotation = 45
+				mark.BackgroundColor3 = DAY.Pink
+				mark.BorderSizePixel = 0
+				mark.Parent = button
+				local edge = Instance.new("UIStroke")
+				edge.Color = DAY.Ink
+				edge.Thickness = 2
+				edge.Parent = mark
+			end
+			Theme.stampOnTap(button)
+			Theme.slideIn(button, Vector2.new(420, 0), (order - 1) * 0.07)
 			button.Activated:Connect(function()
 				send(option.index)
 			end)
@@ -195,6 +276,15 @@ function DialogueHud.start()
 
 	local function atLastLine(view: View): boolean
 		return lineIndex >= #view.lines
+	end
+
+	local function linesDone(view: View)
+		if #view.options > 0 then
+			showOptions(view)
+			hint.Text = ""
+		else
+			hint.Text = if view.isLast then "tap to close" else "tap to go on"
+		end
 	end
 
 	local function showLine(view: View)
@@ -214,12 +304,7 @@ function DialogueHud.start()
 		local thisTween = typing :: Tween
 		thisTween.Completed:Connect(function(state)
 			if state == Enum.PlaybackState.Completed and current == view and atLastLine(view) then
-				if #view.options > 0 then
-					showOptions(view)
-					hint.Text = ""
-				else
-					hint.Text = if view.isLast then "tap to close" else "tap to continue"
-				end
+				linesDone(view)
 			end
 		end)
 		hint.Text = ""
@@ -236,14 +321,9 @@ function DialogueHud.start()
 			typing:Cancel()
 			text.MaxVisibleGraphemes = -1
 			if atLastLine(view) then
-				if #view.options > 0 then
-					showOptions(view)
-					hint.Text = ""
-				else
-					hint.Text = if view.isLast then "tap to close" else "tap to continue"
-				end
+				linesDone(view)
 			else
-				hint.Text = "tap to continue"
+				hint.Text = "tap to go on"
 			end
 			return
 		end
@@ -258,33 +338,69 @@ function DialogueHud.start()
 	backdrop.Activated:Connect(onTap)
 	box.Activated:Connect(onTap)
 
+	-- Gains stamp in near the top: "HEART +1".
 	local function showNotes(notes: { string })
 		for i, note in notes do
 			local label = Instance.new("TextLabel")
 			label.AnchorPoint = Vector2.new(0.5, 0)
-			label.Position = UDim2.new(0.5, 0, 0, 110 + (i - 1) * 40)
-			label.Size = UDim2.new(0, 240, 0, 34)
+			label.Position = UDim2.new(0.5, 0, 0, 24 + (i - 1) * 46)
+			label.Size = UDim2.new(0, 200, 0, 40)
 			label.AutomaticSize = Enum.AutomaticSize.X -- grows for "Grandpa Joe Bond +5 (Rank 2!)"
-			label.BackgroundColor3 = ACCENT
-			label.Font = Theme.Fonts.Title
-			label.TextSize = 18
-			label.TextColor3 = INK
-			label.Text = note
+			label.Rotation = if i % 2 == 1 then 4 else -3
+			label.BackgroundColor3 = DAY.Highlighter
+			label.BorderSizePixel = 0
+			label.Font = FONTS.Display
+			label.TextSize = 26
+			label.TextColor3 = DAY.Ink
+			label.Text = string.upper(note)
 			label.Parent = notesGui
-			corner(label, 8)
+			local edge = Instance.new("UIStroke")
+			edge.Color = DAY.Ink
+			edge.Thickness = 3
+			edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			edge.Parent = label
 			local notePad = Instance.new("UIPadding")
-			notePad.PaddingLeft = UDim.new(0, 12)
-			notePad.PaddingRight = UDim.new(0, 12)
+			notePad.PaddingLeft = UDim.new(0, 14)
+			notePad.PaddingRight = UDim.new(0, 14)
+			notePad.PaddingTop = UDim.new(0, 4)
 			notePad.Parent = label
+			Theme.stampIn(label, (i - 1) * 0.12)
 			local fade = TweenService:Create(
 				label,
-				TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 1.6),
+				TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 1.8),
 				{ BackgroundTransparency = 1, TextTransparency = 1 }
 			)
 			fade.Completed:Connect(function()
 				label:Destroy()
 			end)
+			TweenService:Create(
+				edge,
+				TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 1.8),
+				{ Transparency = 1 }
+			):Play()
 			fade:Play()
+		end
+	end
+
+	-- Who's talking: their portrait (cut-in) and stamped name, or nothing for the Narrator.
+	local function showSpeaker(view: View)
+		local def = Portrait.forSpeaker(Portraits, view.speaker, speakerColor(view.speaker))
+		local hasFace = def ~= nil
+		panel.Visible = hasFace
+		holder.Visible = hasFace
+		nameStamp.Visible = hasFace
+		local face = view.speaker .. ":" .. (view.mood or "normal")
+		if def and face ~= shownFace then
+			local newSpeaker = string.split(shownFace, ":")[1] ~= view.speaker
+			shownFace = face
+			PortraitView.draw(canvas, def, view.mood)
+			if newSpeaker then
+				nameStamp.Text = string.upper(Names.full(view.speaker, Classmates, SideBonds))
+				Theme.slideIn(holder, Vector2.new(-260, 0))
+				Theme.stampIn(nameStamp, 0.15)
+			end
+		elseif not def then
+			shownFace = ""
 		end
 	end
 
@@ -298,12 +414,17 @@ function DialogueHud.start()
 		clearOptions()
 		if view == nil then
 			gui.Enabled = false
+			shownFace = ""
 			ProximityPromptService.Enabled = true
 			return
 		end
+		if not gui.Enabled then
+			fitPortrait()
+			Theme.slideIn(box, Vector2.new(0, 220))
+		end
 		gui.Enabled = true
 		ProximityPromptService.Enabled = false -- no "Talk" button over the conversation
-		nameTag.Text = Names.full(view.speaker, Classmates, SideBonds)
+		showSpeaker(view)
 		lineIndex = 1
 		showLine(view)
 	end)

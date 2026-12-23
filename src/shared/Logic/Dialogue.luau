@@ -21,6 +21,7 @@ Dialogue.MAX_OPTION_LENGTH = 60 -- fits one big button
 Dialogue.MAX_LINES = 4
 Dialogue.MIN_OPTIONS = 2
 Dialogue.MAX_OPTIONS = 3
+Dialogue.MOODS = { normal = true, smirk = true, worried = true, shocked = true } -- portrait faces (Data/Portraits)
 
 export type Flags = { [string]: boolean }
 
@@ -41,6 +42,7 @@ export type Option = {
 
 export type Node = {
 	speaker: string,
+	mood: string?, -- the speaker's face for this node (Dialogue.MOODS); default "normal"
 	lines: { string },
 	options: { Option }?,
 	next: string?,
@@ -78,11 +80,13 @@ export type Step = {
 export type VisibleOption = {
 	index: number, -- position in the node's options list (stable, even if others are hidden)
 	text: string,
+	silly: boolean?, -- the UI marks the silly one
 }
 
 export type View = {
 	dialogueId: string,
 	speaker: string,
+	mood: string, -- the speaker's face (Dialogue.MOODS)
 	lines: { string },
 	options: { VisibleOption }, -- empty = tap to continue (or to close, if isLast)
 	isLast: boolean,
@@ -108,7 +112,7 @@ function Dialogue.visibleOptions(node: Node, flags: Flags): { VisibleOption }
 	local result = {}
 	for i, option in node.options or {} do
 		if Dialogue.isOptionVisible(option, flags) then
-			table.insert(result, { index = i, text = option.text })
+			table.insert(result, { index = i, text = option.text, silly = option.silly == true })
 		end
 	end
 	return result
@@ -210,6 +214,7 @@ function Dialogue.view(def: Def, session: Session, flags: Flags): View
 	return {
 		dialogueId = def.id,
 		speaker = node.speaker,
+		mood = node.mood or "normal",
 		lines = table.clone(node.lines),
 		options = Dialogue.visibleOptions(node, flags),
 		isLast = node.options == nil and node.next == nil,
@@ -326,6 +331,9 @@ function Dialogue.validate(def: any, bondTargets: { [string]: any }): { string }
 
 	for nodeId, node in def.nodes do
 		local where = "node '" .. tostring(nodeId) .. "'"
+		if node.mood ~= nil and not Dialogue.MOODS[node.mood] then
+			problem("%s has unknown mood '%s'", where, tostring(node.mood))
+		end
 		if not cast[node.speaker] then
 			problem("%s speaker '%s' is not in the cast", where, tostring(node.speaker))
 		end

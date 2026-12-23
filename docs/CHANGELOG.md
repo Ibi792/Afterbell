@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-23: New-look talks, with faces
+
+- Talks are restyled in the v2 look: the person you're talking to cuts in big on the left, their name gets stamped across the screen, the line sits on a slanted paper strip, and your answers fan in from the right. The silly answer is yellow with a little pink diamond.
+- Juno, Theo and Priya have real portraits now, drawn from simple shapes so there's nothing to upload. Faces change with the line (normal, smirk, worried, shocked). Side Bond people get a plain portrait in their color for now.
+- Tapped buttons stamp down, and gains like HEART +1 stamp in near the top.
+- **Try it:** talk to Juno on the roof. A new save shows it best: her "You heard it too" scene changes faces as it goes.
+
 ## 2026-12-23: A look for the UI (your call)
 
 - Picked one bold direction for the whole UI and drew it up: **Notebook Riot**. In the day everything looks like a doodled school notebook: cream paper, thick ink outlines, pink, teal and highlighter yellow, tilted stickers with hard shadows. At night in the Underside it's the same notebook under blacklight: black pages and glowing neon lines.

@@ -111,6 +111,125 @@ Theme.Riot = {
 	PopTime = 0.2,
 }
 
+-- v2 (Isaac: "V2 is looking much better", 2026-12-23): steep slants, giant type, misprint shadows, motion.
+Theme.Riot.SafeTop = 58 -- Roblox's own buttons live in the top strip: keep it clear
+Theme.Riot.MinText = 16 -- nothing smaller on a phone
+Theme.Riot.Slant = 7 -- degrees for the big banners (calendar, YOUR MOVE, CLEARED!)
+
+-- At night the UI takes each Underside world's colors (v2 Battle board, "world" tweak).
+-- bg/stripe = the page, text = light text, main = the big accent, second and third = the other accents.
+Theme.Riot.Worlds = {
+	[1] = { -- The After-Party
+		bg = Color3.fromRGB(20, 12, 36),
+		stripe = Color3.fromRGB(28, 18, 51),
+		text = Color3.fromRGB(244, 236, 255),
+		main = Color3.fromRGB(255, 95, 210),
+		second = Color3.fromRGB(79, 240, 255),
+		third = Color3.fromRGB(200, 255, 77),
+	},
+	[2] = { -- The Endless Exam
+		bg = Color3.fromRGB(11, 26, 20),
+		stripe = Color3.fromRGB(18, 38, 29),
+		text = Color3.fromRGB(242, 245, 232),
+		main = Color3.fromRGB(107, 227, 160),
+		second = Color3.fromRGB(255, 211, 77),
+		third = Color3.fromRGB(255, 246, 168),
+	},
+	[3] = { -- The Big Stage
+		bg = Color3.fromRGB(26, 7, 12),
+		stripe = Color3.fromRGB(38, 16, 26),
+		text = Color3.fromRGB(255, 243, 214),
+		main = Color3.fromRGB(255, 77, 94),
+		second = Color3.fromRGB(255, 194, 77),
+		third = Color3.fromRGB(255, 243, 214),
+	},
+}
+
+-- The night palette for a world (falls back to world 1).
+function Theme.world(world: any): { [string]: Color3 }
+	return Theme.Riot.Worlds[tonumber(world) or 1] or Theme.Riot.Worlds[1]
+end
+
+-- A quick stamp when a button is tapped (on a phone nothing is pre-selected; a tap answers back).
+function Theme.stampOnTap(button: GuiButton)
+	local scale = button:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+	scale.Parent = button
+	button.Activated:Connect(function()
+		scale.Scale = 0.88
+		game:GetService("TweenService")
+			:Create(
+				scale,
+				TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+				{ Scale = 1 }
+			)
+			:Play()
+	end)
+end
+
+-- Slides a GuiObject in from `offset` pixels away to where it is now (sticker fan-in).
+-- Remembers where the object first sat, so a second slide that starts mid-way still lands home.
+function Theme.slideIn(gui: GuiObject, offset: Vector2, delay: number?)
+	local home = gui:GetAttribute("SlideHome")
+	if typeof(home) ~= "UDim2" then
+		home = gui.Position
+		gui:SetAttribute("SlideHome", home)
+	end
+	local target = home :: UDim2
+	gui.Position = target + UDim2.fromOffset(offset.X, offset.Y)
+	game:GetService("TweenService")
+		:Create(
+			gui,
+			TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, delay or 0),
+			{ Position = target }
+		)
+		:Play()
+end
+
+-- Big stamped text: scales down from big with a little overshoot (WEAK!, names, CLEARED!).
+function Theme.stampIn(gui: GuiObject, delay: number?)
+	local scale = gui:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+	scale.Parent = gui
+	scale.Scale = 1.8
+	game:GetService("TweenService")
+		:Create(
+			scale,
+			TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, delay or 0),
+			{ Scale = 1 }
+		)
+		:Play()
+end
+
+-- A label with a hard colored "misprint" copy behind it, like riso printing slightly off.
+-- Returns the front label; the copy is its sibling and follows text changes.
+function Theme.misprint(label: TextLabel, color: Color3, offset: number?)
+	local back = label:Clone()
+	back.Name = label.Name .. "Misprint"
+	back.TextColor3 = color
+	back.TextStrokeTransparency = 1
+	back.ZIndex = math.max(label.ZIndex - 1, 1)
+	local d = offset or 5
+	back.Position = label.Position + UDim2.fromOffset(d, d)
+	for _, c in back:GetChildren() do
+		if not c:IsA("UIPadding") then
+			c:Destroy()
+		end
+	end
+	back.Parent = label.Parent
+	label:GetPropertyChangedSignal("Text"):Connect(function()
+		back.Text = label.Text
+	end)
+	label:GetPropertyChangedSignal("Visible"):Connect(function()
+		back.Visible = label.Visible
+	end)
+	label:GetPropertyChangedSignal("Position"):Connect(function()
+		back.Position = label.Position + UDim2.fromOffset(d, d)
+	end)
+	label.Destroying:Connect(function()
+		back:Destroy()
+	end)
+	return label
+end
+
 -- A tilt for the i-th sticker in a row, so neighbors never sit at the same angle.
 function Theme.tilt(i: number): number
 	local tilts = Theme.Riot.Tilts

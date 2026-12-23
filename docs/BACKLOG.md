@@ -16,7 +16,12 @@ Top priority, in this order. See docs/FEEDBACK.md for his words.
 - [x] **Story in the game, Act 1.** `Logic/Story` and `StoryService` play story beats once per save. Juno's "You heard it too" scene (`JunoHeardIt`) right after the Echo pick, crewmates greyed out in the hub until their Hollow falls (`BossesCleared` attribute), the Stillwater billboard over the street, grey jars in every world's corners, a Stillwater ring on the party speakers, a rare Collector enemy in each world (grey symbol, no Echo), and the Act 1 ending after The Critic (`TheBadge`).
 - [x] **Cinematic intro.** About 64 seconds, skippable, before the Echo pick for new players: letterbox bars, camera glides over the hub (Juno, Theo, Priya, the arcade, the billboard), your figure walking up to school, the Afterbell at 6 PM, the title card, then drawn screens for the fall into the Underside, the Hollow and the four lights. Shots are data (`Data/Intro`, checked by `Logic/Intro`), `IntroController` plays them, `IntroGate` holds the pick and the how-to-play cards. New sounds: school bell, the Afterbell, the drop, the Echo burst. `node tools/preview/render.js intro` renders every camera shot.
 - [x] **UI style direction.** Notebook Riot: day is a doodled notebook (cream paper, ink outlines, riso pink, teal, highlighter, tilted stickers with hard shadows), night is the same notebook under blacklight (black paper, neon lines). Mockup: https://claude.ai/artifact/T64xecss2rQkUz5mHDtJgu. Written into DESIGN.md and `Theme.Riot` (plus `Theme.tilt` and `Theme.sticker` helpers).
-- [ ] **UI style pass.** Restyle every HUD in the picked direction, with animated transitions. Battle and calendar first.
+- [ ] **UI style pass (v2).** Restyle every HUD in Notebook Riot v2 (mockup: https://claude.ai/artifact/T64xecss2rQkUz5mHDtJgu). Steps:
+  - [x] Portraits (`Data/Portraits`, `Logic/Portrait`, `PortraitView`) and moods on dialogue nodes. Dialogue restyled.
+  - [ ] Battle: YOUR MOVE banner, turn order strip, HP and SP numbers, fanned commands, WEAK! stamp, world colors.
+  - [ ] RUSH! splash with crew cut-ins, and the Victory screen.
+  - [ ] Calendar, stats and NEXT (hub HUD).
+  - [ ] The rest (Gear, Echo Book, shops, quiz, settings, Underside HUD, Echo pick).
 - [ ] **Battle presentation.** Enemy models built from parts per enemy, attack and hit animations, damage numbers, a camera that moves, effects per element, a big Rush splash.
 - [x] **Underside looks, first pass.** Checkered floors, glowing trim on every wall, corner pillars with glowing caps (`UndersideBuilder`, `Palette.trim`), and a night mood per world (`Data/Mood.underside`, `MoodController`, `UndersideWorld` attribute): dark, foggy, glowing.
 - [ ] **Underside centerpieces.** Rooms are still empty in the middle. Give each room kind a centerpiece per world (battle: an arena ring or dance floor, treasure: a pedestal, safe: a lit lounge, stairs: a glowing stairway, boss: a big set piece), and vary room shapes so floors aren't all squares.
@@ -214,7 +219,7 @@ Isaac: hands off. Claude makes original sounds and a GitHub job uploads them to 
 
 ## Questions
 
-- [ ] `[needs-isaac]` UI direction "Notebook Riot" (mockup: https://claude.ai/artifact/T64xecss2rQkUz5mHDtJgu). Good to go, or veto? Until you say otherwise, the next sessions restyle the HUDs in it (battle and calendar first).
+- [x] UI direction "Notebook Riot". Isaac: v2 is much better; do all the suggested fixes, and the art comes from Claude.
 
 - [x] What should being Tired do? Isaac: yes, start that night's run at 80% HP, and resting in a safe room fixes it.
 - [x] Should Guard give a little SP back? Isaac: yes, 3 SP per guard.

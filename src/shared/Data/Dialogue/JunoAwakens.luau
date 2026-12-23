@@ -18,6 +18,7 @@ local JunoAwakens = {
 		},
 		whoa = {
 			speaker = "Juno",
+			mood = "shocked",
 			lines = {
 				"Whoa. Whoa! Do you see that too?",
 				"It's... rewinding? It's playing my whole day backwards.",
@@ -48,6 +49,7 @@ local JunoAwakens = {
 		},
 		name = {
 			speaker = "Juno",
+			mood = "smirk",
 			lines = {
 				"It feels like a mixtape. All the stuff I never said, on repeat.",
 				"Mixtape. That's its name. Obviously.",

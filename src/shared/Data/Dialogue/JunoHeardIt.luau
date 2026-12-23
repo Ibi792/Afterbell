@@ -19,6 +19,7 @@ local JunoHeardIt = {
 		},
 		heard = {
 			speaker = "Juno",
+			mood = "worried",
 			lines = {
 				"You heard it too, didn't you? Last night. The second bell, at six.",
 				"Don't look at me like that. Nobody else ever looks up when it rings.",
@@ -44,6 +45,7 @@ local JunoHeardIt = {
 		},
 		nap = {
 			speaker = "Juno",
+			mood = "smirk",
 			lines = {
 				"Gross. Also no. You were gone. Like, gone gone.",
 				"Your chair was still spinning when I walked in.",
@@ -52,6 +54,7 @@ local JunoHeardIt = {
 		},
 		okay = {
 			speaker = "Juno",
+			mood = "worried",
 			lines = {
 				"Me? I'm always fine.",
 				"...I've heard it every night for two weeks. I just never went down.",
@@ -60,6 +63,7 @@ local JunoHeardIt = {
 		},
 		floor = {
 			speaker = "Juno",
+			mood = "normal",
 			lines = {
 				"There's a place under the school. People call it the Underside, like it's a joke.",
 				"It's made of all the stuff people won't say. And something down there is getting big.",
@@ -68,6 +72,7 @@ local JunoHeardIt = {
 		},
 		grey = {
 			speaker = "Juno",
+			mood = "worried",
 			lines = {
 				"Have you noticed how quiet this town is? Like somebody turned everyone's volume down.",
 				"The shops close early. Kids just sit there. Nobody even complains about it.",
@@ -87,11 +92,13 @@ local JunoHeardIt = {
 		},
 		alone = {
 			speaker = "Juno",
+			mood = "smirk",
 			lines = { "Who said I was figuring anything out?", "...Okay. Maybe I was." },
 			next = "bye",
 		},
 		bye = {
 			speaker = "Juno",
+			mood = "smirk",
 			lines = {
 				"The bell rings every evening. If you go down there again, don't be weird about it.",
 				"See you around, transfer kid. Don't tell anyone, okay?",
