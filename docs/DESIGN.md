@@ -102,3 +102,19 @@ Mockup: https://claude.ai/artifact/T64xecss2rQkUz5mHDtJgu (hub HUD, dialogue, ba
 - **Layout:** calendar sticky note top left, stat stickers top right, place name bottom left, main action (NEXT, battle commands) bottom right in thumb reach. Every tap target 56 px or taller.
 - Original look: no copied layouts, fonts or logos from any other game.
 
+## Portraits (Isaac, 2026-12-23: "swag and style"; take 3 approved direction)
+
+Drawn in code by `tools/portraits/make_portraits.py` (SVG, then PNG), uploaded by the Upload portraits job, ids in
+`Data/PortraitIds`. The shape portraits in `Data/Portraits` are only a fallback. Rules learned the hard way:
+
+- **Eyes are almonds, not ovals.** The heavy upper lid line sits over the top of the iris; white shows only at the
+  sides. White all the way round reads googly or delirious, so only "shocked" gets it.
+- **Moods change lid and brow shapes, not eye size.** Smirk = lower lids pushed up, one brow cocked, a side glance,
+  one mouth corner hitched with a dimple. Never a half-closed droopy lid: that reads sleepy. Worried = brows and
+  upper lids lift at the inner corners, eyes look down. Shocked = round eyes, small irises, shock lines.
+- **Brows are tapered shapes**, thick at the inner end, sitting close to the eyes.
+- **Swag comes from the outfit and attitude:** a signature color, one or two accessories that say who they are,
+  a slight lean. Theo has loose curly locs (Isaac). Keep each design's idea when restyling.
+- Blush is soft and fainter on darker skin. Ink line weight 3.6, two-tone cel shading, a jagged backdrop burst in
+  the character's color.
+
