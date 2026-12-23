@@ -4,7 +4,8 @@
 -- Side Bonds (Data/SideBonds, like Rosa) get rows too, after the classmates, and a toast pops when a
 -- new rank unlocks one of their perks.
 -- Reads the "Bond_<id>" and "Party" player attributes. Hidden until you've got Bond with someone.
--- Placeholder styling. Colors and fonts come from Theme.
+-- Notebook Riot v2: a tilted paper sticker with an ink edge and a BONDS tape label; each row has the name, a
+-- rank chip in that person's color and a thick bar. Perk toasts stamp in.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,8 +26,10 @@ local Evolution = require(ReplicatedStorage.Shared.Logic.Evolution)
 
 local BondHud = {}
 
-local PANEL_WIDTH = 176
-local ROW_HEIGHT = 40
+local DAY = Theme.Riot.Day
+local FONTS = Theme.Riot.Fonts
+local PANEL_WIDTH = 196
+local ROW_HEIGHT = 42
 
 type Row = {
 	frame: Frame,
@@ -45,39 +48,44 @@ local function makeRow(parent: Instance, id: string, displayName: string, color:
 
 	local name = Instance.new("TextLabel")
 	name.BackgroundTransparency = 1
-	name.Size = UDim2.new(1, -60, 0, 22)
-	name.Font = Theme.Fonts.Bold
-	name.TextSize = 15
+	name.Size = UDim2.new(1, -64, 0, 22)
+	name.Font = FONTS.Body
+	name.TextSize = 16
 	name.TextXAlignment = Enum.TextXAlignment.Left
-	name.TextColor3 = Theme.Colors.Paper
+	name.TextTruncate = Enum.TextTruncate.AtEnd
+	name.TextColor3 = DAY.Ink
 	name.Text = displayName
 	name.Parent = frame
 
 	local rank = Instance.new("TextLabel")
-	rank.BackgroundTransparency = 1
+	rank.BackgroundTransparency = 0
+	rank.BackgroundColor3 = color
+	rank.BorderSizePixel = 0
 	rank.AnchorPoint = Vector2.new(1, 0)
 	rank.Position = UDim2.new(1, 0, 0, 0)
 	rank.Size = UDim2.new(0, 60, 0, 22)
-	rank.Font = Theme.Fonts.Title
-	rank.TextSize = 15
-	rank.TextXAlignment = Enum.TextXAlignment.Right
-	rank.TextColor3 = color
+	rank.Rotation = 3
+	rank.Font = FONTS.Display
+	rank.TextSize = 16
+	rank.TextColor3 = DAY.Ink
 	rank.Parent = frame
 
 	local track = Instance.new("Frame")
-	track.Position = UDim2.new(0, 0, 0, 25)
-	track.Size = UDim2.new(1, 0, 0, 6)
-	track.BackgroundColor3 = Theme.Colors.Dim
+	track.Position = UDim2.new(0, 0, 0, 27)
+	track.Size = UDim2.new(1, 0, 0, 8)
+	track.BackgroundColor3 = Color3.fromRGB(228, 218, 202)
 	track.BorderSizePixel = 0
 	track.Parent = frame
-	Theme.corner(track, 3)
+	local trackEdge = Instance.new("UIStroke")
+	trackEdge.Color = DAY.Ink
+	trackEdge.Thickness = 2
+	trackEdge.Parent = track
 
 	local fill = Instance.new("Frame")
 	fill.Size = UDim2.fromScale(0, 1)
 	fill.BackgroundColor3 = color
 	fill.BorderSizePixel = 0
 	fill.Parent = track
-	Theme.corner(fill, 3)
 
 	return { frame = frame, rank = rank, fill = fill }
 end
@@ -89,16 +97,22 @@ local function showToast(gui: ScreenGui, message: string, color: Color3, row: nu
 	toast.Name = "PerkToast"
 	toast.AnchorPoint = Vector2.new(0.5, 0)
 	toast.Position = UDim2.new(0.5, 0, 0, 70 + row * 92)
-	toast.Size = UDim2.new(0, 340, 0, 84)
+	toast.Size = UDim2.new(0, 360, 0, 84)
 	toast.BackgroundColor3 = color
-	toast.Rotation = -2
-	toast.Font = Theme.Fonts.Bold
-	toast.TextColor3 = Theme.Colors.Ink
-	toast.TextSize = 17
+	toast.BorderSizePixel = 0
+	toast.Rotation = if row % 2 == 0 then -4 else 3
+	toast.Font = FONTS.Body
+	toast.TextColor3 = DAY.Ink
+	toast.TextSize = 18
 	toast.TextWrapped = true
 	toast.Text = message
 	toast.Parent = gui
-	Theme.corner(toast, 12)
+	local edge = Instance.new("UIStroke")
+	edge.Color = DAY.Ink
+	edge.Thickness = 4
+	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	edge.Parent = toast
+	Theme.stampIn(toast)
 	local pad = Instance.new("UIPadding")
 	pad.PaddingLeft = UDim.new(0, 12)
 	pad.PaddingRight = UDim.new(0, 12)
@@ -136,11 +150,17 @@ function BondHud.start()
 	panel.ScrollingDirection = Enum.ScrollingDirection.Y
 	panel.ScrollBarThickness = 4
 	panel.BorderSizePixel = 0
-	panel.BackgroundColor3 = Theme.Colors.Ink
-	panel.BackgroundTransparency = 0.15
+	panel.BackgroundColor3 = DAY.Paper
+	panel.BackgroundTransparency = 0
+	panel.Rotation = 2
+	panel.ScrollBarImageColor3 = DAY.Ink
 	panel.Visible = false
 	panel.Parent = gui
-	Theme.corner(panel, 10)
+	local panelEdge = Instance.new("UIStroke")
+	panelEdge.Color = DAY.Ink
+	panelEdge.Thickness = 3
+	panelEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	panelEdge.Parent = panel
 
 	local pad = Instance.new("UIPadding")
 	pad.PaddingTop = UDim.new(0, 6)
@@ -167,12 +187,12 @@ function BondHud.start()
 
 	local title = Instance.new("TextLabel")
 	title.BackgroundTransparency = 1
-	title.Size = UDim2.new(1, 0, 0, 20)
+	title.Size = UDim2.new(1, 0, 0, 26)
 	title.LayoutOrder = 0
-	title.Font = Theme.Fonts.Title
-	title.TextSize = 13
+	title.Font = FONTS.Display
+	title.TextSize = 20
 	title.TextXAlignment = Enum.TextXAlignment.Left
-	title.TextColor3 = Theme.Colors.Muted
+	title.TextColor3 = DAY.Pink
 	title.Text = "BONDS"
 	title.Parent = panel
 
@@ -232,10 +252,10 @@ function BondHud.start()
 				label.BackgroundTransparency = 1
 				label.Size = UDim2.new(1, 0, 0, 22)
 				label.LayoutOrder = PARTY_ORDER + i
-				label.Font = Theme.Fonts.Bold
-				label.TextSize = 15
+				label.Font = FONTS.Body
+				label.TextSize = 16
 				label.TextXAlignment = Enum.TextXAlignment.Left
-				label.TextColor3 = Theme.classmateColor(id)
+				label.TextColor3 = DAY.Ink
 				label.Text = if echo then string.format("%s + %s", id, echo.name) else id
 				label.Parent = panel
 				table.insert(partyRows, label)
@@ -251,7 +271,7 @@ function BondHud.start()
 			row.frame.Visible = false
 		else
 			row.frame.Visible = true
-			row.rank.Text = "Rank " .. Bonds.rankFor(points, Bonds.SLICE_MAX_RANK)
+			row.rank.Text = "RK " .. Bonds.rankFor(points, Bonds.SLICE_MAX_RANK)
 			local into, needed = Bonds.progress(points)
 			row.fill.Size = UDim2.fromScale(if needed == 0 then 1 else into / needed, 1)
 		end

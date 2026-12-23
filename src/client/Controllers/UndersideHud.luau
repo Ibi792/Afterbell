@@ -3,7 +3,8 @@
 -- bottom-right (where the calendar's Next button sits in the hub). The server sends UndersideState:
 -- { floor, host, notice? } while you're in a run, and nil (plus a goodbye notice) when you leave.
 -- Notices wait while a battle or the Morning quiz covers the screen, so "You beat ..." isn't missed.
--- Placeholder styling. Isaac owns the final UI look.
+-- Notebook Riot v2, in the night colors of the world you're in (Theme.world): the floor on a slanted
+-- banner top left, notices as tilted neon strips, and HEAD HOME as an outlined cut strip bottom right.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -27,18 +28,28 @@ function UndersideHud.start()
 	gui.DisplayOrder = 5
 	gui.Parent = player:WaitForChild("PlayerGui")
 
+	local FONTS = Theme.Riot.Fonts
+	local W = Theme.world(1)
+
 	local floorLabel = Instance.new("TextLabel")
 	floorLabel.Name = "Floor"
-	floorLabel.AnchorPoint = Vector2.new(0.5, 0)
-	floorLabel.Position = UDim2.new(0.5, 0, 0, 76)
-	floorLabel.Size = UDim2.new(0, 220, 0, 36)
-	floorLabel.BackgroundColor3 = Theme.Colors.Night
-	floorLabel.Font = Theme.Fonts.Title
-	floorLabel.TextColor3 = Theme.Colors.Paper
-	floorLabel.TextSize = 20
+	floorLabel.Position = UDim2.new(0, -12, 0, 30)
+	floorLabel.Size = UDim2.new(0, 280, 0, 46)
+	floorLabel.Rotation = -Theme.Riot.Slant
+	floorLabel.BackgroundColor3 = W.main
+	floorLabel.BorderSizePixel = 0
+	floorLabel.Font = FONTS.Display
+	floorLabel.TextColor3 = W.bg
+	floorLabel.TextScaled = true
+	floorLabel.TextXAlignment = Enum.TextXAlignment.Left
 	floorLabel.Visible = false
 	floorLabel.Parent = gui
-	Theme.corner(floorLabel, 10)
+	local floorPad = Instance.new("UIPadding")
+	floorPad.PaddingLeft = UDim.new(0, 28)
+	floorPad.PaddingRight = UDim.new(0, 12)
+	floorPad.PaddingTop = UDim.new(0, 6)
+	floorPad.PaddingBottom = UDim.new(0, 4)
+	floorPad.Parent = floorLabel
 
 	local notice = Instance.new("TextLabel")
 	notice.Name = "Notice"
@@ -46,15 +57,21 @@ function UndersideHud.start()
 	notice.Position = UDim2.new(0.5, 0, 0, 120)
 	notice.Size = UDim2.new(1, -40, 0, 0)
 	notice.AutomaticSize = Enum.AutomaticSize.Y
-	notice.BackgroundColor3 = Theme.Colors.Ink
-	notice.BackgroundTransparency = 0.15
-	notice.Font = Theme.Fonts.Bold
-	notice.TextColor3 = Theme.Colors.Paper
+	notice.BackgroundColor3 = W.bg
+	notice.BackgroundTransparency = 0.05
+	notice.BorderSizePixel = 0
+	notice.Rotation = -2
+	notice.Font = FONTS.Body
+	notice.TextColor3 = W.text
 	notice.TextSize = 18
 	notice.TextWrapped = true
 	notice.Visible = false
 	notice.Parent = gui
-	Theme.corner(notice, 10)
+	local noticeEdge = Instance.new("UIStroke")
+	noticeEdge.Color = W.second
+	noticeEdge.Thickness = 3
+	noticeEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	noticeEdge.Parent = notice
 	local pad = Instance.new("UIPadding")
 	pad.PaddingTop = UDim.new(0, 8)
 	pad.PaddingBottom = UDim.new(0, 8)
@@ -69,18 +86,41 @@ function UndersideHud.start()
 	leave.Name = "LeaveButton"
 	leave.AnchorPoint = Vector2.new(1, 1)
 	leave.Position = UDim2.new(1, -20, 1, -20)
-	leave.Size = UDim2.new(0, 180, 0, 64)
-	leave.BackgroundColor3 = Theme.Colors.Button
-	leave.Font = Theme.Fonts.Bold
-	leave.TextColor3 = Theme.Colors.Paper
-	leave.TextSize = 20
-	leave.Text = "Head home"
+	leave.Size = UDim2.new(0, 210, 0, 64)
+	leave.Rotation = -5
+	leave.AutoButtonColor = false
+	leave.BackgroundColor3 = W.bg
+	leave.BorderSizePixel = 0
+	leave.Font = FONTS.Display
+	leave.TextColor3 = W.text
+	leave.TextSize = 24
+	leave.Text = "HEAD HOME"
 	leave.Visible = false
 	leave.Parent = gui
-	Theme.corner(leave, 14)
+	local leaveEdge = Instance.new("UIStroke")
+	leaveEdge.Color = W.text
+	leaveEdge.Thickness = 3
+	leaveEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	leaveEdge.Parent = leave
+	Theme.stampOnTap(leave)
+
+	local armed = false
+
+	-- Paints everything in the colors of the world you're in.
+	local function paint()
+		W = Theme.world(player:GetAttribute("UndersideWorld"))
+		floorLabel.BackgroundColor3 = W.main
+		floorLabel.TextColor3 = W.bg
+		notice.BackgroundColor3 = W.bg
+		notice.TextColor3 = W.text
+		noticeEdge.Color = W.second
+		leave.BackgroundColor3 = if armed then W.third else W.bg
+		leave.TextColor3 = if armed then W.bg else W.text
+		leaveEdge.Color = W.text
+	end
+	player:GetAttributeChangedSignal("UndersideWorld"):Connect(paint)
 
 	-- Two taps so nobody bails by accident: the first asks, the second leaves.
-	local armed = false
 	local hostRun = true
 	leave.Activated:Connect(function()
 		if armed then
@@ -89,11 +129,13 @@ function UndersideHud.start()
 			return
 		end
 		armed = true
-		leave.Text = if hostRun then "Sure? Ends the night" else "Sure? Tap again"
+		leave.Text = if hostRun then "SURE? ENDS THE NIGHT" else "SURE? TAP AGAIN"
+		paint()
 		task.delay(3, function()
 			if armed then
 				armed = false
-				leave.Text = "Head home"
+				leave.Text = "HEAD HOME"
+				paint()
 			end
 		end)
 	end)
@@ -139,7 +181,8 @@ function UndersideHud.start()
 			floorLabel.Visible = false
 			leave.Visible = false
 			armed = false
-			leave.Text = "Head home"
+			leave.Text = "HEAD HOME"
+			paint()
 			show(goodbye)
 			return
 		end
@@ -147,7 +190,11 @@ function UndersideHud.start()
 		if type(state.sound) == "string" then
 			SoundController.play(state.sound)
 		end
-		floorLabel.Text = state.floor
+		floorLabel.Text = string.upper(tostring(state.floor))
+		if not floorLabel.Visible then
+			paint()
+			Theme.slideIn(floorLabel, Vector2.new(-320, 0))
+		end
 		floorLabel.Visible = true
 		leave.Visible = true
 		show(state.notice)

@@ -24,7 +24,8 @@ Top priority, in this order. See docs/FEEDBACK.md for his words.
   - [x] Portraits for side Bond people (Rosa, Ms. Okafor, Coach Dale, Pip, Mr. Hollis, Mrs. Lim, Grandpa Joe, Dex) in the same style.
   - [x] Calendar, stats and NEXT (hub HUD). `Calendar.weekday`, `Calendar.nextLabel`.
   - [x] Echo pick and Morning quiz.
-  - [ ] The rest, in this order: Underside HUD (floor, Leave), Bond panel, Echo Book, Gear screen, snack machine and gear stand, settings panel, crew list, how-to-play cards.
+  - [x] Underside HUD, Bond panel, Echo Book, Gear screen.
+  - [ ] Snack machine and gear stand, settings panel, crew list, how-to-play cards, zone tag.
   - [ ] Isaac may get the portraits redrawn by an artist later: the game swaps images by character and mood (`Data/PortraitIds`), so new art drops straight in.
 - [ ] **Battle presentation.** Enemy models built from parts per enemy, attack and hit animations, damage numbers, a camera that moves, effects per element, a big Rush splash.
 - [x] **Underside looks, first pass.** Checkered floors, glowing trim on every wall, corner pillars with glowing caps (`UndersideBuilder`, `Palette.trim`), and a night mood per world (`Data/Mood.underside`, `MoodController`, `UndersideWorld` attribute): dark, foggy, glowing.

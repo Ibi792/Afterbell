@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-23: Underside HUD, Bonds, Echo Book and Gear restyled
+
+- Down in the Underside, the floor number sits on a slanted banner top left, notices are tilted strips, and HEAD HOME is an outlined strip bottom right. All of it takes the colors of the world you're in, and HEAD HOME lights up when it asks "Sure?".
+- The Bond panel is a tilted paper sticker with a BONDS label, a rank chip in each person's color, and thicker bars. Perk toasts stamp in.
+- The Echo Book is a night page: found Echoes are tilted cards in their element's color with IN USE stamped on the active one, and missing ones are dark "???" cards with a hand-written hint.
+- The Gear screen is a paper page with a teal GEAR banner. Whatever you're wearing sits on a highlighter swipe with an EQUIPPED stamp.
+- **Try it:** open the Echo Book and Gear tabs top right, then start an Underside run and tap HEAD HOME once.
+
 ## 2026-12-23: Juno's headphones sit right
 
 - Juno wears her headphones around her neck properly now: the band goes behind her neck and the cups rest on her collarbones (Isaac's catch). All four of her moods are updated.

@@ -3,7 +3,8 @@
 -- you own. Tap a piece to equip it, tap it again to take it off (GearTap remote, see GearService).
 -- Reads the "GearOwned", "Weapon" and "Charm" player attributes. The button shows up once you've
 -- picked your day 1 Echo (same as the Echo Book).
--- Placeholder styling. Isaac owns the final UI look.
+-- Notebook Riot v2, day side: a paper page with a slanted teal GEAR banner, pieces as tilted paper cards
+-- with ink edges; what you're wearing sits on a highlighter swipe with an EQUIPPED stamp.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,14 +17,16 @@ local Theme = require(script.Parent.Parent.Theme)
 
 local GearHud = {}
 
-local INK = Theme.Colors.Ink
-local PAPER = Theme.Colors.Paper
-local MUTED = Theme.Colors.Muted
+local DAY = Theme.Riot.Day
+local FONTS = Theme.Riot.Fonts
+local INK = DAY.Ink
+local PAPER = DAY.Paper
+local MUTED = Color3.fromRGB(110, 100, 120)
 local corner = Theme.corner
 
 local BUTTON_HEIGHT = 56
 local CARD_HEIGHT = 76
-local EQUIPPED = Theme.Colors.Talk
+local EQUIPPED = DAY.Highlighter
 
 local function text(parent: Instance, name: string, font: Enum.Font, size: number): TextLabel
 	local l = Instance.new("TextLabel")
@@ -31,7 +34,7 @@ local function text(parent: Instance, name: string, font: Enum.Font, size: numbe
 	l.BackgroundTransparency = 1
 	l.Font = font
 	l.TextSize = size
-	l.TextColor3 = PAPER
+	l.TextColor3 = INK
 	l.TextXAlignment = Enum.TextXAlignment.Left
 	l.TextYAlignment = Enum.TextYAlignment.Top
 	l.TextWrapped = true
@@ -49,34 +52,37 @@ local function card(parent: Instance, def: any, on: boolean, order: number, onTa
 	button.Name = def.id
 	button.LayoutOrder = order
 	button.Text = ""
-	button.AutoButtonColor = true
-	button.Size = UDim2.new(1, -8, 0, CARD_HEIGHT)
-	button.BackgroundColor3 = INK
-	button.BackgroundTransparency = 0.05
+	button.AutoButtonColor = false
+	button.Size = UDim2.new(1, -16, 0, CARD_HEIGHT)
+	button.Rotation = if order % 2 == 0 then 1 else -1
+	button.BackgroundColor3 = if on then EQUIPPED else PAPER
+	button.BorderSizePixel = 0
 	button.Parent = parent
-	corner(button, Theme.Radius.Medium)
-	if on then
-		local stroke = Instance.new("UIStroke")
-		stroke.Color = EQUIPPED
-		stroke.Thickness = 3
-		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		stroke.Parent = button
-	end
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = INK
+	stroke.Thickness = if on then 4 else 3
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = button
+	Theme.stampOnTap(button)
 
-	local title = text(button, "Name", Theme.Fonts.Title, 20)
+	local title = text(button, "Name", FONTS.Display, 22)
 	title.Position = UDim2.new(0, 14, 0, 8)
-	title.Size = UDim2.new(1, -140, 0, 24)
-	title.Text = def.name
+	title.Size = UDim2.new(1, -140, 0, 26)
+	title.Text = string.upper(def.name)
 
-	local tag = text(button, "Tag", Theme.Fonts.Title, 15)
+	local tag = text(button, "Tag", FONTS.Display, 16)
 	tag.AnchorPoint = Vector2.new(1, 0)
-	tag.Position = UDim2.new(1, -12, 0, 11)
-	tag.Size = UDim2.new(0, 120, 0, 20)
-	tag.TextXAlignment = Enum.TextXAlignment.Right
-	tag.TextColor3 = if on then EQUIPPED else MUTED
+	tag.Position = UDim2.new(1, -12, 0, 8)
+	tag.Size = UDim2.new(0, 116, 0, 24)
+	tag.TextXAlignment = Enum.TextXAlignment.Center
+	tag.TextYAlignment = Enum.TextYAlignment.Center
+	tag.Rotation = if on then 6 else 0
+	tag.BackgroundTransparency = if on then 0 else 1
+	tag.BackgroundColor3 = DAY.Pink
+	tag.TextColor3 = if on then INK else MUTED
 	tag.Text = if on then "EQUIPPED" else slotName(def.slot):upper()
 
-	local body = text(button, "Blurb", Theme.Fonts.Body, 15)
+	local body = text(button, "Blurb", FONTS.Body, 16)
 	body.Position = UDim2.new(0, 14, 0, 36)
 	body.Size = UDim2.new(1, -28, 1, -40)
 	body.Text = def.blurb
@@ -119,19 +125,35 @@ function GearHud.start()
 	overlay.Text = ""
 	overlay.AutoButtonColor = false
 	overlay.Size = UDim2.fromScale(1, 1)
-	overlay.BackgroundColor3 = Color3.fromRGB(24, 28, 44)
-	overlay.BackgroundTransparency = 0.08
+	overlay.BackgroundColor3 = PAPER
+	overlay.BackgroundTransparency = 0
 	overlay.Visible = false
 	overlay.Parent = gui
 
-	local header = text(overlay, "Title", Theme.Fonts.Title, 26)
-	header.Position = UDim2.new(0, 20, 0, 14)
-	header.Size = UDim2.new(1, -40, 0, 32)
-	header.Text = "Gear"
+	-- Notebook margin down the left edge of the page.
+	local margin = Instance.new("Frame")
+	margin.Name = "Margin"
+	margin.Position = UDim2.new(0, 10, 0, 0)
+	margin.Size = UDim2.new(0, 2, 1, 0)
+	margin.BackgroundColor3 = DAY.Margin
+	margin.BorderSizePixel = 0
+	margin.Parent = overlay
+
+	local header = text(overlay, "Title", FONTS.Display, 30)
+	header.Position = UDim2.new(0, -12, 0, 10)
+	header.Size = UDim2.new(0, 240, 0, 44)
+	header.Rotation = -3
+	header.BackgroundTransparency = 0
+	header.BackgroundColor3 = DAY.Teal
+	header.TextYAlignment = Enum.TextYAlignment.Center
+	header.Text = "GEAR"
+	local headerPad = Instance.new("UIPadding")
+	headerPad.PaddingLeft = UDim.new(0, 32)
+	headerPad.Parent = header
 
 	-- What's on right now, and what it adds up to.
-	local summary = text(overlay, "Equipped", Theme.Fonts.Body, 17)
-	summary.Position = UDim2.new(0, 20, 0, 50)
+	local summary = text(overlay, "Equipped", FONTS.Hand, 18)
+	summary.Position = UDim2.new(0, 24, 0, 58)
 	summary.Size = UDim2.new(1, -40, 0, 48)
 
 	local list = Instance.new("ScrollingFrame")
@@ -152,7 +174,7 @@ function GearHud.start()
 	width.MaxSize = Vector2.new(640, math.huge)
 	width.Parent = list
 
-	local empty = text(list, "Empty", Theme.Fonts.Body, 17)
+	local empty = text(list, "Empty", FONTS.Hand, 18)
 	empty.Size = UDim2.new(1, -8, 0, 60)
 	empty.TextColor3 = MUTED
 	empty.Text =
@@ -162,14 +184,10 @@ function GearHud.start()
 	close.Name = "Close"
 	close.AnchorPoint = Vector2.new(1, 1)
 	close.Position = UDim2.new(1, -20, 1, -16)
-	close.Size = UDim2.new(0, 160, 0, BUTTON_HEIGHT)
-	close.BackgroundColor3 = Theme.Colors.Day
-	close.Font = Theme.Fonts.Title
-	close.TextSize = 22
-	close.TextColor3 = PAPER
+	close.Size = UDim2.new(0, 170, 0, BUTTON_HEIGHT)
 	close.Text = "Close"
 	close.Parent = overlay
-	corner(close, Theme.Radius.Medium)
+	Theme.tab(close, DAY.Pink, INK, -4)
 
 	local function bonusText(weapon: string?, charm: string?): string
 		local state: Gear.State = { owned = {}, weapon = weapon, charm = charm }
