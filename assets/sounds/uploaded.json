@@ -19,6 +19,16 @@
     "sha256": "2285b805228200d5c8db495b2630f262c3f6b783da57a76c89e5db377f681baa",
     "state": "Reviewing"
   },
+  "bell_after.ogg": {
+    "assetId": 109054364005948,
+    "sha256": "4d9f0d125f7f2ed405b332c147b5c5c6f88a6689494b8788cd48001d8e4d878a",
+    "state": "Reviewing"
+  },
+  "bell_school.ogg": {
+    "assetId": 125701886156426,
+    "sha256": "328cffd3620c94d220e6b41c4507a5250b80de9c0e4edbba84c373e3b2816e8e",
+    "state": "Reviewing"
+  },
   "confirm.ogg": {
     "assetId": 100460944930765,
     "sha256": "9f63241677953ca6500ee54a4d366a6dbbfd165ea0d18f28ff9df1eb755f7123",
@@ -27,6 +37,16 @@
   "crit.ogg": {
     "assetId": 83638127596292,
     "sha256": "3dc6393174331be1dd0d4a44931b4bb0f19dd7894ff61fb8f33304f956ad0f4d",
+    "state": "Reviewing"
+  },
+  "drop.ogg": {
+    "assetId": 129564954807732,
+    "sha256": "b0f6e182d8ada09386d514251cf65e81a4d78894c25c33838d868fa7da2be1b7",
+    "state": "Reviewing"
+  },
+  "echo_burst.ogg": {
+    "assetId": 116061472635425,
+    "sha256": "2fed98f6af3978115f4013b9781a2bb857c2dd7c50fd23b9b3d4d8b0cf7ab40e",
     "state": "Reviewing"
   },
   "echo_join.ogg": {
