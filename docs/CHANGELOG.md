@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-23: Portraits, take 3
+
+- Rebuilt every eye: almond-shaped, with a heavy upper lid over the iris, so nobody looks googly or sleepy anymore. White only shows all the way round when someone's shocked.
+- Smirks are smug now instead of droopy: lower lids push up, one brow cocks, the eyes glance to the side, and one mouth corner hitches with a dimple. Worried brows lift in the middle.
+- Theo has loose curly locs with gold cuffs instead of the high-top.
+- Preview: https://claude.ai/artifact/T64xecss2rQkUz5mHDtJgu (portrait rows).
+- **Try it:** after the Upload portraits job is green and the next push lands, talk to anyone. Juno's "You heard it too" scene runs through several moods.
+
 ## 2026-12-23: HUD tabs, and the town's faces go live
 
 - The Settings, Gear and Echo Book buttons top right are now tilted stickers (paper, teal, pink) with ink outlines, and they stamp when tapped.

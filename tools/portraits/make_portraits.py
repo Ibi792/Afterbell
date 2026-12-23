@@ -43,55 +43,79 @@ def mirror_x(points, cx=150):
 
 
 def eye(cx, cy, iris, mood, side, liner=False, lid_color="#F2DCC6"):
-    """An anime eye: white, iris with a darker top, pupil, two catchlights, a thick upper lash line."""
-    out = []
-    rx, ry = 15, 12
-    iris_r, look_y = 9.5, 1
-    if mood == "shocked":
-        rx, ry, iris_r, look_y = 16, 15, 6.5, 0
-    if mood == "worried":
-        ry, look_y = 11, 3
-    out.append(ellipse(cx, cy, rx, ry, "#FFFFFF", INK, 2.4))
-    clip = f'clip-path="url(#eye{side})"'
-    out.append(f'<clipPath id="eye{side}"><ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}"/></clipPath>')
-    out.append(f'<g {clip}>')
-    out.append(ellipse(cx + (1 if side == "L" else -1), cy + look_y, iris_r, iris_r * 1.12, iris, None))
-    out.append(ellipse(cx, cy + look_y - iris_r * 0.55, iris_r * 1.1, iris_r * 0.55, INK, None, extra='opacity="0.35"'))
-    out.append(ellipse(cx + (1 if side == "L" else -1), cy + look_y + 1, iris_r * 0.42, iris_r * 0.5, INK, None))
-    out.append(ellipse(cx + 3.5, cy + look_y - 3.5, 3, 3, "#FFFFFF", None))
-    out.append(ellipse(cx - 3, cy + look_y + 4, 1.4, 1.4, "#FFFFFF", None))
-    if mood == "smirk" and side == "R":
-        # A lazy half-closed lid on one eye.
-        out.append(path(f"M{cx - rx - 2} {cy - ry - 2} L{cx + rx + 2} {cy - ry - 2} L{cx + rx + 2} {cy + 1} Q{cx} {cy - 4} {cx - rx - 2} {cy + 1} Z", lid_color, None))
+    """An almond eye in the cel-shaded portrait style: a heavy upper lid line that sits over the top of the
+    iris (no white above it), white showing only at the sides, a tall iris with a darker top band, a pupil,
+    two catchlights, and a short flick at the outer corner. Moods change the lid shapes, not the size:
+      normal  - relaxed almond
+      smirk   - smug: lower lid pushed up, upper lid flatter (both eyes), iris glancing to the side
+      worried - upper lid lifts at the inner corner, iris looks down
+      shocked - the only one with white all round: tall, round, a small iris
+    `side` is "L" (the viewer's left eye) or "R". The outer corner is away from the nose."""
+    sgn = -1 if side == "L" else 1  # direction of the outer corner
+    w = 17  # half width
+    inner = (cx - sgn * w, cy + 2)
+    outer = (cx + sgn * w, cy - 1)
+    top, low = 20, 13  # how high the upper lid arcs, how low the lower lid dips
+    iris_rx, iris_ry, look_x, look_y = 10, 12.5, 0, 2
+    if mood == "smirk":
+        top, low, look_x, look_y = 16, 7, -sgn * 3, 0
+    elif mood == "worried":
+        top, low, look_y = 19, 12, 4
+    elif mood == "shocked":
+        top, low, iris_rx, iris_ry, look_y = 24, 18, 6.5, 7.5, 0
+    # Upper lid: from the inner corner up and over to the outer corner. Worried lifts the inner side.
+    inner_lift = 6 if mood == "worried" else 0
+    c1 = (cx - sgn * 8, cy - top - inner_lift)
+    c2 = (cx + sgn * 9, cy - top + (2 if mood != "shocked" else 0))
+    upper = f"M{inner[0]} {inner[1]} C{c1[0]} {c1[1]} {c2[0]} {c2[1]} {outer[0]} {outer[1]}"
+    lower = f"Q{cx} {cy + low} {inner[0]} {inner[1]}"
+    shape = upper + " " + lower + " Z"
+    out = [f'<clipPath id="eye{side}{mood}"><path d="{shape}"/></clipPath>']
+    out.append(path(shape, "#FFFFFF", None))
+    out.append(f'<g clip-path="url(#eye{side}{mood})">')
+    icx, icy = cx + look_x, cy + look_y
+    out.append(ellipse(icx, icy, iris_rx, iris_ry, iris, INK, 1.6))
+    out.append(ellipse(icx, icy - iris_ry * 0.62, iris_rx * 1.2, iris_ry * 0.42, INK, None, 'opacity="0.3"'))
+    out.append(ellipse(icx, icy + iris_ry * 0.45, iris_rx * 0.75, iris_ry * 0.32, "#FFFFFF", None, 'opacity="0.3"'))
+    out.append(ellipse(icx, icy + 1, iris_rx * 0.42, iris_ry * 0.45, INK, None))
+    out.append(ellipse(icx + 3.5, icy - 4.5, 3.4, 3, "#FFFFFF", None))
+    out.append(ellipse(icx - 3, icy + 4, 1.4, 1.4, "#FFFFFF", None))
+    # The lid's shadow across the top of the eye.
+    out.append(path(f"{upper} L{outer[0]} {outer[1] - 30} L{inner[0]} {inner[1] - 30} Z", INK, None, 0, 'opacity="0.08"'))
     out.append("</g>")
-    top = cy - ry + (13 if (mood == "smirk" and side == "R") else 0)
-    sgn = -1 if side == "L" else 1
-    # Upper lash line (thick), with a flick at the outer corner.
-    out.append(line(f"M{cx - rx - 1} {top + 3} Q{cx} {top - 6} {cx + rx + 1} {top + 3}", INK, 5))
-    outer = cx + sgn * (rx + 1)
-    flick = 9 if liner else 5
-    out.append(line(f"M{outer} {top + 3} L{outer + sgn * flick} {top - 3 - (3 if liner else 0)}", INK, 4.2 if liner else 3.6))
-    out.append(line(f"M{cx - rx + 3} {cy + ry - 1} Q{cx} {cy + ry + 2} {cx + rx - 3} {cy + ry - 1}", INK, 1.6, 'opacity="0.6"'))
+    # Heavy upper lash line with a flick past the outer corner; a short lower lash at the outer third.
+    out.append(line(upper, INK, 5.2))
+    flick = 10 if liner else 6
+    out.append(line(f"M{outer[0]} {outer[1]} l{sgn * flick} {-5 if liner else -3}", INK, 4.4 if liner else 3.6))
+    out.append(line(f"M{cx + sgn * 5} {cy + low * 0.75} Q{cx + sgn * 12} {cy + low * 0.5} {outer[0]} {outer[1] + 1}", INK, 2))
+    if mood == "smirk":  # the cheek pushing up under a smug eye
+        out.append(line(f"M{cx - 8} {cy + low + 6} Q{cx} {cy + low + 3} {cx + 8} {cy + low + 6}", INK, 1.6, 'opacity="0.45"'))
     return "".join(out)
 
 
 def brows(mood, y, color, thick=5.5):
-    # Left brow from (106, y) to (138, y); inner end is the right end for the left brow.
+    """Tapered brows: thick at the inner end, thin at the outer. The left brow's inner end is on its right."""
     shapes = {
-        "normal": ((108, y + 2), (122, y - 3), (138, y)),
-        "smirk": ((108, y + 3), (122, y - 1), (138, y + 3)),
-        "worried": ((108, y + 2), (124, y), (138, y - 7)),
-        "shocked": ((108, y - 4), (122, y - 10), (138, y - 6)),
+        "normal": ((108, y + 2), (122, y - 3), (139, y + 1)),
+        "smirk": ((108, y + 4), (122, y + 1), (139, y + 4)),  # the low, unbothered one
+        "worried": ((108, y + 3), (125, y + 1), (139, y - 7)),
+        "shocked": ((108, y - 5), (122, y - 11), (139, y - 7)),
     }
     shapes_r = {
-        "normal": ((162, y), (178, y - 3), (192, y + 2)),
-        "smirk": ((162, y - 6), (178, y - 13), (192, y - 6)),  # one brow up: the cocky one
-        "worried": ((162, y - 7), (176, y), (192, y + 2)),
-        "shocked": ((162, y - 6), (178, y - 10), (192, y - 4)),
+        "normal": ((161, y + 1), (178, y - 3), (192, y + 2)),
+        "smirk": ((161, y - 4), (176, y - 13), (192, y - 7)),  # cocked up: the cocky one
+        "worried": ((161, y - 7), (175, y + 1), (192, y + 3)),
+        "shocked": ((161, y - 7), (178, y - 11), (192, y - 5)),
     }
     out = []
-    for (a, b, c) in (shapes[mood], shapes_r[mood]):
-        out.append(line(f"M{a[0]} {a[1]} Q{b[0]} {b[1]} {c[0]} {c[1]}", color, thick))
+    for (outer_pt, mid, inner_pt) in (shapes[mood], tuple(reversed(shapes_r[mood]))):
+        ox, oy = outer_pt
+        mx, my = mid
+        ix, iy = inner_pt
+        # A filled taper: thin at the outer end, thick at the inner end.
+        d = (f"M{ox} {oy} Q{mx} {my - thick * 0.5} {ix} {iy - thick * 0.6} "
+             f"L{ix} {iy + thick * 0.6} Q{mx} {my + thick * 0.5} {ox} {oy + 1} Z")
+        out.append(path(d, color, color, 1.2))
     return "".join(out)
 
 
@@ -99,9 +123,11 @@ def mouth(mood, y=198, teeth=False):
     if mood == "normal":
         return line(f"M138 {y} Q150 {y + 5} 162 {y - 1}", INK, 3.4)
     if mood == "smirk":
+        # One corner hitched up, the other flat, and a dimple at the high corner.
         if teeth:
-            return path(f"M134 {y - 2} Q152 {y + 10} 170 {y - 10} Q156 {y - 2} 134 {y - 2} Z", "#FFFFFF", INK, 3) + line(f"M168 {y - 9} l5 -2", INK, 2.6)
-        return line(f"M136 {y} Q154 {y + 4} 168 {y - 9}", INK, 3.6) + line(f"M168 {y - 9} l4 -1", INK, 2.6)
+            return (path(f"M138 {y} Q154 {y + 6} 168 {y - 8} Q158 {y - 1} 138 {y} Z", "#FFFFFF", INK, 3)
+                    + line(f"M168 {y - 8} q5 -1 6 3", INK, 2.4))
+        return line(f"M139 {y + 1} Q155 {y + 4} 167 {y - 7}", INK, 3.6) + line(f"M167 {y - 7} q5 -1 6 3", INK, 2.4)
     if mood == "worried":
         return line(f"M140 {y + 2} Q145 {y - 3} 150 {y + 1} Q155 {y - 3} 160 {y + 2}", INK, 3.2)
     return path(f"M142 {y - 6} Q150 {y - 10} 158 {y - 6} Q161 {y + 8} 150 {y + 10} Q139 {y + 8} 142 {y - 6} Z", "#5A1E36", INK, 3) + ellipse(150, y + 6, 5, 3, "#FF7FA8", None)
@@ -234,17 +260,38 @@ def theo(mood):
     L.append(path("M130 200 L170 200 L170 222 C158 230 142 230 130 222 Z", shade, None))
     L.append(face_base(skin, shade))
     L.append(ellipse(216, 170, 2.6, 2.6, "#FFFFFF", INK, 1.4))  # stud
-    # High-top fade: tall, squared, a shaved part line, sharp lineup.
-    L.append(path("M90 120 C88 80 92 30 112 18 C140 6 178 8 198 20 C214 34 214 84 210 120 C196 104 104 104 90 120 Z", hair))
-    L.append(path("M104 40 C130 24 170 24 194 38 L192 48 C168 36 132 36 106 50 Z", hair_l, None))
-    L.append(line("M124 104 L134 84", "#C28A6A", 2.6))  # the shaved part
-    L.append(path("M90 120 L96 150 L100 122 Z", hair) + path("M210 120 L204 150 L200 122 Z", hair))
+    # Loose curly locs: a full crown, then locs falling around the face in loose waves, each one a thick
+    # ink-edged rope with a light highlight, a few with gold cuffs.
+    L.append(path("M86 132 C76 70 110 34 152 34 C196 34 228 70 216 132 C196 104 108 104 86 132 Z", hair))
+    locs = [
+        # (start x, start y, list of (dx, dy) wave steps)
+        (92, 96, [(-10, 26), (6, 26), (-8, 28), (4, 24)]),
+        (104, 84, [(-8, 30), (8, 28), (-6, 26)]),
+        (208, 96, [(10, 26), (-6, 26), (8, 28), (-4, 24)]),
+        (196, 84, [(8, 30), (-8, 28), (6, 26)]),
+        (122, 70, [(-6, 22), (6, 20)]),
+        (178, 70, [(6, 22), (-6, 20)]),
+        (150, 62, [(-4, 20), (4, 16)]),
+        (84, 120, [(-12, 30), (8, 30), (-6, 34)]),
+        (216, 120, [(12, 30), (-8, 30), (6, 34)]),
+    ]
+    for x, y, steps in locs:
+        d = f"M{x} {y}"
+        cx, cy = x, y
+        for dx, dy in steps:
+            d += f" q{dx * 1.6} {dy / 2} {dx} {dy}"
+            cx, cy = cx + dx, cy + dy
+        L.append(line(d, INK, 15))
+        L.append(line(d, hair, 10))
+        L.append(line(d, hair_l, 4, 'opacity="0.55" stroke-dasharray="3 9"'))
+    for cx, cy in ((86, 160), (212, 160), (100, 152)):
+        L.append(path(f"M{cx - 7} {cy - 4} h14 v8 h-14 Z", gold, INK, 2))
     # Shades pushed up: gold frames, teal mirrored lenses with a glint.
     L.append(line("M98 104 L202 104", INK, 6))
     L.append(path("M104 94 h38 v20 q-19 8 -38 0 Z", "#12B5B0", INK, 3) + path("M158 94 h38 v20 q-19 8 -38 0 Z", "#12B5B0", INK, 3))
     L.append(line("M142 100 L158 100", gold, 3))
     L.append(line("M110 98 l10 12", "#FFFFFF", 3, 'opacity="0.8"') + line("M164 98 l10 12", "#FFFFFF", 3, 'opacity="0.8"'))
-    L.append(blush(mood, "#E27A6A", 0.25))
+    L.append(blush(mood, "#E27A6A", 0.15))
     L.append(eye(124, 158, "#8A5A2E", mood, "L", lid_color=skin))
     L.append(eye(176, 158, "#8A5A2E", mood, "R", lid_color=skin))
     L.append(nose("#5A3420"))
