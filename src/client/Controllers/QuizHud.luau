@@ -3,7 +3,8 @@
 -- this draws it and says which option was tapped. After a tap it shows right or wrong for a moment,
 -- then the next question, then a short "2 of 3 right" before closing.
 -- Phone layout: question card up top, big answer buttons stacked bottom-right in thumb reach.
--- Placeholder styling. Isaac owns the final UI look.
+-- Notebook Riot v2: the question on ruled notebook paper with a margin line and a POP QUIZ! tape label,
+-- answers fanned in as slanted ink strips, and a RIGHT! or NOPE! stamp after each tap.
 
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
@@ -13,12 +14,14 @@ local SoundController = require(script.Parent.SoundController)
 
 local QuizHud = {}
 
-local INK = Theme.Colors.Ink
-local PAPER = Theme.Colors.Paper
-local ACCENT = Theme.Colors.Quiz
-local BUTTON = Theme.Colors.Button
-local RIGHT = Theme.Colors.Right
-local WRONG = Theme.Colors.Wrong
+local DAY = Theme.Riot.Day
+local FONTS = Theme.Riot.Fonts
+local INK = DAY.Ink
+local PAPER = DAY.Paper
+local ACCENT = DAY.Highlighter
+local BUTTON = DAY.Ink
+local RIGHT = DAY.Teal
+local WRONG = DAY.Pink
 
 local OPTION_HEIGHT = 64
 local OPTION_WIDTH = 380
@@ -40,8 +43,6 @@ type Feedback = {
 	note: string?,
 	summary: string?,
 }
-
-local corner = Theme.corner
 
 function QuizHud.start()
 	local player = Players.LocalPlayer
@@ -67,37 +68,65 @@ function QuizHud.start()
 	backdrop.BackgroundTransparency = 0.45
 	backdrop.Parent = gui
 
+	-- The question on a page of notebook paper: ruled lines, a pink margin, tilted a little.
 	local card = Instance.new("Frame")
 	card.Name = "QuestionCard"
-	card.AnchorPoint = Vector2.new(0.5, 0)
-	card.Position = UDim2.new(0.5, 0, 0, 84)
-	card.Size = UDim2.new(1, -32, 0, 150)
+	card.Position = UDim2.new(0, 20, 0, 40)
+	card.Size = UDim2.new(0.52, 0, 0, 170)
+	card.Rotation = -3
 	card.BackgroundColor3 = PAPER
+	card.BorderSizePixel = 0
 	card.Parent = gui
-	corner(card, 14)
+	local cardEdge = Instance.new("UIStroke")
+	cardEdge.Color = INK
+	cardEdge.Thickness = 4
+	cardEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	cardEdge.Parent = card
+	for i = 1, 5 do
+		local rule = Instance.new("Frame")
+		rule.Name = "Rule"
+		rule.Position = UDim2.new(0, 0, 0, 22 + i * 26)
+		rule.Size = UDim2.new(1, 0, 0, 1)
+		rule.BackgroundColor3 = DAY.Rule
+		rule.BorderSizePixel = 0
+		rule.Parent = card
+	end
+	local margin = Instance.new("Frame")
+	margin.Name = "Margin"
+	margin.Position = UDim2.new(0, 26, 0, 0)
+	margin.Size = UDim2.new(0, 2, 1, 0)
+	margin.BackgroundColor3 = DAY.Margin
+	margin.BorderSizePixel = 0
+	margin.Parent = card
 	local maxWidth = Instance.new("UISizeConstraint")
-	maxWidth.MaxSize = Vector2.new(700, 150)
+	maxWidth.MaxSize = Vector2.new(560, 170)
 	maxWidth.Parent = card
 
 	local tag = Instance.new("TextLabel")
 	tag.Name = "Tag"
-	tag.Position = UDim2.new(0, 16, 0, -18)
-	tag.Size = UDim2.new(0, 210, 0, 36)
-	tag.Rotation = -2
+	tag.Position = UDim2.new(0, 30, 0, -20)
+	tag.Size = UDim2.new(0, 0, 0, 36)
+	tag.AutomaticSize = Enum.AutomaticSize.X
+	tag.Rotation = -4
 	tag.BackgroundColor3 = ACCENT
-	tag.Font = Theme.Fonts.Title
-	tag.TextSize = 19
-	tag.TextColor3 = PAPER
+	tag.BorderSizePixel = 0
+	tag.Font = FONTS.Display
+	tag.TextSize = 24
+	tag.TextColor3 = INK
 	tag.Parent = card
-	corner(tag, 8)
+	local tagPad = Instance.new("UIPadding")
+	tagPad.PaddingLeft = UDim.new(0, 14)
+	tagPad.PaddingRight = UDim.new(0, 14)
+	tagPad.PaddingTop = UDim.new(0, 4)
+	tagPad.Parent = tag
 
 	local prompt = Instance.new("TextLabel")
 	prompt.Name = "Prompt"
 	prompt.BackgroundTransparency = 1
-	prompt.Position = UDim2.new(0, 20, 0, 28)
-	prompt.Size = UDim2.new(1, -40, 1, -64)
-	prompt.Font = Theme.Fonts.Bold
-	prompt.TextSize = 24
+	prompt.Position = UDim2.new(0, 40, 0, 26)
+	prompt.Size = UDim2.new(1, -56, 1, -62)
+	prompt.Font = FONTS.Body
+	prompt.TextSize = 22
 	prompt.TextWrapped = true
 	prompt.TextXAlignment = Enum.TextXAlignment.Left
 	prompt.TextYAlignment = Enum.TextYAlignment.Top
@@ -108,10 +137,10 @@ function QuizHud.start()
 	status.Name = "Status"
 	status.BackgroundTransparency = 1
 	status.AnchorPoint = Vector2.new(0, 1)
-	status.Position = UDim2.new(0, 20, 1, -10)
-	status.Size = UDim2.new(1, -40, 0, 24)
-	status.Font = Theme.Fonts.Title
-	status.TextSize = 20
+	status.Position = UDim2.new(0, 40, 1, -8)
+	status.Size = UDim2.new(1, -56, 0, 24)
+	status.Font = FONTS.Hand
+	status.TextSize = 18
 	status.TextXAlignment = Enum.TextXAlignment.Left
 	status.TextColor3 = INK
 	status.Parent = card
@@ -120,9 +149,10 @@ function QuizHud.start()
 	optionList.Name = "Options"
 	optionList.BackgroundTransparency = 1
 	optionList.AnchorPoint = Vector2.new(1, 1)
-	optionList.Position = UDim2.new(1, -16, 1, -20)
-	optionList.Size = UDim2.new(0.9, 0, 0, 0)
+	optionList.Position = UDim2.new(1, -8, 1, -20)
+	optionList.Size = UDim2.new(0.44, 0, 0, 0)
 	optionList.AutomaticSize = Enum.AutomaticSize.Y
+	optionList.Rotation = -6
 	optionList.Parent = gui
 	local optionWidth = Instance.new("UISizeConstraint")
 	optionWidth.MaxSize = Vector2.new(OPTION_WIDTH, math.huge)
@@ -154,10 +184,10 @@ function QuizHud.start()
 	local function render(view: View)
 		gui.Enabled = true
 		ProximityPromptService.Enabled = false -- no "Talk" buttons over the quiz
-		tag.Text = string.format("Pop quiz! %d/%d", view.number, view.total)
+		tag.Text = string.format("POP QUIZ! %d/%d", view.number, view.total)
 		prompt.Text = view.prompt
-		status.Text = "Get it right for " .. view.stat .. " +1"
-		status.TextColor3 = Theme.Colors.Muted
+		status.Text = "get it right for " .. view.stat .. " +1"
+		status.TextColor3 = INK
 		clearOptions()
 		waiting = false
 		for i, text in view.options do
@@ -165,19 +195,21 @@ function QuizHud.start()
 			button.Name = "Option" .. i
 			button.LayoutOrder = i
 			button.Size = UDim2.new(1, 0, 0, OPTION_HEIGHT)
+			button.AutoButtonColor = false
 			button.BackgroundColor3 = BUTTON
-			button.Font = Theme.Fonts.Bold
-			button.TextSize = 21
+			button.BorderSizePixel = 0
+			button.Font = FONTS.Body
+			button.TextSize = 20
 			button.TextWrapped = true
 			button.TextColor3 = PAPER
 			button.Text = text
+			Theme.stampOnTap(button)
 			if view.hint == i then
 				-- Ms. Okafor's hint: this one's wrong. Still tappable, just faded.
 				button.BackgroundTransparency = 0.6
 				button.TextTransparency = 0.6
 			end
 			button.Parent = optionList
-			corner(button, 12)
 			button.Activated:Connect(function()
 				if waiting then
 					return
@@ -187,6 +219,9 @@ function QuizHud.start()
 				quizAnswer:FireServer(i)
 			end)
 			table.insert(buttons, button)
+		end
+		for i, button in buttons do
+			Theme.stampIn(button, (i - 1) * 0.06)
 		end
 	end
 
@@ -200,12 +235,35 @@ function QuizHud.start()
 				button.BackgroundColor3 = WRONG
 			end
 		end
-		local text = if feedback.correct then "Right!" else "Not quite."
+		local text = if feedback.correct then "nice!" else "not quite."
 		if feedback.note then
 			text ..= " " .. feedback.note
 		end
 		status.Text = text
-		status.TextColor3 = if feedback.correct then RIGHT else WRONG
+		status.TextColor3 = INK
+		-- A big stamp over the page.
+		local stamp = Instance.new("TextLabel")
+		stamp.Name = "Stamp"
+		stamp.AnchorPoint = Vector2.new(0.5, 0.5)
+		stamp.Position = UDim2.new(0.28, 0, 0, 230)
+		stamp.Size = UDim2.fromOffset(210, 62)
+		stamp.Rotation = if feedback.correct then -10 else 8
+		stamp.BackgroundColor3 = if feedback.correct then RIGHT else WRONG
+		stamp.BorderSizePixel = 0
+		stamp.Font = FONTS.Display
+		stamp.TextSize = 40
+		stamp.TextColor3 = INK
+		stamp.Text = if feedback.correct then "RIGHT!" else "NOPE!"
+		stamp.Parent = gui
+		local edge = Instance.new("UIStroke")
+		edge.Color = INK
+		edge.Thickness = 4
+		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		edge.Parent = stamp
+		Theme.stampIn(stamp)
+		task.delay(FEEDBACK_TIME, function()
+			stamp:Destroy()
+		end)
 	end
 
 	quizShow.OnClientEvent:Connect(function(view: View?, feedback: Feedback?)
@@ -232,7 +290,7 @@ function QuizHud.start()
 			end
 			if result.summary then
 				clearOptions()
-				tag.Text = "Class dismissed"
+				tag.Text = "CLASS DISMISSED"
 				prompt.Text = result.summary .. ". See you after school!"
 				status.Text = ""
 				task.delay(SUMMARY_TIME, function()

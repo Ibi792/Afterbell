@@ -2,6 +2,12 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-23: New-look Echo pick and quiz
+
+- Picking your Echo now carries on straight from the opening: "WHO ARE YOU, WHEN NOBODY'S WATCHING?" on a slanted banner, four tall tilted cards in their element's color (the one you tap pops forward), and a pink WAKE UP stamp in the corner.
+- The Morning quiz sits on a page of notebook paper with a POP QUIZ! tape label. Answers fan in as slanted strips, and a RIGHT! or NOPE! stamp lands after each tap.
+- **Try it:** a new save shows the Echo pick. Any Morning shows the quiz.
+
 ## 2026-12-23: New-look hub HUD
 
 - The calendar is now a slanted ink band top left: the weekday in giant letters (WED), the day number on a yellow sticker, and the time of day on a highlighter swipe. It slides in each new day and shows TIRED when you are.

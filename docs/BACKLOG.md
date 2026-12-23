@@ -23,7 +23,8 @@ Top priority, in this order. See docs/FEEDBACK.md for his words.
   - [x] Portraits, take 2: line art, cel shading, swag outfits (`tools/portraits/make_portraits.py`), uploaded as images by the Upload portraits job (`Data/PortraitIds`), frame portraits as the fallback.
   - [ ] Portraits for side Bond people (Rosa, Ms. Okafor, Coach Dale, Pip, Mr. Hollis, Mrs. Lim, Grandpa Joe, Dex) in the same style.
   - [x] Calendar, stats and NEXT (hub HUD). `Calendar.weekday`, `Calendar.nextLabel`.
-  - [ ] The rest (Gear, Echo Book, shops, quiz, settings, Underside HUD, Echo pick).
+  - [x] Echo pick and Morning quiz.
+  - [ ] The rest (Gear, Echo Book, snack machine, gear stand, settings, Underside HUD, Bond panel, crew, how-to-play cards).
 - [ ] **Battle presentation.** Enemy models built from parts per enemy, attack and hit animations, damage numbers, a camera that moves, effects per element, a big Rush splash.
 - [x] **Underside looks, first pass.** Checkered floors, glowing trim on every wall, corner pillars with glowing caps (`UndersideBuilder`, `Palette.trim`), and a night mood per world (`Data/Mood.underside`, `MoodController`, `UndersideWorld` attribute): dark, foggy, glowing.
 - [ ] **Underside centerpieces.** Rooms are still empty in the middle. Give each room kind a centerpiece per world (battle: an arena ring or dance floor, treasure: a pedestal, safe: a lit lounge, stairs: a glowing stairway, boss: a big set piece), and vary room shapes so floors aren't all squares.
