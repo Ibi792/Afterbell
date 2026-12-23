@@ -150,6 +150,7 @@ export type Fighter = {
 	id: string,
 	name: string,
 	side: Side,
+	rare: boolean?, -- a Collector (Data/Enemies `rare`): the battle screen paints it Stillwater grey
 	hp: number,
 	maxHp: number,
 	sp: number,
@@ -333,6 +334,7 @@ function BattleResolver.enemy(id: string, def: any): Fighter
 		speed = def.speed,
 		affinities = def.affinities,
 		skills = skills,
+		rare = def.rare == true,
 		down = false,
 		guarding = false,
 		acted = false,
@@ -1388,6 +1390,32 @@ local function startRound(state: State, events: { Event })
 			state.queue = CombatMath.pushToEnd(state.queue, id)
 		end
 	end
+end
+
+-- Who is likely to move next round, for the battle screen's turn order strip: everyone still standing by
+-- speed, anyone Tardy delayed at the back, Snooze last. A preview only; the round itself decides.
+function BattleResolver.previewOrder(state: State): { string }
+	local living = {}
+	for _, list in { state.partyIds, state.enemyIds } do
+		for _, id in list do
+			local f = state.fighters[id]
+			if alive(f) then
+				table.insert(living, f)
+			end
+		end
+	end
+	local order = CombatMath.turnOrder(living :: any)
+	for _, id in table.clone(order) do
+		if state.fighters[id].delayed then
+			order = CombatMath.pushToEnd(order, id)
+		end
+	end
+	for _, id in table.clone(order) do
+		if state.fighters[id].rule == "snooze" then
+			order = CombatMath.pushToEnd(order, id)
+		end
+	end
+	return order
 end
 
 -- True while no enemy has taken a turn yet this round.

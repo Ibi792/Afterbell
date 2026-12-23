@@ -1011,4 +1011,22 @@ return function(t)
 		t.eq(find(events, "guardSp", "b").amount, 1)
 		t.eq(find(events, "guardSp", "c"), nil, "already full, nothing to show")
 	end)
+
+	t.test("previewOrder: fastest first, delayed at the back, Snooze last, the fallen left out", function()
+		local s = BattleResolver.new({
+			dummy("slow", "party", { speed = 5 }),
+			dummy("fast", "party", { speed = 30 }),
+			dummy("sleepy", "party", { speed = 50, rule = "snooze" }),
+		}, {
+			dummy("e1", "enemy", { speed = 20 }),
+			dummy("late", "enemy", { speed = 40, delayed = true }),
+			dummy("gone", "enemy", { speed = 99, hp = 0 }),
+		})
+		t.eq(table.concat(BattleResolver.previewOrder(s), ","), "fast,e1,slow,late,sleepy")
+	end)
+
+	t.test("Collectors are marked rare for the battle screen", function()
+		t.eq(BattleResolver.enemy("c", Enemies.CollectorW1).rare, true)
+		t.eq(BattleResolver.enemy("p", Enemies.PartyPopper).rare, false)
+	end)
 end

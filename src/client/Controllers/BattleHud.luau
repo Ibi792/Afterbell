@@ -7,14 +7,20 @@
 -- The server checks every pick; this screen never decides anything.
 -- Timing tap: picking a skill marked `timing` shows a shrinking ring. Tap anywhere when it meets the
 -- circle. The server judges the tap (Logic/TimingTap); a good one shows NICE! on the hit.
--- Phone layout (landscape): enemies across the top, party bottom-left, actions bottom-right.
--- Placeholder styling. Isaac owns the final UI look.
+-- Notebook Riot v2 (mockup boards "v2 Battle", "v2 RUSH! splash", "v2 Victory"): the night page in the
+-- Underside world's own colors (Theme.world), a slanted YOUR MOVE banner and big outlined timer top left,
+-- the NEXT turn order strip under it, enemies as outlined cards top right (Collectors in flat grey),
+-- party as slanted chips bottom left with HP and SP numbers, and the commands fanned bottom right. Nothing
+-- is pre-selected: Echo Skill and RUSH! are big because they matter. Big moments stamp in.
 
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Theme = require(script.Parent.Parent.Theme)
+local PortraitView = require(script.Parent.Parent.PortraitView)
+local Portraits = require(ReplicatedStorage.Shared.Data.Portraits)
+local Portrait = require(ReplicatedStorage.Shared.Logic.Portrait)
 local SoundController = require(script.Parent.SoundController)
 local SoundCues = require(ReplicatedStorage.Shared.Logic.SoundCues)
 local TimingTap = require(ReplicatedStorage.Shared.Logic.TimingTap)
@@ -23,13 +29,16 @@ local CombatMath = require(ReplicatedStorage.Shared.Logic.CombatMath)
 
 local BattleHud = {}
 
-local INK = Theme.Colors.Ink
-local PAPER = Theme.Colors.Paper
-local BUTTON = Theme.Colors.Button
-local DIM = Theme.Colors.Dim
-local HP_COLOR = Theme.Colors.Right
-local WEAK_COLOR = Theme.Colors.Talk
-local ONE_MORE_COLOR = Theme.Colors.Night
+local FONTS = Theme.Riot.Fonts
+local STILLWATER = Theme.Riot.Day.Stillwater
+-- The world's night colors (Theme.world). Set when a fight starts, from the run you're in.
+local W = Theme.world(1)
+local INK = Theme.Riot.Day.Ink
+local PAPER = W.text
+local DIM = Color3.fromRGB(120, 110, 140)
+local HP_COLOR = W.main
+local WEAK_COLOR = W.third
+local ONE_MORE_COLOR = W.second
 local LATE_COLOR = Theme.elementColor("Frost") -- Tardy's Detention
 local PUNISH_COLOR = Theme.elementColor("Blaze") -- Vandal's double damage
 local STYLE_COLOR = Theme.Colors.Stats.Style -- Drip's Style stacks and crits
@@ -45,11 +54,13 @@ local TIMING_COLOR = Theme.Colors.Talk -- the timing tap ring and NICE! popup
 local RING_TARGET = 150 -- the circle you're aiming for, in pixels
 local RING_START = 3 -- the ring starts this many times bigger than the target
 
-local ACTION_HEIGHT = 60
-local ACTION_WIDTH = 220
-local ENEMY_WIDTH = 150
+local ACTION_HEIGHT = 54
+local ACTION_WIDTH = 420
+local ENEMY_WIDTH = 124
 local ENEMY_HEIGHT = 92
-local PARTY_ROW = 50
+local PARTY_ROW = 54
+local TOP = 44 -- the enemy row's top
+local ACTIONS_TOP = TOP + ENEMY_HEIGHT + 52 -- the command fan starts below the enemies and the banner
 local RUSH_TIME = BattlePace.RUSH_SECONDS -- seconds the Rush splash stays up
 -- Comic sound-effect words that burst over the enemies during a Rush. Add or change freely.
 local RUSH_WORDS = { "POW!", "WHAM!", "BONK!", "ZING!", "KA-BLAM!", "THWACK!", "BOING!", "SPLAT!" }
@@ -78,6 +89,7 @@ type FighterView = {
 	marked: boolean?, -- Bookmark's Dog-ear: HP rewinds at round end
 	faded: boolean?, -- Wisp faded out: enemies can't pick it until its next turn
 	weak: string?, -- Grandpa Joe's scout perk: "Frost, Blaze"
+	rare: boolean?, -- a Collector
 	skills: { SkillView },
 }
 type ItemView = { id: string, name: string, count: number, target: string, effect: string }
@@ -94,6 +106,7 @@ type Event = {
 	crit: boolean?,
 	timing: boolean?, -- the timing tap bonus kicked in
 }
+-- (FighterView.rare: a Collector, painted Stillwater grey.)
 type SwapOption = { id: string, name: string, element: string, level: number }
 type SwapView = { used: boolean, options: { SwapOption } }
 type JoinAsk = { echo: string, name: string, level: number }
@@ -118,6 +131,7 @@ type Snapshot = {
 	secondsLeft: number, -- from when it was sent, so the time spent playing `events` is in here too
 	receivedAt: number?, -- os.clock() when it got here (set by this screen)
 	canRush: boolean,
+	turnOrder: { string }?, -- who's likely to move next round (BattleResolver.previewOrder)
 	items: { ItemView },
 	fighters: { FighterView },
 	reward: Reward?, -- only on a win: your XP and any level-up
@@ -127,6 +141,7 @@ type Snapshot = {
 
 type Card = {
 	frame: GuiObject,
+	baseStroke: Color3?, -- enemies keep an outline; party chips only get one when highlighted
 	hpFill: Frame,
 	spFill: Frame?,
 	status: TextLabel,
@@ -136,33 +151,53 @@ type Card = {
 
 local corner = Theme.corner
 
+-- Switches every color to a world's night palette (Theme.world).
+local function setWorld(world: any)
+	W = Theme.world(world)
+	PAPER = W.text
+	HP_COLOR = W.main
+	WEAK_COLOR = W.third
+	ONE_MORE_COLOR = W.second
+end
+
 local function label(parent: Instance, name: string, font: Enum.Font, size: number): TextLabel
 	local l = Instance.new("TextLabel")
 	l.Name = name
 	l.BackgroundTransparency = 1
 	l.Font = font
 	l.TextSize = size
-	l.TextColor3 = PAPER
+	l.TextColor3 = W.text
 	l.Parent = parent
 	return l
+end
+
+-- An ink outline around the letters (or the box, for a button), for text over busy art.
+local function outline(gui: GuiObject, color: Color3, thickness: number, contextual: boolean?)
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = color
+	stroke.Thickness = thickness
+	stroke.ApplyStrokeMode = if contextual
+		then Enum.ApplyStrokeMode.Contextual
+		else Enum.ApplyStrokeMode.Border
+	stroke.Parent = gui
+	return stroke
 end
 
 local function bar(parent: Instance, y: number, color: Color3): Frame
 	local track = Instance.new("Frame")
 	track.Name = "Track"
-	track.Position = UDim2.new(0, 8, 0, y)
-	track.Size = UDim2.new(1, -16, 0, 8)
-	track.BackgroundColor3 = DIM
+	track.Position = UDim2.new(0, 10, 0, y)
+	track.Size = UDim2.new(1, -20, 0, 10)
+	track.BackgroundColor3 = Color3.new(0, 0, 0)
+	track.BackgroundTransparency = 0.7
 	track.BorderSizePixel = 0
 	track.Parent = parent
-	corner(track, 4)
 	local fill = Instance.new("Frame")
 	fill.Name = "Fill"
 	fill.Size = UDim2.fromScale(1, 1)
 	fill.BackgroundColor3 = color
 	fill.BorderSizePixel = 0
 	fill.Parent = track
-	corner(fill, 4)
 	return fill
 end
 
@@ -182,34 +217,54 @@ local function actionButton(
 	b.Name = name
 	b.LayoutOrder = order
 	b.Size = UDim2.new(1, 0, 0, ACTION_HEIGHT)
+	b.AutoButtonColor = false
 	b.BackgroundColor3 = color
-	b.Font = Theme.Fonts.Title
-	b.TextSize = 22
-	b.TextColor3 = PAPER
-	b.Text = text
+	b.BorderSizePixel = 0
+	b.Font = FONTS.Display
+	b.TextSize = 24
+	-- Light fills get dark words, dark fills get light ones.
+	local light = color.R * 0.3 + color.G * 0.59 + color.B * 0.11 > 0.5
+	b.TextColor3 = if light then W.bg else W.text
+	b.Text = string.upper(text)
 	b.Parent = parent
-	corner(b, Theme.Radius.Medium)
+	Theme.stampOnTap(b)
 	return b
 end
 
--- The main action menu: a 2 x 3 grid with the most used buttons nearest the right thumb.
--- Cells are { column, row }, both from 1; row 3 is the bottom.
+-- An outline-only button (Guard, Item, Swap, Back): the color is the frame and the words.
+local function outlineButton(
+	parent: Instance,
+	name: string,
+	text: string,
+	color: Color3,
+	order: number
+): TextButton
+	local b = actionButton(parent, name, text, color, order)
+	b.BackgroundTransparency = 1
+	b.TextColor3 = color
+	outline(b, color, 3)
+	return b
+end
+
+-- The main command fan: three tilted rows in the right thumb's reach. `from` and `width` are shares of the
+-- row (0 to 1); row 1 is the top. Echo Skill gets the whole top row because it's the big move.
 local GRID_GAP = 8
 local function gridButton(
 	grid: Frame,
 	name: string,
 	text: string,
 	color: Color3,
-	cell: { number }
+	row: number,
+	from: number,
+	width: number,
+	outlined: boolean?
 ): TextButton
-	local b = actionButton(grid, name, text, color, 0)
-	b.Size = UDim2.new(0.5, -GRID_GAP / 2, 0, ACTION_HEIGHT)
-	b.Position = UDim2.new(
-		(cell[1] - 1) * 0.5,
-		(cell[1] - 1) * GRID_GAP / 2,
-		0,
-		(cell[2] - 1) * (ACTION_HEIGHT + GRID_GAP)
-	)
+	local b = if outlined
+		then outlineButton(grid, name, text, color, 0)
+		else actionButton(grid, name, text, color, 0)
+	b.Size = UDim2.new(width, -GRID_GAP, 0, ACTION_HEIGHT)
+	b.Position =
+		UDim2.new(from, if from > 0 then GRID_GAP / 2 else 0, 0, (row - 1) * (ACTION_HEIGHT + GRID_GAP))
 	return b
 end
 
@@ -236,52 +291,99 @@ function BattleHud.start()
 	backdrop.Text = ""
 	backdrop.AutoButtonColor = false
 	backdrop.Size = UDim2.fromScale(1, 1)
-	backdrop.BackgroundColor3 = Color3.fromRGB(30, 18, 50)
-	backdrop.BackgroundTransparency = 0.08
+	backdrop.BackgroundColor3 = W.bg
+	backdrop.BackgroundTransparency = 0.04
 	backdrop.Parent = gui
+	-- Wide diagonal stripes across the page.
+	local stripes: { Frame } = {}
+	for i = 0, 9 do
+		local stripe = Instance.new("Frame")
+		stripe.Name = "Stripe"
+		stripe.AnchorPoint = Vector2.new(0.5, 0.5)
+		stripe.Position = UDim2.new(-0.2 + i * 0.16, 0, 0.5, 0)
+		stripe.Size = UDim2.new(0, 46, 2.2, 0)
+		stripe.Rotation = 35
+		stripe.BackgroundColor3 = W.stripe
+		stripe.BorderSizePixel = 0
+		stripe.Parent = backdrop
+		table.insert(stripes, stripe)
+	end
 
-	local roundLabel = label(gui, "Round", Theme.Fonts.Title, 20)
-	roundLabel.Position = UDim2.new(0, 16, 0, 10)
-	roundLabel.Size = UDim2.new(0, 230, 0, 30)
+	-- Top left: the slanted YOUR MOVE banner, the big outlined timer, and the round in hand-writing.
+	local moveBanner = Instance.new("Frame")
+	moveBanner.Name = "MoveBanner"
+	moveBanner.Position = UDim2.fromOffset(-14, 12)
+	moveBanner.Size = UDim2.fromOffset(300, 54)
+	moveBanner.Rotation = -Theme.Riot.Slant
+	moveBanner.BackgroundColor3 = W.main
+	moveBanner.BorderSizePixel = 0
+	moveBanner.Parent = gui
+	local moveText = label(moveBanner, "MoveText", FONTS.Display, 42)
+	moveText.Position = UDim2.fromOffset(26, 4)
+	moveText.Size = UDim2.new(1, -30, 1, -4)
+	moveText.TextXAlignment = Enum.TextXAlignment.Left
+	moveText.TextScaled = true
+	moveText.TextColor3 = W.bg
+	moveText.Text = "ROUND 1"
+
+	local timerLabel = label(gui, "Timer", FONTS.Display, 54)
+	timerLabel.Position = UDim2.fromOffset(300, 6)
+	timerLabel.Size = UDim2.fromOffset(84, 60)
+	timerLabel.Rotation = -Theme.Riot.Slant
+	timerLabel.TextColor3 = W.bg
+	local timerStroke = outline(timerLabel, W.second, 2.5, true)
+
+	local roundLabel = label(gui, "Round", FONTS.Hand, 18)
+	roundLabel.Position = UDim2.fromOffset(16, 66)
+	roundLabel.Size = UDim2.new(0, 280, 0, 24)
 	roundLabel.TextXAlignment = Enum.TextXAlignment.Left
+	roundLabel.TextColor3 = W.second
 
-	local timerLabel = label(gui, "Timer", Theme.Fonts.Title, 24)
-	timerLabel.AnchorPoint = Vector2.new(1, 0)
-	timerLabel.Position = UDim2.new(1, -16, 0, 10)
-	timerLabel.Size = UDim2.new(0, 100, 0, 30)
-	timerLabel.TextXAlignment = Enum.TextXAlignment.Right
+	-- Under it: who's likely to move next (NEXT strip).
+	local turnStrip = Instance.new("Frame")
+	turnStrip.Name = "TurnOrder"
+	turnStrip.BackgroundTransparency = 1
+	turnStrip.Position = UDim2.fromOffset(14, 94)
+	turnStrip.Size = UDim2.new(0.45, 0, 0, 30)
+	turnStrip.Rotation = -3
+	turnStrip.Parent = gui
+	local turnLayout = Instance.new("UIListLayout")
+	turnLayout.FillDirection = Enum.FillDirection.Horizontal
+	turnLayout.Padding = UDim.new(0, 4)
+	turnLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+	turnLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	turnLayout.Parent = turnStrip
 
 	local enemyRow = Instance.new("Frame")
 	enemyRow.Name = "Enemies"
 	enemyRow.BackgroundTransparency = 1
-	enemyRow.Position = UDim2.new(0, 0, 0, 46)
-	enemyRow.Size = UDim2.new(1, 0, 0, ENEMY_HEIGHT)
+	enemyRow.AnchorPoint = Vector2.new(1, 0)
+	enemyRow.Position = UDim2.new(1, -16, 0, TOP)
+	enemyRow.Size = UDim2.new(0.55, 0, 0, ENEMY_HEIGHT)
 	enemyRow.Parent = gui
 	local enemyLayout = Instance.new("UIListLayout")
 	enemyLayout.FillDirection = Enum.FillDirection.Horizontal
-	enemyLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	enemyLayout.Padding = UDim.new(0, 12)
+	enemyLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	enemyLayout.Padding = UDim.new(0, 14)
 	enemyLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	enemyLayout.Parent = enemyRow
 
-	-- One line of story text in the middle: "Party Popper used Pop!", "Tap an enemy", ...
-	local banner = label(gui, "Banner", Theme.Fonts.Title, 22)
-	banner.AnchorPoint = Vector2.new(0.5, 0)
-	banner.Position = UDim2.new(0.5, 0, 0, 46 + ENEMY_HEIGHT + 10)
-	banner.Size = UDim2.new(1, -32, 0, 30)
+	-- One line of story text under the enemies: "Party Popper used Pop!", "Tap an enemy", ...
+	local banner = label(gui, "Banner", FONTS.Body, 18)
+	banner.AnchorPoint = Vector2.new(1, 0)
+	banner.Position = UDim2.new(1, -16, 0, TOP + ENEMY_HEIGHT + 6)
+	banner.Size = UDim2.new(0.55, 0, 0, 44)
 	banner.TextWrapped = true
+	banner.TextXAlignment = Enum.TextXAlignment.Right
+	outline(banner, W.bg, 2, true)
 
-	-- Under the banner after a win: "+34 XP", "Level 3! New skill: Feedback".
-	local rewardLabel = label(gui, "Reward", Theme.Fonts.Bold, 18)
-	rewardLabel.AnchorPoint = Vector2.new(0.5, 0)
-	rewardLabel.Position = UDim2.new(0.5, 0, 0, 46 + ENEMY_HEIGHT + 44)
-	rewardLabel.Size = UDim2.new(1, -32, 0, 56)
-	rewardLabel.TextScaled = true -- shrinks a little when there's XP, Marks, snacks and a level up to show
-	local rewardMax = Instance.new("UITextSizeConstraint")
-	rewardMax.MaxTextSize = 18
-	rewardMax.MinTextSize = 12
-	rewardMax.Parent = rewardLabel
+	-- (The Victory screen draws its own rewards; this stays for the losing line.)
+	local rewardLabel = label(gui, "Reward", FONTS.Body, 18)
+	rewardLabel.AnchorPoint = Vector2.new(0, 0)
+	rewardLabel.Position = UDim2.new(0, 16, 0, 140)
+	rewardLabel.Size = UDim2.new(0.45, 0, 0, 56)
 	rewardLabel.TextWrapped = true
+	rewardLabel.TextXAlignment = Enum.TextXAlignment.Left
 	rewardLabel.TextYAlignment = Enum.TextYAlignment.Top
 	rewardLabel.Text = ""
 
@@ -289,12 +391,13 @@ function BattleHud.start()
 	partyList.Name = "Party"
 	partyList.BackgroundTransparency = 1
 	partyList.AnchorPoint = Vector2.new(0, 1)
-	partyList.Position = UDim2.new(0, 16, 1, -16)
-	partyList.Size = UDim2.new(0.4, 0, 0, 0)
+	partyList.Position = UDim2.new(0, 16, 1, -14)
+	partyList.Size = UDim2.new(0.38, 0, 0, 0)
 	partyList.AutomaticSize = Enum.AutomaticSize.Y
+	partyList.Rotation = -4
 	partyList.Parent = gui
 	local partyWidth = Instance.new("UISizeConstraint")
-	partyWidth.MaxSize = Vector2.new(280, math.huge)
+	partyWidth.MaxSize = Vector2.new(300, math.huge)
 	partyWidth.Parent = partyList
 	local partyLayout = Instance.new("UIListLayout")
 	partyLayout.Padding = UDim.new(0, 6)
@@ -308,17 +411,36 @@ function BattleHud.start()
 	actions.BackgroundTransparency = 1
 	actions.BorderSizePixel = 0
 	actions.AnchorPoint = Vector2.new(1, 1)
-	actions.Position = UDim2.new(1, -16, 1, -16)
-	actions.Size = UDim2.new(0, ACTION_WIDTH, 1, -(46 + ENEMY_HEIGHT + 56))
+	actions.Position = UDim2.new(1, -16, 1, -12)
+	actions.Size = UDim2.new(0, ACTION_WIDTH, 1, -ACTIONS_TOP)
 	actions.CanvasSize = UDim2.new()
 	actions.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	actions.ScrollBarThickness = 4
+	actions.ZIndex = 9 -- above the Victory screen's art
 	actions.Parent = gui
+	local actionsWidth = Instance.new("UISizeConstraint")
+	actionsWidth.MaxSize = Vector2.new(ACTION_WIDTH, math.huge)
+	actionsWidth.Parent = actions
 	local actionsLayout = Instance.new("UIListLayout")
 	actionsLayout.Padding = UDim.new(0, 8)
 	actionsLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	actionsLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
 	actionsLayout.Parent = actions
+
+	-- Repaints the fixed parts in the world's colors (a new fight in another world).
+	local function repaint()
+		backdrop.BackgroundColor3 = W.bg
+		for _, stripe in stripes do
+			stripe.BackgroundColor3 = W.stripe
+		end
+		moveBanner.BackgroundColor3 = W.main
+		moveText.TextColor3 = W.bg
+		timerLabel.TextColor3 = W.bg
+		timerStroke.Color = W.second
+		roundLabel.TextColor3 = W.second
+		banner.TextColor3 = W.text
+		rewardLabel.TextColor3 = W.text
+	end
 
 	local cards: { [string]: Card } = {}
 	local fighters: { [string]: FighterView } = {}
@@ -346,93 +468,156 @@ function BattleHud.start()
 		if card == nil then
 			return
 		end
-		local pop = label(gui, "Popup", Theme.Fonts.Title, 30)
-		pop.Text = text
-		pop.TextColor3 = color
-		pop.TextStrokeTransparency = 0.3
-		pop.AnchorPoint = Vector2.new(0.5, 0.5)
 		local abs = card.frame.AbsolutePosition
 		local size = card.frame.AbsoluteSize
+		if text == "WEAK!" then
+			-- WEAK! slams down on the card as a tilted stamp.
+			local stamp = label(gui, "WeakStamp", FONTS.Display, 40)
+			stamp.Text = "WEAK!"
+			stamp.TextColor3 = W.bg
+			stamp.BackgroundTransparency = 0
+			stamp.BackgroundColor3 = W.third
+			stamp.AnchorPoint = Vector2.new(0.5, 0.5)
+			stamp.Position = UDim2.fromOffset(abs.X + size.X / 2, abs.Y + size.Y * 0.4)
+			stamp.Size = UDim2.fromOffset(150, 50)
+			stamp.Rotation = -14
+			stamp.ZIndex = 6
+			outline(stamp, W.bg, 4)
+			Theme.stampIn(stamp)
+			task.delay(1.1, function()
+				stamp:Destroy()
+			end)
+			return
+		end
+		local pop = label(gui, "Popup", FONTS.Display, 34)
+		pop.Text = text
+		pop.TextColor3 = color
+		outline(pop, W.bg, 3, true)
+		pop.AnchorPoint = Vector2.new(0.5, 0.5)
 		pop.Position = UDim2.fromOffset(abs.X + size.X / 2, abs.Y + size.Y / 2)
-		pop.Size = UDim2.fromOffset(200, 40)
+		pop.Size = UDim2.fromOffset(220, 44)
+		pop.Rotation = math.random(-8, 8)
 		pop.ZIndex = 5
-		local tween =
-			TweenService:Create(pop, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Theme.stampIn(pop)
+		local tween = TweenService:Create(
+			pop,
+			TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, 0.25),
+			{
 				Position = pop.Position - UDim2.fromOffset(0, 40),
 				TextTransparency = 1,
-				TextStrokeTransparency = 1,
-			})
+			}
+		)
 		tween:Play()
 		task.delay(1, function()
 			pop:Destroy()
 		end)
 	end
 
-	local function rushSplash(crew: { string })
+	-- RUSH!: the screen bursts in the world's color, the crew cut in as slanted strips with their faces,
+	-- then RUSH!! slams down and sound-effect words pop around it (mockup "v2 RUSH! splash").
+	local function rushSplash(crew: { FighterView })
 		local splash = Instance.new("Frame")
 		splash.Name = "RushSplash"
-		splash.BackgroundTransparency = 1
+		splash.BackgroundColor3 = W.main
+		splash.BorderSizePixel = 0
 		splash.Size = UDim2.fromScale(1, 1)
-		splash.ZIndex = 10
+		splash.ZIndex = 30
+		splash.ClipsDescendants = true
 		splash.Parent = gui
-
-		-- The pose: a slanted band across the screen with everyone's names.
-		local band = Instance.new("Frame")
-		band.AnchorPoint = Vector2.new(0.5, 0.5)
-		band.Position = UDim2.fromScale(0.5, 0.55)
-		band.Size = UDim2.new(1.4, 0, 0, 120)
-		band.Rotation = -8
-		band.BackgroundColor3 = ONE_MORE_COLOR
-		band.BorderSizePixel = 0
-		band.ZIndex = 10
-		band.Parent = splash
-		local title = label(band, "Title", Theme.Fonts.Title, 48)
-		title.Size = UDim2.new(1, 0, 0, 64)
-		title.Text = "ALL OUT RUSH!"
-		title.TextColor3 = WEAK_COLOR
-		title.TextStrokeTransparency = 0
-		title.ZIndex = 11
-		local names = label(band, "Crew", Theme.Fonts.Bold, 22)
-		names.Position = UDim2.new(0, 0, 0, 66)
-		names.Size = UDim2.new(1, 0, 0, 40)
-		names.Text = table.concat(crew, " + ")
-		names.ZIndex = 11
-		local scale = Instance.new("UIScale")
-		scale.Scale = 0.2
-		scale.Parent = band
-		TweenService
-			:Create(
-				scale,
-				TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-				{ Scale = 1 }
-			)
-			:Play()
-
-		-- Sound-effect words popping over the enemy row.
+		-- Burst lines from the middle.
+		for i = 0, 11 do
+			local ray = Instance.new("Frame")
+			ray.AnchorPoint = Vector2.new(0.5, 0.5)
+			ray.Position = UDim2.fromScale(0.5, 0.5)
+			ray.Size = UDim2.new(2, 0, 0, 34)
+			ray.Rotation = i * 15
+			ray.BackgroundColor3 = W.text
+			ray.BackgroundTransparency = 0.82
+			ray.BorderSizePixel = 0
+			ray.ZIndex = 30
+			ray.Parent = splash
+		end
+		-- One strip per crewmate, slashing in one after another.
+		local count = math.max(#crew, 1)
+		local width = 1 / count
+		for i, f in crew do
+			local strip = Instance.new("Frame")
+			strip.Name = "CutIn"
+			strip.AnchorPoint = Vector2.new(0.5, 0.5)
+			strip.Position = UDim2.fromScale((i - 0.5) * width, 0.5)
+			strip.Size = UDim2.new(width, -12, 1.3, 0)
+			strip.Rotation = 12
+			strip.BackgroundColor3 = W.bg
+			strip.BorderSizePixel = 0
+			strip.ClipsDescendants = true
+			strip.ZIndex = 31
+			strip.Parent = splash
+			outline(strip, W.text, 5)
+			local isMe = f.id == myId
+			local def = Portraits[f.name] or Portrait.plain(if isMe then { 255, 246, 228 } else nil)
+			local face = Instance.new("Frame")
+			face.Name = "Face"
+			face.BackgroundTransparency = 1
+			face.AnchorPoint = Vector2.new(0.5, 0.5)
+			face.Position = UDim2.fromScale(0.5, 0.5)
+			face.Size = UDim2.fromOffset(Portrait.WIDTH, Portrait.HEIGHT)
+			face.Rotation = -12
+			face.ZIndex = 32
+			face.Parent = strip
+			local faceScale = Instance.new("UIScale")
+			faceScale.Scale = math.clamp(gui.AbsoluteSize.Y * 0.8 / Portrait.HEIGHT, 0.5, 1.4)
+			faceScale.Parent = face
+			PortraitView.draw(face, def, "smirk")
+			local tag = label(strip, "Name", FONTS.Display, 26)
+			tag.Text = if isMe then "YOU" else string.upper(f.name)
+			tag.AnchorPoint = Vector2.new(0.5, 1)
+			tag.Position = UDim2.new(0.5, 0, 0.86, 0)
+			tag.Size = UDim2.new(1, 0, 0, 34)
+			tag.Rotation = -12
+			tag.TextColor3 = W.text
+			tag.BackgroundColor3 = W.bg
+			tag.BackgroundTransparency = 0
+			tag.ZIndex = 40
+			Theme.slideIn(strip, Vector2.new(-900, 0), (i - 1) * 0.08)
+		end
+		-- RUSH!! slams down over everyone.
+		task.delay(0.35, function()
+			if splash.Parent == nil then
+				return
+			end
+			local title = label(splash, "Title", FONTS.Display, 120)
+			title.Text = "RUSH!!"
+			title.AnchorPoint = Vector2.new(0.5, 0.5)
+			title.Position = UDim2.fromScale(0.5, 0.48)
+			title.Size = UDim2.fromScale(0.9, 0.42)
+			title.TextScaled = true
+			title.Rotation = -10
+			title.TextColor3 = W.third
+			title.ZIndex = 50
+			outline(title, W.bg, 6, true)
+			Theme.stampIn(title)
+		end)
+		-- Sound-effect words popping around the edges.
 		local rng = Random.new()
 		for i = 1, 6 do
-			task.delay(0.12 * i, function()
+			task.delay(0.45 + 0.12 * i, function()
 				if splash.Parent == nil then
 					return
 				end
-				local word = label(splash, "Sfx", Theme.Fonts.Title, rng:NextInteger(30, 46))
+				local word = label(splash, "Sfx", FONTS.Hand, rng:NextInteger(34, 50))
 				word.Text = RUSH_WORDS[rng:NextInteger(1, #RUSH_WORDS)]
-				word.TextColor3 = if i % 2 == 0 then WEAK_COLOR else PAPER
-				word.TextStrokeTransparency = 0
+				word.TextColor3 = if i % 2 == 0 then W.third else W.text
+				outline(word, W.bg, 3, true)
 				word.AnchorPoint = Vector2.new(0.5, 0.5)
-				word.Position =
-					UDim2.new(rng:NextNumber(0.15, 0.85), 0, 0, 46 + rng:NextInteger(10, ENEMY_HEIGHT))
-				word.Size = UDim2.fromOffset(220, 60)
+				local left = i % 2 == 1
+				word.Position = UDim2.fromScale(
+					if left then rng:NextNumber(0.08, 0.3) else rng:NextNumber(0.7, 0.92),
+					rng:NextNumber(0.12, 0.88)
+				)
+				word.Size = UDim2.fromOffset(240, 64)
 				word.Rotation = rng:NextInteger(-20, 20)
-				word.ZIndex = 12
-				local pop = Instance.new("UIScale")
-				pop.Scale = 0.3
-				pop.Parent = word
-				TweenService:Create(
-					pop,
-					TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-					{ Scale = 1 }
-				):Play()
+				word.ZIndex = 51
+				Theme.stampIn(word)
 			end)
 		end
 		task.delay(RUSH_TIME, function()
@@ -450,7 +635,7 @@ function BattleHud.start()
 			setFill(card.spFill, f.sp, f.maxSp)
 		end
 		if card.numbers then
-			card.numbers.Text = string.format("HP %d  SP %d", f.hp, f.sp)
+			card.numbers.Text = string.format("%d/%d  ·  %d SP", f.hp, f.maxHp, f.sp)
 		end
 		local status = ""
 		if f.hp <= 0 then
@@ -474,8 +659,13 @@ function BattleHud.start()
 			card.weak.Text = if f.weak then "Weak to " .. f.weak else ""
 		end
 		card.status.Text = status
-		card.status.TextColor3 = if string.sub(status, 1, 5) == "STYLE" then STYLE_COLOR else WEAK_COLOR
-		card.frame.BackgroundTransparency = if f.hp <= 0 then 0.6 else 0
+		if f.side == "enemy" then
+			card.status.TextColor3 = if string.sub(status, 1, 5) == "STYLE" then STYLE_COLOR else WEAK_COLOR
+			card.frame.BackgroundTransparency = if f.hp <= 0 then 0.75 else 1
+		else
+			card.status.TextColor3 = W.bg
+			card.frame.BackgroundTransparency = if f.hp <= 0 then 0.6 else 0
+		end
 	end
 
 	local sendPick: (kind: string, skill: string?, target: string?, item: string?) -> ()
@@ -502,55 +692,92 @@ function BattleHud.start()
 			frame.Name = f.id
 			frame.Text = ""
 			frame.AutoButtonColor = false
-			frame.BackgroundColor3 = if isEnemy then PAPER else INK
-			corner(frame, Theme.Radius.Medium)
-			local name = label(frame, "Name", Theme.Fonts.Bold, if isEnemy then 17 else 16)
-			name.TextColor3 = if isEnemy then INK else PAPER
-			name.TextXAlignment = Enum.TextXAlignment.Left
-			name.Position = UDim2.new(0, 8, 0, 4)
-			name.Size = UDim2.new(1, -60, 0, 22)
-			name.TextTruncate = Enum.TextTruncate.AtEnd
-			name.Text = if f.id == myId then "You" else f.name
-			local status = label(frame, "Status", Theme.Fonts.Title, 14)
-			status.TextColor3 = WEAK_COLOR
-			status.AnchorPoint = Vector2.new(1, 0)
-			status.Position = UDim2.new(1, -8, 0, 4)
-			status.Size = UDim2.new(0, 56, 0, 22)
-			status.TextXAlignment = Enum.TextXAlignment.Right
+			frame.BorderSizePixel = 0
 			local card: Card
 			if isEnemy then
+				-- Outlined card, tilted, the enemy's name at the bottom. Collectors are flat Stillwater grey.
 				enemyOrder += 1
+				local edge = if f.rare then STILLWATER else W.main
 				frame.LayoutOrder = enemyOrder
 				frame.Size = UDim2.fromOffset(ENEMY_WIDTH, ENEMY_HEIGHT)
-				local weak = label(frame, "Weak", Theme.Fonts.Body, 12)
-				weak.TextColor3 = INK
-				weak.TextXAlignment = Enum.TextXAlignment.Left
-				weak.Position = UDim2.new(0, 8, 0, 26)
-				weak.Size = UDim2.new(1, -16, 0, 14)
+				frame.Rotation = if enemyOrder % 2 == 1 then -5 else 4
+				frame.BackgroundColor3 = W.bg
+				frame.BackgroundTransparency = 1
+				local stroke = outline(frame, edge, 3)
+				stroke.Name = "Edge"
+				local mark = Instance.new("Frame") -- a simple shape standing in for the enemy
+				mark.Name = "Mark"
+				mark.AnchorPoint = Vector2.new(0.5, 0)
+				mark.Position = UDim2.new(0.5, 0, 0, 8)
+				mark.Size = UDim2.fromOffset(34, 34)
+				mark.BackgroundTransparency = 1
+				mark.Parent = frame
+				outline(mark, edge, 3)
+				if not f.rare then
+					corner(mark, 17)
+				end
+				local name = label(frame, "Name", FONTS.Body, 16)
+				name.TextColor3 = if f.rare then Color3.fromRGB(201, 205, 212) else W.text
+				name.Position = UDim2.new(0, 6, 0, 46)
+				name.Size = UDim2.new(1, -12, 0, 20)
+				name.TextTruncate = Enum.TextTruncate.AtEnd
+				name.Text = f.name
+				local status = label(frame, "Status", FONTS.Display, 16)
+				status.TextColor3 = WEAK_COLOR
+				status.AnchorPoint = Vector2.new(1, 0)
+				status.Position = UDim2.new(1, -4, 0, 2)
+				status.Size = UDim2.new(0, 70, 0, 18)
+				status.TextXAlignment = Enum.TextXAlignment.Right
+				local weak = label(frame, "Weak", FONTS.Body, 16)
+				weak.TextColor3 = W.second
+				weak.AnchorPoint = Vector2.new(0.5, 0)
+				weak.Position = UDim2.new(0.5, 0, 1, 4)
+				weak.Size = UDim2.new(1, 20, 0, 18)
 				weak.TextTruncate = Enum.TextTruncate.AtEnd
 				weak.Text = ""
 				card = {
 					frame = frame,
-					hpFill = bar(frame, ENEMY_HEIGHT - 20, HP_COLOR),
+					baseStroke = edge,
+					hpFill = bar(frame, ENEMY_HEIGHT - 18, if f.rare then STILLWATER else W.main),
 					status = status,
 					weak = weak,
 				}
 				frame.Parent = enemyRow
 			else
+				-- A slanted paper chip: the name big, HP and SP as numbers and bars.
 				partyOrder += 1
 				frame.LayoutOrder = partyOrder
 				frame.Size = UDim2.new(1, 0, 0, PARTY_ROW)
-				local numbers = label(frame, "Numbers", Theme.Fonts.Body, 13)
-				numbers.Position = UDim2.new(0, 8, 0, 24)
-				numbers.Size = UDim2.new(1, -16, 0, 12)
-				numbers.TextXAlignment = Enum.TextXAlignment.Left
+				frame.BackgroundColor3 = W.text
+				local name = label(frame, "Name", FONTS.Display, 20)
+				name.TextColor3 = W.bg
+				name.TextXAlignment = Enum.TextXAlignment.Left
+				name.Position = UDim2.new(0, 10, 0, 4)
+				name.Size = UDim2.new(0.5, -10, 0, 24)
+				name.TextTruncate = Enum.TextTruncate.AtEnd
+				name.Text = if f.id == myId then "YOU" else string.upper(f.name)
+				local numbers = label(frame, "Numbers", FONTS.Body, 16)
+				numbers.TextColor3 = W.bg
+				numbers.AnchorPoint = Vector2.new(1, 0)
+				numbers.Position = UDim2.new(1, -10, 0, 6)
+				numbers.Size = UDim2.new(0.5, 0, 0, 20)
+				numbers.TextXAlignment = Enum.TextXAlignment.Right
+				local status = label(frame, "Status", FONTS.Display, 16)
+				status.TextColor3 = W.bg
+				status.Position = UDim2.new(0.42, 0, 0, 6)
+				status.Size = UDim2.new(0, 90, 0, 20)
+				status.TextXAlignment = Enum.TextXAlignment.Left
 				card = {
 					frame = frame,
-					hpFill = bar(frame, PARTY_ROW - 12, HP_COLOR),
-					spFill = nil,
+					hpFill = bar(frame, PARTY_ROW - 24, W.main),
+					spFill = bar(frame, PARTY_ROW - 11, W.second),
 					status = status,
 					numbers = numbers,
 				}
+				card.hpFill.Parent.Size = UDim2.new(1, -20, 0, 9)
+				if card.spFill then
+					card.spFill.Parent.Size = UDim2.new(1, -20, 0, 5)
+				end
 				frame.Parent = partyList
 			end
 			frame.Activated:Connect(function()
@@ -560,14 +787,16 @@ function BattleHud.start()
 		end
 	end
 
+	-- Targets light up in the world's third color; whoever is picking gets the main color.
 	local function highlight(id: string?)
 		for fid, card in cards do
-			local stroke = card.frame:FindFirstChildOfClass("UIStroke")
-			if stroke == nil then
-				stroke = Instance.new("UIStroke")
-				stroke.Thickness = 3
-				stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-				stroke.Parent = card.frame
+			local stroke = card.frame:FindFirstChild("Highlight") :: UIStroke?
+			if card.baseStroke then
+				stroke = card.frame:FindFirstChild("Edge") :: UIStroke?
+			elseif stroke == nil then
+				local new = outline(card.frame, W.main, 4)
+				new.Name = "Highlight"
+				stroke = new
 			end
 			local s = stroke :: UIStroke
 			local f = fighters[fid]
@@ -576,8 +805,15 @@ function BattleHud.start()
 				and f.hp > 0
 				and f.side == targeting.side
 				and fid ~= targeting.skip
-			s.Color = if isTarget then WEAK_COLOR else PAPER
-			s.Enabled = isTarget or fid == id
+			if isTarget then
+				s.Color, s.Thickness, s.Enabled = W.third, 5, true
+			elseif fid == id then
+				s.Color, s.Thickness, s.Enabled = W.main, 4, true
+			elseif card.baseStroke then
+				s.Color, s.Thickness, s.Enabled = card.baseStroke, 3, true
+			else
+				s.Enabled = false
+			end
 		end
 	end
 
@@ -708,7 +944,7 @@ function BattleHud.start()
 							else "Tap an enemy"
 						highlight(actor.id)
 						clearActions()
-						actionButton(actions, "Back", "Back", BUTTON, 99).Activated:Connect(function()
+						outlineButton(actions, "Back", "Back", W.text, 99).Activated:Connect(function()
 							targeting = nil
 							showSkills(actor)
 						end)
@@ -716,7 +952,7 @@ function BattleHud.start()
 				end)
 			end
 		end
-		actionButton(actions, "Back", "Back", BUTTON, 99).Activated:Connect(function()
+		outlineButton(actions, "Back", "Back", W.text, 99).Activated:Connect(function()
 			showActions()
 		end)
 	end
@@ -738,13 +974,13 @@ function BattleHud.start()
 				banner.Text = "Tap an ally"
 				highlight(actor.id)
 				clearActions()
-				actionButton(actions, "Back", "Back", BUTTON, 99).Activated:Connect(function()
+				outlineButton(actions, "Back", "Back", W.text, 99).Activated:Connect(function()
 					targeting = nil
 					showItems(actor)
 				end)
 			end)
 		end
-		actionButton(actions, "Back", "Back", BUTTON, 99).Activated:Connect(function()
+		outlineButton(actions, "Back", "Back", W.text, 99).Activated:Connect(function()
 			showActions()
 		end)
 	end
@@ -770,7 +1006,7 @@ function BattleHud.start()
 				swapRemote:FireServer(actor.id, option.id) -- the server answers with a fresh snapshot
 			end)
 		end
-		actionButton(actions, "Back", "Back", BUTTON, 99).Activated:Connect(function()
+		outlineButton(actions, "Back", "Back", W.text, 99).Activated:Connect(function()
 			showActions()
 		end)
 	end
@@ -783,63 +1019,114 @@ function BattleHud.start()
 		if actor == nil then
 			highlight(nil)
 			banner.Text = if snapshot and (snapshot.phase == "choosing" or snapshot.phase == "oneMore")
-				then "Waiting..."
+				then "Waiting for your crew..."
 				else ""
+			if snapshot then
+				moveText.Text = "ROUND " .. tostring(snapshot.round)
+			end
 			return
 		end
 		local who = if actor.id == myId then "You" else actor.name
 		local isOneMore = snapshot ~= nil and snapshot.phase == "oneMore"
-		banner.Text = if isOneMore then "ONE MORE! " .. who .. ", go again" else who .. ": pick an action"
+		moveText.Text = if isOneMore
+			then "ONE MORE!"
+			elseif actor.id == myId then "YOUR MOVE"
+			else string.upper(actor.name) .. "'S MOVE"
+		banner.Text = if isOneMore then who .. ", go again!" else who .. ": pick a move"
 		highlight(actor.id)
 		if isOneMore and snapshot and snapshot.canRush then
 			banner.Text = "Everyone's down! RUSH?"
-			local rushButton = actionButton(actions, "Rush", "RUSH!", WEAK_COLOR, 0)
-			rushButton.TextColor3 = INK
-			rushButton.TextSize = 28
+			local rushButton = actionButton(actions, "Rush", "RUSH!", W.third, 0)
+			rushButton.Size = UDim2.new(1, 0, 0, ACTION_HEIGHT + 10)
+			rushButton.TextSize = 34
+			rushButton.Rotation = -4
+			-- It pulses: the biggest move in the game.
+			TweenService:Create(
+				rushButton,
+				TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+				{ BackgroundColor3 = W.text }
+			):Play()
 			rushButton.Activated:Connect(function()
 				sendPick("rush", nil, nil)
 			end)
+			Theme.slideIn(rushButton, Vector2.new(500, 0))
 		end
+		-- The fan: Echo Skill across the top, then Guard + Attack, then Item + Swap. Tilted, sliding in.
 		local grid = Instance.new("Frame")
 		grid.Name = "Grid"
 		grid.LayoutOrder = 1
 		grid.BackgroundTransparency = 1
 		grid.Size = UDim2.new(1, 0, 0, ACTION_HEIGHT * 3 + GRID_GAP * 2)
+		grid.Rotation = -5
 		grid.Parent = actions
-		gridButton(grid, "Guard", "Guard", BUTTON, { 1, 3 }).Activated:Connect(function()
-			sendPick("guard", nil, nil)
-		end)
-		if snapshot and #snapshot.items > 0 then
-			gridButton(grid, "Item", "Item", HP_COLOR, { 1, 2 }).Activated:Connect(function()
-				showItems(actor)
-			end)
-		end
-		if #actor.skills > 0 then
-			gridButton(grid, "Skill", "Skill", Theme.Colors.Night, { 2, 2 }).Activated:Connect(function()
+		local hasSkills = #actor.skills > 0
+		local buttons: { GuiObject } = {}
+		if hasSkills then
+			local cheapest = math.huge
+			for _, skill in actor.skills do
+				cheapest = math.min(cheapest, skill.spCost or 0)
+			end
+			local skillButton = gridButton(grid, "Skill", "Echo Skill", W.main, 1, 0.12, 0.88)
+			skillButton.TextSize = 28
+			if cheapest > 0 and cheapest < math.huge then
+				skillButton.Text = string.format("ECHO SKILL  %d+ SP", cheapest)
+			end
+			skillButton.Activated:Connect(function()
 				showSkills(actor)
 			end)
+			table.insert(buttons, skillButton)
+		end
+		local guardButton = gridButton(grid, "Guard", "Guard +3 SP", W.second, 2, 0, 0.42, true)
+		guardButton.TextSize = 20
+		guardButton.Activated:Connect(function()
+			sendPick("guard", nil, nil)
+		end)
+		table.insert(buttons, guardButton)
+		local attackButton = gridButton(
+			grid,
+			"Attack",
+			"Attack",
+			W.text,
+			if hasSkills then 2 else 1,
+			if hasSkills then 0.42 else 0.12,
+			if hasSkills then 0.58 else 0.88
+		)
+		attackButton.Activated:Connect(function()
+			targeting = { kind = "attack", side = "enemy" }
+			banner.Text = "Tap an enemy"
+			highlight(actor.id)
+			clearActions()
+			outlineButton(actions, "Back", "Back", W.text, 99).Activated:Connect(function()
+				showActions()
+			end)
+		end)
+		table.insert(buttons, attackButton)
+		if snapshot and #snapshot.items > 0 then
+			local itemButton = gridButton(grid, "Item", "Item", W.second, 3, 0.5, 0.5, true)
+			itemButton.Activated:Connect(function()
+				showItems(actor)
+			end)
+			table.insert(buttons, itemButton)
 		end
 		local swap = if snapshot and actor.id == myId then snapshot.swap else nil
 		if swap and #swap.options > 0 then
-			local swapButton = gridButton(grid, "Swap", "Swap", Theme.Colors.Day, { 1, 1 })
+			local swapButton = gridButton(grid, "Swap", "Swap", W.third, 3, 0.08, 0.42, true)
 			if swap.used then
-				swapButton.AutoButtonColor = false
-				swapButton.BackgroundTransparency = 0.6
+				swapButton.TextTransparency = 0.6
+				local edge = swapButton:FindFirstChildOfClass("UIStroke")
+				if edge then
+					edge.Transparency = 0.6
+				end
 			else
 				swapButton.Activated:Connect(function()
 					showSwap(actor, swap.options)
 				end)
 			end
+			table.insert(buttons, swapButton)
 		end
-		gridButton(grid, "Attack", "Attack", Theme.Colors.Wrong, { 2, 3 }).Activated:Connect(function()
-			targeting = { kind = "attack", side = "enemy" }
-			banner.Text = "Tap an enemy"
-			highlight(actor.id)
-			clearActions()
-			actionButton(actions, "Back", "Back", BUTTON, 99).Activated:Connect(function()
-				showActions()
-			end)
-		end)
+		for i, b in buttons do
+			Theme.slideIn(b, Vector2.new(460, 0), (i - 1) * 0.05)
+		end
 	end
 
 	sendPick = function(kind: string, skill: string?, target: string?, item: string?)
@@ -859,34 +1146,155 @@ function BattleHud.start()
 		showActions()
 	end
 
-	local function rewardText(reward: Reward?): string
-		if reward == nil then
-			return ""
+	-- The Victory (or knocked-out) screen's art. Lives under the buttons, cleared with the screen.
+	local victory: Frame? = nil
+
+	local function clearVictory()
+		if victory then
+			victory:Destroy()
+			victory = nil
 		end
-		local text = string.format("+%d XP", reward.xp)
+		enemyRow.Visible = true
+		turnStrip.Visible = true
+		moveBanner.Visible = true
+		partyList.Visible = true
+	end
+
+	-- CLEARED! on a slanted band, your XP, a LEVEL UP! stamp, and the loot as tickets (mockup "v2 Victory").
+	local function showVictory(won: boolean, reward: Reward?)
+		clearVictory()
+		enemyRow.Visible = false
+		turnStrip.Visible = false
+		moveBanner.Visible = false
+		partyList.Visible = not won
+		local v = Instance.new("Frame")
+		v.Name = "Victory"
+		v.BackgroundTransparency = 1
+		v.Size = UDim2.fromScale(1, 1)
+		v.ZIndex = 8
+		v.Parent = gui
+		victory = v
+		local band = Instance.new("Frame")
+		band.Name = "Band"
+		band.Position = UDim2.fromOffset(-20, 40)
+		band.Size = UDim2.new(0.62, 0, 0, 92)
+		band.Rotation = -8
+		band.BackgroundColor3 = if won then W.main else STILLWATER
+		band.BorderSizePixel = 0
+		band.ZIndex = 8
+		band.Parent = v
+		local title = label(band, "Title", FONTS.Display, 80)
+		title.Position = UDim2.fromOffset(40, 4)
+		title.Size = UDim2.new(1, -50, 1, -4)
+		title.TextScaled = true
+		title.TextXAlignment = Enum.TextXAlignment.Left
+		title.TextColor3 = W.bg
+		title.Text = if won then "CLEARED!" else "KNOCKED OUT"
+		title.ZIndex = 9
+		Theme.stampIn(band)
+		if not won or reward == nil then
+			return
+		end
+		-- Your XP on a paper strip, filling up.
+		local xpChip = Instance.new("Frame")
+		xpChip.Name = "Xp"
+		xpChip.Position = UDim2.fromOffset(20, 150)
+		xpChip.Size = UDim2.new(0.42, 0, 0, 54)
+		xpChip.Rotation = -3
+		xpChip.BackgroundColor3 = W.text
+		xpChip.BorderSizePixel = 0
+		xpChip.ZIndex = 8
+		xpChip.Parent = v
+		local who = label(xpChip, "Who", FONTS.Display, 22)
+		who.Position = UDim2.fromOffset(12, 4)
+		who.Size = UDim2.new(0.6, 0, 0, 26)
+		who.TextXAlignment = Enum.TextXAlignment.Left
+		who.TextColor3 = W.bg
+		who.Text = "YOU"
+		who.ZIndex = 9
+		local gain = label(xpChip, "Gain", FONTS.Display, 22)
+		gain.AnchorPoint = Vector2.new(1, 0)
+		gain.Position = UDim2.new(1, -12, 0, 4)
+		gain.Size = UDim2.new(0.4, 0, 0, 26)
+		gain.TextXAlignment = Enum.TextXAlignment.Right
+		gain.TextColor3 = W.bg
+		gain.Text = string.format("+%d XP", reward.xp)
+		gain.ZIndex = 9
+		local fill = bar(xpChip, 36, W.main)
+		fill.ZIndex = 10
+		fill.Size = UDim2.fromScale(0, 1)
+		TweenService:Create(fill, TweenInfo.new(1, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(1, 1) })
+			:Play()
+		Theme.slideIn(xpChip, Vector2.new(-500, 0), 0.2)
+		if reward.levelUp then
+			task.delay(1.1, function()
+				if victory ~= v then
+					return
+				end
+				local stamp = label(v, "LevelUp", FONTS.Display, 30)
+				stamp.Text = string.format("LEVEL %d!", reward.level)
+				stamp.Position = UDim2.new(0.3, 0, 0, 190)
+				stamp.Size = UDim2.fromOffset(190, 44)
+				stamp.Rotation = 10
+				stamp.BackgroundTransparency = 0
+				stamp.BackgroundColor3 = W.third
+				stamp.TextColor3 = W.bg
+				stamp.ZIndex = 11
+				outline(stamp, W.bg, 3)
+				Theme.stampIn(stamp)
+				if #reward.newSkills > 0 then
+					local skills = label(v, "NewSkills", FONTS.Hand, 18)
+					skills.Text = "new skill: " .. table.concat(reward.newSkills, ", ")
+					skills.Position = UDim2.fromOffset(24, 234)
+					skills.Size = UDim2.new(0.45, 0, 0, 24)
+					skills.TextXAlignment = Enum.TextXAlignment.Left
+					skills.TextColor3 = W.second
+					skills.ZIndex = 9
+				end
+			end)
+		end
+		-- The loot, as tickets down the left under the XP.
+		local tickets: { { text: string, color: Color3 } } = {}
 		if reward.marks and reward.marks > 0 then
-			text ..= string.format(" · +%d Marks", reward.marks)
+			table.insert(tickets, { text = string.format("%d Marks", reward.marks), color = W.third })
 		end
-		if reward.drops and #reward.drops > 0 then
-			text ..= "\nFound: " .. table.concat(reward.drops, ", ")
-		end
-		if reward.bagFull and #reward.bagFull > 0 then
-			text ..= "\nBag full, left behind: " .. table.concat(reward.bagFull, ", ")
+		for _, drop in reward.drops or {} do
+			table.insert(tickets, { text = drop, color = W.second })
 		end
 		if reward.gear then
-			text ..= "\nNew gear: " .. reward.gear .. "!"
+			table.insert(tickets, { text = "New gear: " .. reward.gear, color = W.main })
 		end
-		if reward.levelUp then
-			text ..= string.format("\nLevel %d!", reward.level)
-			if #reward.newSkills > 0 then
-				text ..= " New skill: " .. table.concat(reward.newSkills, ", ")
+		if reward.bagFull and #reward.bagFull > 0 then
+			table.insert(
+				tickets,
+				{ text = "Bag full: " .. table.concat(reward.bagFull, ", "), color = STILLWATER }
+			)
+		end
+		for i, t in tickets do
+			if i > 3 then
+				break -- the phone screen fits three; the rest are already in your bag
 			end
+			local ticket = label(v, "Ticket", FONTS.Body, 18)
+			ticket.Text = t.text
+			ticket.Position = UDim2.new(0, 20 + (i - 1) * 6, 0, 266 + (i - 1) * 38)
+			ticket.Size = UDim2.new(0.4, 0, 0, 34)
+			ticket.Rotation = if i % 2 == 1 then -2 else 1.5
+			ticket.BackgroundTransparency = 0
+			ticket.BackgroundColor3 = t.color
+			ticket.TextColor3 = W.bg
+			ticket.TextXAlignment = Enum.TextXAlignment.Left
+			ticket.TextTruncate = Enum.TextTruncate.AtEnd
+			ticket.ZIndex = 9
+			local pad = Instance.new("UIPadding")
+			pad.PaddingLeft = UDim.new(0, 12)
+			pad.Parent = ticket
+			Theme.slideIn(ticket, Vector2.new(-500, 0), 0.5 + i * 0.1)
 		end
-		return text
 	end
 
 	local function closeScreen()
 		clearActions()
+		clearVictory()
 		rewardLabel.Text = ""
 		gui.Enabled = false
 		-- After a night's last fight the Morning quiz is already open under this screen. It turns the
@@ -900,7 +1308,7 @@ function BattleHud.start()
 
 	local function showContinue()
 		clearActions()
-		actionButton(actions, "Continue", "Continue", Theme.Colors.Day, 1).Activated:Connect(function()
+		actionButton(actions, "Continue", "Continue", W.main, 1).Activated:Connect(function()
 			if #asks > 0 then
 				rewardLabel.Text = ""
 				showNextAsk()
@@ -930,12 +1338,12 @@ function BattleHud.start()
 				else "Maybe next time, " .. ask.name .. "."
 			showContinue()
 		end
-		local yes = actionButton(actions, "JoinYes", "Yes!", WEAK_COLOR, 1)
-		yes.TextColor3 = INK
+		local yes = actionButton(actions, "JoinYes", "Yes!", W.main, 1)
+		yes.TextSize = 30
 		yes.Activated:Connect(function()
 			answer(true)
 		end)
-		actionButton(actions, "JoinNo", "Not now", BUTTON, 2).Activated:Connect(function()
+		outlineButton(actions, "JoinNo", "Not now", W.text, 2).Activated:Connect(function()
 			answer(false)
 		end)
 	end
@@ -947,10 +1355,11 @@ function BattleHud.start()
 		end
 		clearActions()
 		highlight(nil)
-		banner.Text = if won then "Victory!" else "Knocked out... you'll get them next time."
-		banner.TextColor3 = if won then WEAK_COLOR else PAPER
-		rewardLabel.Text = if won then rewardText(reward) else ""
+		banner.Text = if won then "" else "Knocked out... you'll get them next time."
+		banner.TextColor3 = W.text
+		rewardLabel.Text = ""
 		timerLabel.Text = ""
+		showVictory(won, reward)
 		local ask = if won and reward then reward.joinAsk else nil
 		if ask and snapshot then
 			table.insert(asks, { battle = snapshot.id, ask = ask })
@@ -1198,13 +1607,18 @@ function BattleHud.start()
 			target.hp = 0
 			refreshCard(target)
 		elseif e.kind == "rush" then
-			local crew = {}
+			local crew: { FighterView } = {}
 			for _, f in fighters do
 				if f.side == "party" and f.hp > 0 then
-					table.insert(crew, if f.id == myId then "You" else f.name)
+					table.insert(crew, f)
 				end
 			end
-			table.sort(crew)
+			table.sort(crew, function(x, y)
+				if (x.id == myId) ~= (y.id == myId) then
+					return x.id == myId -- you first
+				end
+				return x.name < y.name
+			end)
 			banner.Text = "RUSH!"
 			SoundController.play("rush")
 			rushSplash(crew)
@@ -1215,6 +1629,43 @@ function BattleHud.start()
 		end
 		if e.kind ~= "oneMore" then
 			banner.TextColor3 = PAPER
+		end
+	end
+
+	-- NEXT: who's likely to move next round, as small slanted chips (you in the main color, Collectors grey).
+	local function showTurnOrder(order: { string }?)
+		for _, child in turnStrip:GetChildren() do
+			if child:IsA("TextLabel") then
+				child:Destroy()
+			end
+		end
+		if order == nil or #order == 0 then
+			return
+		end
+		local head = label(turnStrip, "Next", FONTS.Hand, 16)
+		head.Text = "NEXT"
+		head.Size = UDim2.fromOffset(46, 26)
+		head.TextColor3 = W.text
+		head.LayoutOrder = 0
+		for i, id in order do
+			if i > 5 then
+				break
+			end
+			local f = fighters[id]
+			if f then
+				local chip = label(turnStrip, "Chip", FONTS.Body, 16)
+				chip.LayoutOrder = i
+				chip.Text = if id == myId then "YOU" else string.upper(f.name)
+				chip.Size = UDim2.fromOffset(0, 26)
+				chip.AutomaticSize = Enum.AutomaticSize.X
+				chip.BackgroundTransparency = 0
+				chip.BackgroundColor3 = if id == myId then W.main elseif f.rare then STILLWATER else W.text
+				chip.TextColor3 = W.bg
+				local pad = Instance.new("UIPadding")
+				pad.PaddingLeft = UDim.new(0, 8)
+				pad.PaddingRight = UDim.new(0, 8)
+				pad.Parent = chip
+			end
 		end
 	end
 
@@ -1241,6 +1692,14 @@ function BattleHud.start()
 		deadline = (s.receivedAt or os.clock()) + s.secondsLeft
 		if fresh then
 			rewardLabel.Text = ""
+			clearVictory()
+			-- Paint the screen in this Underside world's colors.
+			setWorld(
+				if player:GetAttribute("InUnderside") == true
+					then player:GetAttribute("UndersideWorld")
+					else 1
+			)
+			repaint()
 			fighters = {}
 			for _, f in s.fighters do
 				fighters[f.id] = table.clone(f)
@@ -1263,10 +1722,11 @@ function BattleHud.start()
 			fighters[f.id] = table.clone(f)
 			refreshCard(f)
 		end
-		roundLabel.Text = "Round " .. s.round
+		roundLabel.Text = "round " .. s.round
 		if s.score then -- Perfect Ten is counting hits
-			roundLabel.Text ..= string.format(" · Score %d/10", s.score)
+			roundLabel.Text ..= string.format(" · score %d/10", s.score)
 		end
+		showTurnOrder(s.turnOrder)
 		if s.phase == "won" or s.phase == "lost" then
 			finish(s.phase == "won", s.reward)
 			return

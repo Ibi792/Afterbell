@@ -18,8 +18,9 @@ Top priority, in this order. See docs/FEEDBACK.md for his words.
 - [x] **UI style direction.** Notebook Riot: day is a doodled notebook (cream paper, ink outlines, riso pink, teal, highlighter, tilted stickers with hard shadows), night is the same notebook under blacklight (black paper, neon lines). Mockup: https://claude.ai/artifact/T64xecss2rQkUz5mHDtJgu. Written into DESIGN.md and `Theme.Riot` (plus `Theme.tilt` and `Theme.sticker` helpers).
 - [ ] **UI style pass (v2).** Restyle every HUD in Notebook Riot v2 (mockup: https://claude.ai/artifact/T64xecss2rQkUz5mHDtJgu). Steps:
   - [x] Portraits (`Data/Portraits`, `Logic/Portrait`, `PortraitView`) and moods on dialogue nodes. Dialogue restyled.
-  - [ ] Battle: YOUR MOVE banner, turn order strip, HP and SP numbers, fanned commands, WEAK! stamp, world colors.
-  - [ ] RUSH! splash with crew cut-ins, and the Victory screen.
+  - [x] Battle: YOUR MOVE banner, turn order strip (`BattleResolver.previewOrder`), HP and SP numbers, fanned commands, WEAK! stamp, world colors.
+  - [x] RUSH! splash with crew cut-ins, and the Victory screen.
+  - [ ] Portraits, v2: Isaac wants more detail and style (keep the designs). Real line art and cel shading.
   - [ ] Calendar, stats and NEXT (hub HUD).
   - [ ] The rest (Gear, Echo Book, shops, quiz, settings, Underside HUD, Echo pick).
 - [ ] **Battle presentation.** Enemy models built from parts per enemy, attack and hit animations, damage numbers, a camera that moves, effects per element, a big Rush splash.

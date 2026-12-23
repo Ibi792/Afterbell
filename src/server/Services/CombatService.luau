@@ -191,6 +191,7 @@ local function snapshot(battle: Battle, player: Player, events: { BattleResolver
 				marked = f.bookmarkHp ~= nil,
 				faded = f.faded == true,
 				weak = if scout and f.side == "enemy" then BattleResolver.weaknesses(f) else nil,
+				rare = f.rare == true,
 				skills = skills,
 			})
 		end
@@ -219,6 +220,7 @@ local function snapshot(battle: Battle, player: Player, events: { BattleResolver
 		waitingOn = BattleSeats.waitingFor(battle.seats, player.UserId, BattleResolver.waitingOn(state)),
 		secondsLeft = math.max(0, math.ceil(battle.deadline - os.clock())),
 		canRush = BattleResolver.canRush(state),
+		turnOrder = BattleResolver.previewOrder(state), -- the battle screen's "NEXT" strip
 		fighters = fighters,
 		events = events,
 		reward = battle.rewards[player.UserId],

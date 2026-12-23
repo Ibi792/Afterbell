@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-23: New-look battles
+
+- Battles are restyled in the v2 look, in each world's own colors: pink and cyan at the After-Party, chalk green and gold in the Endless Exam, velvet red in the Big Stage.
+- Top left: a slanted YOUR MOVE banner, a big outlined timer, and a NEXT strip showing who's likely to move next. Enemies are outlined cards top right (Collectors in flat grey). Your crew are slanted chips with HP and SP numbers.
+- The moves fan in bottom right: Echo Skill big across the top (with its SP cost), then Guard and Attack, then Item and Swap. RUSH! pulses when it's up. WEAK! now stamps down on the enemy.
+- RUSH! cuts in the whole crew with their faces before the RUSH!! slam. Winning shows a CLEARED! screen with your XP filling up, a LEVEL UP! stamp and your loot as tickets.
+- **Try it:** start an Underside run and fight anything. Knock every enemy down to see the RUSH! cut-ins.
+
 ## 2026-12-23: New-look talks, with faces
 
 - Talks are restyled in the v2 look: the person you're talking to cuts in big on the left, their name gets stamped across the screen, the line sits on a slanted paper strip, and your answers fan in from the right. The silly answer is yellow with a little pink diamond.
