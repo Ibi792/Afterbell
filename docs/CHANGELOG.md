@@ -2,6 +2,11 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-23: Juno's headphones sit right
+
+- Juno wears her headphones around her neck properly now: the band goes behind her neck and the cups rest on her collarbones (Isaac's catch). All four of her moods are updated.
+- **Try it:** talk to Juno on the roof.
+
 ## 2026-12-23: Portraits, take 3
 
 - Rebuilt every eye: almond-shaped, with a heavy upper lid over the iris, so nobody looks googly or sleepy anymore. White only shows all the way round when someone's shocked.

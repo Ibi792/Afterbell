@@ -196,16 +196,19 @@ def juno(mood):
     # Pins: a lightning bolt and a little cassette.
     L.append(path("M64 282 l10 -14 l-2 10 l8 -2 l-10 14 l2 -10 Z", teal, INK, 2.2))
     L.append(path("M222 276 h22 v14 h-22 Z", "#FFFFFF", INK, 2.2) + ellipse(229, 283, 2.5, 2.5, INK, None) + ellipse(237, 283, 2.5, 2.5, INK, None))
+    # Chunky headphones worn around the neck: the band goes up behind the neck (the neck covers it),
+    # and the cups rest on her collarbones in front, a star sticker on one.
+    L.append(line("M98 244 C100 190 200 190 202 244", INK, 20))
+    L.append(line("M98 244 C100 190 200 190 202 244", pink, 12))
+    L.append(line("M104 220 C112 200 188 200 196 220", "#FFFFFF", 3, 'opacity="0.5"'))
     # Neck.
     L.append(path("M130 196 L170 196 L172 236 C158 246 142 246 128 236 Z", skin))
     L.append(path("M130 200 L170 200 L170 220 C158 228 142 228 130 220 Z", shade, None))
-    # Chunky headphones around the neck, a star sticker on one cup.
-    L.append(line("M76 248 C88 214 212 214 224 248", INK, 20))
-    L.append(line("M76 248 C88 214 212 214 224 248", pink, 12))
-    L.append(line("M90 236 C110 222 190 222 210 236", "#FFFFFF", 3, 'opacity="0.6"'))
-    L.append(ellipse(74, 254, 22, 28, pink) + ellipse(74, 254, 12, 17, pink_d, None))
-    L.append(ellipse(226, 254, 22, 28, pink) + ellipse(226, 254, 12, 17, pink_d, None))
-    L.append(path("M226 242 l3 7 l7 1 l-5 5 l1 7 l-6 -3 l-6 3 l1 -7 l-5 -5 l7 -1 Z", "#FFE14D", INK, 1.6))
+    L.append(ellipse(100, 250, 19, 24, pink, extra='transform="rotate(-18 100 250)"')
+             + ellipse(100, 250, 10, 14, pink_d, None, 'transform="rotate(-18 100 250)"'))
+    L.append(ellipse(200, 250, 19, 24, pink, extra='transform="rotate(18 200 250)"')
+             + ellipse(200, 250, 10, 14, pink_d, None, 'transform="rotate(18 200 250)"'))
+    L.append(path("M200 238 l3 7 l7 1 l-5 5 l1 7 l-6 -3 l-6 3 l1 -7 l-5 -5 l7 -1 Z", "#FFE14D", INK, 1.6))
     # Head.
     L.append(face_base(skin, shade))
     # Hoops and a stud.
