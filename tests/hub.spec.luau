@@ -103,7 +103,11 @@ return function(t)
 			local a = zone.area
 			local w, d = a.maxX - a.minX, a.maxZ - a.minZ
 			local expected = 2 * w + 2 * (d - 2 * tWall)
-			for _, door in HubLayout.doors do
+			local gaps = table.clone(HubLayout.doors)
+			for _, exit in HubLayout.exits or {} do
+				table.insert(gaps, exit)
+			end
+			for _, door in gaps do
 				if
 					(door.between[1] == zone.id or door.between[2] == zone.id)
 					and HubBuilder.doorSide(zone, door)
@@ -195,5 +199,29 @@ return function(t)
 		t.eq(HubBuilder.zoneAt(HubBase, 100, 0).id, "Street")
 		t.eq(HubBuilder.zoneAt(HubBase, -76, 0).id, "Stairs")
 		t.eq(HubBuilder.zoneAt(HubBase, 0, 100), nil)
+	end)
+
+	t.test("exits sit on their zone's outer edge and nothing blocks them", function()
+		t.ok(#(HubLayout.exits or {}) >= 1, "the town street has a way out")
+		local specs = HubBuilder.build(HubLayout)
+		local blockers = specsOfKind(specs, { wall = true, prop = true })
+		for _, exit in HubLayout.exits or {} do
+			t.eq(exit.between[2], HubBuilder.OUTSIDE)
+			local zone = HubBuilder.findZone(HubLayout, exit.between[1])
+			t.ok(zone ~= nil, exit.between[1] .. " exists")
+			t.ok(HubBuilder.doorSide(zone, exit) ~= nil, "exit on the edge of " .. exit.between[1])
+			local passage = HubBuilder.doorPassage(HubLayout, exit, 4)
+			for _, s in blockers do
+				t.ok(
+					not HubBuilder.overlaps(passage, s),
+					s.name .. " blocks the " .. exit.between[1] .. " exit"
+				)
+			end
+			-- Just outside is open ground, not another zone.
+			local side = HubBuilder.doorSide(zone, exit)
+			local ox = exit.x + (if side == "east" then 2 elseif side == "west" then -2 else 0)
+			local oz = exit.z + (if side == "south" then 2 elseif side == "north" then -2 else 0)
+			t.eq(HubBuilder.zoneAt(HubLayout, ox, oz), nil, "exit leads outside")
+		end
 	end)
 end

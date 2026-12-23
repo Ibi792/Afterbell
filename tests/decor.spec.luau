@@ -396,4 +396,46 @@ return function(t)
 			end
 		end
 	end)
+
+	t.test("the street gate's path and crosswalk line up with the exit and miss the road dashes", function()
+		local exit = (HubLayout.exits :: any)[1]
+		local found = {}
+		for _, p in DecorData.placements do
+			if p.kit == "GatePosts" or p.kit == "GatePath" or p.kit == "TownCrosswalk" then
+				found[p.kit] = p
+				t.ok(near(p.x, exit.x), p.kit .. " lines up with the gate")
+			end
+		end
+		t.ok(found.GatePosts and found.GatePath and found.TownCrosswalk, "gate, path and crosswalk placed")
+		t.ok(near(found.GatePosts.z, exit.z), "posts sit in the fence line")
+		-- The path runs from the fence to the road's curb (a 30 wide road centered on the crosswalk).
+		local road = found.TownCrosswalk.z
+		t.ok(
+			near(found.GatePath.z - 12, exit.z) or math.abs(found.GatePath.z - 12 - exit.z) < 0.5,
+			"path starts at the gate"
+		)
+		t.ok(math.abs(found.GatePath.z + 12 - (road - 15)) < 0.5, "path ends at the curb")
+		-- TownRoad dashes are 9 long every 30 studs from x = 0; the crossing (8 wide) sits between two.
+		local offset = (exit.x % 30 + 30) % 30
+		t.ok(offset - 4 > 4.5 and offset + 4 < 30 - 4.5, "crosswalk misses the dashes")
+	end)
+
+	t.test("the street's sidewalks run from the front door to the park", function()
+		for _, p in DecorData.placements do
+			if p.kit == "Sidewalks" then
+				local len = Kits.Sidewalks[1].size[1]
+				local street = HubBuilder.findZone(HubLayout, "Street")
+				t.ok(math.abs(p.x - len / 2 - street.area.minX) < 2, "starts at the front door")
+				local lawn
+				for _, q in DecorData.placements do
+					if q.kit == "Lawn" and q.zone == "Street" then
+						lawn = q
+					end
+				end
+				t.ok(lawn ~= nil)
+				t.ok(p.x + len / 2 <= lawn.x - 11.5 + 0.5, "ends at the park")
+				t.ok(p.x + len / 2 >= lawn.x - 11.5 - 6, "reaches the park")
+			end
+		end
+	end)
 end

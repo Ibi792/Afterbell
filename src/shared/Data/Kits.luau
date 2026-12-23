@@ -1090,22 +1090,26 @@ local function flat(
 	return piece
 end
 
--- Sidewalks along both sides of the road (place at the road's middle, x = 98.5, z = 3).
--- The road runs x 61 to 136 and z -2 to 8; the park (court, bleachers) is east of it.
+-- Sidewalks along both sides of the town street's road. Placed at the road's middle (raw x = 98.5,
+-- z = 3 in HubBase, which the spread hub puts at x = 137.9). The road runs from the school's front door
+-- (spread x 85.4) to the park (spread x 190.4), so the kit is STREET_ROAD long. Kits keep their real
+-- size when the hub spreads out, so this length is in final studs.
+local STREET_ROAD = 105
+local STREET_CROSSWALK = -35.7 -- the Crosswalk kit's spot (raw x 73 = spread 102.2), from the middle
 Kits.Sidewalks = {
-	flat("Sidewalk", { 0, 0, -11.5 }, 75, 13, PAVE, { material = "Concrete" }),
-	flat("Curb", { 0, 0.02, -5.1 }, 75, 0.4, { 225, 222, 215 }, { material = "Concrete" }),
-	flat("Sidewalk", { 0, 0, 8.5 }, 75, 7, PAVE, { material = "Concrete" }),
-	flat("Curb", { 0, 0.02, 5.2 }, 75, 0.4, { 225, 222, 215 }, { material = "Concrete" }),
+	flat("Sidewalk", { 0, 0, -11.5 }, STREET_ROAD, 13, PAVE, { material = "Concrete" }),
+	flat("Curb", { 0, 0.02, -5.1 }, STREET_ROAD, 0.4, { 225, 222, 215 }, { material = "Concrete" }),
+	flat("Sidewalk", { 0, 0, 8.5 }, STREET_ROAD, 7, PAVE, { material = "Concrete" }),
+	flat("Curb", { 0, 0.02, 5.2 }, STREET_ROAD, 0.4, { 225, 222, 215 }, { material = "Concrete" }),
 }
 
--- Road markings: a dashed middle line and solid edge lines. Same origin as Sidewalks.
+-- Road markings: a dashed middle line and solid edge lines. Same origin and length as Sidewalks.
 local road: { Piece } = {
-	flat("EdgeLine", { 0, 0.02, -4.6 }, 75, 0.3, LINE),
-	flat("EdgeLine", { 0, 0.02, 4.6 }, 75, 0.3, { 250, 214, 90 }),
+	flat("EdgeLine", { 0, 0.02, -4.6 }, STREET_ROAD, 0.3, LINE),
+	flat("EdgeLine", { 0, 0.02, 4.6 }, STREET_ROAD, 0.3, { 250, 214, 90 }),
 }
-for x = -34, 34, 6 do
-	if math.abs(x - -25) > 4 then -- no dash on the crosswalk
+for x = -STREET_ROAD / 2 + 4, STREET_ROAD / 2 - 3, 6 do
+	if math.abs(x - STREET_CROSSWALK) > 4 then -- no dash on the crosswalk
 		table.insert(road, flat("Dash", { x, 0.02, 0 }, 3, 0.3, LINE))
 	end
 end
@@ -1402,6 +1406,45 @@ Kits.TownRoad = (function(): { Piece }
 	end
 	return pieces
 end)()
+-- Zebra stripes across a town road (30 wide). Place at the crossing's middle, between two dashes.
+local townZebra: { Piece } = {}
+for i = 0, 9 do
+	table.insert(townZebra, flat("Stripe", { 0, 0.05, -12.6 + i * 2.8 }, 8, 1.4, LINE))
+end
+Kits.TownCrosswalk = townZebra
+
+-- A footpath from the street's south gate to the town road: a lighter strip with edges, 8 wide.
+-- Place it at the path's middle; it runs 24 along Z.
+Kits.GatePath = {
+	flat("Path", { 0, 0, 0 }, 8, 24, { 214, 208, 198 }, { material = "Concrete" }),
+	block("Edge", { -4.3, 0.15, 0 }, { 0.6, 0.3, 24 }, { 170, 160, 148 }, DECO),
+	block("Edge", { 4.3, 0.15, 0 }, { 0.6, 0.3, 24 }, { 170, 160, 148 }, DECO),
+}
+
+-- Two brick posts with lamps that frame a gate in the street fence. Place at the gate's middle;
+-- the opening is 8 wide along X.
+Kits.GatePosts = {
+	block("Post", { -4.6, 2.5, 0 }, { 1.2, 5, 1.2 }, { 196, 120, 96 }, { material = "Brick" }),
+	block("Post", { 4.6, 2.5, 0 }, { 1.2, 5, 1.2 }, { 196, 120, 96 }, { material = "Brick" }),
+	block("Cap", { -4.6, 5.1, 0 }, { 1.5, 0.3, 1.5 }, { 225, 222, 215 }, DECO),
+	block("Cap", { 4.6, 5.1, 0 }, { 1.5, 0.3, 1.5 }, { 225, 222, 215 }, DECO),
+	ball("Lamp", { -4.6, 5.7, 0 }, 0.9, { 255, 236, 190 }, {
+		collide = false,
+		material = "Neon",
+		light = { range = 12, brightness = 0.6, color = { 255, 226, 180 } },
+	}),
+	ball("Lamp", { 4.6, 5.7, 0 }, 0.9, { 255, 236, 190 }, { collide = false, material = "Neon" }),
+}
+
+-- An invisible wall at the edge of the world so nobody walks (or jumps) off the baseplate.
+-- 510 long along X for the north and south edges; TownEdgeSide fits between them (turn it 90).
+Kits.TownEdge = {
+	block("Edge", { 0, 15, 0 }, { 510, 30, 1 }, WHITE, { transparency = 1, material = "SmoothPlastic" }),
+}
+Kits.TownEdgeSide = {
+	block("Edge", { 0, 15, 0 }, { 508, 30, 1 }, WHITE, { transparency = 1, material = "SmoothPlastic" }),
+}
+
 -- A bordered lawn. Placements pass w and d by picking the size kit (LawnS/M/L).
 local function lawn(w: number, d: number): { Piece }
 	local edge = { 170, 160, 148 }
@@ -1416,6 +1459,7 @@ end
 Kits.LawnWide = lawn(84, 20)
 Kits.LawnMid = lawn(60, 20)
 Kits.LawnSquare = lawn(40, 30)
+Kits.LawnStrip = lawn(40, 14)
 -- A plain town building across the road, to frame the world. Accent = wall color.
 Kits.TownBuilding = {
 	block("Body", { 0, 14, 0 }, { 30, 28, 22 }, { 220, 200, 180 }, { material = "Concrete", accent = true }),

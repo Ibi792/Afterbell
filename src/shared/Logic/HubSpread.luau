@@ -64,7 +64,7 @@ function HubSpread.point(
 	return axis(x, area.minX, area.maxX, s, HubSpread.EDGE), axis(z, area.minZ, area.maxZ, s, HubSpread.EDGE)
 end
 
--- A spread copy of a layout. Door widths and prop sizes stay the same.
+-- A spread copy of a layout. Door and exit widths and prop sizes stay the same.
 function HubSpread.layout(raw: HubBuilder.Layout, scale: number?): HubBuilder.Layout
 	local s = scale or HubSpread.SCALE
 	local zones = {}
@@ -79,6 +79,12 @@ function HubSpread.layout(raw: HubBuilder.Layout, scale: number?): HubBuilder.La
 		d.x, d.z = door.x * s, door.z * s
 		table.insert(doors, d)
 	end
+	local exits = {}
+	for _, exit in raw.exits or {} do
+		local d = table.clone(exit)
+		d.x, d.z = exit.x * s, exit.z * s
+		table.insert(exits, d)
+	end
 	local props = {}
 	for _, prop in raw.props do
 		local p = table.clone(prop)
@@ -91,7 +97,14 @@ function HubSpread.layout(raw: HubBuilder.Layout, scale: number?): HubBuilder.La
 		p.x, p.z = HubSpread.point(raw, spot.zone, spot.x, spot.z, s)
 		table.insert(spots, p)
 	end
-	return { zones = zones, doors = doors, props = props, spots = spots, spawnZone = raw.spawnZone }
+	return {
+		zones = zones,
+		doors = doors,
+		exits = exits,
+		props = props,
+		spots = spots,
+		spawnZone = raw.spawnZone,
+	}
 end
 
 -- Spread copies of decor placements (anything with zone, x and z).

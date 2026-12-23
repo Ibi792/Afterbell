@@ -167,6 +167,7 @@ add({ kit = "RoofVent", zone = "Rooftop", x = -100, z = -9 })
 
 -- Town street (x 60 to 160, z -16 to 16, low fence walls). Shops on the north side (fronts at z = -6),
 -- the road from x 61 to 136 (z -2 to 8), sidewalks on both sides, and a little park at the east end.
+-- A gate in the south fence at x = 94 (HubBase exits) leads out to the town road.
 add({ kit = "Sidewalks", zone = "Street", x = 98.5, z = 3 })
 add({ kit = "RoadLines", zone = "Street", x = 98.5, z = 3 })
 add({ kit = "Crosswalk", zone = "Street", x = 73, z = 3 }) -- Grandpa Joe
@@ -289,7 +290,17 @@ local ground: { Placement } = {
 	{ kit = "LawnMid", zone = OUT, x = 40, z = 26 },
 	{ kit = "LawnSquare", zone = OUT, x = -70, z = -34 },
 	{ kit = "LawnSquare", zone = OUT, x = 60, z = -36 },
-	{ kit = "LawnSquare", zone = OUT, x = -150, z = 50 },
+	{ kit = "LawnStrip", zone = OUT, x = -150, z = 37.5 }, -- between the rooftop block and the road
+	-- Out the street's south gate (HubBase exits, spread x 131.6): a path to the south road and a
+	-- crosswalk over it, between two of the road's dashes.
+	{ kit = "GatePosts", zone = "Street", x = 131.6, z = 22.4 },
+	{ kit = "GatePath", zone = OUT, x = 131.6, z = 34.8 },
+	{ kit = "TownCrosswalk", zone = OUT, x = 131.6, z = 62 },
+	-- Invisible walls at the baseplate's edge (it's 512 across), so the open town has an end.
+	{ kit = "TownEdge", zone = OUT, x = 0, z = -255 },
+	{ kit = "TownEdge", zone = OUT, x = 0, z = 255 },
+	{ kit = "TownEdgeSide", zone = OUT, x = -255, z = 0, yaw = 90 },
+	{ kit = "TownEdgeSide", zone = OUT, x = 255, z = 0, yaw = 90 },
 }
 local fronts =
 	{ { 236, 200, 170 }, { 190, 210, 230 }, { 230, 220, 160 }, { 200, 180, 220 }, { 180, 215, 190 } }
@@ -299,14 +310,16 @@ for i, x in { -220, -170, -120, -70, -20, 30, 80, 130, 180, 230 } do
 		ground,
 		{ kit = "TownBuilding", zone = OUT, x = x, z = 100, accent = fronts[i % #fronts + 1] }
 	)
-	table.insert(ground, {
-		kit = "TownBuilding",
-		zone = OUT,
-		x = x + 20,
-		z = -138,
-		yaw = 180,
-		accent = fronts[(i + 2) % #fronts + 1],
-	})
+	if x + 20 + 15 < 254 then -- the last one would hang off the baseplate
+		table.insert(ground, {
+			kit = "TownBuilding",
+			zone = OUT,
+			x = x + 20,
+			z = -138,
+			yaw = 180,
+			accent = fronts[(i + 2) % #fronts + 1],
+		})
+	end
 end
 for _, p in ground do
 	table.insert(spread, p)

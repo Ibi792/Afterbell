@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-23: A way out to town
+
+- The street isn't boxed in anymore: there's a gate in the south fence with brick posts and lamps, a path out to the town road, and a crosswalk across it.
+- The street's sidewalks and road lines now run the whole way from the school's front door to the basketball court (they stopped short before).
+- Fixed a lawn that was sitting on top of the road by the rooftop, and a town building that hung off the edge of the map. Invisible walls at the map's edge mean you can't walk or jump off the world anymore.
+- **Try it:** walk out the school's front door onto the street. Across from the arcade there's a gate in the fence on your right. Go through it, cross the road, and try to keep walking: you'll stop at the edge of town.
+
 ## 2026-12-22: The story
 
 - Wrote the whole story in `docs/STORY.md`: the town of Kessler going quiet, the Afterbell only some kids hear, Hollows that make people grey out, the crew, and Stillwater, the company making money off everyone's buried feelings. Plus the shot list for a 60 to 90 second intro.

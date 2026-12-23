@@ -205,6 +205,11 @@ local HubLayout: HubBuilder.Layout = {
 		{ between = { "Hallway", "Street" }, x = 60, z = 0, width = 8 },
 	},
 
+	-- Gates out to the town. The south fence gate lines up with the path and crosswalk in Data/Decor.
+	exits = {
+		{ between = { "Street", "Outside" }, x = 94, z = 16, width = 8 },
+	},
+
 	props = props,
 
 	-- Hangout spots. Names match the hangouts in Data/Classmates and the schedules in Data/SideBonds.

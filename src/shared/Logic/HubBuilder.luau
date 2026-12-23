@@ -31,6 +31,8 @@ export type Zone = {
 -- A gap in the walls between two zones. Sits on the edge both zones share.
 export type Door = { between: { string }, x: number, z: number, width: number }
 
+HubBuilder.OUTSIDE = "Outside" -- the open town around the zones (not a zone)
+
 -- A box sitting on a zone's floor (desks, shops, benches). x/z is the center.
 export type Prop = {
 	name: string,
@@ -52,6 +54,8 @@ export type Spot = { id: string, label: string, zone: string, x: number, z: numb
 export type Layout = {
 	zones: { Zone },
 	doors: { Door },
+	-- Gaps in one zone's wall that lead out to the town: between = { zoneId, "Outside" }.
+	exits: { Door }?,
 	props: { Prop },
 	spots: { Spot },
 	spawnZone: string,
@@ -306,7 +310,11 @@ local function buildWalls(layout: Layout, zone: Zone, out: { PartSpec })
 	local top = zone.floorY + (if zone.stairs then zone.stairs.rise else 0) + zone.wallHeight
 
 	local openings: { [string]: { { number } } } = { north = {}, south = {}, west = {}, east = {} }
-	for _, door in layout.doors do
+	local gaps = table.clone(layout.doors)
+	for _, exit in layout.exits or {} do
+		table.insert(gaps, exit)
+	end
+	for _, door in gaps do
 		if door.between[1] == zone.id or door.between[2] == zone.id then
 			local side = HubBuilder.doorSide(zone, door)
 			if side then
