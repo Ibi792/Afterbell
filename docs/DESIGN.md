@@ -100,6 +100,7 @@ Mockup: https://claude.ai/artifact/T64xecss2rQkUz5mHDtJgu (hub HUD, dialogue, ba
 - **Stillwater is flat grey** (#A9AEB8): no outline wobble, no tilt, no color. Anything of theirs (Collectors, the badge, the billboard) looks too neat on purpose.
 - **Moves:** sticker pop (scale 1.3 to 1 with overshoot, 0.2 s; leaving peels off), stamp for big moments (WEAK!, RANK UP, title cards: tilted, with a white flash), page flip for day to night (the page tears on a slant and the neon page shows through, with the Afterbell's ring).
 - **Layout:** calendar sticky note top left, stat stickers top right, place name bottom left, main action (NEXT, battle commands) bottom right in thumb reach. Every tap target 56 px or taller.
+- **Battle on phones:** the HUD leaves a band across the middle of the screen. On short screens (phones held sideways) the enemy cards drop their stand-in shape and the camera frames the enemies in that band. `Logic/BattleFrame` holds the HUD sizes and tests every world's enemies on small phone, phone and tablet screens.
 - Original look: no copied layouts, fonts or logos from any other game.
 
 ## Portraits (Isaac, 2026-12-23: "swag and style"; take 3 approved direction)

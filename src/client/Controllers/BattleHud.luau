@@ -27,6 +27,7 @@ local SoundCues = require(ReplicatedStorage.Shared.Logic.SoundCues)
 local TimingTap = require(ReplicatedStorage.Shared.Logic.TimingTap)
 local BattlePace = require(ReplicatedStorage.Shared.Logic.BattlePace)
 local CombatMath = require(ReplicatedStorage.Shared.Logic.CombatMath)
+local BattleFrame = require(ReplicatedStorage.Shared.Logic.BattleFrame)
 
 local BattleHud = {}
 
@@ -55,12 +56,13 @@ local TIMING_COLOR = Theme.Colors.Talk -- the timing tap ring and NICE! popup
 local RING_TARGET = 150 -- the circle you're aiming for, in pixels
 local RING_START = 3 -- the ring starts this many times bigger than the target
 
-local ACTION_HEIGHT = 54
-local ACTION_WIDTH = 420
-local ENEMY_WIDTH = 124
-local ENEMY_HEIGHT = 92
-local PARTY_ROW = 54
-local TOP = 44 -- the enemy row's top
+-- Sizes live in Logic/BattleFrame, which tests check against phone screens so the HUD never hides the fight.
+local ACTION_HEIGHT = BattleFrame.ACTION_HEIGHT
+local ACTION_WIDTH = BattleFrame.ACTION_WIDTH
+local ENEMY_WIDTH = BattleFrame.ENEMY_WIDTH
+local ENEMY_HEIGHT = BattleFrame.ENEMY_HEIGHT -- tall screens; phones get BattleFrame.enemyHeight
+local PARTY_ROW = BattleFrame.PARTY_ROW
+local TOP = BattleFrame.TOP -- the enemy row's top
 local ACTIONS_TOP = TOP + ENEMY_HEIGHT + 52 -- the command fan starts below the enemies and the banner
 local RUSH_TIME = BattlePace.RUSH_SECONDS -- seconds the Rush splash stays up
 -- Comic sound-effect words that burst over the enemies during a Rush. Add or change freely.
@@ -250,7 +252,7 @@ end
 
 -- The main command fan: three tilted rows in the right thumb's reach. `from` and `width` are shares of the
 -- row (0 to 1); row 1 is the top. Echo Skill gets the whole top row because it's the big move.
-local GRID_GAP = 8
+local GRID_GAP = BattleFrame.GRID_GAP
 local function gridButton(
 	grid: Frame,
 	name: string,
@@ -695,6 +697,13 @@ function BattleHud.start()
 			card.frame:Destroy()
 		end
 		cards = {}
+		-- Phones held sideways get short enemy cards (no stand-in shape: the 3D enemy is on screen).
+		local screenHeight = workspace.CurrentCamera.ViewportSize.Y
+		local short = BattleFrame.compact(screenHeight)
+		local cardHeight = BattleFrame.enemyHeight(screenHeight)
+		enemyRow.Size = UDim2.new(0.55, 0, 0, cardHeight)
+		banner.Position = UDim2.new(1, -16, 0, TOP + cardHeight + 6)
+		actions.Size = UDim2.new(0, ACTION_WIDTH, 1, -(TOP + cardHeight + 52))
 		local enemyOrder, partyOrder = 0, 0
 		for _, f in list do
 			local isEnemy = f.side == "enemy"
@@ -709,26 +718,28 @@ function BattleHud.start()
 				enemyOrder += 1
 				local edge = if f.rare then STILLWATER else W.main
 				frame.LayoutOrder = enemyOrder
-				frame.Size = UDim2.fromOffset(ENEMY_WIDTH, ENEMY_HEIGHT)
+				frame.Size = UDim2.fromOffset(ENEMY_WIDTH, cardHeight)
 				frame.Rotation = if enemyOrder % 2 == 1 then -5 else 4
 				frame.BackgroundColor3 = W.bg
 				frame.BackgroundTransparency = 1
 				local stroke = outline(frame, edge, 3)
 				stroke.Name = "Edge"
-				local mark = Instance.new("Frame") -- a simple shape standing in for the enemy
-				mark.Name = "Mark"
-				mark.AnchorPoint = Vector2.new(0.5, 0)
-				mark.Position = UDim2.new(0.5, 0, 0, 8)
-				mark.Size = UDim2.fromOffset(34, 34)
-				mark.BackgroundTransparency = 1
-				mark.Parent = frame
-				outline(mark, edge, 3)
-				if not f.rare then
-					corner(mark, 17)
+				if not short then
+					local mark = Instance.new("Frame") -- a simple shape standing in for the enemy
+					mark.Name = "Mark"
+					mark.AnchorPoint = Vector2.new(0.5, 0)
+					mark.Position = UDim2.new(0.5, 0, 0, 8)
+					mark.Size = UDim2.fromOffset(34, 34)
+					mark.BackgroundTransparency = 1
+					mark.Parent = frame
+					outline(mark, edge, 3)
+					if not f.rare then
+						corner(mark, 17)
+					end
 				end
 				local name = label(frame, "Name", FONTS.Body, 16)
 				name.TextColor3 = if f.rare then Color3.fromRGB(201, 205, 212) else W.text
-				name.Position = UDim2.new(0, 6, 0, 46)
+				name.Position = UDim2.new(0, 6, 0, if short then 16 else 46)
 				name.Size = UDim2.new(1, -12, 0, 20)
 				name.TextTruncate = Enum.TextTruncate.AtEnd
 				name.Text = f.name
@@ -748,7 +759,7 @@ function BattleHud.start()
 				card = {
 					frame = frame,
 					baseStroke = edge,
-					hpFill = bar(frame, ENEMY_HEIGHT - 18, if f.rare then STILLWATER else W.main),
+					hpFill = bar(frame, cardHeight - 18, if f.rare then STILLWATER else W.main),
 					status = status,
 					weak = weak,
 				}

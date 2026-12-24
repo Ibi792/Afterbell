@@ -22,6 +22,9 @@ local UndersideDressing = require("../../src/shared/Data/UndersideDecor")
 local BattleStage = require("../../src/shared/Logic/BattleStage")
 local BattleStages = require("../../src/shared/Data/BattleStages")
 local EnemyLooks = require("../../src/shared/Data/EnemyLooks")
+local BattleFrame = require("../../src/shared/Logic/BattleFrame")
+local ElementFx = require("../../src/shared/Logic/ElementFx")
+local Elements = require("../../src/shared/Logic/Elements")
 
 local function part(spec: any): any
 	return {
@@ -201,10 +204,22 @@ local function battle(world: any): any
 		end
 	end
 	local wide = BattleStage.wide()
+	-- Phone-sized shots with the HUD's boxes (BattleFrame), so the picture shows what the HUD covers.
+	local phones = {}
+	for _, screen in BattleFrame.SCREENS do
+		table.insert(phones, {
+			name = screen.name,
+			w = screen.w,
+			h = screen.h,
+			shot = BattleStage.wide(screen.h),
+			boxes = BattleFrame.hud(screen.w, screen.h, 3, 3, true),
+		})
+	end
 	return {
 		parts = parts,
 		lineup = lineup,
 		wide = wide,
+		phones = phones,
 		origin = o,
 		names = all,
 		xs = xs,
@@ -248,8 +263,84 @@ local function centers(world: any): any
 	return { parts = parts, rooms = rooms, room = UndersideBuilder.ROOM, mood = Mood.underside[world.id] }
 end
 
-local scenes =
-	{ hub = hub(), underside = {}, battle = {}, centers = {}, intro = require("../../src/shared/Data/Intro") }
+-- Every element's hit effect frozen halfway through, side by side, each on a grey stand-in, and an Echo
+-- rising behind a crew stand-in (render.js fx).
+local ELEMENT_COLORS = {
+	Blaze = { 255, 110, 50 },
+	Frost = { 120, 210, 255 },
+	Volt = { 255, 230, 70 },
+	Gale = { 110, 240, 160 },
+	Radiant = { 255, 245, 190 },
+	Void = { 170, 90, 255 },
+	Physical = { 230, 230, 230 },
+}
+local function fx(): any
+	local parts = {
+		part({ name = "Floor", pos = { 0, -0.5, 0 }, size = { 160, 1, 60 }, color = { 40, 30, 60 } }),
+	}
+	local all = table.clone(Elements.List)
+	table.insert(all, "Physical")
+	local xs = BattleStage.row(table.create(#all, 14))
+	for i, element in all do
+		local center = { xs[i], 5, 0 }
+		table.insert(
+			parts,
+			part({ name = "Target", pos = { xs[i], 2.5, -2 }, size = { 3, 5, 2 }, color = { 90, 90, 100 } })
+		)
+		local main = ELEMENT_COLORS[element]
+		local tones = {
+			main = main,
+			light = { (main[1] + 255) / 2, (main[2] + 255) / 2, (main[3] + 255) / 2 },
+			dark = { 14, 8, 24 },
+		}
+		for _, b in ElementFx.bits(element, true) do
+			local k = math.max(1, math.floor(#b.path / 2))
+			local o = b.path[k + 1] or b.path[k]
+			local grow = 1 + (b.grow - 1) * 0.5
+			table.insert(
+				parts,
+				part({
+					name = element,
+					pos = { center[1] + o[1], center[2] + o[2], center[3] + o[3] },
+					size = { b.size[1] * grow, b.size[2] * grow, b.size[3] * grow },
+					color = tones[b.tone],
+					material = "Neon",
+					shape = b.shape,
+					rot = { b.rot[1] + b.turn[1] * 0.5, b.rot[2] + b.turn[2] * 0.5, b.rot[3] + b.turn[3] * 0.5 },
+					transparency = 0.2,
+				})
+			)
+		end
+	end
+	-- The Echo, behind a stand-in at the front, both facing away from the camera.
+	local feet = { 0, 0, 18 }
+	table.insert(parts, part({ name = "You", pos = { 0, 2.5, 18 }, size = { 2, 5, 1 }, color = { 255, 79, 154 } }))
+	for _, piece in ElementFx.echoFigure() do
+		table.insert(
+			parts,
+			part({
+				name = "Echo",
+				pos = { feet[1] + piece.pos[1], feet[2] + piece.pos[2], feet[3] + piece.pos[3] },
+				size = piece.size,
+				color = if piece.name == "Eye" then { 255, 255, 255 } else ELEMENT_COLORS.Gale,
+				material = "Neon",
+				shape = piece.shape,
+				rot = piece.rot,
+				transparency = 0.5,
+			})
+		)
+	end
+	return { parts = parts, xs = xs, mood = Mood.underside[1] }
+end
+
+local scenes = {
+	hub = hub(),
+	underside = {},
+	battle = {},
+	centers = {},
+	intro = require("../../src/shared/Data/Intro"),
+	fx = fx(),
+}
 for _, world in Worlds do
 	table.insert(scenes.underside, underside(world))
 	table.insert(scenes.battle, battle(world))

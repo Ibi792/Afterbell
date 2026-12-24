@@ -5,6 +5,8 @@
 
 -- selene: allow(incorrect_standard_library_use)
 local Decor = if script then require(script.Parent.Decor) else require("./Decor")
+-- selene: allow(incorrect_standard_library_use)
+local BattleFrame = if script then require(script.Parent.BattleFrame) else require("./BattleFrame")
 
 local BattleStage = {}
 
@@ -27,6 +29,9 @@ BattleStage.MAX_BIG_WIDTH = 23
 
 -- The camera over the crew's shoulders, looking at the enemies. Offsets from ORIGIN.
 BattleStage.WIDE = { from = { -8, 11, 26 }, at = { 1.5, 6, -6 }, fov = 50 }
+-- Phones held sideways (Logic/BattleFrame.compact): the HUD leaves a band across the middle of the screen,
+-- so the camera sits further back and aims lower to put the enemies in it. Tests check real phone sizes.
+BattleStage.PHONE_WIDE = { from = { -8, 15, 30 }, at = { 1.5, 3.5, -6 }, fov = 50 }
 
 local function add(a: Vec, b: Vec): Vec
 	return { a[1] + b[1], a[2] + b[2], a[3] + b[3] }
@@ -80,9 +85,11 @@ function BattleStage.layout(fighters: { Who }): { [string]: Spot }
 	return out
 end
 
--- The camera for the whole fight.
-function BattleStage.wide(): Shot
-	local w = BattleStage.WIDE
+-- The camera for the whole fight, on a screen `screenHeight` pixels tall (leave it out for the big one).
+function BattleStage.wide(screenHeight: number?): Shot
+	local w = if screenHeight and BattleFrame.compact(screenHeight)
+		then BattleStage.PHONE_WIDE
+		else BattleStage.WIDE
 	return { from = add(BattleStage.ORIGIN, w.from), at = add(BattleStage.ORIGIN, w.at), fov = w.fov }
 end
 

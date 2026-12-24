@@ -2,7 +2,9 @@
 // From the repo root:
 //   lune run tools/preview/export && node tools/preview/render.js [hub|underside|battle|centers|intro|all] [ZoneId ...]
 // centers: every room kind's centerpiece in each world, from the south side of the room.
-// battle: each world's fight from the game camera, plus a lineup of every enemy in it.
+// battle: each world's fight from the game camera, plus a lineup of every enemy in it, plus the fight on
+//   each screen size in Logic/BattleFrame with the HUD's boxes drawn over it (battleN-phone.png and friends).
+// fx: every element's hit effect frozen halfway, and an Echo rising behind its user.
 // intro: the start and end frame of every intro shot that shows the hub (Data/Intro).
 // Pictures land in tools/preview/out/*.png (not committed). Not Roblox: no real materials, sky or
 // lighting engine, but every part's position, size, color, shape and rotation matches the game.
@@ -104,11 +106,23 @@ function undersideShots(u, i) {
         const x0 = b.xs[from], x1 = b.xs[to - 1], cx = (x0 + x1) / 2;
         shots.push({ name: `battle${w}-lineup${k}`, fov: 40, from: [o[0] + cx, o[1] + 7, o[2] - 60 + 30 + (x1 - x0) * 0.6], at: [o[0] + cx, o[1] + 5, o[2] - 60] });
       }
+      for (const p of b.phones) {
+        jobs.push({ kind: 'underside', scene: { parts: b.parts, mood: b.mood }, viewport: { width: p.w, height: p.h }, boxes: p.boxes,
+          shots: [{ name: `battle${w}-${p.name.replace(' ', '-')}`, fov: p.shot.fov, from: p.shot.from, at: p.shot.at }] });
+      }
       jobs.push({ kind: 'underside', scene: { parts: b.lineup.concat([{ name: 'Floor', pos: [o[0], o[1] - 0.5, o[2] - 60], size: [200, 1, 60], color: [40, 30, 60], material: 'SmoothPlastic', shape: 'Block', transparency: 0 }]), mood: b.mood }, shots });
     });
   }
+  if (which === 'fx') {
+    const f = scenes.fx;
+    jobs.push({ kind: 'underside', scene: { parts: f.parts, mood: f.mood }, shots: [
+      { name: 'fx-row1', fov: 40, from: [(f.xs[0] + f.xs[3]) / 2, 12, 62], at: [(f.xs[0] + f.xs[3]) / 2, 5, 0] },
+      { name: 'fx-row2', fov: 40, from: [(f.xs[4] + f.xs[6]) / 2, 12, 52], at: [(f.xs[4] + f.xs[6]) / 2, 5, 0] },
+      { name: 'fx-echo', fov: 50, from: [-6, 9, 32], at: [0, 6, 14] },
+    ] });
+  }
   for (const job of jobs) {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    const page = await browser.newPage({ viewport: job.viewport || { width: 1280, height: 720 } });
     page.on('pageerror', (e) => console.error('page error:', e.message));
     await page.setContent(fs.readFileSync(path.join(here, 'view.html'), 'utf8').replace(
       '<script>', '<script>' + fs.readFileSync(path.join(here, 'node_modules/three/build/three.min.js'), 'utf8') + '</script><script>'));
@@ -117,7 +131,21 @@ function undersideShots(u, i) {
     for (const shot of job.shots) {
       await page.evaluate((s) => window.shoot(s), shot);
       const file = path.join(out, shot.name + '.png');
-      await page.locator('canvas').screenshot({ path: file });
+      if (job.boxes) {
+        // The battle HUD's boxes, see-through, so you can tell what they hide.
+        await page.evaluate((boxes) => {
+          for (const b of boxes) {
+            const d = document.createElement('div');
+            d.style.cssText = `position:fixed;left:${b.x0}px;top:${b.y0}px;width:${b.x1 - b.x0}px;height:${b.y1 - b.y0}px;` +
+              'background:rgba(255,246,228,0.35);border:2px solid #fff;font:12px sans-serif;color:#fff;box-sizing:border-box';
+            d.textContent = b.name;
+            document.body.appendChild(d);
+          }
+        }, job.boxes);
+        await page.screenshot({ path: file });
+      } else {
+        await page.locator('canvas').screenshot({ path: file });
+      }
       console.log(path.relative(process.cwd(), file));
     }
     await page.close();

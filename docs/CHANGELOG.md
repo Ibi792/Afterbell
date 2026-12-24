@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-24: Battles, pass 2: element effects, wind-ups, idle moves, Echoes
+
+- Every element hits with its own shape now: Blaze flames lick up, Frost shards stab in and stick, Volt drops a zigzag bolt with sparks, Gale whips a swirl up round the target, Radiant fires rays out in a star, Void opens a dark hole that sucks bits in. Plain attacks still get the impact star.
+- Enemies lean back and glow in their move's color for a moment before they attack, so you see it coming.
+- Enemies don't just stand there: the records spin, the curtain trembles, the Applause Sign's bulbs blink, the Late Bell's clapper swings, the Final Exam's clock hands go round, and so on. Every enemy has something.
+- When you or a classmate use a skill, your Echo rises up behind you, glowing in the skill's color, then fades.
+- Phones: the battle camera now sits further back and higher on phones held sideways, and the enemy cards are shorter there, so the fight shows in the gap between the HUD bits instead of hiding behind them. Command buttons are 56 px tall now (were 54).
+- **Try it:** start a fight on your phone. Check you can see all the enemies, watch them idle, use an Echo skill, and let an enemy attack you.
+
 ## 2026-12-23: Underside rooms get centerpieces
 
 - Rooms down in the Underside aren't empty in the middle anymore. Every kind of room has its own thing:

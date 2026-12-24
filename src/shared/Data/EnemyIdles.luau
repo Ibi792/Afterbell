@@ -1,0 +1,98 @@
+--!strict
+-- Idle moves for every enemy on the battle stage (Logic/EnemyIdle has the kinds). `part` is a piece name
+-- from Data/EnemyLooks; every piece with that name moves. `around` turns it round another piece's middle
+-- (the clock hands round the clock face). Change freely: tests check every enemy has one and the names
+-- are real.
+
+-- selene: allow(incorrect_standard_library_use)
+local EnemyIdle = if script
+	then require(script.Parent.Parent.Logic.EnemyIdle)
+	else require("../Logic/EnemyIdle")
+
+type Move = EnemyIdle.Move
+
+local idles: { [string]: { Move } } = {
+	-- World 1, The After-Party
+	PartyPopper = {
+		{ part = "Streamer", kind = "sway", speed = 1.3, amount = 10 },
+		{ part = "Confetti", kind = "bob", speed = 1.6, amount = 0.3 },
+	},
+	Wallflower = {
+		{ part = "Petal", kind = "tremble", speed = 0.6, amount = 0.05 },
+		{ part = "Leaf", kind = "sway", speed = 0.7, amount = 8 },
+	},
+	SkipTrack = {
+		{ part = "Record", kind = "spin", speed = 0.8 },
+		{ part = "Groove", kind = "spin", speed = 0.8 },
+		{ part = "Scratch", kind = "spin", speed = 0.8, around = "Record" },
+	},
+	GhostGuest = {
+		{ part = "Hem", kind = "sway", axis = "x", speed = 1.1, amount = 15 },
+		{ part = "Pom", kind = "bob", speed = 1.5, amount = 0.2 },
+	},
+	PunchBowl = {
+		{ part = "Ladle", kind = "sway", speed = 0.8, amount = 9 },
+		{ part = "Ice", kind = "bob", speed = 1.2, amount = 0.15 },
+	},
+	LonelyJukebox = {
+		{ part = "Record", kind = "spin", speed = 0.6 },
+		{ part = "Tear", kind = "bob", speed = 0.5, amount = 0.3 },
+	},
+	CollectorW1 = { { part = "Jar", kind = "sway", speed = 0.4, amount = 4 } },
+
+	-- World 2, The Endless Exam
+	PopQuiz = {
+		{ part = "Arm", kind = "sway", speed = 1.4, amount = 14 },
+		{ part = "Fold", kind = "tremble", speed = 0.5 },
+	},
+	RedPen = {
+		{ part = "Circle", kind = "spin", axis = "y", speed = 0.35, around = "Barrel" },
+		{ part = "Cap", kind = "bob", speed = 1, amount = 0.2 },
+	},
+	LateBell = {
+		{ part = "Clapper", kind = "sway", speed = 2, amount = 18, around = "Dome" },
+		{ part = "Ring", kind = "tremble", speed = 1.2, amount = 0.1 },
+	},
+	OverdueBook = {
+		{ part = "Homework", kind = "bob", speed = 0.9, amount = 0.25 },
+		{ part = "Ribbon", kind = "sway", speed = 1.1, amount = 10 },
+	},
+	GradeCurve = {
+		{ part = "Arrow", kind = "bob", speed = 1.4, amount = 0.35 },
+		{ part = "Goal", kind = "blink", speed = 1.2 },
+	},
+	FinalExam = {
+		{ part = "HandMinute", kind = "spin", speed = 0.5, around = "Clock" },
+		{ part = "HandHour", kind = "spin", speed = 0.08, around = "Clock" },
+		{ part = "Pencil", kind = "sway", speed = 0.9, amount = 6 },
+	},
+	CollectorW2 = { { part = "Jar", kind = "sway", speed = 0.4, amount = 4 } },
+
+	-- World 3, The Big Stage
+	SpotlightHog = {
+		{ part = "Beam", kind = "blink", speed = 0.7 },
+		{ part = "Lens", kind = "tremble", speed = 0.4, amount = 0.04 },
+	},
+	Heckler = {
+		{ part = "Boo", kind = "bob", speed = 1.8, amount = 0.3 },
+		{ part = "Number", kind = "tremble", speed = 0.5 },
+	},
+	ApplauseSign = {
+		{ part = "Bulb", kind = "blink", speed = 1.6 },
+	},
+	MicFeedback = {
+		{ part = "Screech", kind = "tremble", speed = 1.5, amount = 0.15 },
+		{ part = "Grille", kind = "tremble", speed = 1, amount = 0.04 },
+	},
+	StageFright = {
+		{ part = "Fold", kind = "tremble", speed = 1.2, amount = 0.1 },
+		{ part = "Valance", kind = "tremble", speed = 0.6, amount = 0.04 },
+	},
+	TheCritic = {
+		{ part = "Card", kind = "sway", speed = 0.6, amount = 7, around = "CardArm" },
+		{ part = "Glint", kind = "blink", speed = 0.8 },
+	},
+	CollectorW3 = { { part = "Jar", kind = "sway", speed = 0.4, amount = 4 } },
+}
+
+return idles

@@ -3,6 +3,9 @@
 -- (Logic/BattleStage, Data/BattleStages), puts the crew in front (your own avatar, classmates as figures)
 -- and the enemies across from them (Data/EnemyLooks), and takes the camera. play() acts out each event:
 -- lunges, hit shakes and flashes, element bursts, big damage numbers, knockdowns, KOs, the Rush.
+-- Pass 2: each element hits with its own shape (Logic/ElementFx), enemies wind up before they attack,
+-- every enemy has little idle moves (Data/EnemyIdles), and a skill calls up the user's Echo behind them.
+-- Phones held sideways get their own camera so the HUD doesn't hide the enemies (Logic/BattleFrame).
 -- Everything here is client only and only for show: the server already decided what happened.
 
 local Players = game:GetService("Players")
@@ -14,6 +17,9 @@ local BattleStage = require(ReplicatedStorage.Shared.Logic.BattleStage)
 local BattleStages = require(ReplicatedStorage.Shared.Data.BattleStages)
 local EnemyLooks = require(ReplicatedStorage.Shared.Data.EnemyLooks)
 local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
+local EnemyIdles = require(ReplicatedStorage.Shared.Data.EnemyIdles)
+local EnemyIdle = require(ReplicatedStorage.Shared.Logic.EnemyIdle)
+local ElementFx = require(ReplicatedStorage.Shared.Logic.ElementFx)
 local PartMaker = require(ReplicatedStorage.Shared.PartMaker)
 local Theme = require(script.Parent.Theme)
 
@@ -38,6 +44,17 @@ export type EventInfo = {
 	crit: boolean?,
 }
 
+-- One moving piece of an enemy (Data/EnemyIdles): where it sits and what it turns around, both relative
+-- to the enemy's pivot, so the idle pose is rebuilt from scratch every frame and never drifts.
+type Idle = {
+	part: BasePart,
+	rest: CFrame,
+	around: Vector3,
+	move: EnemyIdle.Move,
+	phase: number,
+	seen: number, -- its normal transparency, for blinks
+}
+
 type Actor = {
 	id: string,
 	side: string,
@@ -52,11 +69,14 @@ type Actor = {
 	gone: boolean,
 	skills: { [string]: string }, -- skill id -> element
 	flash: Highlight,
+	idles: { Idle },
 }
 
 local FONT = Enum.Font.LuckiestGuy
 local INK = Theme.Riot.Day.Ink
 local WEAK = Color3.fromRGB(255, 225, 77)
+local WINDUP = 0.15 -- seconds an enemy leans back before it attacks
+local DARK = Color3.fromRGB(14, 8, 24)
 local HEAL = Color3.fromRGB(120, 240, 150)
 local OUT = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local BACK = TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
@@ -85,6 +105,11 @@ local function moveCamera(shot: BattleStage.Shot, seconds: number)
 	end
 	local info = TweenInfo.new(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
 	TweenService:Create(cam, info, { CFrame = goal, FieldOfView = shot.fov }):Play()
+end
+
+-- The whole-fight camera for this screen (phones held sideways get their own, see Logic/BattleFrame).
+local function wideShot(): BattleStage.Shot
+	return BattleStage.wide(camera().ViewportSize.Y)
 end
 
 local function tween(instance: Instance, info: TweenInfo, goal: { [string]: any }): Tween
@@ -202,6 +227,37 @@ local function addActor(info: FighterInfo, spot: BattleStage.Spot, parent: Insta
 	for _, s in info.skills or {} do
 		skills[s.id] = s.element
 	end
+	local idles: { Idle } = {}
+	local moves = if info.side == "enemy" and look then EnemyIdles[look] else nil
+	if moves then
+		local pivot = model:GetPivot()
+		local parts = {}
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") then
+				table.insert(parts, d)
+			end
+		end
+		for _, move in moves do
+			local aroundPart = if move.around then model:FindFirstChild(move.around, true) else nil
+			local count = 0
+			for _, part in parts do
+				if part.Name == move.part then
+					count += 1
+					local rest = pivot:ToObjectSpace(part.CFrame)
+					table.insert(idles, {
+						part = part,
+						rest = rest,
+						around = if aroundPart and aroundPart:IsA("BasePart")
+							then pivot:PointToObjectSpace(aroundPart.Position)
+							else rest.Position,
+						move = move,
+						phase = count * 0.37,
+						seen = part.Transparency,
+					})
+				end
+			end
+		end
+	end
 	local shift = Instance.new("Vector3Value")
 	shift.Parent = model
 	local tilt = Instance.new("CFrameValue")
@@ -220,6 +276,7 @@ local function addActor(info: FighterInfo, spot: BattleStage.Spot, parent: Insta
 		gone = false,
 		skills = skills,
 		flash = flash,
+		idles = idles,
 	}
 end
 
@@ -320,6 +377,123 @@ local function burst(at: Vector3, color: Color3, big: boolean)
 		for _, p in made do
 			p:Destroy()
 		end
+	end)
+end
+
+-- A hit in an element's own shape (Logic/ElementFx): flames, shards, a bolt, a swirl, rays or a void.
+-- The effect's +Z points at the camera, so it reads the same from any side.
+local function elementHit(at: Vector3, element: string, big: boolean)
+	local root = folder
+	if root == nil then
+		return
+	end
+	local main = Theme.elementColor(element)
+	local tones: { [string]: Color3 } =
+		{ main = main, light = main:Lerp(Color3.new(1, 1, 1), 0.55), dark = DARK }
+	local toCamera = camera().CFrame.Position - at
+	toCamera = Vector3.new(toCamera.X, 0, toCamera.Z)
+	if toCamera.Magnitude < 0.1 then
+		toCamera = Vector3.new(0, 0, 1)
+	end
+	local frame = CFrame.lookAt(at, at - toCamera)
+	for _, b in ElementFx.bits(element, big) do
+		task.delay(b.delay, function()
+			if folder ~= root then
+				return
+			end
+			local part: BasePart
+			if b.shape == "Wedge" then
+				part = Instance.new("WedgePart")
+			else
+				local p = Instance.new("Part")
+				p.Shape = if b.shape == "Ball"
+					then Enum.PartType.Ball
+					elseif b.shape == "Cylinder" then Enum.PartType.Cylinder
+					else Enum.PartType.Block
+				part = p
+			end
+			part.Anchored = true
+			part.CanCollide = false
+			part.CanQuery = false
+			part.CanTouch = false
+			part.CastShadow = false
+			part.Material = Enum.Material.Neon
+			part.Color = tones[b.tone] or main
+			part.Transparency = 0.1
+			part.Size = Vector3.new(b.size[1], b.size[2], b.size[3])
+			local rot = CFrame.fromEulerAnglesYXZ(math.rad(b.rot[1]), math.rad(b.rot[2]), math.rad(b.rot[3]))
+			local function poseAt(i: number, share: number): CFrame
+				local turn = CFrame.fromEulerAnglesYXZ(
+					math.rad(b.turn[1] * share),
+					math.rad(b.turn[2] * share),
+					math.rad(b.turn[3] * share)
+				)
+				local o = b.path[i]
+				return frame * CFrame.new(o[1], o[2], o[3]) * rot * turn
+			end
+			part.CFrame = poseAt(1, 0)
+			part.Parent = root
+			local steps = #b.path - 1
+			local each = b.life / steps
+			task.spawn(function()
+				for i = 2, #b.path do
+					tween(part, TweenInfo.new(each, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+						CFrame = poseAt(i, (i - 1) / steps),
+					})
+					task.wait(each)
+				end
+			end)
+			tween(part, TweenInfo.new(b.life, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				Size = part.Size * b.grow,
+				Transparency = 1,
+			})
+			task.delay(b.life + 0.05, function()
+				part:Destroy()
+			end)
+		end)
+	end
+end
+
+-- The user's Echo rises up behind them, glowing in the skill's element, then fades.
+local function callEcho(a: Actor, element: string)
+	local root = folder
+	if root == nil or a.side ~= "party" then
+		return
+	end
+	local color = Theme.elementColor(element)
+	local model = Instance.new("Model")
+	model.Name = "Echo"
+	local feet = a.base.Position
+	local rise = Vector3.new(0, -2.5, 0)
+	for _, piece in ElementFx.echoFigure() do
+		local p = Instance.new("Part")
+		p.Name = piece.name
+		p.Shape = if piece.shape == "Ball" then Enum.PartType.Ball else Enum.PartType.Block
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.Material = Enum.Material.Neon
+		p.Color = if piece.name == "Eye" then Color3.new(1, 1, 1) else color
+		p.Transparency = 1
+		p.Size = Vector3.new(piece.size[1], piece.size[2], piece.size[3])
+		local r = piece.rot or { 0, 0, 0 }
+		local goal = CFrame.new(feet + Vector3.new(piece.pos[1], piece.pos[2], piece.pos[3]))
+			* CFrame.fromEulerAnglesYXZ(math.rad(r[1]), math.rad(r[2]), math.rad(r[3]))
+		p.CFrame = goal + rise
+		p.Parent = model
+		tween(p, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+			CFrame = goal,
+			Transparency = if piece.name == "Eye" then 0.2 else 0.5,
+		})
+		task.delay(0.3, function()
+			tween(p, TweenInfo.new(0.25), { Transparency = 1, CFrame = goal + Vector3.new(0, 1.5, 0) })
+		end)
+	end
+	model.Parent = root
+	task.delay(0.6, function()
+		model:Destroy()
 	end)
 end
 
@@ -460,11 +634,24 @@ function BattleView.open(fighters: { FighterInfo }, worldId: number): boolean
 							0
 						)
 						else CFrame.new(0, math.abs(math.sin(t * 3 + a.phase)) * 0.12, 0)
-					a.model:PivotTo((a.base + a.shift.Value) * a.tilt.Value * bob)
+					local pivot = (a.base + a.shift.Value) * a.tilt.Value * bob
+					a.model:PivotTo(pivot)
+					for _, idle in a.idles do
+						local pose = EnemyIdle.pose(idle.move, t, idle.phase)
+						local ang = pose.angles
+						local turn = CFrame.new(idle.around)
+							* CFrame.Angles(math.rad(ang[1]), math.rad(ang[2]), math.rad(ang[3]))
+							* CFrame.new(-idle.around)
+						local o = pose.offset
+						idle.part.CFrame = pivot * CFrame.new(o[1], o[2], o[3]) * turn * idle.rest
+						if idle.move.kind == "blink" and not a.gone then
+							idle.part.Transparency = if pose.hidden then 1 else idle.seen
+						end
+					end
 				end
 			end
 		end)
-		moveCamera(BattleStage.wide(), 0)
+		moveCamera(wideShot(), 0)
 	end)
 	if not ok then
 		warn("[Afterbell] Battle stage didn't build:", err)
@@ -483,14 +670,37 @@ function BattleView.play(e: EventInfo)
 	local target = if e.target then actors[e.target] else nil
 	if e.kind == "hit" and target then
 		local element = elementOf(actor, e.skill)
-		local color = Theme.elementColor(element)
+		-- Enemies lean back and glow before they strike, so you see it coming.
+		local windup = if actor
+				and actor.side == "enemy"
+				and actor ~= target
+				and not actor.down
+			then WINDUP
+			else 0
 		if actor and actor ~= target then
 			local from, to = actor.base.Position, target.base.Position
 			moveCamera(BattleStage.focus({ from.X, from.Y, from.Z }, { to.X, to.Y, to.Z }), 0.2)
-			lunge(actor, target.base.Position, if actor.side == "party" then 3 else 2.2)
+			if windup > 0 then
+				actor.flash.FillColor = Theme.elementColor(element)
+				tween(actor.flash, TweenInfo.new(windup), { FillTransparency = 0.45 })
+				tween(actor.tilt, TweenInfo.new(windup, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+					Value = CFrame.Angles(math.rad(-14), 0, 0),
+				})
+				local who = actor
+				task.delay(windup, function()
+					tween(who.flash, TweenInfo.new(0.2), { FillTransparency = 1 })
+					tween(who.tilt, BACK, { Value = CFrame.new() })
+					lunge(who, to, 2.2)
+				end)
+			else
+				lunge(actor, to, if actor.side == "party" then 3 else 2.2)
+			end
+			if actor.side == "party" and ElementFx.callsEcho(e.skill) then
+				callEcho(actor, element)
+			end
 		end
-		task.delay(0.12, function()
-			burst(centerOf(target), color, e.affinity == "weak" or e.crit == true)
+		task.delay(0.12 + windup, function()
+			elementHit(centerOf(target), element, e.affinity == "weak" or e.crit == true)
 			if e.affinity == "null" then
 				floatText(target, "BLOCKED", Color3.fromRGB(200, 200, 210), 40)
 			else
@@ -521,6 +731,9 @@ function BattleView.play(e: EventInfo)
 		hop(target, 1.2)
 	elseif (e.kind == "heal" or e.kind == "item" or e.kind == "refill" or e.kind == "rewind") and target then
 		burst(centerOf(target), HEAL, false)
+		if e.kind == "heal" and actor and ElementFx.callsEcho(e.skill) then
+			callEcho(actor, elementOf(actor, e.skill))
+		end
 		if e.amount and e.amount > 0 then
 			floatText(target, "+" .. tostring(e.amount), HEAL)
 		end
@@ -533,7 +746,7 @@ function BattleView.play(e: EventInfo)
 		hop(actor, 1.6)
 		floatText(actor, "1 MORE!", Theme.world(world).main, 46)
 	elseif e.kind == "rush" then
-		moveCamera(BattleStage.wide(), 0.15)
+		moveCamera(wideShot(), 0.15)
 		local i = 0
 		for _, a in actors do
 			if a.side == "party" and not a.down then
@@ -570,7 +783,7 @@ function BattleView.settle(fighters: { FighterInfo })
 			end
 		end
 	end
-	moveCamera(BattleStage.wide(), 0.35)
+	moveCamera(wideShot(), 0.35)
 end
 
 -- Won: the crew jumps for joy. Lost: they slump.
