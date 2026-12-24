@@ -7,6 +7,8 @@
 -- The middle gets a centerpiece instead (`centers`): flat or low in the lanes between the doors, solid bits
 -- only in the diagonals.
 -- Same floor in, same decor out.
+-- Shaped rooms (Logic/RoomShapes) drop any kit that would poke into their filler or past a cut corner, and a
+-- double room has no wall kits on the side that's open.
 
 -- selene: allow(incorrect_standard_library_use)
 local Decor = if script then require(script.Parent.Decor) else require("./Decor")
@@ -14,6 +16,8 @@ local Decor = if script then require(script.Parent.Decor) else require("./Decor"
 local UndersideBuilder = if script
 	then require(script.Parent.UndersideBuilder)
 	else require("./UndersideBuilder")
+-- selene: allow(incorrect_standard_library_use)
+local RoomShapes = if script then require(script.Parent.RoomShapes) else require("./RoomShapes")
 
 local UndersideDecor = {}
 
@@ -35,7 +39,8 @@ function UndersideDecor.placements(
 	room: { id: number },
 	cx: number,
 	cz: number,
-	dressing: Dressing
+	dressing: Dressing,
+	open: { [string]: boolean }? -- sides with no wall (a double room): no wall kit there
 ): { Decor.Placement }
 	local out: { Decor.Placement } = {}
 	local c = UndersideDecor.CORNER
@@ -60,12 +65,15 @@ function UndersideDecor.placements(
 	local s = UndersideDecor.WALL_SLOT
 	for i, wall in
 		{
-			{ side * s, -inner, 0 },
-			{ inner, side * s, -90 },
-			{ -side * s, inner, 180 },
-			{ -inner, -side * s, 90 },
+			{ side * s, -inner, 0, "N" },
+			{ inner, side * s, -90, "E" },
+			{ -side * s, inner, 180, "S" },
+			{ -inner, -side * s, 90, "W" },
 		}
 	do
+		if open and open[wall[4]] then
+			continue
+		end
 		local w = dressing.walls[(n + i) % #dressing.walls + 1]
 		table.insert(out, {
 			kit = w.kit,
@@ -130,9 +138,29 @@ function UndersideDecor.build(
 	local out: { Decor.Spec } = {}
 	for _, room in floor.rooms do
 		local c = UndersideBuilder.roomCenter(room, origin)
-		for _, p in UndersideDecor.placements(room, c[1], c[3], dressing) do
-			for _, spec in Decor.place(kits, p, c[2]) do
-				table.insert(out, spec)
+		local half = UndersideBuilder.ROOM / 2
+		local layout = RoomShapes.layout(floor, room, half)
+		for _, p in UndersideDecor.placements(room, c[1], c[3], dressing, layout.open) do
+			local specs = Decor.place(kits, p, c[2])
+			-- A kit stays whole or goes: none of its parts may reach into the room's filler.
+			local fits = true
+			for _, spec in specs do
+				local b = Decor.bounds(spec)
+				local box = {
+					x0 = b.pos[1] - b.size[1] / 2 - c[1],
+					x1 = b.pos[1] + b.size[1] / 2 - c[1],
+					z0 = b.pos[3] - b.size[3] / 2 - c[3],
+					z1 = b.pos[3] + b.size[3] / 2 - c[3],
+				}
+				if not RoomShapes.boxClear(layout, box, half) then
+					fits = false
+					break
+				end
+			end
+			if fits then
+				for _, spec in specs do
+					table.insert(out, spec)
+				end
 			end
 		end
 	end

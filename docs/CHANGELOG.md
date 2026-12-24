@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-24: Underside rooms come in different shapes
+
+- Underside floors aren't all squares anymore. Rooms can have their corners cut off, be a narrow hall (with short side passages out to any side doors), or be an L with one corner filled in.
+- Some floors have one big double room: two fight rooms with no wall between them, so you see both groups of enemies at once.
+- The room you arrive in and the boss room stay square. Doors, the stuff in the middle of each room and the paths between doors never get blocked (tested on hundreds of floors), and enemies wander in the open middle of shaped rooms so they don't walk through walls.
+- Floors you've seen before keep the same layout and doors, they just get shapes on top.
+- **Try it:** go Into the Underside on your phone and walk a floor or two. You should hit at least a couple of odd shaped rooms per floor. Tell me if any room feels cramped or a doorway is hard to find.
+
 ## 2026-12-24: Battles, pass 2: element effects, wind-ups, idle moves, Echoes
 
 - Every element hits with its own shape now: Blaze flames lick up, Frost shards stab in and stick, Volt drops a zigzag bolt with sparks, Gale whips a swirl up round the target, Radiant fires rays out in a star, Void opens a dark hole that sucks bits in. Plain attacks still get the impact star.

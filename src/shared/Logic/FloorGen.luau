@@ -10,6 +10,11 @@
 --   4. Kinds: stairs = the room farthest from the start. One safe room a couple of rooms in,
 --      one treasure room, the rest are battle rooms.
 --   5. Each room gets a piece (a greybox room name from Data/FloorPieces), shuffled per kind.
+--   6. Each room gets a shape (Logic/RoomShapes: square, cut corners, a hall, an L, and sometimes one double
+--      room). Shapes use their own rng, so adding them didn't change any floor's rooms, doors or kinds.
+
+-- selene: allow(incorrect_standard_library_use)
+local RoomShapes = if script then require(script.Parent.RoomShapes) else require("./RoomShapes")
 
 local FloorGen = {}
 
@@ -27,6 +32,9 @@ export type Room = {
 	piece: string,
 	doors: { number }, -- ids of linked rooms, sorted
 	depth: number, -- fewest doors from the start room
+	shape: RoomShapes.Shape?, -- missing = square
+	turn: number?, -- which way the shape faces (RoomShapes)
+	open: { number }?, -- linked rooms with no wall at all between (a double room)
 }
 
 export type Floor = {
@@ -194,6 +202,9 @@ function FloorGen.generate(seed: number, pieces: { [string]: { string } }, optio
 		end
 		room.piece = table.remove(deck) :: string
 	end
+
+	-- 6: shapes, from a second rng so steps 1 to 5 roll exactly as before.
+	RoomShapes.assign(floor, makeRng(seed + 7919))
 
 	return floor
 end

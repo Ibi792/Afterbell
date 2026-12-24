@@ -6,6 +6,11 @@
 -- Rooms sit on a grid ROOM studs apart. Room (x, y) on the grid is centered at
 -- origin + ((x - 1) * ROOM, 0, (y - 1) * ROOM). Each room builds its north and west walls; east and
 -- south walls only on the outside edge, so a wall shared by two rooms is built once.
+-- Room shapes (Logic/RoomShapes) add filler blocks and diagonal corner walls inside a room's square, and
+-- a double room has no wall at all between its two halves.
+
+-- selene: allow(incorrect_standard_library_use)
+local RoomShapes = if script then require(script.Parent.RoomShapes) else require("./RoomShapes")
 
 local UndersideBuilder = {}
 
@@ -28,6 +33,7 @@ export type PartSpec = {
 	color: RGB,
 	material: string,
 	collide: boolean?,
+	rot: { number }?, -- degrees (x, y, z); only the diagonal corner walls use it
 }
 
 -- trim: the glowing strip color along the walls and on top of pillars.
@@ -184,6 +190,71 @@ local function tiles(out: { PartSpec }, roomId: number, c: Vec, color: RGB)
 	end
 end
 
+-- Glowing strips along the bottom and top of a solid box (filler blocks and corner walls).
+local function trimFor(
+	out: { PartSpec },
+	roomId: number,
+	pos: Vec,
+	size: Vec,
+	rot: { number }?,
+	palette: Palette
+)
+	local h = UndersideBuilder.WALL_HEIGHT
+	for _, ty in { 0.5, h - 0.3 } do
+		table.insert(out, {
+			name = "Trim",
+			kind = "detail",
+			room = roomId,
+			pos = { pos[1], pos[2] - h / 2 + ty, pos[3] },
+			size = { size[1] + 0.3, 0.35, size[3] + 0.3 },
+			color = palette.trim,
+			material = "Neon",
+			collide = false,
+			rot = rot,
+		})
+	end
+end
+
+-- A room's shape: filler blocks and diagonal corner walls, in the wall color.
+local function shapeParts(out: { PartSpec }, floor: any, room: any, c: Vec, palette: Palette)
+	local half = UndersideBuilder.ROOM / 2
+	local h = UndersideBuilder.WALL_HEIGHT
+	local layout = RoomShapes.layout(floor, room, half)
+	for i, b in layout.blocks do
+		local pos = { c[1] + (b.x0 + b.x1) / 2, c[2] + h / 2, c[3] + (b.z0 + b.z1) / 2 }
+		local size = { b.x1 - b.x0, h, b.z1 - b.z0 }
+		table.insert(out, {
+			name = "Filler" .. i,
+			kind = "wall",
+			room = room.id,
+			pos = pos,
+			size = size,
+			color = palette.wall,
+			material = "SmoothPlastic",
+		})
+		trimFor(out, room.id, pos, size, nil, palette)
+	end
+	for i, cut in layout.cuts do
+		-- A wall slab across the corner, from `len` along one wall to `len` along the other.
+		local mid = half - cut.len / 2
+		local pos = { c[1] + cut.sx * mid, c[2] + h / 2, c[3] + cut.sz * mid }
+		local size =
+			{ cut.len * math.sqrt(2) + UndersideBuilder.WALL_THICKNESS, h, UndersideBuilder.WALL_THICKNESS }
+		local rot = { 0, math.deg(math.atan2(cut.sz, cut.sx)), 0 }
+		table.insert(out, {
+			name = "Corner" .. i,
+			kind = "wall",
+			room = room.id,
+			pos = pos,
+			size = size,
+			color = palette.wall,
+			material = "SmoothPlastic",
+			rot = rot,
+		})
+		trimFor(out, room.id, pos, size, rot, palette)
+	end
+end
+
 -- `world` picks the colors (UndersideBuilder.Palettes); world 1 if missing.
 function UndersideBuilder.build(floor: any, origin: Vec, world: number?): { PartSpec }
 	local palette = paletteFor(world)
@@ -206,10 +277,18 @@ function UndersideBuilder.build(floor: any, origin: Vec, world: number?): { Part
 		local function linked(other: any): boolean
 			return other ~= nil and table.find(room.doors, other.id) ~= nil
 		end
+		local function opened(other: any): boolean
+			return other ~= nil and room.open ~= nil and table.find(room.open, other.id) ~= nil
+		end
 		local north = find(floor, room.x, room.y - 1)
 		local west = find(floor, room.x - 1, room.y)
-		edge(out, room.id, "WallN", true, c[3] - half, c[1], c[2], linked(north), palette)
-		edge(out, room.id, "WallW", false, c[1] - half, c[3], c[2], linked(west), palette)
+		if not opened(north) then
+			edge(out, room.id, "WallN", true, c[3] - half, c[1], c[2], linked(north), palette)
+		end
+		if not opened(west) then
+			edge(out, room.id, "WallW", false, c[1] - half, c[3], c[2], linked(west), palette)
+		end
+		shapeParts(out, floor, room, c, palette)
 		if find(floor, room.x, room.y + 1) == nil then
 			edge(out, room.id, "WallS", true, c[3] + half, c[1], c[2], false, palette)
 		end

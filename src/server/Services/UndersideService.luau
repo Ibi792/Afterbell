@@ -22,6 +22,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Underside = require(ReplicatedStorage.Shared.Logic.Underside)
 local UndersideBuilder = require(ReplicatedStorage.Shared.Logic.UndersideBuilder)
+local RoomShapes = require(ReplicatedStorage.Shared.Logic.RoomShapes)
 local UndersideDecor = require(ReplicatedStorage.Shared.Logic.UndersideDecor)
 local UndersideDressing = require(ReplicatedStorage.Shared.Data.UndersideDecor)
 local Kits = require(ReplicatedStorage.Shared.Data.Kits)
@@ -164,10 +165,10 @@ local function freeze(r: Run, on: boolean)
 	end
 end
 
--- A random spot inside a room, away from the walls.
+-- A random spot inside a room, away from the walls (and inside the open middle of a shaped room).
 local function spotIn(r: Run, roomId: number): Vector3
 	local c = roomCenter(r, roomId)
-	local reach = UndersideBuilder.ROOM / 2 - 6
+	local reach = RoomShapes.roam(r.run.floor.rooms[roomId], UndersideBuilder.ROOM / 2 - 6)
 	return c + Vector3.new(rng:NextNumber(-reach, reach), 0, rng:NextNumber(-reach, reach))
 end
 
@@ -644,19 +645,21 @@ local function step(r: Run, dt: number)
 			table.insert(roots, { player = player, part = rp })
 		end
 	end
-	local half = UndersideBuilder.ROOM / 2 - 3
+	local roomHalf = UndersideBuilder.ROOM / 2 - 3
 	for groupId, sym in r.symbols do
 		local group = r.run.groups[groupId]
 		local part = sym.part
 		local pos = part.Position
 		local center = roomCenter(r, group.room)
+		local half = RoomShapes.roam(r.run.floor.rooms[group.room], roomHalf)
 		local flat = Vector3.new(pos.X, center.Y, pos.Z)
 		-- Closest crew member in the same room.
 		local best: { player: Player, part: BasePart }? = nil
 		local bestDist = CHASE_RANGE
 		for _, entry in roots do
 			local p = entry.part.Position
-			local inRoom = math.abs(p.X - center.X) <= half + 3 and math.abs(p.Z - center.Z) <= half + 3
+			local inRoom = math.abs(p.X - center.X) <= roomHalf + 3
+				and math.abs(p.Z - center.Z) <= roomHalf + 3
 			local d = (Vector3.new(p.X, 0, p.Z) - Vector3.new(pos.X, 0, pos.Z)).Magnitude
 			if inRoom and d < bestDist and math.abs(p.Y - pos.Y) < 10 then
 				best, bestDist = entry, d
