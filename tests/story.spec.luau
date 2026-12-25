@@ -89,7 +89,7 @@ return function(t)
 	end)
 
 	t.test("the Act 1 ending waits for The Critic and for the first beat", function()
-		local seen = { storyHeardIt = true }
+		local seen = { storyHeardIt = true, storyJukebox = true, storyMemo = true }
 		t.eq(Story.nextBeat(seen, true, { [1] = true, [2] = true }), nil, "not before world 3")
 		local beat = Story.nextBeat(seen, true, { [3] = true })
 		t.ok(beat ~= nil)
@@ -99,6 +99,59 @@ return function(t)
 		seen.storyBadge = true
 		t.ok(not Story.anyLeft(seen))
 		t.eq(Story.nextBeat(seen, true, { [3] = true }), nil)
+	end)
+
+	t.test("a scene plays after the first and second Hollows fall, in order", function()
+		local seen = { storyHeardIt = true }
+		t.eq(Story.nextBeat(seen, true, {}), nil, "nothing before a boss")
+		local one = Story.nextBeat(seen, true, { [1] = true })
+		t.ok(one ~= nil)
+		t.eq(one.dialogue, "AfterJukebox")
+		seen[one.id] = true
+		t.eq(Story.nextBeat(seen, true, { [1] = true }), nil, "world 2's waits for its boss")
+		local two = Story.nextBeat(seen, true, { [1] = true, [2] = true })
+		t.ok(two ~= nil)
+		t.eq(two.dialogue, "HalesMemo")
+		seen[two.id] = true
+		t.eq(Story.nextBeat(seen, true, { [1] = true, [2] = true }), nil)
+	end)
+
+	t.test("an old save with every world cleared gets the scenes in story order", function()
+		local seen = {}
+		local order = {}
+		local all = { [1] = true, [2] = true, [3] = true }
+		local beat = Story.nextBeat(seen, true, all)
+		while beat do
+			table.insert(order, beat.dialogue)
+			seen[beat.id] = true
+			beat = Story.nextBeat(seen, true, all)
+		end
+		t.eq(table.concat(order, ","), "JunoHeardIt,AfterJukebox,HalesMemo,TheBadge")
+		t.ok(not Story.anyLeft(seen))
+	end)
+
+	t.test("saves that already saw the Act 1 ending skip the in-between scenes", function()
+		local seen = { storyHeardIt = true, storyBadge = true }
+		local all = { [1] = true, [2] = true, [3] = true }
+		t.eq(Story.nextBeat(seen, true, all), nil, "the story never runs backwards")
+		t.ok(not Story.anyLeft(seen), "the server can stop watching")
+	end)
+
+	t.test("in-between scenes keep to the house style", function()
+		for _, id in { "AfterJukebox", "HalesMemo" } do
+			local def = loadDialogue(id)
+			local options, silly = 0, 0
+			for _, node in def.nodes do
+				for _, option in node.options or {} do
+					options += 1
+					if option.silly then
+						silly += 1
+					end
+				end
+			end
+			t.ok(options >= 4, id .. " has real choices")
+			t.ok(silly >= 1 and silly * 2 <= options, id .. " has a silly option, but not too many")
+		end
 	end)
 
 	t.test("boss beats point at real worlds", function()

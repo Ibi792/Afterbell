@@ -34,6 +34,16 @@ Top priority, in this order. See docs/FEEDBACK.md for his words.
 - [x] **Underside centerpieces.** Every room kind has a centerpiece (`centers` in Data/UndersideDecor, `UndersideDecor.centers`): a landing circle where you arrive, a battle centerpiece per world (light-up dance floor, giant answer bubble with pencils, round stage with footlights), a pedestal the gift sits on, a lounge round the bench, a column of light with floating steps at the stairs, and a boss stage per world. Solid bits stay out of the lanes between doors (tested). Preview with `render.js centers`.
 - [x] **Underside room shapes.** Floors are still all squares. Vary the shapes (cut corners, an L, a narrow hall, a big double room) without breaking FloorGen's grid or the door and lane checks. (Done: `Logic/RoomShapes` gives each room `square`, `cut`, `hall` or `notch` (an L) plus sometimes one double room (`open`: two linked battle rooms with no wall between). Shapes are filler inside the room's own cell, so the grid and doors don't change, and they roll on their own rng so old seeds keep their layout. Tests check the middle box and every door lane stay open. UndersideDecor drops kits that would poke into filler; enemies roam the open middle (`RoomShapes.roam`).)
 
+## Now: Act 2, The Quiet Town (from docs/STORY.md)
+
+The playtest list is done, so the story moves on. In this order.
+
+- [x] **Act 1 scenes between worlds.** `AfterJukebox` (Juno, the grey jars and the suit in the doorway, Grandpa Joe going grey) after world 1, `HalesMemo` (Priya, Ms. Hale's Focus Plan sponsored by Stillwater) after world 2. New `skipIf` on story beats so saves past the Act 1 ending never get them out of order.
+- [ ] **Townspeople grey out.** The story's first grey townspeople: tint Grandpa Joe and Pip grey in the hub (same `Story.drain` as the crew) once `storyJukebox` is seen, until they come back (see the question below). Done when: Lune tests cover who is grey when, and the preview shows them grey.
+- [ ] **Act 2 opener.** A story beat the day after `storyBadge`: Stillwater's sign goes up on Mr. Hollis's block, the arcade goes dark, Hollis greys out, and the Afterbell rings for a grown-up for the first time. Done when: the scene plays once and sets its flag, with tests.
+- [ ] **World 4: The Dark Arcade** (Mr. Hollis). Built like worlds 2 and 3: world data, 5 enemies with looks and idles, a battle stage, Underside decor and mood, a Hollow boss, two new Echoes to win. Split into small steps when you start it.
+
+
 ## Done
 
 - [x] Repo scaffold, Rojo project, CI, auto-publish to test place
@@ -248,6 +258,7 @@ Isaac: hands off. Claude makes original sounds and a GitHub job uploads them to 
 - [x] Can players ever hold more than one Echo? Isaac: yes, only the main character, like Persona. Won from enemies after fights.
 - [x] How do players get more items? Isaac: go with the proposal, enemies sometimes drop them in the Underside, plus a snack machine in the hub that costs Marks.
 - [x] Drip's Style stacks only build when Theo moves before every enemy. Isaac: keep Drip as is, and Flow (his evolved form) builds a stack for moving before at least one enemy.
+- [ ] `[needs-isaac]` Act 2: is world 4 the dark arcade (Mr. Hollis), then the library archive (Ms. Okafor), then the lake? And how do greyed out townspeople get their color back? Proposal: beating the world built from their problem brings them back, same as the crew. Grandpa Joe and Pip (no world of their own) come back when their side Bond reaches rank 3.
 - [ ] `[needs-isaac]` Sound reviews: the upload job can upload sounds, but Roblox says the API key isn't allowed to read an asset's review result (403 on `assets/v1/assets/{id}`). Not urgent, the sounds still work once Roblox approves them. If you want the job to wait and tell you about rejected sounds, add the **asset read** permission to the key on the Creator Dashboard (Open Cloud > API Keys). If a sound stays silent, check it under Creations > Audio.
 - [x] Maps from Studio. Not needed: Claude builds the whole map in code (Slice: the real hub). If Isaac ever builds something in Studio, he saves it as `.rbxm` to `assets/maps/` and Claude wires it up (see README).
 - [x] What happens after day 5? Isaac: keep going with world 1 until world 2 exists.

@@ -1,7 +1,8 @@
 --!strict
 -- Plays the main story's beats (Logic/Story.BEATS) once per save, when their moment comes.
--- Juno's "You heard it too" scene as soon as the player has an Echo, and the Act 1 ending once The Critic
--- is beaten and you're back in the hub. Saves from before a beat existed get it on their next join. A beat counts as seen once its dialogue sets its flag (the
+-- Juno's "You heard it too" scene as soon as the player has an Echo, Juno after the Lonely Jukebox, Priya
+-- with Ms. Hale's Focus Plan after The Final Exam, and the Act 1 ending once The Critic is beaten and
+-- you're back in the hub. Saves from before a beat existed get it on their next join. A beat counts as seen once its dialogue sets its flag (the
 -- last node does), so leaving halfway plays it again next time.
 -- Waits politely: never during a talk, a quiz, or a fight.
 

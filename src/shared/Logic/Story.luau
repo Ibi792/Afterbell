@@ -17,12 +17,18 @@ export type Beat = {
 	dialogue: string, -- Data/Dialogue id
 	after: "echoPick" | "boss", -- when it plays
 	world: number?, -- "boss": whose boss
+	skipIf: string?, -- never plays once this flag is set (a later beat already told the player more)
 }
 
 -- In order. "echoPick": as soon as the player has an Echo (right after the day 1 pick, or on the next
 -- join for saves from before the beat existed). "boss": back in the hub after `world`'s boss is beaten.
 local BEATS: { Beat } = {
 	{ id = "storyHeardIt", dialogue = "JunoHeardIt", after = "echoPick" },
+	-- Between worlds: the jars and the grey suit, Grandpa Joe going quiet (after the Lonely Jukebox),
+	-- then Ms. Hale's Focus Plan with a Stillwater logo on it (after The Final Exam). Saves that already
+	-- saw the Act 1 ending skip them, so the story never runs backwards.
+	{ id = "storyJukebox", dialogue = "AfterJukebox", after = "boss", world = 1, skipIf = "storyBadge" },
+	{ id = "storyMemo", dialogue = "HalesMemo", after = "boss", world = 2, skipIf = "storyBadge" },
 	-- The end of Act 1: The Critic falls and a Collector drops a Stillwater badge.
 	{ id = "storyBadge", dialogue = "TheBadge", after = "boss", world = 3 },
 }
@@ -96,11 +102,16 @@ function Story.ready(beat: Beat, hasEcho: boolean, cleared: { [number]: boolean 
 	return true
 end
 
+-- Whether a beat is finished for good: seen, or skipped because a later beat already played.
+function Story.done(beat: Beat, seen: { [string]: boolean }): boolean
+	return seen[beat.id] == true or (beat.skipIf ~= nil and seen[beat.skipIf] == true)
+end
+
 -- The story beat to play now, or nil. `seen` holds dialogue flags, `hasEcho` is whether the pick is
 -- made, `cleared` the worlds whose boss is beaten.
 function Story.nextBeat(seen: { [string]: boolean }, hasEcho: boolean, cleared: { [number]: boolean }?): Beat?
 	for _, beat in Story.BEATS do
-		if not seen[beat.id] and Story.ready(beat, hasEcho, cleared or {}) then
+		if not Story.done(beat, seen) and Story.ready(beat, hasEcho, cleared or {}) then
 			return beat
 		end
 	end
@@ -110,7 +121,7 @@ end
 -- Whether any beat is still waiting (seen or not yet ready). The server stops watching once this is false.
 function Story.anyLeft(seen: { [string]: boolean }): boolean
 	for _, beat in Story.BEATS do
-		if not seen[beat.id] then
+		if not Story.done(beat, seen) then
 			return true
 		end
 	end

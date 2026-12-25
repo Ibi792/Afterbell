@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-25: Two new story scenes in Act 1
+
+- The story doesn't go quiet between the first scene and the end of Act 1 anymore. Two new scenes play back in the hub:
+  - After you beat the Lonely Jukebox: Juno thanks you (her way), brings up the grey jars and the faceless grey suit watching from a doorway, and you both notice Grandpa Joe stopped waving and looks a bit grey.
+  - After you beat The Final Exam: Priya shows you Ms. Hale's "Focus Plan" from student council. No art club next term, the library on a review list, and a Stillwater logo at the bottom.
+- Both have choices (one silly each) that give stats or a little Bond.
+- Saves that already beat a world get its scene on the next join, in story order. If you already saw the Act 1 ending, these are skipped so the story never runs backwards.
+- **Try it:** beat the world 1 or world 2 boss on your phone and head back to the hub. The scene starts on its own. Already past them on your save? Try a fresh account or reset your save.
+
 ## 2026-12-24: Underside rooms come in different shapes
 
 - Underside floors aren't all squares anymore. Rooms can have their corners cut off, be a narrow hall (with short side passages out to any side doors), or be an L with one corner filled in.
