@@ -5,6 +5,7 @@
 // battle: each world's fight from the game camera, plus a lineup of every enemy in it, plus the fight on
 //   each screen size in Logic/BattleFrame with the HUD's boxes drawn over it (battleN-phone.png and friends).
 // fx: every element's hit effect frozen halfway, and an Echo rising behind its user.
+// town: a close-up of every crew and side Bond figure on day 1 after the Jukebox scene (who's grey).
 // intro: the start and end frame of every intro shot that shows the hub (Data/Intro).
 // Pictures land in tools/preview/out/*.png (not committed). Not Roblox: no real materials, sky or
 // lighting engine, but every part's position, size, color, shape and rotation matches the game.
@@ -112,6 +113,17 @@ function undersideShots(u, i) {
       }
       jobs.push({ kind: 'underside', scene: { parts: b.lineup.concat([{ name: 'Floor', pos: [o[0], o[1] - 0.5, o[2] - 60], size: [200, 1, 60], color: [40, 30, 60], material: 'SmoothPlastic', shape: 'Block', transparency: 0 }]), mood: b.mood }, shots });
     });
+  }
+  if (which === 'town') {
+    const t = scenes.town;
+    jobs.push({ kind: 'hub', scene: Object.assign({}, scenes.hub, { parts: scenes.hub.parts.concat(t.parts) }),
+      shots: t.people.map((p) => {
+        // NpcController faces each figure toward the middle of the map, so look from that side.
+        const [x, y, z] = p.pos, len = Math.hypot(x, z) || 1;
+        const dx = -x / len, dz = -z / len;
+        return { name: `town-${p.id}${p.grey ? '-grey' : ''}`, roofs: false, fov: 50,
+          from: [x + dx * 12, y + 6, z + dz * 12], at: [x, y + 3, z] };
+      }) });
   }
   if (which === 'fx') {
     const f = scenes.fx;

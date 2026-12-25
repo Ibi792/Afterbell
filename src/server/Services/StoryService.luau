@@ -5,6 +5,8 @@
 -- you're back in the hub. Saves from before a beat existed get it on their next join. A beat counts as seen once its dialogue sets its flag (the
 -- last node does), so leaving halfway plays it again next time.
 -- Waits politely: never during a talk, a quiz, or a fight.
+-- Also mirrors which beats have happened to the "StorySeen" player attribute (Story.encodeSeen), so the
+-- client can grey out townspeople (NpcController).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -36,6 +38,7 @@ local function watch(player: Player)
 	watching[player] = true
 	while player.Parent ~= nil do
 		local flags = DialogueService.getFlags(player)
+		player:SetAttribute("StorySeen", Story.encodeSeen(flags))
 		if not Story.anyLeft(flags) then
 			break -- every beat has played
 		end

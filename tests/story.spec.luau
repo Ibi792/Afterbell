@@ -1,6 +1,8 @@
 local Story = require("../src/shared/Logic/Story")
 local Worlds = require("../src/shared/Data/Worlds")
 local Classmates = require("../src/shared/Data/Classmates")
+local SideBondDefs = require("../src/shared/Data/SideBonds")
+local Bonds = require("../src/shared/Logic/Bonds")
 local Dialogue = require("../src/shared/Logic/Dialogue")
 
 local function loadDialogue(id)
@@ -164,5 +166,67 @@ return function(t)
 				t.ok(found, beat.id .. " world " .. tostring(beat.world))
 			end
 		end
+	end)
+	t.test("Grandpa Joe and Pip grey out after the Jukebox scene, until their Bond hits rank 3", function()
+		local before = { storyHeardIt = true }
+		local after = { storyHeardIt = true, storyJukebox = true }
+		for _, who in { "Joe", "Pip" } do
+			t.ok(not Story.townGreyedOut(who, {}, {}), who .. " not grey on a new save")
+			t.ok(not Story.townGreyedOut(who, before, {}), who .. " not grey before the Jukebox scene")
+			t.ok(Story.townGreyedOut(who, after, {}), who .. " grey after it")
+			t.ok(Story.townGreyedOut(who, after, { [who] = 2 }), who .. " still grey at rank 2")
+			t.ok(not Story.townGreyedOut(who, after, { [who] = 3 }), who .. " back at rank 3")
+			t.ok(not Story.townGreyedOut(who, after, { [who] = 5 }), who .. " stays back")
+		end
+		t.ok(Story.townGreyedOut("Joe", after, { Pip = 4 }), "only your Bond with them counts")
+		t.ok(not Story.townGreyedOut("Rosa", after, {}), "everyone else keeps their color")
+		t.ok(not Story.townGreyedOut("Hollis", after, {}), "Hollis waits for Act 2")
+	end)
+
+	t.test("saves that skipped the Jukebox scene still see the town grey", function()
+		local seen = { storyHeardIt = true, storyBadge = true }
+		t.ok(Story.happened("storyJukebox", seen))
+		t.ok(Story.townGreyedOut("Joe", seen, {}))
+		t.ok(Story.townGreyedOut("Pip", seen, { Pip = 1 }))
+	end)
+
+	t.test("a rank 1 Bond (no points yet) never brings anyone back", function()
+		t.ok(Bonds.rankFor(0, Bonds.SLICE_MAX_RANK) < 3)
+		for _, person in Story.TOWNSFOLK do
+			t.ok(person.backAt > Bonds.rankFor(0, Bonds.SLICE_MAX_RANK), person.id)
+		end
+	end)
+
+	t.test("every townsperson is a real side Bond and waits on a real beat", function()
+		for _, person in Story.TOWNSFOLK do
+			t.ok(SideBondDefs[person.id] ~= nil, person.id .. " is a side Bond")
+			t.ok(Story.hollowWorld(Worlds, person.id) == nil, person.id .. " has no world of their own")
+			local found = false
+			for _, beat in Story.BEATS do
+				found = found or beat.id == person.after
+			end
+			t.ok(found, person.id .. " waits on " .. person.after)
+			t.ok(
+				person.backAt >= 1 and person.backAt <= Bonds.SLICE_MAX_RANK,
+				person.id .. " can come back in the slice"
+			)
+		end
+	end)
+
+	t.test("StorySeen round-trips and lists beats in story order", function()
+		t.eq(Story.encodeSeen({}), "")
+		t.eq(
+			Story.encodeSeen({ storyJukebox = true, storyHeardIt = true, junk = true }),
+			"storyHeardIt,storyJukebox"
+		)
+		t.eq(
+			Story.encodeSeen({ storyHeardIt = true, storyBadge = true }),
+			"storyHeardIt,storyJukebox,storyMemo,storyBadge",
+			"skipped beats count as happened"
+		)
+		local back = Story.decodeSeen("storyHeardIt,storyJukebox")
+		t.ok(back.storyHeardIt and back.storyJukebox and not back.storyBadge)
+		t.eq(next(Story.decodeSeen(nil)), nil)
+		t.eq(next(Story.decodeSeen("")), nil)
 	end)
 end

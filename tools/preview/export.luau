@@ -25,6 +25,11 @@ local EnemyLooks = require("../../src/shared/Data/EnemyLooks")
 local BattleFrame = require("../../src/shared/Logic/BattleFrame")
 local ElementFx = require("../../src/shared/Logic/ElementFx")
 local Elements = require("../../src/shared/Logic/Elements")
+local Story = require("../../src/shared/Logic/Story")
+local Hangouts = require("../../src/shared/Logic/Hangouts")
+local SideBonds = require("../../src/shared/Logic/SideBonds")
+local SideBondDefs = require("../../src/shared/Data/SideBonds")
+local Classmates = require("../../src/shared/Data/Classmates")
 
 local function part(spec: any): any
 	return {
@@ -333,6 +338,54 @@ local function fx(): any
 	return { parts = parts, xs = xs, mood = Mood.underside[1] }
 end
 
+-- The crew and side Bond people on day 1, as NpcController draws them, tinted for a save that just saw
+-- the scene after the Lonely Jukebox (world 1 cleared, no side Bonds yet): Juno has her color back,
+-- Priya and Theo are still grey, and so are Grandpa Joe and Pip. Matches src/client/Theme.luau colors.
+local CREW_COLORS = { Juno = { 255, 200, 90 }, Theo = { 110, 200, 160 }, Priya = { 120, 150, 255 } }
+local function town(): any
+	local seen = { storyHeardIt = true, storyJukebox = true }
+	local cleared = { [1] = true }
+	local people = {}
+	local parts = {}
+	local function figure(id: string, label: string?, color: { number }, grey: boolean)
+		local spot = nil
+		for _, s in HubLayout.spots do
+			if label and (s.label == label or s.id == label) then
+				spot = s
+			end
+		end
+		if spot == nil then
+			return
+		end
+		local zone = HubBuilder.findZone(HubLayout, spot.zone)
+		local y = if zone then HubBuilder.heightAt(zone, spot.x, spot.z) else 0
+		local x, z = spot.x, spot.z - 3
+		local function tone(c: { number }): { number }
+			return if grey then Story.drain(c) else c
+		end
+		table.insert(parts, part({ name = id, pos = { x, y + 2.5, z }, size = { 2, 3, 1 }, color = tone(color) }))
+		table.insert(parts, part({ name = id, pos = { x, y + 0.8, z }, size = { 2, 1.6, 1 }, color = tone({ 60, 60, 80 }) }))
+		table.insert(
+			parts,
+			part({
+				name = id,
+				pos = { x, y + 4.8, z },
+				size = { 1.6, 1.6, 1.6 },
+				color = tone({ 240, 220, 200 }),
+				shape = "Ball",
+			})
+		)
+		table.insert(people, { id = id, pos = { x, y, z }, grey = grey })
+	end
+	for id, c in CREW_COLORS do
+		figure(id, Hangouts.spotFor(Classmates[id].hangouts, 1), c, Story.greyedOut(Worlds, id, cleared))
+	end
+	for id, def in SideBondDefs do
+		figure(id, SideBonds.spotFor(def, 1), def.color, Story.townGreyedOut(id, seen, {}))
+	end
+	return { parts = parts, people = people }
+end
+
 local scenes = {
 	hub = hub(),
 	underside = {},
@@ -340,6 +393,7 @@ local scenes = {
 	centers = {},
 	intro = require("../../src/shared/Data/Intro"),
 	fx = fx(),
+	town = town(),
 }
 for _, world in Worlds do
 	table.insert(scenes.underside, underside(world))

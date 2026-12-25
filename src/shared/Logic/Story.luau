@@ -92,6 +92,75 @@ function Story.drain(rgb: { number }, amount: number?): { number }
 	return { mix(r), mix(g), mix(b) }
 end
 
+-- Greyed out townspeople: grown-ups and kids in the hub with no world of their own (yet). They start
+-- greying once a story beat has played (`after`, a beat id), and get their color back once your side
+-- Bond with them reaches `backAt` (Isaac's call pending, see the backlog question; easy to change here).
+export type Townsperson = {
+	id: string, -- Data/SideBonds id
+	after: string, -- Story.BEATS id
+	backAt: number, -- side Bond rank that brings their color back
+}
+
+local TOWNSFOLK: { Townsperson } = {
+	-- The first townspeople you see greying out (docs/STORY.md), from the scene after the Lonely Jukebox
+	-- where Grandpa Joe stops waving.
+	{ id = "Joe", after = "storyJukebox", backAt = 3 },
+	{ id = "Pip", after = "storyJukebox", backAt = 3 },
+}
+Story.TOWNSFOLK = TOWNSFOLK
+
+local function beatById(id: string): Beat?
+	for _, beat in BEATS do
+		if beat.id == id then
+			return beat
+		end
+	end
+	return nil
+end
+
+-- Whether a beat has happened in this save's story: seen, or skipped because a later beat played
+-- (a save past the Act 1 ending skipped the Jukebox scene, but the town still went grey).
+function Story.happened(beatId: string, seen: { [string]: boolean }): boolean
+	local beat = beatById(beatId)
+	if beat == nil then
+		return seen[beatId] == true
+	end
+	return seen[beat.id] == true or (beat.skipIf ~= nil and seen[beat.skipIf] == true)
+end
+
+-- True while this townsperson is greyed out. `ranks` is side Bond id -> rank.
+function Story.townGreyedOut(who: string, seen: { [string]: boolean }, ranks: { [string]: number }): boolean
+	for _, person in TOWNSFOLK do
+		if person.id == who then
+			return Story.happened(person.after, seen) and (ranks[who] or 0) < person.backAt
+		end
+	end
+	return false
+end
+
+-- Beat ids that have happened, as "storyHeardIt,storyJukebox" for the "StorySeen" player attribute
+-- (in story order, so it only changes when the set does). decodeCleared's twin is decodeSeen.
+function Story.encodeSeen(seen: { [string]: boolean }): string
+	local ids = {}
+	for _, beat in BEATS do
+		if Story.happened(beat.id, seen) then
+			table.insert(ids, beat.id)
+		end
+	end
+	return table.concat(ids, ",")
+end
+
+function Story.decodeSeen(text: any): { [string]: boolean }
+	local out: { [string]: boolean } = {}
+	if type(text) ~= "string" then
+		return out
+	end
+	for id in string.gmatch(text, "[%w_]+") do
+		out[id] = true
+	end
+	return out
+end
+
 -- Whether a beat's moment has come.
 function Story.ready(beat: Beat, hasEcho: boolean, cleared: { [number]: boolean }): boolean
 	if not hasEcho then

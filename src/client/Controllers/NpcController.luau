@@ -8,6 +8,8 @@
 -- Underside. Tapping one asks SideBondService.
 -- Crewmates whose Hollow is still up are greyed out (Logic/Story): their colors drain until you beat the
 -- boss of the world built from their problem. Read from the "BossesCleared" attribute, so it's per player.
+-- Townspeople (Story.TOWNSFOLK: Grandpa Joe and Pip) grey out the same way once their story beat has
+-- happened ("StorySeen" attribute), until your side Bond with them is high enough ("Bond_<id>").
 -- Placeholder block figures. Isaac owns the final look.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,6 +22,7 @@ local SideBondDefs = require(ReplicatedStorage.Shared.Data.SideBonds)
 local HubSpots = require(ReplicatedStorage.Shared.HubSpots)
 local Story = require(ReplicatedStorage.Shared.Logic.Story)
 local Worlds = require(ReplicatedStorage.Shared.Data.Worlds)
+local Bonds = require(ReplicatedStorage.Shared.Logic.Bonds)
 local Theme = require(script.Parent.Parent.Theme)
 
 local NpcController = {}
@@ -140,35 +143,54 @@ function NpcController.start()
 	end
 
 	-- Greying out. Each part remembers its real color so it comes back exactly.
-	local realColors: { [BasePart]: Color3 } = {}
-	for _, npc in npcs do
+	local realColors: { [Model]: { [BasePart]: Color3 } } = {}
+	local function remember(npc: Npc)
+		local colors: { [BasePart]: Color3 } = {}
 		for _, d in npc.model:GetDescendants() do
 			if d:IsA("BasePart") then
-				realColors[d] = d.Color
+				colors[d] = d.Color
 			end
 		end
+		realColors[npc.model] = colors
+	end
+	for _, npc in npcs do
+		remember(npc)
+	end
+	for _, npc in sideNpcs do
+		remember(npc)
+	end
+	local function tint(npc: Npc, grey: boolean, name: string)
+		for p, real in realColors[npc.model] do
+			if grey then
+				local c = Story.drain({ real.R * 255, real.G * 255, real.B * 255 })
+				p.Color = Color3.fromRGB(c[1], c[2], c[3])
+			else
+				p.Color = real
+			end
+		end
+		npc.prompt.ObjectText = if grey then name .. " (greyed out)" else name
 	end
 	local player = game:GetService("Players").LocalPlayer
 	local function updateGrey()
 		local cleared = Story.decodeCleared(player:GetAttribute("BossesCleared"))
 		for id, npc in npcs do
-			local grey = Story.greyedOut(Worlds, id, cleared)
-			for p, real in realColors do
-				if p:IsDescendantOf(npc.model) then
-					if grey then
-						local c = Story.drain({ real.R * 255, real.G * 255, real.B * 255 })
-						p.Color = Color3.fromRGB(c[1], c[2], c[3])
-					else
-						p.Color = real
-					end
-				end
-			end
-			npc.prompt.ObjectText = if grey
-				then Classmates[id].name .. " (greyed out)"
-				else Classmates[id].name
+			tint(npc, Story.greyedOut(Worlds, id, cleared), Classmates[id].name)
+		end
+		local seen = Story.decodeSeen(player:GetAttribute("StorySeen"))
+		local ranks: { [string]: number } = {}
+		for id in sideNpcs do
+			local points = player:GetAttribute("Bond_" .. id)
+			ranks[id] = Bonds.rankFor(if type(points) == "number" then points else 0, Bonds.SLICE_MAX_RANK)
+		end
+		for id, npc in sideNpcs do
+			tint(npc, Story.townGreyedOut(id, seen, ranks), SideBondDefs[id].name)
 		end
 	end
 	player:GetAttributeChangedSignal("BossesCleared"):Connect(updateGrey)
+	player:GetAttributeChangedSignal("StorySeen"):Connect(updateGrey)
+	for _, person in Story.TOWNSFOLK do
+		player:GetAttributeChangedSignal("Bond_" .. person.id):Connect(updateGrey)
+	end
 	updateGrey()
 
 	local shownDay = -1

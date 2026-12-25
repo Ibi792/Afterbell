@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-25: Grandpa Joe and Pip go grey
+
+- After the scene that follows the Lonely Jukebox, Grandpa Joe at the crosswalk and Pip at the lost and found lose most of their color in the hub, like the crew does before their Hollow falls. Their name prompt says "(greyed out)".
+- Hang out with them to bring them back: they get their color back when your Bond with them hits rank 3. That's the proposal from the backlog question, so tell me if you want it to work differently.
+- Saves that already finished Act 1 see them grey too (unless the Bond is already rank 3).
+- **Try it:** on a save that beat world 1, walk to the crosswalk and the lost and found desk on your phone. Both should look washed out next to Rosa or Juno. Get one of them to rank 3 and they light back up.
+
 ## 2026-12-25: Two new story scenes in Act 1
 
 - The story doesn't go quiet between the first scene and the end of Act 1 anymore. Two new scenes play back in the hub:
