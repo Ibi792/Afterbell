@@ -1,3 +1,4 @@
+local Worlds = require("../src/shared/Data/Worlds")
 local Enemies = require("../src/shared/Data/Enemies")
 local Elements = require("../src/shared/Logic/Elements")
 local CombatMath = require("../src/shared/Logic/CombatMath")
@@ -168,11 +169,46 @@ return function(t)
 		t.eq(bosses, 1)
 	end)
 
+	t.test("every world past 1 has 5 enemy types and 1 boss, tougher than the world before", function()
+		for world = 2, #Worlds do
+			local normal, bosses, prevMax = 0, 0, 0
+			local weak = {}
+			for _, e in Enemies do
+				if e.world == world - 1 then
+					prevMax = math.max(prevMax, e.level)
+				end
+			end
+			for id, e in Enemies do
+				if e.world == world and not e.rare then
+					if e.boss then
+						bosses += 1
+						t.eq(e.dropChance, 100, id .. " boss always drops")
+					else
+						normal += 1
+					end
+					t.ok(e.level > prevMax, id .. " is above world " .. (world - 1) .. "'s levels")
+					for element, kind in e.affinities do
+						if kind == "weak" then
+							weak[element] = true
+						end
+					end
+				end
+			end
+			t.eq(normal, 5, "world " .. world .. " enemy types")
+			t.eq(bosses, 1, "world " .. world .. " boss")
+			local n = 0
+			for _ in weak do
+				n += 1
+			end
+			t.ok(n >= 5, "world " .. world .. " weaknesses cover at least 5 elements, got " .. n)
+		end
+	end)
+
 	t.test(
 		"each world has one rare Collector: no Echo, a weakness to Radiant, its world's level range",
 		function()
 			local Echoes = require("../src/shared/Data/Echoes")
-			for world = 1, 3 do
+			for world = 1, #Worlds do
 				local rares = {}
 				local lo, hi = math.huge, 0
 				for id, e in Enemies do

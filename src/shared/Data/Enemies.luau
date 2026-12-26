@@ -1,7 +1,7 @@
 --!strict
 -- Enemies by world. World 1 is the Underside that comes from Juno's problem: a looping, empty after-party.
 -- World 2 (further down) comes from Priya's: an exam that never ends. World 3 comes from Theo's: a stage
--- where the crowd never stops judging.
+-- where the crowd never stops judging. World 4 comes from Mr. Hollis's: an arcade where every game gave up.
 -- Cartoon party leftovers that came to life. Nothing scary, nothing gross.
 -- Stats are a first pass for CombatMath (attack vs defense, speed sets turn order). Tune freely.
 -- Affinities: anything not listed is "normal". Every enemy has at least one weakness (tests check).
@@ -406,6 +406,129 @@ local Enemies: { [string]: EnemyDef } = {
 		dropChance = 100,
 		boss = true,
 	},
+
+	-- World 4: The Dark Arcade, from Mr. Hollis's problem. His arcade went quiet, Stillwater bought the
+	-- block, and he's started to believe nobody needs the old place anymore. Every machine down here
+	-- has given up: screens stuck on GAME OVER, prizes nobody wins, high scores nobody remembers.
+	-- Power-cut navy and coin-slot amber. Tuned for about levels 16 to 20. Opens after The Critic.
+	GameOverScreen = {
+		id = "GameOverScreen",
+		name = "Game Over Screen",
+		world = 4,
+		blurb = "A cabinet stuck on GAME OVER. Won't even ask if you want to continue.",
+		level = 16,
+		hp = 150,
+		attack = 29,
+		defense = 24,
+		speed = 20,
+		affinities = { Radiant = "weak", Void = "resist" },
+		skills = {
+			{ id = "noContinues", name = "No Continues", element = "Void", power = 46, target = "one" },
+			{ id = "static", name = "Static", element = "Volt", power = 30, target = "all" },
+		},
+		xp = 44,
+		marks = 28,
+		drops = { "FizzyPop", "JuiceBox" },
+	},
+	ClawGrabber = {
+		id = "ClawGrabber",
+		name = "Claw Grabber",
+		world = 4,
+		blurb = "A claw machine that always drops the prize right at the end. On purpose.",
+		level = 16,
+		hp = 160,
+		attack = 30,
+		defense = 26,
+		speed = 16,
+		affinities = { Volt = "weak", Physical = "resist" },
+		skills = {
+			{ id = "grabAndDrop", name = "Grab and Drop", element = "Physical", power = 46, target = "one" },
+			{ id = "jiggle", name = "Jiggle", element = "Gale", power = 30, target = "all" },
+		},
+		xp = 46,
+		marks = 30,
+		drops = { "JuiceBox", "TrailMix" },
+	},
+	TokenGobbler = {
+		id = "TokenGobbler",
+		name = "Token Gobbler",
+		world = 4,
+		blurb = "A coin slot that eats every token and gives nothing back. Burps a little.",
+		level = 17,
+		hp = 170,
+		attack = 29,
+		defense = 27,
+		speed = 14,
+		affinities = { Blaze = "weak", Frost = "resist" },
+		skills = {
+			{ id = "gobble", name = "Gobble", element = "Physical", power = 44, target = "one" },
+			{ id = "outOfOrder", name = "Out of Order", element = "Frost", power = 30, target = "all" },
+		},
+		xp = 48,
+		marks = 32,
+		drops = { "FizzyPop", "TrailMix" },
+	},
+	OldHighScore = {
+		id = "OldHighScore",
+		name = "Old High Score",
+		world = 4,
+		blurb = "A score board full of names nobody remembers. Very dusty. Very proud.",
+		level = 18,
+		hp = 145,
+		attack = 31,
+		defense = 23,
+		speed = 24,
+		affinities = { Gale = "weak", Frost = "resist" },
+		skills = {
+			{ id = "coldRecord", name = "Cold Record", element = "Frost", power = 48, target = "one" },
+			{ id = "flicker", name = "Flicker", element = "Radiant", power = 30, target = "all" },
+		},
+		xp = 50,
+		marks = 32,
+		drops = { "JuiceBox", "FizzyPop" },
+	},
+	ButtonMasher = {
+		id = "ButtonMasher",
+		name = "Button Masher",
+		world = 4,
+		blurb = "A joystick and two buttons, wiggling hard with nowhere to go.",
+		level = 18,
+		hp = 140,
+		attack = 32,
+		defense = 22,
+		speed = 30,
+		affinities = { Frost = "weak", Gale = "resist" },
+		skills = {
+			{ id = "wildWiggle", name = "Wild Wiggle", element = "Gale", power = 46, target = "one" },
+			{ id = "mash", name = "Mash", element = "Physical", power = 32, target = "all" },
+		},
+		xp = 52,
+		marks = 34,
+		drops = { "TrailMix", "JuiceBox" },
+	},
+	-- World 4 boss, Mr. Hollis's Hollow. A giant cabinet holding its own pulled plug, counting down to
+	-- closing time, sure the lights should just go out for good.
+	ClosingTime = {
+		id = "ClosingTime",
+		name = "Closing Time",
+		world = 4,
+		blurb = "A giant cabinet holding its own plug. Its screen says THANKS FOR PLAYING.",
+		level = 20,
+		hp = 900,
+		attack = 33,
+		defense = 28,
+		speed = 16,
+		affinities = { Volt = "weak", Radiant = "weak", Void = "resist" },
+		skills = {
+			{ id = "lightsOut", name = "Lights Out", element = "Void", power = 50, target = "one" },
+			{ id = "pullThePlug", name = "Pull the Plug", element = "Physical", power = 34, target = "all" },
+		},
+		xp = 340,
+		marks = 180,
+		drops = { "TrailMix" },
+		dropChance = 100,
+		boss = true,
+	},
 	-- Collectors (docs/STORY.md): Stillwater's faceless workers in grey suits, one per world, tuned to it.
 	-- They bottle up the feelings people bury. Rare, and they never have an Echo to give: there's
 	-- nothing inside. Weak to Radiant (being seen) and Gale (things getting stirred up).
@@ -468,6 +591,27 @@ local Enemies: { [string]: EnemyDef } = {
 		},
 		xp = 56,
 		marks = 52,
+		drops = { "FizzyPop", "TrailMix" },
+		dropChance = 60,
+		rare = true,
+	},
+	CollectorW4 = {
+		id = "CollectorW4",
+		name = "Collector",
+		world = 4,
+		blurb = "A grey suit with no face, carrying an empty jar. It wants what you won't say.",
+		level = 18,
+		hp = 205,
+		attack = 30,
+		defense = 28,
+		speed = 20,
+		affinities = { Radiant = "weak", Gale = "weak", Void = "null" },
+		skills = {
+			{ id = "bottleUp", name = "Bottle Up", element = "Void", power = 48, target = "one" },
+			{ id = "hush", name = "Hush", element = "Physical", power = 32, target = "all" },
+		},
+		xp = 72,
+		marks = 64,
 		drops = { "FizzyPop", "TrailMix" },
 		dropChance = 60,
 		rare = true,

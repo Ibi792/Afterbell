@@ -93,6 +93,33 @@ local idles: { [string]: { Move } } = {
 		{ part = "Glint", kind = "blink", speed = 0.8 },
 	},
 	CollectorW3 = { { part = "Jar", kind = "sway", speed = 0.4, amount = 4 } },
+
+	-- World 4, The Dark Arcade
+	GameOverScreen = {
+		{ part = "Screen", kind = "blink", speed = 0.9 },
+		{ part = "Knob", kind = "tremble", speed = 0.5, amount = 0.05 },
+	},
+	ClawGrabber = {
+		{ part = "Claw", kind = "sway", speed = 0.9, amount = 12, around = "Cable" },
+		{ part = "Prize", kind = "tremble", speed = 0.4, amount = 0.04 },
+	},
+	TokenGobbler = {
+		{ part = "Token", kind = "bob", speed = 1.3, amount = 0.3 },
+		{ part = "Slot", kind = "blink", speed = 1.1 },
+	},
+	OldHighScore = {
+		{ part = "Header", kind = "blink", speed = 0.5 },
+		{ part = "Cobweb", kind = "sway", speed = 0.6, amount = 8 },
+	},
+	ButtonMasher = {
+		{ part = "Knob", kind = "sway", axis = "x", speed = 2.4, amount = 14, around = "Shaft" },
+		{ part = "Button", kind = "bob", speed = 2.2, amount = 0.12 },
+	},
+	ClosingTime = {
+		{ part = "Plug", kind = "sway", speed = 0.5, amount = 6, around = "Arm" },
+		{ part = "Marquee", kind = "blink", speed = 0.7 },
+	},
+	CollectorW4 = { { part = "Jar", kind = "sway", speed = 0.4, amount = 4 } },
 }
 
 return idles

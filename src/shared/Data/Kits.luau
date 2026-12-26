@@ -2013,6 +2013,106 @@ Kits.ShowPoster = {
 	block("Frame", { 0, 0, 0.03 }, { 3.6, 4.8, 0.06 }, GOLD, { collide = false, material = "Metal" }),
 }
 
+-- World 4, the Dark Arcade. Navy cabinets with the power cut, amber coin slots, a few blue screens.
+local ARC_NAVY = { 30, 34, 70 }
+local ARC_AMBER = { 255, 160, 50 }
+local ARC_BLUE = { 90, 190, 255 }
+
+-- A switched-off arcade cabinet. Its screen still glows a little blue.
+local function cabinet(screen: { number }): { Piece }
+	return {
+		block("Cabinet", { 0, 2.8, -0.2 }, { 2.6, 5.6, 2 }, ARC_NAVY),
+		block("Screen", { 0, 3.9, 0.82 }, { 2.1, 1.6, 0.06 }, screen, {
+			collide = false,
+			material = "Neon",
+			transparency = 0.35,
+			accent = true,
+		}),
+		block(
+			"Deck",
+			{ 0, 2.5, 1 },
+			{ 2.6, 0.3, 0.9 },
+			{ 50, 56, 96 },
+			{ collide = false, rot = { 15, 0, 0 } }
+		),
+		block(
+			"Marquee",
+			{ 0, 5.4, 0.6 },
+			{ 2.6, 0.6, 0.2 },
+			ARC_AMBER,
+			{ collide = false, material = "Neon" }
+		),
+		block(
+			"Slot",
+			{ 0, 1.2, 0.82 },
+			{ 0.6, 0.2, 0.06 },
+			ARC_AMBER,
+			{ collide = false, material = "Neon" }
+		),
+	}
+end
+Kits.ArcadeCabinet = cabinet(ARC_BLUE)
+
+-- A heap of prize tickets spilling off a spool.
+local tickets: { Piece } = {
+	post("Spool", { 0, 0.9, 0 }, 1.8, 1.6, ARC_AMBER, { material = "Fabric" }),
+	post("SpoolCore", { 0, 1.85, 0 }, 0.1, 0.6, ARC_NAVY, DECO),
+}
+for i, t in { { 1.2, 0.3, 20 }, { -1.1, 0.5, -35 }, { 0.6, -1.2, 70 }, { -0.4, 1.3, 5 } } do
+	local strip = block(
+		"Ticket",
+		{ t[1], 0.08 + i * 0.03, t[2] },
+		{ 1.8, 0.06, 0.6 },
+		ARC_AMBER,
+		{ collide = false, material = "Fabric" }
+	)
+	strip.rot = { 0, t[3], 0 }
+	table.insert(tickets, strip)
+end
+Kits.TicketPile = tickets
+
+-- A pile of prize plushies nobody won.
+local plush: { Piece } = {}
+for i, b in
+	{
+		{ 0, 0.9, 0, 1.8, { 250, 170, 200 } },
+		{ 1.2, 0.7, 0.6, 1.4, { 160, 230, 170 } },
+		{ -1.1, 0.7, 0.5, 1.4, ARC_BLUE },
+		{ 0.2, 2, 0.2, 1.2, { 255, 214, 120 } },
+	}
+do
+	table.insert(
+		plush,
+		ball("Plush", { b[1], b[2], b[3] }, b[4], b[5], { material = "Fabric", accent = i == 1 })
+	)
+end
+Kits.PlushPile = plush
+
+-- Wall kits.
+Kits.InsertCoin = {
+	block("Sign", { 0, 0, 0.1 }, { 4.6, 1.2, 0.15 }, ARC_AMBER, {
+		collide = false,
+		material = "Neon",
+		accent = true,
+		text = { text = "INSERT COIN", font = "LuckiestGuy", color = ARC_NAVY },
+	}),
+}
+
+Kits.HighScorePoster = {
+	block("Paper", { 0, 0, 0.06 }, { 3.2, 4, 0.1 }, { 14, 18, 40 }, {
+		collide = false,
+		text = { text = "HI SCORE\nAAA 99999\n???\n???", font = "Code", color = { 160, 255, 120 } },
+	}),
+	block("Frame", { 0, 0, 0.03 }, { 3.6, 4.4, 0.06 }, ARC_BLUE, { collide = false, material = "Neon" }),
+}
+
+Kits.PixelArrow = {
+	block("Stem", { -0.6, 0, 0.1 }, { 2.4, 0.6, 0.12 }, ARC_BLUE, { collide = false, material = "Neon" }),
+	block("Head", { 0.9, 0.45, 0.1 }, { 0.6, 0.6, 0.12 }, ARC_BLUE, { collide = false, material = "Neon" }),
+	block("Head", { 0.9, -0.45, 0.1 }, { 0.6, 0.6, 0.12 }, ARC_BLUE, { collide = false, material = "Neon" }),
+	block("Tip", { 1.5, 0, 0.1 }, { 0.6, 0.6, 0.12 }, ARC_BLUE, { collide = false, material = "Neon" }),
+}
+
 -- Underside centerpieces: one per room kind in the middle of each room (Data/UndersideDecor `centers`).
 -- The middle stays walkable: anything solid and taller than a step stands in the diagonal corners of the
 -- middle, out of the straight lanes between the doors, and everything stays within 13.5 studs of the middle.
@@ -2323,6 +2423,54 @@ Kits.RoundStage = join(
 	end)
 )
 
+-- World 4 battle: a pixel carpet with a little ghost drawn in lit squares, and four cabinets on the
+-- diagonals, back to back with the dark.
+local pixelCarpet: { Piece } = {}
+local PIXELS = { -- a 5 by 5 picture, 1 = lit
+	"01110",
+	"11111",
+	"10101",
+	"11111",
+	"10101",
+}
+for row, line in PIXELS do
+	for col = 1, 5 do
+		local lit = string.sub(line, col, col) == "1"
+		table.insert(
+			pixelCarpet,
+			block(
+				"PixelTile",
+				{ (col - 3) * 4, 0.1, (row - 3) * 4 },
+				{ 3.8, 0.08, 3.8 },
+				if lit then ARC_AMBER else { 34, 46, 96 },
+				{ collide = false, material = if lit then "Neon" else "Fabric", accent = lit }
+			)
+		)
+	end
+end
+local function cabinetAt(x: number, z: number, turn: number, screen: { number }): { Piece }
+	local out: { Piece } = {}
+	local c, sn = math.cos(math.rad(turn)), math.sin(math.rad(turn))
+	for _, piece in cabinet(screen) do
+		local copy = table.clone(piece)
+		local px, pz = piece.pos[1], piece.pos[3]
+		copy.pos = { x + px * c + pz * sn, piece.pos[2], z - px * sn + pz * c }
+		local r = piece.rot or { 0, 0, 0 }
+		copy.rot = { r[1], r[2] + turn, r[3] }
+		table.insert(out, copy)
+	end
+	return out
+end
+Kits.PixelCarpet = join(
+	pixelCarpet,
+	{ block("CarpetEdge", { 0, 0.07, 0 }, { 21, 0.06, 21 }, NIGHT_INK, DECO) },
+	diagonals(11, function(x, z, i)
+		-- Each cabinet faces the middle of the room.
+		local turn = math.deg(math.atan2(-x, -z))
+		return cabinetAt(x, z, turn, if i % 2 == 0 then ARC_BLUE else { 160, 255, 120 })
+	end)
+)
+
 -- Boss set pieces: a big disc for the boss to stand on and a backdrop on the north side (-Z) with a sign.
 -- The backdrop's towers stand beside the north lane; the arch over it is high enough to walk under.
 local function backdrop(
@@ -2454,6 +2602,46 @@ Kits.CriticStage = join(
 	},
 	ring("Edge", 11, 24, 0.25, { 0.52, 0.4 }, { 70, 30, 30 }, { collide = false, material = "Wood" }),
 	backdrop({ 170, 30, 50 }, "Fabric", "ONE NIGHT ONLY", { 255, 196, 120 })
+)
+
+-- World 4 boss, Closing Time: cabinet towers, a giant pulled plug over the arch, a coin-amber disc.
+Kits.ClosingStage = join(
+	{
+		disc("Disc", 0.1, 0.12, 22, ARC_NAVY, DECO),
+		disc(
+			"DiscGlow",
+			0.17,
+			0.04,
+			12,
+			ARC_AMBER,
+			{ collide = false, material = "Neon", accent = true, transparency = 0.4 }
+		),
+		block("Plug", { 0, 11.3, -12.6 }, { 3, 1.6, 1 }, { 230, 232, 240 }, DECO),
+		block(
+			"Prong",
+			{ -0.7, 12.4, -12.6 },
+			{ 0.3, 0.6, 0.5 },
+			STEEL,
+			{ collide = false, material = "Metal" }
+		),
+		block(
+			"Prong",
+			{ 0.7, 12.4, -12.6 },
+			{ 0.3, 0.6, 0.5 },
+			STEEL,
+			{ collide = false, material = "Metal" }
+		),
+	},
+	ring(
+		"DiscEdge",
+		11,
+		24,
+		0.12,
+		{ 0.14, 0.5 },
+		ARC_AMBER,
+		{ collide = false, material = "Neon", accent = true }
+	),
+	backdrop(ARC_NAVY, "SmoothPlastic", "LAST CREDIT", ARC_AMBER)
 )
 
 return Kits

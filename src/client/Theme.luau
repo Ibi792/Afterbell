@@ -143,6 +143,14 @@ Theme.Riot.Worlds = {
 		second = Color3.fromRGB(255, 194, 77),
 		third = Color3.fromRGB(255, 243, 214),
 	},
+	[4] = { -- The Dark Arcade
+		bg = Color3.fromRGB(10, 12, 30),
+		stripe = Color3.fromRGB(18, 22, 46),
+		text = Color3.fromRGB(236, 242, 255),
+		main = Color3.fromRGB(255, 160, 50),
+		second = Color3.fromRGB(90, 190, 255),
+		third = Color3.fromRGB(160, 255, 120),
+	},
 }
 
 -- The night palette for a world (falls back to world 1).

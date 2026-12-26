@@ -622,6 +622,161 @@ do -- The world 3 boss: giant opera glasses holding a scorecard that never says 
 	Looks.TheCritic = l
 end
 
+-- World 4: the Dark Arcade --------------------------------------------------------------------------------
+
+local NAVY = { 48, 56, 112 }
+local AMBER = { 255, 160, 50 }
+local SCREEN_BLUE = { 90, 190, 255 }
+
+do -- An arcade cabinet stuck on GAME OVER, with a sulky face on the screen.
+	local l: { Piece } = {
+		block("Cabinet", { 0, 3.4, -0.2 }, { 3.6, 6.8, 2.6 }, NAVY),
+		block("Side", { -1.85, 3.4, -0.2 }, { 0.15, 6.9, 2.7 }, AMBER, { material = "Neon" }),
+		block("Side", { 1.85, 3.4, -0.2 }, { 0.15, 6.9, 2.7 }, AMBER, { material = "Neon" }),
+		block("Deck", { 0, 3, 1.4 }, { 3.6, 0.4, 1.2 }, { 50, 56, 96 }, { rot = { 15, 0, 0 } }),
+		block("Stick", { -0.8, 3.5, 1.5 }, { 0.15, 0.8, 0.15 }, GREY, { material = "Metal" }),
+		ball("Knob", { -0.8, 3.95, 1.5 }, 0.45, { 230, 50, 70 }),
+		ball("Button", { 0.5, 3.3, 1.6 }, 0.35, SCREEN_BLUE, { material = "Neon" }),
+		ball("Button", { 1.1, 3.3, 1.6 }, 0.35, AMBER, { material = "Neon" }),
+		block("Screen", { 0, 5, 1.12 }, { 3, 2.4, 0.1 }, { 14, 18, 40 }, {
+			text = { text = "GAME OVER", color = { 255, 77, 109 }, font = "LuckiestGuy" },
+		}),
+		block("Marquee", { 0, 7.05, 0.6 }, { 3.6, 1.1, 0.3 }, AMBER, { material = "Neon" }),
+	}
+	eyes(l, 7.05, 0.85, 0.6, 0.7, -1)
+	brows(l, 7.75, 0.9, 0.6, 0.55, -20)
+	Looks.GameOverScreen = l
+end
+
+do -- A claw machine with a teddy inside it will never let you win.
+	local GLASS = { 190, 220, 255 }
+	local l: { Piece } = {
+		block("Base", { 0, 1.4, 0 }, { 4, 2.8, 3.2 }, NAVY),
+		block("Chute", { 1.2, 1.4, 1.62 }, { 1, 1, 0.1 }, INK),
+		block("Glass", { 0, 4.6, 0 }, { 3.8, 3.6, 3 }, GLASS, { material = "Glass", transparency = 0.6 }),
+		block("Top", { 0, 6.75, 0 }, { 4.2, 0.9, 3.4 }, AMBER, { material = "Neon" }),
+		block("Cable", { -0.3, 5.6, 0 }, { 0.1, 1.4, 0.1 }, GREY, { material = "Metal" }),
+		block(
+			"Claw",
+			{ -0.6, 4.8, 0 },
+			{ 0.15, 0.8, 0.15 },
+			GREY,
+			{ material = "Metal", rot = { 0, 0, -25 } }
+		),
+		block("Claw", { 0, 4.8, 0 }, { 0.15, 0.8, 0.15 }, GREY, { material = "Metal", rot = { 0, 0, 25 } }),
+		ball("Prize", { 0.9, 3.3, 0.3 }, 1, { 250, 170, 200 }),
+		ball("Prize", { -0.8, 3.2, -0.4 }, 0.9, { 160, 230, 170 }),
+		ball("Prize", { 0, 3.2, 0.6 }, 0.8, SCREEN_BLUE),
+	}
+	eyes(l, 6.75, 1.75, 0.8, 0.75)
+	brows(l, 7.35, 1.8, 0.8, 0.6, 22)
+	table.insert(l, block("Grin", { 0, 2.2, 1.62 }, { 1.4, 0.3, 0.1 }, AMBER, { material = "Neon" }))
+	Looks.ClawGrabber = l
+end
+
+do -- A coin door that eats tokens: the slot is its mouth.
+	local l: { Piece } = {
+		block("Box", { 0, 2.8, 0 }, { 3.8, 5.6, 2.4 }, { 60, 60, 80 }, { material = "Metal" }),
+		block("Door", { 0, 2.4, 1.22 }, { 2.8, 3, 0.1 }, GREY, { material = "DiamondPlate" }),
+		block("Slot", { 0, 3, 1.3 }, { 1.6, 0.35, 0.1 }, AMBER, { material = "Neon" }),
+		block("Lip", { 0, 2.65, 1.32 }, { 1.8, 0.2, 0.15 }, INK),
+		block("Return", { 0, 1.3, 1.3 }, { 1.2, 0.7, 0.1 }, INK),
+		block("Sign", { 0, 5.9, 0.8 }, { 3.2, 0.8, 0.2 }, { 14, 18, 40 }, {
+			text = { text = "OUT OF ORDER", color = AMBER, font = "LuckiestGuy" },
+		}),
+	}
+	for i, x in { -1.6, 1.4, -0.2 } do
+		table.insert(
+			l,
+			disc("Token", { x, 0.5 + i * 0.9, 1.8 }, 0.15, 0.7, { 255, 204, 64 }, { material = "Metal" })
+		)
+	end
+	eyes(l, 4.4, 1.25, 0.65, 0.75)
+	brows(l, 5, 1.3, 0.65, 0.6, 18)
+	Looks.TokenGobbler = l
+end
+
+do -- A dusty high score board, proud of names nobody remembers.
+	local DUST = { 120, 124, 140 }
+	local l: { Piece } = {
+		block("Leg", { -1.6, 1.3, 0 }, { 0.3, 2.6, 0.3 }, INK),
+		block("Leg", { 1.6, 1.3, 0 }, { 0.3, 2.6, 0.3 }, INK),
+		block("Board", { 0, 5, 0 }, { 4.6, 5, 0.6 }, { 14, 18, 40 }),
+		block("Frame", { 0, 5, -0.05 }, { 4.9, 5.3, 0.5 }, DUST),
+		block("Header", { 0, 7.1, 0.32 }, { 4, 0.8, 0.05 }, SCREEN_BLUE, {
+			material = "Neon",
+			text = { text = "HI SCORE", color = NAVY, font = "LuckiestGuy" },
+		}),
+	}
+	for i, row in { "1 AAA 99999", "2 ??? 88888", "3 ??? 77777" } do
+		table.insert(
+			l,
+			block("Row", { 0, 5.4 - (i - 1) * 0.9, 0.32 }, { 4, 0.7, 0.05 }, { 14, 18, 40 }, {
+				text = { text = row, color = { 160, 255, 120 }, font = "Code" },
+			})
+		)
+	end
+	table.insert(
+		l,
+		block(
+			"Cobweb",
+			{ 2, 7.4, 0.35 },
+			{ 0.9, 0.9, 0.05 },
+			{ 220, 224, 235 },
+			{ transparency = 0.5, rot = { 0, 0, 45 } }
+		)
+	)
+	eyes(l, 8.2, 0.3, 0.7, 0.75, 1)
+	brows(l, 8.8, 0.35, 0.7, 0.6, -12)
+	Looks.OldHighScore = l
+end
+
+do -- A joystick and two big buttons on a little control panel, wiggling with nowhere to go.
+	local l: { Piece } = {
+		block("Panel", { 0, 1.3, 0 }, { 5, 2.6, 2.8 }, NAVY),
+		block("Top", { 0, 2.7, 0.2 }, { 5, 0.3, 2.8 }, { 50, 56, 96 }, { rot = { 10, 0, 0 } }),
+		block("Trim", { 0, 2.6, 1.42 }, { 5.05, 0.25, 0.1 }, AMBER, { material = "Neon" }),
+		block("Shaft", { -1.2, 3.8, 0.2 }, { 0.3, 2, 0.3 }, GREY, { material = "Metal" }),
+		ball("Knob", { -1.2, 5.2, 0.2 }, 1.6, { 230, 50, 70 }),
+		post("Button", { 0.8, 3, 0.4 }, 0.4, 1, SCREEN_BLUE, { material = "Neon" }),
+		post("Button", { 1.9, 3, 0.1 }, 0.4, 1, AMBER, { material = "Neon" }),
+	}
+	eyes(l, 5.4, 0.85, 0.35, 0.5, 1, -1.2)
+	table.insert(l, ball("Mouth", { -1.2, 4.85, 0.95 }, 0.3, INK))
+	Looks.ButtonMasher = l
+end
+
+do -- The world 4 boss: a giant cabinet holding its own pulled plug, saying goodbye on its screen.
+	local l: { Piece } = {
+		block("Cabinet", { 0, 6.5, -0.6 }, { 8, 13, 4 }, NAVY),
+		block("Side", { -4.1, 6.5, -0.6 }, { 0.3, 13.2, 4.2 }, AMBER, { material = "Neon" }),
+		block("Side", { 4.1, 6.5, -0.6 }, { 0.3, 13.2, 4.2 }, AMBER, { material = "Neon" }),
+		block("Screen", { 0, 8.6, 1.45 }, { 6.6, 4.6, 0.1 }, { 14, 18, 40 }),
+		block("Words", { 0, 7.1, 1.52 }, { 6.2, 1.4, 0.05 }, { 14, 18, 40 }, {
+			text = { text = "THANKS FOR PLAYING", color = SCREEN_BLUE, font = "LuckiestGuy" },
+		}),
+		block("Marquee", { 0, 12.4, 1 }, { 8, 1.6, 0.4 }, AMBER, {
+			material = "Neon",
+			text = { text = "CLOSING", color = NAVY, font = "LuckiestGuy" },
+		}),
+		block("Deck", { 0, 5.4, 2.2 }, { 8, 0.6, 2 }, { 50, 56, 96 }, { rot = { 15, 0, 0 } }),
+		block("Stick", { -2, 6.1, 2.4 }, { 0.3, 1.4, 0.3 }, GREY, { material = "Metal" }),
+		ball("Knob", { -2, 6.9, 2.4 }, 0.9, { 230, 50, 70 }),
+		ball("Button", { 1, 5.8, 2.5 }, 0.7, SCREEN_BLUE, { material = "Neon" }),
+		ball("Button", { 2.4, 5.8, 2.5 }, 0.7, AMBER, { material = "Neon" }),
+		block("CoinDoor", { 0, 2.4, 1.45 }, { 3, 2.6, 0.1 }, GREY, { material = "DiamondPlate" }),
+		-- Its own cord, looping out of the side into its hand, the plug held up like it's about to let go.
+		block("Arm", { 4.9, 8, 0.6 }, { 0.8, 5, 0.8 }, AMBER, { material = "Neon", rot = { 0, 0, -25 } }),
+		block("Cord", { 6.5, 5.4, 0.9 }, { 0.25, 9.6, 0.25 }, INK, { rot = { 0, 0, -3 } }),
+		block("Plug", { 6.1, 11, 0.9 }, { 1.3, 1.5, 0.9 }, { 230, 232, 240 }),
+		block("Prong", { 5.8, 12.05, 0.9 }, { 0.15, 0.6, 0.3 }, GREY, { material = "Metal" }),
+		block("Prong", { 6.4, 12.05, 0.9 }, { 0.15, 0.6, 0.3 }, GREY, { material = "Metal" }),
+	}
+	eyes(l, 9.4, 1.6, 1.5, 1.4, -1)
+	brows(l, 10.45, 1.7, 1.5, 1.3, -18)
+	Looks.ClosingTime = l
+end
+
 -- The Collector: a grey suit with no face, holding an empty jar. Same in every world.
 do
 	local SUIT, DARK = { 150, 152, 160 }, { 100, 102, 110 }
@@ -648,6 +803,7 @@ do
 	Looks.CollectorW1 = l
 	Looks.CollectorW2 = l
 	Looks.CollectorW3 = l
+	Looks.CollectorW4 = l
 end
 
 return Looks

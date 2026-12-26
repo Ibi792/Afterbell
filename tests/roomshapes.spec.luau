@@ -1,3 +1,4 @@
+local Worlds = require("../src/shared/Data/Worlds")
 local Decor = require("../src/shared/Logic/Decor")
 local FloorGen = require("../src/shared/Logic/FloorGen")
 local RoomShapes = require("../src/shared/Logic/RoomShapes")
@@ -14,7 +15,7 @@ local ORIGIN = { 4000, 400, 0 }
 
 local function floors(n)
 	local out = {}
-	for world = 1, 3 do
+	for world = 1, #Worlds do
 		for seed = 1, n do
 			table.insert(out, {
 				world = world,

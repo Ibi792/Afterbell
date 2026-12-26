@@ -74,10 +74,11 @@ function Story.decodeCleared(text: any): { [number]: boolean }
 	return out
 end
 
--- The world built from this person's problem, or nil if they don't have one.
+-- The world built from this crewmate's problem, or nil if they don't have one. Worlds built from a
+-- townsperson's problem (`town`) don't count: townsfolk grey out by their own rules (Story.TOWNSFOLK).
 function Story.hollowWorld(worlds: { any }, who: string): number?
 	for _, w in worlds do
-		if w.from == who then
+		if w.from == who and not w.town then
 			return w.id
 		end
 	end
@@ -118,7 +119,7 @@ local TOWNSFOLK: { Townsperson } = {
 	{ id = "Joe", after = "storyJukebox", backAt = 3 },
 	{ id = "Pip", after = "storyJukebox", backAt = 3 },
 	-- Act 2: Stillwater buys the arcade's block. Mr. Hollis stays grey until world 4, The Dark Arcade
-	-- (built from his problem), is cleared. Until that world ships, he stays grey.
+	-- (built from his problem, Data/Worlds), is cleared.
 	{ id = "Hollis", after = "storyArcade", backWorld = 4 },
 }
 Story.TOWNSFOLK = TOWNSFOLK

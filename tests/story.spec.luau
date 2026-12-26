@@ -49,9 +49,10 @@ return function(t)
 		t.ok(not Story.greyedOut(Worlds, "Rosa", {}), "no Hollow, never grey")
 	end)
 
-	t.test("every world is built from a real classmate", function()
+	t.test("every world is built from a real classmate, or a real townsperson for town worlds", function()
 		for _, w in Worlds do
-			t.ok(Classmates[w.from] ~= nil, w.name .. " from " .. tostring(w.from))
+			local people = if w.town then SideBondDefs else Classmates
+			t.ok(people[w.from] ~= nil, w.name .. " from " .. tostring(w.from))
 		end
 	end)
 
@@ -330,6 +331,24 @@ return function(t)
 		t.ok(not Story.townGreyedOut("Hollis", after, {}, { [4] = true }), "back once world 4 falls")
 		t.ok(Story.townGreyedOut("Hollis", after, {}), "no cleared list means still grey")
 		t.ok(Story.townGreyedOut("Joe", after, {}, { [4] = true }), "world 4 is only his")
+	end)
+
+	t.test("a townsperson's world is real and built from them, and never greys the crew", function()
+		for _, person in Story.TOWNSFOLK do
+			if person.backWorld then
+				local w = Worlds[person.backWorld]
+				t.ok(w ~= nil, person.id .. "'s world exists")
+				t.eq(w.from, person.id, "built from " .. person.id)
+				t.eq(w.town, true, w.name .. " is a town world")
+			end
+		end
+		for _, w in Worlds do
+			if w.town then
+				t.ok(SideBondDefs[w.from] ~= nil, w.name .. " comes from a side Bond person")
+				t.eq(Story.hollowWorld(Worlds, w.from), nil, "no crew Hollow for " .. w.from)
+			end
+		end
+		t.ok(not Story.greyedOut(Worlds, "Juno", { [1] = true }), "world 4 still up doesn't grey Juno")
 	end)
 
 	t.test("hubLook shows, hides and darkens by story", function()

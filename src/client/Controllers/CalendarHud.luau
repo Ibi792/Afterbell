@@ -195,6 +195,15 @@ function CalendarHud.start()
 	pickerLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
 	pickerLayout.Padding = UDim.new(0, 8)
 	pickerLayout.Parent = picker
+	-- With 4 or more worlds a single column runs off a phone held sideways, so the strips go two by two.
+	local GRID_FROM = 4
+	local pickerGrid = Instance.new("UIGridLayout")
+	pickerGrid.SortOrder = Enum.SortOrder.LayoutOrder
+	pickerGrid.FillDirection = Enum.FillDirection.Horizontal
+	pickerGrid.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	pickerGrid.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	pickerGrid.CellSize = UDim2.new(0.5, -4, 0, 60)
+	pickerGrid.CellPadding = UDim2.new(0, 8, 0, 8)
 
 	local function pickerButton(
 		name: string,
@@ -233,7 +242,12 @@ function CalendarHud.start()
 				child:Destroy()
 			end
 		end
-		for i = 1, math.min(open, #Worlds) do
+		local shown = math.min(open, #Worlds)
+		local grid = shown >= GRID_FROM
+		pickerLayout.Parent = if grid then nil else picker
+		pickerGrid.Parent = if grid then picker else nil
+		picker.Size = UDim2.new(0, if grid then 360 else 300, 0, 0)
+		for i = 1, shown do
 			local w = Worlds[i]
 			local colors = Theme.world(w.id)
 			local b = pickerButton(
@@ -243,6 +257,9 @@ function CalendarHud.start()
 				colors.bg,
 				100 - i
 			)
+			if grid then
+				b.TextSize = 18
+			end
 			b.Activated:Connect(function()
 				closePicker()
 				enterUnderside:FireServer(w.id)

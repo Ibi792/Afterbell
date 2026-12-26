@@ -97,5 +97,28 @@ return {
 			color = { Brightness = 0, Contrast = 0.22, Saturation = 0.2, TintColor = { 255, 235, 220 } },
 			sunRays = { Intensity = 0, Spread = 0 },
 		},
+		-- The Dark Arcade: a power cut. Deep navy, cold screen glow, amber where a coin slot still lights.
+		[4] = {
+			lighting = {
+				ClockTime = 0,
+				Brightness = 1,
+				Ambient = { 60, 70, 130 },
+				OutdoorAmbient = { 50, 60, 110 },
+				EnvironmentDiffuseScale = 0.3,
+				EnvironmentSpecularScale = 0.7,
+				ShadowSoftness = 0.15,
+			},
+			atmosphere = {
+				Density = 0.44,
+				Offset = 0,
+				Color = { 40, 50, 100 },
+				Decay = { 20, 25, 60 },
+				Glare = 0,
+				Haze = 2.2,
+			},
+			bloom = { Intensity = 1, Size = 30, Threshold = 0.88 },
+			color = { Brightness = 0, Contrast = 0.22, Saturation = 0.15, TintColor = { 230, 238, 255 } },
+			sunRays = { Intensity = 0, Spread = 0 },
+		},
 	},
 }

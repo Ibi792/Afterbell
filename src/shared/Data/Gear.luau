@@ -111,6 +111,16 @@ local Gear: { [string]: GearDef } = {
 		rare = true,
 		world = 3,
 	},
+	FirstToken = {
+		id = "FirstToken",
+		name = "First Token",
+		blurb = "+6 speed, +20 max HP. From The Dark Arcade. The first coin it ever took.",
+		slot = "charm",
+		bonus = { speed = 6, maxHp = 20 },
+		price = nil,
+		rare = true,
+		world = 4,
+	},
 	-- Side Bond gifts
 	RosasBrush = {
 		id = "RosasBrush",

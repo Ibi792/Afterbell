@@ -41,7 +41,10 @@ The playtest list is done, so the story moves on. In this order.
 - [x] **Act 1 scenes between worlds.** `AfterJukebox` (Juno, the grey jars and the suit in the doorway, Grandpa Joe going grey) after world 1, `HalesMemo` (Priya, Ms. Hale's Focus Plan sponsored by Stillwater) after world 2. New `skipIf` on story beats so saves past the Act 1 ending never get them out of order.
 - [x] **Townspeople grey out.** The story's first grey townspeople: tint Grandpa Joe and Pip grey in the hub (same `Story.drain` as the crew) once `storyJukebox` is seen, until they come back (see the question below). Done when: Lune tests cover who is grey when, and the preview shows them grey. (Done: `Story.TOWNSFOLK` and `Story.townGreyedOut`. StoryService mirrors the beats that happened to the `StorySeen` attribute and NpcController tints side Bond figures from it plus `Bond_<id>`. They come back at side Bond rank 3 for now, the proposal in the question below; change `backAt` in Logic/Story if Isaac wants something else. Preview: `render.js town`.)
 - [x] **Act 2 opener.** A story beat the day after `storyBadge`: Stillwater's sign goes up on Mr. Hollis's block, the arcade goes dark, Hollis greys out, and the Afterbell rings for a grown-up for the first time. Done when: the scene plays once and sets its flag, with tests. (Done: `ArcadeGoesDark`, a new `nextDay` kind of beat (`Story.stamp` keeps the day each beat happened in the new "story" save section). Decor placements can carry `showAfter` / `darkAfter` and Ambience `quietAfter`; `StoryHubController` applies them per player. Hollis is in `Story.TOWNSFOLK` with `backWorld = 4`. Preview: `render.js act2`.)
-- [ ] **World 4: The Dark Arcade** (Mr. Hollis). Built like worlds 2 and 3: world data, 5 enemies with looks and idles, a battle stage, Underside decor and mood, a Hollow boss, two new Echoes to win. Split into small steps when you start it.
+- [ ] **World 4: The Dark Arcade** (Mr. Hollis). Built like worlds 2 and 3. Steps, in order:
+  - [x] Playable world: `Data/Worlds` entry (a `town` world, built from Hollis, so it never greys out the crew), Game Over Screen, Claw Grabber, Token Gobbler, Old High Score, Button Masher and the boss Closing Time (levels 16 to 20) plus a Collector, looks and idle moves for all of them, `FloorPieces.World4`, palette 4, night mood, UI colors, a battle stage (dead cabinets, pixel carpet), Underside decor (cabinets, tickets, plushies, INSERT COIN signs, a pixel carpet centerpiece, the LAST CREDIT boss stage) and a rare piece (First Token). The world picker goes two by two once 4 worlds are open. Beating Closing Time brings Mr. Hollis's color back.
+  - [ ] **The arcade lights back up.** After Closing Time falls, the hub arcade turns back on for that player (the ARCADE sign and bulbs, the window, the bleeps; the SOLD banner comes down), and a short scene with Mr. Hollis plays back in the hub. Needs a way to undo `darkAfter` / `showAfter` / `quietAfter` by a cleared world (for example `lightWorld = 4` on the placement, checked in `Story.hubLook`).
+  - [ ] `[needs-isaac]` **World 4 Echoes.** Waiting on the pitch below. When building: add `["4"] = true` to `OwnedEchoes.LATE_BOSS_ECHOES` so saves that beat Closing Time before its Echo existed still get the sure ask.
 
 
 ## Done
@@ -236,6 +239,15 @@ Isaac: hands off. Claude makes original sounds and a GitHub job uploads them to 
 - [x] **Calendar save check.** Found in a bug hunt: every other save section was cleaned on load, but the calendar was used as is. A broken field (like an unknown time of day) would make every "Next" tap fail and lock time for good. `Calendar.fromSave` now fixes each bad field on its own and keeps the good ones.
 
 ## Questions
+
+- [ ] `[needs-isaac]` **World 4 Echoes pitch.** One per enemy, each rooted in a myth that fits Mr. Hollis's story (a place everyone forgot, giving up, coming back). Names are placeholders, rules get checked against the others when built:
+  - **Extra Life** (Game Over Screen, Void). Root: the phoenix. The first time its user would be knocked out in a fight, they hang on with 1 HP instead.
+  - **Grabby** (Claw Grabber, Volt). Root: Tantalus, always reaching. Hitting a knocked down enemy also gives its user 4 SP.
+  - **Piggy Bank** (Token Gobbler, Blaze). Root: King Midas. Fights won with it out give 25% more Marks.
+  - **Hall of Fame** (Old High Score, Gale). Root: Mnemosyne, the memory keeper. Its user's hits get 10% stronger for each enemy already beaten this fight.
+  - **Combo** (Button Masher, Frost). Root: Anansi the trickster, all those arms. Its plain Attack hits twice at 60% power.
+  - **Open Late** (Closing Time, Radiant). Root: Hestia's hearth fire that never goes out. When its user guards, the whole crew heals 5% of their max HP.
+  Yes to all, or tell me which to change.
 
 - [x] UI direction "Notebook Riot". Isaac: v2 is much better; do all the suggested fixes, and the art comes from Claude.
 

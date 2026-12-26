@@ -71,6 +71,24 @@ local UndersideDecor: { [number]: Dressing } = {
 			boss = { kit = "CriticStage", accent = { 255, 196, 120 } },
 		},
 	},
+	-- World 4, the Dark Arcade: an arcade where every game gave up.
+	[4] = {
+		corners = { "ArcadeCabinet", "TicketPile", "PlushPile", "ArcadeCabinet", "GreyJars" },
+		walls = {
+			{ kit = "InsertCoin", y = 8 },
+			{ kit = "HighScorePoster", y = 5.5 },
+			{ kit = "PixelArrow", y = 7 },
+		},
+		accents = { { 90, 190, 255 }, { 160, 255, 120 }, { 255, 160, 50 } },
+		centers = {
+			start = { kit = "ArrivalCircle", accent = { 255, 160, 50 } },
+			battle = { kit = "PixelCarpet", accent = { 255, 160, 50 } },
+			treasure = { kit = "Pedestal", lift = 1.2, accent = { 255, 160, 50 } },
+			safe = { kit = "Lounge", accent = { 70, 150, 170 } },
+			stairs = { kit = "Stairway", accent = { 90, 190, 255 } },
+			boss = { kit = "ClosingStage", accent = { 255, 160, 50 } },
+		},
+	},
 }
 
 return UndersideDecor

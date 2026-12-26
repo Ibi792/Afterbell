@@ -2,6 +2,16 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-26: World 4, The Dark Arcade
+
+- A new Underside world built from Mr. Hollis's problem: an arcade where every game gave up. Power-cut navy and coin-slot amber, rooms like Claw Corner, Pinball Alley and the Ticket Vault, dead cabinets, ticket piles and INSERT COIN signs everywhere.
+- Five new enemies (levels 16 to 20): Game Over Screen, Claw Grabber, Token Gobbler, Old High Score and Button Masher, plus a Collector. Each has its own model and little idle moves.
+- The boss is Closing Time, a giant cabinet holding its own pulled plug, with THANKS FOR PLAYING on its screen. Its first clear gives a new rare charm, the First Token.
+- Beat it and Mr. Hollis gets his color back.
+- With 4 worlds open, the world picker shows the buttons two by two so they fit a sideways phone.
+- No new Echoes from this world yet. I put a pitch for six in the backlog Questions for you to check.
+- **Try it:** on a save that beat The Critic, tap Into the Underside in the Evening and pick 4 · The Dark Arcade.
+
 ## 2026-12-26: Act 2 starts, the arcade goes dark
 
 - New story scene, the start of Act 2: the day after the Act 1 ending, Stillwater has bought the arcade's block. You find Juno out front and Mr. Hollis on the step, going grey. Then the Afterbell rings in the middle of the day, and Mr. Hollis looks up. First grown-up who ever heard it.

@@ -68,6 +68,24 @@ local FloorPieces: { [string]: PieceSet } = {
 		stairs = { "Spiral Catwalk", "Backstage Stairs" },
 		boss = { "Main Stage Spotlight" },
 	},
+	-- World 4: the arcade where every game gave up. Every room is a machine nobody plays anymore.
+	World4 = {
+		start = { "Front Counter", "Token Booth" },
+		battle = {
+			"Racing Row",
+			"Claw Corner",
+			"Pinball Alley",
+			"Skee Ramp Lane",
+			"Air Hockey Court",
+			"Dance Pad Stage",
+			"Ticket River",
+			"Retro Corner",
+		},
+		treasure = { "Prize Shelf", "Ticket Vault" },
+		safe = { "Break Room", "Snack Nook" },
+		stairs = { "Neon Escalator", "Back Office Stairs" },
+		boss = { "Last Cabinet" },
+	},
 }
 
 return FloorPieces

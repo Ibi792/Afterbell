@@ -2,13 +2,16 @@
 -- The Underside worlds, in unlock order. World 1 is always open; each next one opens once you've beaten
 -- the boss of the one before (Isaac). `pieces` is the Data/FloorPieces set its floors are built from.
 -- `clearedText` is the notice everyone gets on the way home after beating the boss.
+-- `town`: built from a townsperson's problem (a Data/SideBonds id in `from`, see Story.TOWNSFOLK) instead
+-- of a crewmate's, so it doesn't grey out anyone in the crew.
 
 export type World = {
 	id: number,
 	name: string,
-	from: string, -- whose problem it's built from (a Data/Classmates id)
+	from: string, -- whose problem it's built from (a Data/Classmates id, or Data/SideBonds if `town`)
 	pieces: string,
 	clearedText: string,
+	town: boolean?,
 }
 
 local Worlds: { World } = {
@@ -32,6 +35,14 @@ local Worlds: { World } = {
 		from = "Theo",
 		pieces = "World3",
 		clearedText = "You beat The Critic! The curtain comes down, and a grey suit in the wings drops something as it fades. You head home.",
+	},
+	{
+		id = 4,
+		name = "The Dark Arcade",
+		from = "Hollis",
+		town = true,
+		pieces = "World4",
+		clearedText = "You beat Closing Time! Every screen flickers back on at once. Somewhere up in town, a cabinet bleeps. You head home.",
 	},
 }
 

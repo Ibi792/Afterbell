@@ -196,4 +196,82 @@ do -- The Big Stage: wooden boards, red curtains, footlights, and spotlights fro
 	Stages[3] = l
 end
 
+do -- The Dark Arcade: pixel carpet, rows of dead cabinets along the back, a few screens still glowing.
+	local DARK, NAVY, AMBER, BLUE = { 8, 10, 24 }, { 30, 34, 70 }, { 255, 160, 50 }, { 90, 190, 255 }
+	local l: { Piece } = {}
+	shell(l, DARK, AMBER, { 26, 34, 72 })
+	-- Arcade carpet: a scatter of little neon shapes on the floor.
+	for gx = -5, 5 do
+		for gz = -4, 4 do
+			if (gx * 3 + gz * 5) % 7 == 0 then
+				local c = if (gx + gz) % 2 == 0 then AMBER else BLUE
+				table.insert(
+					l,
+					block("Speck", { gx * 4, 0.07, gz * 4 }, { 0.8, 0.06, 0.8 }, c, {
+						material = "Neon",
+						transparency = 0.4,
+						rot = { 0, 45, 0 },
+					})
+				)
+			end
+		end
+	end
+	-- Two rows of cabinets along the back wall. Most screens are off; every fourth one still glows.
+	for i = -8, 8 do
+		local x = i * 4
+		table.insert(l, block("Cabinet", { x, 4, -24 }, { 3.4, 8, 3 }, NAVY))
+		local on = i % 4 == 0
+		table.insert(
+			l,
+			block("Screen", { x, 5.2, -22.45 }, { 2.8, 2.2, 0.1 }, if on then BLUE else { 14, 18, 40 }, {
+				material = if on then "Neon" else "SmoothPlastic",
+			})
+		)
+		table.insert(
+			l,
+			block("Marquee", { x, 7.6, -22.6 }, { 3.4, 0.7, 0.3 }, AMBER, {
+				material = "Neon",
+				transparency = if on then 0 else 0.6,
+			})
+		)
+	end
+	-- A big dark sign high over the cabinets, one letter still flickering.
+	table.insert(
+		l,
+		block("Sign", { 0, 20, -27 }, { 30, 5, 1 }, { 20, 22, 44 }, {
+			text = { text = "ARCADE", color = { 70, 60, 50 }, font = "LuckiestGuy" },
+		})
+	)
+	table.insert(
+		l,
+		block(
+			"Flicker",
+			{ -11, 20, -26.4 },
+			{ 3.6, 4, 0.2 },
+			AMBER,
+			{ material = "Neon", transparency = 0.3 }
+		)
+	)
+	-- Ticket strips hanging from the ceiling like streamers, and coin-amber footlights.
+	for _, x in { -18, -10, 10, 18 } do
+		table.insert(
+			l,
+			block(
+				"Tickets",
+				{ x, 36, -14 },
+				{ 1, 20, 0.1 },
+				AMBER,
+				{ material = "Fabric", transparency = 0.2 }
+			)
+		)
+	end
+	for i = -6, 6 do
+		table.insert(
+			l,
+			block("Footlight", { i * 3.2, 0.5, 18 }, { 1.2, 0.8, 0.8 }, AMBER, { material = "Neon" })
+		)
+	end
+	Stages[4] = l
+end
+
 return Stages

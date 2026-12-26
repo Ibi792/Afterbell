@@ -23,7 +23,7 @@ end
 
 return function(t)
 	t.test("every world has dressing with real kits", function()
-		for world = 1, 3 do
+		for world = 1, #Worlds do
 			local d = Dressing[world]
 			t.ok(d ~= nil, "world " .. world .. " has dressing")
 			t.ok(#d.corners >= 2 and #d.walls >= 2 and #d.accents >= 1, "world " .. world .. " has enough")
@@ -41,7 +41,7 @@ return function(t)
 	t.test("decor stays inside its room, off the doorways and out of the middle", function()
 		local half = UndersideBuilder.ROOM / 2 - UndersideBuilder.WALL_THICKNESS / 2
 		local gap = UndersideBuilder.DOOR / 2
-		for world = 1, 3 do
+		for world = 1, #Worlds do
 			for seed = 1, 12 do
 				local floor = FloorGen.generate(seed * 101 + world, FloorPieces["World" .. world])
 				local specs = UndersideDecor.build(floor, ORIGIN, Dressing[world], Kits)
@@ -108,7 +108,7 @@ return function(t)
 	end)
 
 	t.test("every kind of room has a centerpiece in every world", function()
-		for world = 1, 3 do
+		for world = 1, #Worlds do
 			local d = Dressing[world]
 			for _, kind in { "start", "battle", "treasure", "safe", "stairs", "boss" } do
 				local center = d.centers[kind]
@@ -126,7 +126,7 @@ return function(t)
 	t.test("centerpieces stay in the middle and keep the lanes between doors walkable", function()
 		local reach = UndersideDecor.CENTER_REACH
 		local lane = UndersideDecor.LANE
-		for world = 1, 3 do
+		for world = 1, #Worlds do
 			for seed = 1, 6 do
 				local floor = FloorGen.generate(seed * 37 + world, FloorPieces["World" .. world])
 				local specs = UndersideDecor.centers(floor, ORIGIN, Dressing[world], Kits)
@@ -160,7 +160,7 @@ return function(t)
 	t.test("every centerpiece kit (boss stages too) keeps the lanes walkable", function()
 		local reach = UndersideDecor.CENTER_REACH
 		local lane = UndersideDecor.LANE
-		for world = 1, 3 do
+		for world = 1, #Worlds do
 			for kind, center in Dressing[world].centers do
 				for _, spec in Decor.place(Kits, { kit = center.kit, zone = "Underside", x = 0, z = 0 }, 0) do
 					local box = Decor.bounds(spec)
@@ -181,7 +181,7 @@ return function(t)
 	end)
 
 	t.test("the gift sits on top of the treasure pedestal", function()
-		for world = 1, 3 do
+		for world = 1, #Worlds do
 			local d = Dressing[world]
 			local lift = UndersideDecor.lift(d, "treasure")
 			local top = 0

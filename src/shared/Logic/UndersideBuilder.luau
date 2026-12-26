@@ -80,6 +80,19 @@ UndersideBuilder.Palettes = {
 		},
 		trim = { 255, 196, 120 },
 	},
+	-- World 4, the Dark Arcade: power-cut navy, coin-slot amber, a few screens still glowing blue.
+	[4] = {
+		wall = { 24, 28, 58 },
+		floor = {
+			start = { 40, 44, 70 },
+			battle = { 34, 46, 96 },
+			treasure = { 245, 170, 50 },
+			safe = { 70, 150, 170 },
+			stairs = { 90, 170, 255 },
+			boss = { 255, 140, 40 },
+		},
+		trim = { 255, 160, 50 },
+	},
 } :: { [number]: Palette }
 UndersideBuilder.Colors = UndersideBuilder.Palettes[1] -- the default (world 1)
 
