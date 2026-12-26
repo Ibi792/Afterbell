@@ -7,6 +7,11 @@
 -- player attribute ("1,3"), which LevelService keeps up to date.
 --
 -- Story beats: short scenes the server plays once per save, when their moment comes (StoryService).
+-- Some wait for "the day after" another beat, so the server keeps the day each beat happened on
+-- (`seenOn`, the "story" save section).
+--
+-- The hub changes with the story too: decor placements can carry `showAfter` (only there once a beat
+-- has happened) or `darkAfter` (lights off once it has). The client applies them per player (hubLook).
 
 local Story = {}
 
@@ -15,8 +20,9 @@ Story.GREY = 0.7 -- how far a greyed-out person's colors move toward grey (0 = n
 export type Beat = {
 	id: string, -- also the dialogue flag that marks it as seen
 	dialogue: string, -- Data/Dialogue id
-	after: "echoPick" | "boss", -- when it plays
+	after: "echoPick" | "boss" | "nextDay", -- when it plays
 	world: number?, -- "boss": whose boss
+	beat: string?, -- "nextDay": plays on any day after the day this beat happened
 	skipIf: string?, -- never plays once this flag is set (a later beat already told the player more)
 }
 
@@ -31,6 +37,9 @@ local BEATS: { Beat } = {
 	{ id = "storyMemo", dialogue = "HalesMemo", after = "boss", world = 2, skipIf = "storyBadge" },
 	-- The end of Act 1: The Critic falls and a Collector drops a Stillwater badge.
 	{ id = "storyBadge", dialogue = "TheBadge", after = "boss", world = 3 },
+	-- Act 2 opens the day after: Stillwater's sign goes up on the arcade, the arcade goes dark, Mr. Hollis
+	-- greys out, and the Afterbell rings for a grown-up for the first time.
+	{ id = "storyArcade", dialogue = "ArcadeGoesDark", after = "nextDay", beat = "storyBadge" },
 }
 Story.BEATS = BEATS
 
@@ -92,13 +101,15 @@ function Story.drain(rgb: { number }, amount: number?): { number }
 	return { mix(r), mix(g), mix(b) }
 end
 
--- Greyed out townspeople: grown-ups and kids in the hub with no world of their own (yet). They start
--- greying once a story beat has played (`after`, a beat id), and get their color back once your side
--- Bond with them reaches `backAt` (Isaac's call pending, see the backlog question; easy to change here).
+-- Greyed out townspeople: grown-ups and kids in the hub. They start greying once a story beat has
+-- played (`after`, a beat id). People with no world of their own get their color back once your side
+-- Bond with them reaches `backAt`; people whose problem builds a world (`backWorld`) come back when that
+-- world's Hollow falls (Isaac's call pending, see the backlog question; easy to change here).
 export type Townsperson = {
 	id: string, -- Data/SideBonds id
 	after: string, -- Story.BEATS id
-	backAt: number, -- side Bond rank that brings their color back
+	backAt: number?, -- side Bond rank that brings their color back
+	backWorld: number?, -- or: the world whose boss brings it back (it may not be built yet)
 }
 
 local TOWNSFOLK: { Townsperson } = {
@@ -106,6 +117,9 @@ local TOWNSFOLK: { Townsperson } = {
 	-- where Grandpa Joe stops waving.
 	{ id = "Joe", after = "storyJukebox", backAt = 3 },
 	{ id = "Pip", after = "storyJukebox", backAt = 3 },
+	-- Act 2: Stillwater buys the arcade's block. Mr. Hollis stays grey until world 4, The Dark Arcade
+	-- (built from his problem), is cleared. Until that world ships, he stays grey.
+	{ id = "Hollis", after = "storyArcade", backWorld = 4 },
 }
 Story.TOWNSFOLK = TOWNSFOLK
 
@@ -128,11 +142,22 @@ function Story.happened(beatId: string, seen: { [string]: boolean }): boolean
 	return seen[beat.id] == true or (beat.skipIf ~= nil and seen[beat.skipIf] == true)
 end
 
--- True while this townsperson is greyed out. `ranks` is side Bond id -> rank.
-function Story.townGreyedOut(who: string, seen: { [string]: boolean }, ranks: { [string]: number }): boolean
+-- True while this townsperson is greyed out. `ranks` is side Bond id -> rank, `cleared` the worlds whose
+-- boss is beaten.
+function Story.townGreyedOut(
+	who: string,
+	seen: { [string]: boolean },
+	ranks: { [string]: number },
+	cleared: { [number]: boolean }?
+): boolean
 	for _, person in TOWNSFOLK do
 		if person.id == who then
-			return Story.happened(person.after, seen) and (ranks[who] or 0) < person.backAt
+			if not Story.happened(person.after, seen) then
+				return false
+			elseif person.backWorld ~= nil then
+				return (cleared or {})[person.backWorld] ~= true
+			end
+			return (ranks[who] or 0) < (person.backAt or math.huge)
 		end
 	end
 	return false
@@ -161,12 +186,21 @@ function Story.decodeSeen(text: any): { [string]: boolean }
 	return out
 end
 
--- Whether a beat's moment has come.
-function Story.ready(beat: Beat, hasEcho: boolean, cleared: { [number]: boolean }): boolean
+-- Today's day number and the day each beat happened on (beat id -> day), for "nextDay" beats.
+export type Clock = {
+	day: number,
+	seenOn: { [string]: number },
+}
+
+-- Whether a beat's moment has come. "nextDay" beats need the clock; without one they wait.
+function Story.ready(beat: Beat, hasEcho: boolean, cleared: { [number]: boolean }, clock: Clock?): boolean
 	if not hasEcho then
 		return false
 	elseif beat.after == "boss" then
 		return beat.world ~= nil and cleared[beat.world] == true
+	elseif beat.after == "nextDay" then
+		local on = if clock and beat.beat then clock.seenOn[beat.beat] else nil
+		return on ~= nil and (clock :: Clock).day > on
 	end
 	return true
 end
@@ -178,9 +212,15 @@ end
 
 -- The story beat to play now, or nil. `seen` holds dialogue flags, `hasEcho` is whether the pick is
 -- made, `cleared` the worlds whose boss is beaten.
-function Story.nextBeat(seen: { [string]: boolean }, hasEcho: boolean, cleared: { [number]: boolean }?): Beat?
+-- `clock` (optional) is for beats that wait a day.
+function Story.nextBeat(
+	seen: { [string]: boolean },
+	hasEcho: boolean,
+	cleared: { [number]: boolean }?,
+	clock: Clock?
+): Beat?
 	for _, beat in Story.BEATS do
-		if not Story.done(beat, seen) and Story.ready(beat, hasEcho, cleared or {}) then
+		if not Story.done(beat, seen) and Story.ready(beat, hasEcho, cleared or {}, clock) then
 			return beat
 		end
 	end
@@ -195,6 +235,69 @@ function Story.anyLeft(seen: { [string]: boolean }): boolean
 		end
 	end
 	return false
+end
+
+-- Notes today's day for every beat that has happened but has no day yet. Returns a new table and
+-- whether anything changed. Old saves that saw a beat before days were kept get today: a "nextDay"
+-- beat after it then plays tomorrow.
+function Story.stamp(
+	seen: { [string]: boolean },
+	seenOn: { [string]: number },
+	day: number
+): ({ [string]: number }, boolean)
+	local out = table.clone(seenOn)
+	local changed = false
+	for _, beat in BEATS do
+		if out[beat.id] == nil and Story.happened(beat.id, seen) then
+			out[beat.id] = day
+			changed = true
+		end
+	end
+	return out, changed
+end
+
+-- Cleans the "story" save section: { seenOn = { [beat id] = day } }. Bad entries are dropped.
+function Story.fromSave(saved: any): { seenOn: { [string]: number } }
+	local seenOn: { [string]: number } = {}
+	local raw = if type(saved) == "table" then saved.seenOn else nil
+	if type(raw) == "table" then
+		for id, day in raw do
+			if
+				type(id) == "string"
+				and type(day) == "number"
+				and day == day
+				and day >= 1
+				and day < math.huge
+				and day == math.floor(day)
+			then
+				seenOn[id] = day
+			end
+		end
+	end
+	return { seenOn = seenOn }
+end
+
+-- How a story-tagged hub part looks for this player: `showAfter` parts are only there once their beat
+-- has happened, `darkAfter` parts turn their lights off once theirs has.
+function Story.hubLook(
+	tags: { showAfter: string?, darkAfter: string? },
+	seen: { [string]: boolean }
+): { visible: boolean, dark: boolean }
+	local visible = tags.showAfter == nil or Story.happened(tags.showAfter, seen)
+	local dark = tags.darkAfter ~= nil and Story.happened(tags.darkAfter, seen)
+	return { visible = visible, dark = dark }
+end
+
+Story.DARK = 0.35 -- how much light a dark part keeps (0 = black)
+
+-- A color with its lights off: drained to grey, then dimmed. { r, g, b } in 0 to 255.
+function Story.dim(rgb: { number }): { number }
+	local grey = Story.drain(rgb, 0.8)
+	local out = {}
+	for i = 1, 3 do
+		out[i] = math.floor(grey[i] * Story.DARK + 0.5)
+	end
+	return out
 end
 
 return Story

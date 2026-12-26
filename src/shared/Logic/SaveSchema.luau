@@ -33,6 +33,7 @@ export type Blob = {
 	gear: any?, -- owned and equipped gear, cleaned by Gear.fromSave
 	settings: any?, -- volumes and the how-to-play flag, cleaned by Settings.fromSave
 	outfit: any?, -- the outfit id you chose ("" = none), checked by Wardrobe.worn
+	story: any?, -- the day each story beat happened on, cleaned by Story.fromSave
 	lock: Lock?,
 }
 

@@ -172,7 +172,9 @@ add({ kit = "Sidewalks", zone = "Street", x = 98.5, z = 3 })
 add({ kit = "RoadLines", zone = "Street", x = 98.5, z = 3 })
 add({ kit = "Crosswalk", zone = "Street", x = 73, z = 3 }) -- Grandpa Joe
 add({ kit = "CrossingSign", zone = "Street", x = 71.5, z = -5.4 })
-add({ kit = "ArcadeFront", zone = "Street", x = 88, z = -6 })
+-- The arcade goes dark and gets Stillwater's SOLD banner once Act 2 opens (Logic/Story "storyArcade").
+add({ kit = "ArcadeFront", zone = "Street", x = 88, z = -6, darkAfter = "storyArcade" })
+add({ kit = "StillwaterSold", zone = "Street", x = 88, z = -6, showAfter = "storyArcade" })
 add({ kit = "SneakerFront", zone = "Street", x = 112, z = -6 })
 add({ kit = "PrizeCounter", zone = "Street", x = 100, z = -6 }) -- Mr. Hollis
 for _, x in { 78, 122, 134 } do

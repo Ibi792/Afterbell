@@ -1481,6 +1481,25 @@ Kits.StillwaterBillboard = {
 	}),
 }
 
+-- Act 2 (Logic/Story "storyArcade"): Stillwater bought the arcade's block. A pale banner over the
+-- arcade's window and a CLOSED card on its door. Same placement as ArcadeFront, a touch in front of it.
+Kits.StillwaterSold = {
+	block("Banner", { -3.5, 4.3, 0.22 }, { 6.8, 1.9, 0.12 }, CALM, {
+		collide = false,
+		rot = { 0, 0, -5 },
+		text = { text = "SOLD", font = "GothamBlack", color = SLATE },
+	}),
+	block("Strip", { -3.5, 2.95, 0.22 }, { 6.8, 0.9, 0.12 }, SLATE, {
+		collide = false,
+		rot = { 0, 0, -5 },
+		text = { text = "STILLWATER CALM CENTER. COMING SOON.", font = "Gotham", color = CALM },
+	}),
+	block("Closed", { 4, 4.8, 0.16 }, { 2.2, 1, 0.06 }, WHITE, {
+		collide = false,
+		text = { text = "CLOSED", font = "GothamBlack", color = { 120, 120, 130 } },
+	}),
+}
+
 -- A bordered lawn. Placements pass w and d by picking the size kit (LawnS/M/L).
 local function lawn(w: number, d: number): { Piece }
 	local edge = { 170, 160, 148 }

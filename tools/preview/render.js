@@ -6,6 +6,7 @@
 //   each screen size in Logic/BattleFrame with the HUD's boxes drawn over it (battleN-phone.png and friends).
 // fx: every element's hit effect frozen halfway, and an Echo rising behind its user.
 // town: a close-up of every crew and side Bond figure on day 1 after the Jukebox scene (who's grey).
+// act2: the arcade's front before and after the Act 2 opener (dark, with Stillwater's SOLD banner).
 // intro: the start and end frame of every intro shot that shows the hub (Data/Intro).
 // Pictures land in tools/preview/out/*.png (not committed). Not Roblox: no real materials, sky or
 // lighting engine, but every part's position, size, color, shape and rotation matches the game.
@@ -124,6 +125,12 @@ function undersideShots(u, i) {
         return { name: `town-${p.id}${p.grey ? '-grey' : ''}`, roofs: false, fov: 50,
           from: [x + dx * 12, y + 6, z + dz * 12], at: [x, y + 3, z] };
       }) });
+  }
+  if (which === 'act2') {
+    const a = scenes.act2, [x, y, z] = a.at;
+    const shot = (name) => ({ name, roofs: false, fov: 50, from: [x - 2, 7, z + 22], at: [x - 2, y - 5, z] });
+    jobs.push({ kind: 'hub', scene: scenes.hub, shots: [shot('act2-before')] });
+    jobs.push({ kind: 'hub', scene: Object.assign({}, scenes.hub, { parts: a.after.parts }), shots: [shot('act2-after')] });
   }
   if (which === 'fx') {
     const f = scenes.fx;

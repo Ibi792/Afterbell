@@ -89,7 +89,24 @@ local function buildDecor(zoneFolders: { [string]: Folder }, hub: Instance)
 		end
 	end
 	for _, spec in Decor.build(HubLayout, Kits, DecorData.placements) do
-		WorldBuilder.makePart(spec, folderFor(spec.zone))
+		local made = WorldBuilder.makePart(spec, folderFor(spec.zone))
+		-- Story-tagged parts change per player (StoryHubController). Ones that wait for a beat start
+		-- hidden, so nobody sees them flash before their client has checked.
+		if spec.darkAfter then
+			made:SetAttribute("DarkAfter", spec.darkAfter)
+		end
+		if spec.showAfter then
+			made:SetAttribute("ShowAfter", spec.showAfter)
+			made:SetAttribute("BaseTransparency", made.Transparency)
+			made:SetAttribute("BaseCollide", made.CanCollide)
+			made.Transparency = 1
+			made.CanCollide = false
+			for _, child in made:GetChildren() do
+				if child:IsA("SurfaceGui") or child:IsA("Light") then
+					child.Enabled = false
+				end
+			end
+		end
 	end
 	local c = DecorData.cladding
 	for _, spec in Decor.cladding(HubLayout, c.zones, c.color, c.material) do

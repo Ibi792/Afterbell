@@ -99,8 +99,10 @@ return function(t)
 		t.eq(Story.nextBeat({}, true, { [3] = true }).id, "storyHeardIt", "in order")
 		t.ok(Story.anyLeft(seen))
 		seen.storyBadge = true
-		t.ok(not Story.anyLeft(seen))
+		t.ok(Story.anyLeft(seen), "Act 2 still waits")
 		t.eq(Story.nextBeat(seen, true, { [3] = true }), nil)
+		seen.storyArcade = true
+		t.ok(not Story.anyLeft(seen))
 	end)
 
 	t.test("a scene plays after the first and second Hollows fall, in order", function()
@@ -129,18 +131,19 @@ return function(t)
 			beat = Story.nextBeat(seen, true, all)
 		end
 		t.eq(table.concat(order, ","), "JunoHeardIt,AfterJukebox,HalesMemo,TheBadge")
-		t.ok(not Story.anyLeft(seen))
+		t.ok(Story.anyLeft(seen), "the Act 2 opener waits for tomorrow")
 	end)
 
 	t.test("saves that already saw the Act 1 ending skip the in-between scenes", function()
 		local seen = { storyHeardIt = true, storyBadge = true }
 		local all = { [1] = true, [2] = true, [3] = true }
 		t.eq(Story.nextBeat(seen, true, all), nil, "the story never runs backwards")
+		seen.storyArcade = true
 		t.ok(not Story.anyLeft(seen), "the server can stop watching")
 	end)
 
 	t.test("in-between scenes keep to the house style", function()
-		for _, id in { "AfterJukebox", "HalesMemo" } do
+		for _, id in { "AfterJukebox", "HalesMemo", "ArcadeGoesDark" } do
 			local def = loadDialogue(id)
 			local options, silly = 0, 0
 			for _, node in def.nodes do
@@ -193,23 +196,26 @@ return function(t)
 	t.test("a rank 1 Bond (no points yet) never brings anyone back", function()
 		t.ok(Bonds.rankFor(0, Bonds.SLICE_MAX_RANK) < 3)
 		for _, person in Story.TOWNSFOLK do
-			t.ok(person.backAt > Bonds.rankFor(0, Bonds.SLICE_MAX_RANK), person.id)
+			t.ok(person.backAt == nil or person.backAt > Bonds.rankFor(0, Bonds.SLICE_MAX_RANK), person.id)
 		end
 	end)
 
 	t.test("every townsperson is a real side Bond and waits on a real beat", function()
 		for _, person in Story.TOWNSFOLK do
 			t.ok(SideBondDefs[person.id] ~= nil, person.id .. " is a side Bond")
-			t.ok(Story.hollowWorld(Worlds, person.id) == nil, person.id .. " has no world of their own")
+			t.ok(Story.hollowWorld(Worlds, person.id) == nil, person.id .. " is not a crewmate")
 			local found = false
 			for _, beat in Story.BEATS do
 				found = found or beat.id == person.after
 			end
 			t.ok(found, person.id .. " waits on " .. person.after)
-			t.ok(
-				person.backAt >= 1 and person.backAt <= Bonds.SLICE_MAX_RANK,
-				person.id .. " can come back in the slice"
-			)
+			t.ok((person.backAt == nil) ~= (person.backWorld == nil), person.id .. " has one way back")
+			if person.backAt then
+				t.ok(
+					person.backAt >= 1 and person.backAt <= Bonds.SLICE_MAX_RANK,
+					person.id .. " can come back in the slice"
+				)
+			end
 		end
 	end)
 
@@ -228,5 +234,167 @@ return function(t)
 		t.ok(back.storyHeardIt and back.storyJukebox and not back.storyBadge)
 		t.eq(next(Story.decodeSeen(nil)), nil)
 		t.eq(next(Story.decodeSeen("")), nil)
+	end)
+
+	t.test("the Act 2 opener plays the day after the Act 1 ending, not the same day", function()
+		local seen = { storyHeardIt = true, storyJukebox = true, storyMemo = true, storyBadge = true }
+		local all = { [1] = true, [2] = true, [3] = true }
+		t.eq(Story.nextBeat(seen, true, all), nil, "no clock, no Act 2")
+		t.eq(Story.nextBeat(seen, true, all, { day = 9, seenOn = { storyBadge = 9 } }), nil, "same day")
+		t.eq(Story.nextBeat(seen, true, all, { day = 9, seenOn = {} }), nil, "no day noted yet")
+		local beat = Story.nextBeat(seen, true, all, { day = 10, seenOn = { storyBadge = 9 } })
+		t.ok(beat ~= nil)
+		t.eq(beat.id, "storyArcade")
+		t.eq(beat.dialogue, "ArcadeGoesDark")
+		t.eq(
+			Story.nextBeat(seen, true, all, { day = 30, seenOn = { storyBadge = 9 } }).id,
+			"storyArcade",
+			"or later"
+		)
+		t.eq(
+			Story.nextBeat(seen, false, all, { day = 10, seenOn = { storyBadge = 9 } }),
+			nil,
+			"needs an Echo"
+		)
+		seen.storyArcade = true
+		t.eq(Story.nextBeat(seen, true, all, { day = 10, seenOn = { storyBadge = 9 } }), nil, "plays once")
+		t.ok(not Story.anyLeft(seen))
+	end)
+
+	t.test("the Act 2 opener never jumps ahead of the Act 1 ending", function()
+		local seen = { storyHeardIt = true, storyJukebox = true, storyMemo = true }
+		local clock = { day = 50, seenOn = { storyHeardIt = 1 } }
+		t.eq(Story.nextBeat(seen, true, { [1] = true, [2] = true }, clock), nil)
+	end)
+
+	t.test("nextDay beats wait on a real, earlier beat", function()
+		for i, beat in Story.BEATS do
+			if beat.after == "nextDay" then
+				local found = false
+				for j = 1, i - 1 do
+					found = found or Story.BEATS[j].id == beat.beat
+				end
+				t.ok(found, beat.id .. " waits on an earlier beat " .. tostring(beat.beat))
+			end
+		end
+	end)
+
+	t.test("stamp notes today for beats that happened, and keeps older days", function()
+		local seen = { storyHeardIt = true, storyBadge = true }
+		local days, changed = Story.stamp(seen, { storyHeardIt = 2 }, 7)
+		t.ok(changed)
+		t.eq(days.storyHeardIt, 2, "keeps the old day")
+		t.eq(days.storyBadge, 7)
+		t.eq(days.storyJukebox, 7, "skipped beats count as happened")
+		t.eq(days.storyArcade, nil, "not yet")
+		local again, changedAgain = Story.stamp(seen, days, 8)
+		t.ok(not changedAgain)
+		t.eq(again.storyBadge, 7, "never moves forward")
+	end)
+
+	t.test("an old save that saw the badge before days were kept gets Act 2 the next day", function()
+		local seen = { storyHeardIt = true, storyJukebox = true, storyMemo = true, storyBadge = true }
+		local all = { [1] = true, [2] = true, [3] = true }
+		local days = Story.stamp(seen, {}, 14)
+		t.eq(Story.nextBeat(seen, true, all, { day = 14, seenOn = days }), nil)
+		t.eq(Story.nextBeat(seen, true, all, { day = 15, seenOn = days }).id, "storyArcade")
+	end)
+
+	t.test("the story save section cleans bad days", function()
+		t.eq(next(Story.fromSave(nil).seenOn), nil)
+		t.eq(next(Story.fromSave({ seenOn = "x" }).seenOn), nil)
+		local clean = Story.fromSave({
+			seenOn = {
+				storyBadge = 4,
+				storyMemo = 0,
+				storyJukebox = 2.5,
+				storyHeardIt = "3",
+				[5] = 2,
+				nan = 0 / 0,
+			},
+		})
+		t.eq(clean.seenOn.storyBadge, 4)
+		t.eq(clean.seenOn.storyMemo, nil)
+		t.eq(clean.seenOn.storyJukebox, nil)
+		t.eq(clean.seenOn.storyHeardIt, nil)
+		t.eq(clean.seenOn.nan, nil)
+	end)
+
+	t.test("Mr. Hollis greys out when Act 2 opens, until his world is cleared", function()
+		local before = { storyHeardIt = true, storyBadge = true }
+		local after = { storyHeardIt = true, storyBadge = true, storyArcade = true }
+		t.ok(not Story.townGreyedOut("Hollis", before, {}, {}), "not before the arcade scene")
+		t.ok(Story.townGreyedOut("Hollis", after, {}, {}), "grey after it")
+		t.ok(Story.townGreyedOut("Hollis", after, { Hollis = 5 }, {}), "a maxed Bond alone doesn't do it")
+		t.ok(Story.townGreyedOut("Hollis", after, {}, { [1] = true, [2] = true, [3] = true }))
+		t.ok(not Story.townGreyedOut("Hollis", after, {}, { [4] = true }), "back once world 4 falls")
+		t.ok(Story.townGreyedOut("Hollis", after, {}), "no cleared list means still grey")
+		t.ok(Story.townGreyedOut("Joe", after, {}, { [4] = true }), "world 4 is only his")
+	end)
+
+	t.test("hubLook shows, hides and darkens by story", function()
+		local none = Story.hubLook({}, {})
+		t.ok(none.visible and not none.dark, "untagged parts never change")
+		local sign = { showAfter = "storyArcade" }
+		t.ok(not Story.hubLook(sign, {}).visible)
+		t.ok(Story.hubLook(sign, { storyArcade = true }).visible)
+		local lights = { darkAfter = "storyArcade" }
+		t.ok(not Story.hubLook(lights, { storyBadge = true }).dark)
+		local dark = Story.hubLook(lights, { storyArcade = true })
+		t.ok(dark.dark and dark.visible)
+	end)
+
+	t.test("dim turns lights off: greyer and darker", function()
+		local pink = Story.dim({ 255, 90, 170 })
+		for i = 1, 3 do
+			t.ok(pink[i] >= 0 and pink[i] <= 255)
+		end
+		t.ok(pink[1] < 255 * 0.5, "darker")
+		t.ok(math.abs(pink[1] - pink[2]) < 165 * 0.5, "less color")
+		t.eq(Story.dim({ 0, 0, 0 })[1], 0)
+	end)
+
+	t.test("story-tagged decor and ambience point at real beats", function()
+		local Decor = require("../src/shared/Data/Decor")
+		local Ambience = require("../src/shared/Data/Ambience")
+		local ids = {}
+		for _, beat in Story.BEATS do
+			ids[beat.id] = true
+		end
+		local shown, darkened = 0, 0
+		for _, p in Decor.placements do
+			if p.showAfter then
+				shown += 1
+				t.ok(ids[p.showAfter], p.kit .. " showAfter " .. p.showAfter)
+			end
+			if p.darkAfter then
+				darkened += 1
+				t.ok(ids[p.darkAfter], p.kit .. " darkAfter " .. p.darkAfter)
+			end
+		end
+		t.ok(shown >= 1 and darkened >= 1, "the arcade changes in Act 2")
+		for _, spot in Ambience do
+			if spot.quietAfter then
+				t.ok(ids[spot.quietAfter], spot.sound .. " quietAfter " .. spot.quietAfter)
+			end
+		end
+	end)
+
+	t.test("the SOLD banner hangs on the arcade's front", function()
+		local Decor = require("../src/shared/Data/Decor")
+		local arcade, sold
+		for _, p in Decor.placements do
+			if p.kit == "ArcadeFront" then
+				arcade = p
+			elseif p.kit == "StillwaterSold" then
+				sold = p
+			end
+		end
+		t.ok(arcade ~= nil and sold ~= nil)
+		t.eq(sold.x, arcade.x)
+		t.eq(sold.z, arcade.z)
+		t.eq(sold.zone, arcade.zone)
+		t.eq(arcade.darkAfter, "storyArcade")
+		t.eq(sold.showAfter, "storyArcade")
 	end)
 end

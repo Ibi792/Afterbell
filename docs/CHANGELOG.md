@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-26: Act 2 starts, the arcade goes dark
+
+- New story scene, the start of Act 2: the day after the Act 1 ending, Stillwater has bought the arcade's block. You find Juno out front and Mr. Hollis on the step, going grey. Then the Afterbell rings in the middle of the day, and Mr. Hollis looks up. First grown-up who ever heard it.
+- After the scene, the arcade looks closed for you: the ARCADE sign and bulbs are off, the window is dark, a pale SOLD banner (STILLWATER CALM CENTER, COMING SOON) hangs over it, CLOSED on the door, and the arcade bleeps go quiet.
+- Mr. Hollis stays grey until his world (world 4, The Dark Arcade, coming next) is beaten. You can still talk to him and hang out.
+- Only you see your own town change. A friend who isn't there yet still sees the arcade lit.
+- Saves that finished Act 1 before today get the scene tomorrow in game time (one tap of NEXT into a new day).
+- **Try it:** on a save past the Act 1 ending, tap NEXT until the day rolls over. The scene starts on its own in the hub. Then walk to the arcade on the street.
+
 ## 2026-12-25: Grandpa Joe and Pip go grey
 
 - After the scene that follows the Lonely Jukebox, Grandpa Joe at the crosswalk and Pip at the lost and found lose most of their color in the hub, like the crew does before their Hollow falls. Their name prompt says "(greyed out)".

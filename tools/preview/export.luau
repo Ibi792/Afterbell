@@ -60,7 +60,10 @@ local function baseplate(): any
 	})
 end
 
-local function hub(): any
+-- `seen` (story beats that happened) applies Story.hubLook like StoryHubController: parts waiting for a
+-- beat are left out, dark parts are dimmed. Default: a new save.
+local function hub(seen: { [string]: boolean }?): any
+	local story = seen or {}
 	local parts = { baseplate() }
 	local function add(spec: any)
 		table.insert(parts, part(spec))
@@ -79,7 +82,22 @@ local function hub(): any
 		end
 	end
 	for _, spec in Decor.build(HubLayout, Kits, DecorData.placements) do
-		add(spec)
+		local look = Story.hubLook(spec, story)
+		if look.dark then
+			spec = table.clone(spec)
+			spec.color = Story.dim(spec.color)
+			spec.light = nil
+			if spec.material == "Neon" or spec.material == "Glass" then
+				spec.material = "SmoothPlastic"
+			end
+			if spec.text then
+				spec.text = table.clone(spec.text)
+				spec.text.color = Story.dim(spec.text.color or { 30, 30, 40 })
+			end
+		end
+		if look.visible then
+			add(spec)
+		end
 	end
 	local c = DecorData.cladding
 	for _, spec in Decor.cladding(HubLayout, c.zones, c.color, c.material) do
@@ -311,7 +329,11 @@ local function fx(): any
 					color = tones[b.tone],
 					material = "Neon",
 					shape = b.shape,
-					rot = { b.rot[1] + b.turn[1] * 0.5, b.rot[2] + b.turn[2] * 0.5, b.rot[3] + b.turn[3] * 0.5 },
+					rot = {
+						b.rot[1] + b.turn[1] * 0.5,
+						b.rot[2] + b.turn[2] * 0.5,
+						b.rot[3] + b.turn[3] * 0.5,
+					},
 					transparency = 0.2,
 				})
 			)
@@ -319,7 +341,10 @@ local function fx(): any
 	end
 	-- The Echo, behind a stand-in at the front, both facing away from the camera.
 	local feet = { 0, 0, 18 }
-	table.insert(parts, part({ name = "You", pos = { 0, 2.5, 18 }, size = { 2, 5, 1 }, color = { 255, 79, 154 } }))
+	table.insert(
+		parts,
+		part({ name = "You", pos = { 0, 2.5, 18 }, size = { 2, 5, 1 }, color = { 255, 79, 154 } })
+	)
 	for _, piece in ElementFx.echoFigure() do
 		table.insert(
 			parts,
@@ -363,8 +388,14 @@ local function town(): any
 		local function tone(c: { number }): { number }
 			return if grey then Story.drain(c) else c
 		end
-		table.insert(parts, part({ name = id, pos = { x, y + 2.5, z }, size = { 2, 3, 1 }, color = tone(color) }))
-		table.insert(parts, part({ name = id, pos = { x, y + 0.8, z }, size = { 2, 1.6, 1 }, color = tone({ 60, 60, 80 }) }))
+		table.insert(
+			parts,
+			part({ name = id, pos = { x, y + 2.5, z }, size = { 2, 3, 1 }, color = tone(color) })
+		)
+		table.insert(
+			parts,
+			part({ name = id, pos = { x, y + 0.8, z }, size = { 2, 1.6, 1 }, color = tone({ 60, 60, 80 }) })
+		)
 		table.insert(
 			parts,
 			part({
@@ -386,8 +417,23 @@ local function town(): any
 	return { parts = parts, people = people }
 end
 
+-- The arcade's front before and after the Act 2 opener (Logic/Story "storyArcade").
+local function act2(): any
+	local at = nil
+	for _, spec in Decor.build(HubLayout, Kits, DecorData.placements) do
+		if spec.darkAfter == "storyArcade" and spec.name == "Sign" then
+			at = spec.pos
+		end
+	end
+	return {
+		after = hub({ storyHeardIt = true, storyBadge = true, storyArcade = true }),
+		at = at,
+	}
+end
+
 local scenes = {
 	hub = hub(),
+	act2 = act2(),
 	underside = {},
 	battle = {},
 	centers = {},

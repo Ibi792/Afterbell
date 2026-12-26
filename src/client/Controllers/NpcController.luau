@@ -8,8 +8,9 @@
 -- Underside. Tapping one asks SideBondService.
 -- Crewmates whose Hollow is still up are greyed out (Logic/Story): their colors drain until you beat the
 -- boss of the world built from their problem. Read from the "BossesCleared" attribute, so it's per player.
--- Townspeople (Story.TOWNSFOLK: Grandpa Joe and Pip) grey out the same way once their story beat has
--- happened ("StorySeen" attribute), until your side Bond with them is high enough ("Bond_<id>").
+-- Townspeople (Story.TOWNSFOLK: Grandpa Joe, Pip, Mr. Hollis) grey out the same way once their story beat
+-- has happened ("StorySeen" attribute), until your side Bond with them is high enough ("Bond_<id>") or
+-- the world built from their problem is cleared.
 -- Placeholder block figures. Isaac owns the final look.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -183,7 +184,7 @@ function NpcController.start()
 			ranks[id] = Bonds.rankFor(if type(points) == "number" then points else 0, Bonds.SLICE_MAX_RANK)
 		end
 		for id, npc in sideNpcs do
-			tint(npc, Story.townGreyedOut(id, seen, ranks), SideBondDefs[id].name)
+			tint(npc, Story.townGreyedOut(id, seen, ranks, cleared), SideBondDefs[id].name)
 		end
 	end
 	player:GetAttributeChangedSignal("BossesCleared"):Connect(updateGrey)
