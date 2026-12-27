@@ -44,6 +44,9 @@ local BEATS: { Beat } = {
 	{ id = "storyArcade", dialogue = "ArcadeGoesDark", after = "nextDay", beat = "storyBadge" },
 	-- Closing Time falls: back in the hub the arcade lights up again and Mr. Hollis gets his color back.
 	{ id = "storyArcadeBack", dialogue = "ArcadeLightsUp", after = "boss", world = 4 },
+	-- The day after: Ms. Hale's Focus Plan closes the library early, Ms. Okafor greys out, and she hears
+	-- the Afterbell for the first time since she was a kid.
+	{ id = "storyLibrary", dialogue = "LibraryOnTheList", after = "nextDay", beat = "storyArcadeBack" },
 }
 Story.BEATS = BEATS
 
@@ -125,6 +128,9 @@ local TOWNSFOLK: { Townsperson } = {
 	-- Act 2: Stillwater buys the arcade's block. Mr. Hollis stays grey until world 4, The Dark Arcade
 	-- (built from his problem, Data/Worlds), is cleared.
 	{ id = "Hollis", after = "storyArcade", backWorld = 4 },
+	-- Then the library goes on Ms. Hale's closing list. Ms. Okafor stays grey until world 5 (the library
+	-- archive, the next world to build) is cleared.
+	{ id = "Okafor", after = "storyLibrary", backWorld = 5 },
 }
 Story.TOWNSFOLK = TOWNSFOLK
 

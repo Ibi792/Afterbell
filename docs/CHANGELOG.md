@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-27: The library goes on the list
+
+- New Act 2 story scene, the day after the arcade lights back up. Ms. Hale's Focus Plan closes the library early. Priya is upset (she warned you), and Ms. Okafor is packing books into ARCHIVE boxes, going grey.
+- Then the Afterbell rings, and Ms. Okafor hears it. She says she hasn't heard that bell since she was a kid. Big hint for later.
+- After the scene, a pale LIBRARY CLOSED FOR REVIEW sign (sponsored by Stillwater) and two packing boxes stand next to her book cart, and she stays grey. Her world (world 5, the library archive) is next on the backlog, and beating it brings her back.
+- **Try it:** on a save that beat Closing Time and saw Mr. Hollis's scene, tap NEXT until the day rolls over. The scene starts on its own. Then walk to the book cart in the hallway.
+
 ## 2026-12-27: The arcade lights back up
 
 - Beat Closing Time and the arcade comes back to life for you: the ARCADE sign and bulbs light up, the window glows, the bleeps come back, and the SOLD banner and CLOSED sign are gone.

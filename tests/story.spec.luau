@@ -105,6 +105,8 @@ return function(t)
 		seen.storyArcade = true
 		t.ok(Story.anyLeft(seen), "the arcade's comeback still waits")
 		seen.storyArcadeBack = true
+		t.ok(Story.anyLeft(seen), "the library scene still waits")
+		seen.storyLibrary = true
 		t.ok(not Story.anyLeft(seen))
 	end)
 
@@ -144,11 +146,13 @@ return function(t)
 		seen.storyArcade = true
 		t.ok(Story.anyLeft(seen), "the arcade lighting back up waits for world 4")
 		seen.storyArcadeBack = true
+		t.ok(Story.anyLeft(seen), "the library scene waits for the next day")
+		seen.storyLibrary = true
 		t.ok(not Story.anyLeft(seen), "the server can stop watching")
 	end)
 
 	t.test("in-between scenes keep to the house style", function()
-		for _, id in { "AfterJukebox", "HalesMemo", "ArcadeGoesDark", "ArcadeLightsUp" } do
+		for _, id in { "AfterJukebox", "HalesMemo", "ArcadeGoesDark", "ArcadeLightsUp", "LibraryOnTheList" } do
 			local def = loadDialogue(id)
 			local options, silly = 0, 0
 			for _, node in def.nodes do
@@ -338,12 +342,20 @@ return function(t)
 	end)
 
 	t.test("a townsperson's world is real and built from them, and never greys the crew", function()
+		local waiting = {}
 		for _, person in Story.TOWNSFOLK do
 			if person.backWorld then
 				local w = Worlds[person.backWorld]
-				t.ok(w ~= nil, person.id .. "'s world exists")
-				t.eq(w.from, person.id, "built from " .. person.id)
-				t.eq(w.town, true, w.name .. " is a town world")
+				if w == nil then
+					-- Only the next world to build may be missing (it's on the backlog), and only one person
+					-- can be waiting on it.
+					t.eq(person.backWorld, #Worlds + 1, person.id .. "'s world is the next one to build")
+					t.ok(not waiting[person.backWorld], "one person per unbuilt world")
+					waiting[person.backWorld] = true
+				else
+					t.eq(w.from, person.id, "built from " .. person.id)
+					t.eq(w.town, true, w.name .. " is a town world")
+				end
 			end
 		end
 		for _, w in Worlds do
@@ -465,5 +477,75 @@ return function(t)
 		t.eq(sold.showAfter, "storyArcade")
 		t.eq(arcade.lightWorld, 4, "the arcade lights back up after The Dark Arcade")
 		t.eq(sold.lightWorld, 4, "the SOLD banner comes down after The Dark Arcade")
+	end)
+
+	t.test("the library scene plays the day after the arcade lights back up", function()
+		local seen = { storyHeardIt = true, storyBadge = true, storyArcade = true, storyArcadeBack = true }
+		local all = { [1] = true, [2] = true, [3] = true, [4] = true }
+		t.eq(Story.nextBeat(seen, true, all), nil, "no clock, no scene")
+		t.eq(
+			Story.nextBeat(seen, true, all, { day = 20, seenOn = { storyArcadeBack = 20 } }),
+			nil,
+			"not the same day"
+		)
+		local beat = Story.nextBeat(seen, true, all, { day = 21, seenOn = { storyArcadeBack = 20 } })
+		t.ok(beat ~= nil)
+		t.eq((beat :: any).id, "storyLibrary")
+		t.eq((beat :: any).dialogue, "LibraryOnTheList")
+		local def = loadDialogue("LibraryOnTheList")
+		t.eq(def.nodes["end"].effects.setFlags[1], "storyLibrary", "the last node sets the beat's flag")
+		t.ok(table.find(def.cast, "Okafor") ~= nil)
+		t.ok(table.find(def.cast, "Priya") ~= nil)
+		-- A save stuck before world 4 never gets it, however many days go by.
+		local early = { storyHeardIt = true, storyBadge = true, storyArcade = true }
+		t.eq(
+			Story.nextBeat(
+				early,
+				true,
+				{ [1] = true, [2] = true, [3] = true },
+				{ day = 99, seenOn = { storyArcade = 11 } }
+			),
+			nil
+		)
+		seen.storyLibrary = true
+		t.eq(
+			Story.nextBeat(seen, true, all, { day = 21, seenOn = { storyArcadeBack = 20 } }),
+			nil,
+			"plays once"
+		)
+	end)
+
+	t.test("Ms. Okafor greys out after the library scene, until world 5 is cleared", function()
+		local before = { storyHeardIt = true, storyBadge = true, storyArcade = true, storyArcadeBack = true }
+		local after = table.clone(before)
+		after.storyLibrary = true
+		local four = { [1] = true, [2] = true, [3] = true, [4] = true }
+		t.ok(not Story.townGreyedOut("Okafor", {}, {}, {}), "not on a new save")
+		t.ok(not Story.townGreyedOut("Okafor", before, {}, four), "not before the scene")
+		t.ok(Story.townGreyedOut("Okafor", after, {}, four), "grey after it")
+		t.ok(Story.townGreyedOut("Okafor", after, { Okafor = 5 }, four), "a maxed Bond alone doesn't do it")
+		t.ok(not Story.townGreyedOut("Okafor", after, {}, { [5] = true }), "back once world 5 falls")
+		t.ok(not Story.townGreyedOut("Hollis", after, {}, four), "Hollis keeps his color")
+	end)
+
+	t.test("the closing sign stands by the book cart until world 5 falls", function()
+		local Decor = require("../src/shared/Data/Decor")
+		local cart, sign
+		for _, p in Decor.placements do
+			if p.kit == "BookCart" then
+				cart = p
+			elseif p.kit == "LibraryClosing" then
+				sign = p
+			end
+		end
+		t.ok(cart ~= nil and sign ~= nil)
+		t.eq(sign.zone, cart.zone)
+		t.ok(math.abs(sign.x - cart.x) < 8 and math.abs(sign.z - cart.z) < 3, "right next to the cart")
+		t.eq(sign.showAfter, "storyLibrary")
+		t.eq(sign.lightWorld, 5)
+		local seen = { storyHeardIt = true, storyBadge = true, storyLibrary = true }
+		t.ok(not Story.hubLook(sign, { storyBadge = true }, {}).visible, "not there before the scene")
+		t.ok(Story.hubLook(sign, seen, { [4] = true }).visible, "there after it")
+		t.ok(not Story.hubLook(sign, seen, { [5] = true }).visible, "gone after world 5")
 	end)
 end

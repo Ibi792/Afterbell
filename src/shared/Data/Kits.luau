@@ -1500,6 +1500,28 @@ Kits.StillwaterSold = {
 	}),
 }
 
+-- Act 2 (Logic/Story "storyLibrary"): Ms. Hale's Focus Plan closes the library early. A pale standing
+-- sign by Ms. Okafor's book cart and two packing boxes. Faces +Z.
+Kits.LibraryClosing = {
+	block("Leg", { -1.2, 0.9, 0 }, { 0.15, 1.8, 0.15 }, SLATE, DECO),
+	block("Leg", { 1.2, 0.9, 0 }, { 0.15, 1.8, 0.15 }, SLATE, DECO),
+	block("Board", { 0, 2.7, 0 }, { 2.9, 1.8, 0.12 }, CALM, {
+		collide = false,
+		text = { text = "LIBRARY CLOSED FOR REVIEW", font = "GothamBlack", color = SLATE },
+	}),
+	block("Strip", { 0, 1.55, 0.02 }, { 2.9, 0.5, 0.1 }, SLATE, {
+		collide = false,
+		text = { text = "FOCUS PLAN. SPONSORED BY STILLWATER.", font = "Gotham", color = CALM },
+	}),
+	block("Box", { 2.6, 0.6, 0 }, { 1.5, 1.2, 1.2 }, { 196, 160, 110 }, { material = "Fabric" }),
+	block("Box", { 2.6, 1.6, 0.05 }, { 1.2, 0.8, 1 }, { 206, 172, 122 }, {
+		collide = false,
+		material = "Fabric",
+		rot = { 0, 12, 0 },
+		text = { text = "ARCHIVE", font = "GothamBlack", color = { 90, 70, 50 } },
+	}),
+}
+
 -- A bordered lawn. Placements pass w and d by picking the size kit (LawnS/M/L).
 local function lawn(w: number, d: number): { Piece }
 	local edge = { 170, 160, 148 }

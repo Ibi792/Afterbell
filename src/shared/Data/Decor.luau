@@ -115,6 +115,16 @@ for i, x in { -50, -28, 6, 18 } do
 	add({ kit = "Window", zone = "Hallway", x = x, z = 7, y = 3.6, yaw = 180, accent = SEATS[i] })
 end
 add({ kit = "BookCart", zone = "Hallway", x = -40.4, z = 5.2 }) -- Ms. Okafor
+-- The library goes on Ms. Hale's closing list in Act 2 (Logic/Story "storyLibrary"), until world 5 falls.
+add({
+	kit = "LibraryClosing",
+	zone = "Hallway",
+	x = -45,
+	z = 4.4,
+	yaw = 180,
+	showAfter = "storyLibrary",
+	lightWorld = 5,
+})
 add({ kit = "LostAndFound", zone = "Hallway", x = 32, z = 7, yaw = 180 }) -- Pip
 add({ kit = "LunchCounter", zone = "Hallway", x = 46, z = 7, yaw = 180 }) -- Mrs. Lim
 add({ kit = "SnackFront", zone = "Hallway", x = -10, z = 4.75, yaw = 180 }) -- on the SnackMachine prop
