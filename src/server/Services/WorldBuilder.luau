@@ -95,6 +95,9 @@ local function buildDecor(zoneFolders: { [string]: Folder }, hub: Instance)
 		if spec.darkAfter then
 			made:SetAttribute("DarkAfter", spec.darkAfter)
 		end
+		if spec.lightWorld then
+			made:SetAttribute("LightWorld", spec.lightWorld)
+		end
 		if spec.showAfter then
 			made:SetAttribute("ShowAfter", spec.showAfter)
 			made:SetAttribute("BaseTransparency", made.Transparency)

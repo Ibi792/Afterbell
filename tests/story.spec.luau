@@ -103,6 +103,8 @@ return function(t)
 		t.ok(Story.anyLeft(seen), "Act 2 still waits")
 		t.eq(Story.nextBeat(seen, true, { [3] = true }), nil)
 		seen.storyArcade = true
+		t.ok(Story.anyLeft(seen), "the arcade's comeback still waits")
+		seen.storyArcadeBack = true
 		t.ok(not Story.anyLeft(seen))
 	end)
 
@@ -140,11 +142,13 @@ return function(t)
 		local all = { [1] = true, [2] = true, [3] = true }
 		t.eq(Story.nextBeat(seen, true, all), nil, "the story never runs backwards")
 		seen.storyArcade = true
+		t.ok(Story.anyLeft(seen), "the arcade lighting back up waits for world 4")
+		seen.storyArcadeBack = true
 		t.ok(not Story.anyLeft(seen), "the server can stop watching")
 	end)
 
 	t.test("in-between scenes keep to the house style", function()
-		for _, id in { "AfterJukebox", "HalesMemo", "ArcadeGoesDark" } do
+		for _, id in { "AfterJukebox", "HalesMemo", "ArcadeGoesDark", "ArcadeLightsUp" } do
 			local def = loadDialogue(id)
 			local options, silly = 0, 0
 			for _, node in def.nodes do
@@ -259,7 +263,7 @@ return function(t)
 		)
 		seen.storyArcade = true
 		t.eq(Story.nextBeat(seen, true, all, { day = 10, seenOn = { storyBadge = 9 } }), nil, "plays once")
-		t.ok(not Story.anyLeft(seen))
+		t.ok(Story.anyLeft(seen), "world 4's scene is still ahead")
 	end)
 
 	t.test("the Act 2 opener never jumps ahead of the Act 1 ending", function()
@@ -363,6 +367,50 @@ return function(t)
 		t.ok(dark.dark and dark.visible)
 	end)
 
+	t.test("the arcade lights back up once Closing Time falls", function()
+		local seen = { storyHeardIt = true, storyBadge = true, storyArcade = true }
+		local lights = { darkAfter = "storyArcade", lightWorld = 4 }
+		local sold = { showAfter = "storyArcade", lightWorld = 4 }
+		t.ok(Story.hubLook(lights, seen, { [1] = true, [2] = true, [3] = true }).dark, "dark until world 4")
+		t.ok(Story.hubLook(sold, seen, {}).visible, "SOLD banner up until world 4")
+		local back = { [4] = true }
+		local on = Story.hubLook(lights, seen, back)
+		t.ok(on.visible and not on.dark, "lights back on")
+		t.ok(not Story.hubLook(sold, seen, back).visible, "SOLD banner comes down")
+		t.ok(Story.hubLook(lights, seen).dark, "no cleared list means still dark")
+		-- A save that somehow cleared world 4 before the Act 2 opener: nothing changes on the arcade.
+		local early = Story.hubLook(lights, { storyBadge = true }, back)
+		t.ok(early.visible and not early.dark)
+		t.ok(not Story.hubLook(sold, { storyBadge = true }, back).visible)
+
+		local bleeps = { quietAfter = "storyArcade", lightWorld = 4 }
+		t.ok(not Story.quiet(bleeps, { storyBadge = true }, {}), "bleeps play before Act 2")
+		t.ok(Story.quiet(bleeps, seen, {}), "quiet in Act 2")
+		t.ok(not Story.quiet(bleeps, seen, back), "bleeps back after world 4")
+		t.ok(Story.quiet({ quietAfter = "storyArcade" }, seen, back), "spots without lightWorld stay quiet")
+		t.ok(not Story.quiet({}, seen, back), "untagged spots never go quiet")
+	end)
+
+	t.test("Mr. Hollis's scene plays back in the hub after world 4", function()
+		local seen = { storyHeardIt = true, storyBadge = true, storyArcade = true }
+		local clock = { day = 20, seenOn = { storyBadge = 10, storyArcade = 11 } }
+		t.eq(
+			Story.nextBeat(seen, true, { [1] = true, [2] = true, [3] = true }, clock),
+			nil,
+			"waits for world 4"
+		)
+		local beat = Story.nextBeat(seen, true, { [1] = true, [2] = true, [3] = true, [4] = true }, clock)
+		t.ok(beat ~= nil)
+		t.eq((beat :: any).id, "storyArcadeBack")
+		t.eq((beat :: any).dialogue, "ArcadeLightsUp")
+		local def = loadDialogue("ArcadeLightsUp")
+		local flags = def.nodes["end"].effects.setFlags
+		t.eq(flags[1], "storyArcadeBack", "the last node sets the beat's flag")
+		t.ok(table.find(def.cast, "Hollis") ~= nil)
+		seen.storyArcadeBack = true
+		t.ok(not Story.townGreyedOut("Hollis", seen, {}, { [4] = true }), "Hollis has his color back")
+	end)
+
 	t.test("dim turns lights off: greyer and darker", function()
 		local pink = Story.dim({ 255, 90, 170 })
 		for i = 1, 3 do
@@ -415,5 +463,7 @@ return function(t)
 		t.eq(sold.zone, arcade.zone)
 		t.eq(arcade.darkAfter, "storyArcade")
 		t.eq(sold.showAfter, "storyArcade")
+		t.eq(arcade.lightWorld, 4, "the arcade lights back up after The Dark Arcade")
+		t.eq(sold.lightWorld, 4, "the SOLD banner comes down after The Dark Arcade")
 	end)
 end

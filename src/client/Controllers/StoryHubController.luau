@@ -2,7 +2,8 @@
 -- The hub changes with your story, for you only (Logic/Story.hubLook). Decor parts tagged by the server:
 --   ShowAfter = a beat id: hidden until that beat has happened (Stillwater's SOLD banner on the arcade).
 --   DarkAfter = a beat id: lights off once it has (the arcade's sign, bulbs and window in Act 2).
--- Reads the "StorySeen" player attribute. Changes made here stay on this client, so friends further back
+--   LightWorld = a world id: once its boss is beaten both are undone (the arcade after Closing Time).
+-- Reads the "StorySeen" and "BossesCleared" player attributes. Changes made here stay on this client, so friends further back
 -- or ahead in the story keep their own view of town.
 
 local Players = game:GetService("Players")
@@ -44,13 +45,15 @@ function StoryHubController.start()
 		end
 	end
 
-	local function apply(part: BasePart, seen: { [string]: boolean })
+	local function apply(part: BasePart, seen: { [string]: boolean }, cleared: { [number]: boolean })
 		local show = part:GetAttribute("ShowAfter")
 		local dark = part:GetAttribute("DarkAfter")
+		local light = part:GetAttribute("LightWorld")
 		local look = Story.hubLook({
 			showAfter = if type(show) == "string" then show else nil,
 			darkAfter = if type(dark) == "string" then dark else nil,
-		}, seen)
+			lightWorld = if type(light) == "number" then light else nil,
+		}, seen, cleared)
 
 		if show ~= nil then
 			local base = part:GetAttribute("BaseTransparency")
@@ -105,13 +108,17 @@ function StoryHubController.start()
 		return Story.decodeSeen(player:GetAttribute("StorySeen"))
 	end
 
+	local function clearedNow(): { [number]: boolean }
+		return Story.decodeCleared(player:GetAttribute("BossesCleared"))
+	end
+
 	local function track(thing: Instance)
 		if
 			thing:IsA("BasePart")
 			and (thing:GetAttribute("ShowAfter") ~= nil or thing:GetAttribute("DarkAfter") ~= nil)
 		then
 			table.insert(tagged, thing)
-			apply(thing, seenNow())
+			apply(thing, seenNow(), clearedNow())
 		end
 	end
 
@@ -120,14 +127,16 @@ function StoryHubController.start()
 	end
 	hub.DescendantAdded:Connect(track) -- parts that stream in later
 
-	player:GetAttributeChangedSignal("StorySeen"):Connect(function()
-		local seen = seenNow()
+	local function refresh()
+		local seen, cleared = seenNow(), clearedNow()
 		for _, part in tagged do
 			if part.Parent ~= nil then
-				apply(part, seen)
+				apply(part, seen, cleared)
 			end
 		end
-	end)
+	end
+	player:GetAttributeChangedSignal("StorySeen"):Connect(refresh)
+	player:GetAttributeChangedSignal("BossesCleared"):Connect(refresh)
 end
 
 return StoryHubController

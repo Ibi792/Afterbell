@@ -1,7 +1,8 @@
 --!strict
 -- Quiet looping sounds around the hub (Data/Ambience): birds, the arcade, wind on the roof. Each one
 -- fades with distance and plays on the "Effects" group. Sounds without an id yet stay quiet.
--- Spots with `quietAfter` go silent once that story beat has happened for you (the arcade in Act 2).
+-- Spots with `quietAfter` go silent once that story beat has happened for you (the arcade in Act 2), and
+-- play again once their `lightWorld` boss is beaten (Logic/Story.quiet).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,11 +15,12 @@ local AmbienceController = {}
 
 function AmbienceController.start()
 	local player = Players.LocalPlayer
-	local storyQuiet: { { sound: Sound, beat: string } } = {}
+	local storyQuiet: { { sound: Sound, spot: Ambience.Spot } } = {}
 	local function refreshQuiet()
 		local seen = Story.decodeSeen(player:GetAttribute("StorySeen"))
+		local cleared = Story.decodeCleared(player:GetAttribute("BossesCleared"))
 		for _, entry in storyQuiet do
-			local quiet = Story.happened(entry.beat, seen)
+			local quiet = Story.quiet(entry.spot, seen, cleared)
 			if quiet and entry.sound.IsPlaying then
 				entry.sound:Stop()
 			elseif not quiet and not entry.sound.IsPlaying then
@@ -43,11 +45,12 @@ function AmbienceController.start()
 			sound.TimePosition = (i * 2.7) % 6
 			sound:Play()
 			if spot.quietAfter then
-				table.insert(storyQuiet, { sound = sound, beat = spot.quietAfter })
+				table.insert(storyQuiet, { sound = sound, spot = spot })
 			end
 		end
 	end
 	player:GetAttributeChangedSignal("StorySeen"):Connect(refreshQuiet)
+	player:GetAttributeChangedSignal("BossesCleared"):Connect(refreshQuiet)
 	refreshQuiet()
 end
 

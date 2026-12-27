@@ -15,6 +15,7 @@ export type Spot = {
 	pos: { number }, -- x, y, z
 	range: number,
 	quietAfter: string?, -- a Story beat id: goes silent for players once it has happened
+	lightWorld: number?, -- a world id: plays again once its boss is beaten
 }
 
 local Ambience: { Spot } = {
@@ -23,7 +24,8 @@ local Ambience: { Spot } = {
 	{ sound = "amb_birds", pos = { -20, 8, 20 }, range = 55 },
 	{ sound = "amb_birds", pos = { 120, 8, 22 }, range = 55 },
 	-- Bleeps from the arcade's door.
-	{ sound = "amb_arcade", pos = { 92, 4, -6 }, range = 32, quietAfter = "storyArcade" }, -- dark in Act 2
+	-- Quiet in Act 2 until The Dark Arcade (world 4) is beaten.
+	{ sound = "amb_arcade", pos = { 92, 4, -6 }, range = 32, quietAfter = "storyArcade", lightWorld = 4 },
 	-- Wind up on the rooftop.
 	{ sound = "amb_wind", pos = { -112, 21, 0 }, range = 40 },
 }

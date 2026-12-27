@@ -11,7 +11,9 @@
 -- (`seenOn`, the "story" save section).
 --
 -- The hub changes with the story too: decor placements can carry `showAfter` (only there once a beat
--- has happened) or `darkAfter` (lights off once it has). The client applies them per player (hubLook).
+-- has happened) or `darkAfter` (lights off once it has). `lightWorld` undoes both once that world's
+-- boss is beaten: the lights come back on and the `showAfter` part goes away again (the arcade after
+-- Closing Time). The client applies them per player (hubLook).
 
 local Story = {}
 
@@ -40,6 +42,8 @@ local BEATS: { Beat } = {
 	-- Act 2 opens the day after: Stillwater's sign goes up on the arcade, the arcade goes dark, Mr. Hollis
 	-- greys out, and the Afterbell rings for a grown-up for the first time.
 	{ id = "storyArcade", dialogue = "ArcadeGoesDark", after = "nextDay", beat = "storyBadge" },
+	-- Closing Time falls: back in the hub the arcade lights up again and Mr. Hollis gets his color back.
+	{ id = "storyArcadeBack", dialogue = "ArcadeLightsUp", after = "boss", world = 4 },
 }
 Story.BEATS = BEATS
 
@@ -279,14 +283,36 @@ function Story.fromSave(saved: any): { seenOn: { [string]: number } }
 end
 
 -- How a story-tagged hub part looks for this player: `showAfter` parts are only there once their beat
--- has happened, `darkAfter` parts turn their lights off once theirs has.
+-- has happened, `darkAfter` parts turn their lights off once theirs has. Once `lightWorld` is cleared
+-- both are undone: lights back on, `showAfter` parts gone again.
+export type HubTags = { showAfter: string?, darkAfter: string?, lightWorld: number? }
+
+-- Whether a tagged part (or sound) is back to normal because its `lightWorld` boss is beaten.
+function Story.restored(tags: HubTags, cleared: { [number]: boolean }?): boolean
+	return tags.lightWorld ~= nil and (cleared or {})[tags.lightWorld] == true
+end
+
 function Story.hubLook(
-	tags: { showAfter: string?, darkAfter: string? },
-	seen: { [string]: boolean }
+	tags: HubTags,
+	seen: { [string]: boolean },
+	cleared: { [number]: boolean }?
 ): { visible: boolean, dark: boolean }
-	local visible = tags.showAfter == nil or Story.happened(tags.showAfter, seen)
-	local dark = tags.darkAfter ~= nil and Story.happened(tags.darkAfter, seen)
+	local back = Story.restored(tags, cleared)
+	local visible = tags.showAfter == nil or (not back and Story.happened(tags.showAfter, seen))
+	local dark = tags.darkAfter ~= nil and not back and Story.happened(tags.darkAfter, seen)
 	return { visible = visible, dark = dark }
+end
+
+-- Whether an ambience spot is silent for this player: its `quietAfter` beat happened and its
+-- `lightWorld` (if any) isn't cleared yet.
+function Story.quiet(
+	spot: { quietAfter: string?, lightWorld: number? },
+	seen: { [string]: boolean },
+	cleared: { [number]: boolean }?
+): boolean
+	return spot.quietAfter ~= nil
+		and not Story.restored(spot, cleared)
+		and Story.happened(spot.quietAfter, seen)
 end
 
 Story.DARK = 0.35 -- how much light a dark part keeps (0 = black)

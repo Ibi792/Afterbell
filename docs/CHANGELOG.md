@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-27: The arcade lights back up
+
+- Beat Closing Time and the arcade comes back to life for you: the ARCADE sign and bulbs light up, the window glows, the bleeps come back, and the SOLD banner and CLOSED sign are gone.
+- New short scene back in the hub right after: Mr. Hollis, in full color, tells you he called Stillwater and said no. Juno wants her claw machine rematch.
+- Saves that already beat world 4 get the scene on their next visit, and the arcade is lit right away.
+- **Try it:** on a save that beat The Critic, clear 4 · The Dark Arcade, head back to the hub and the scene starts on its own. Then walk to the arcade on the street.
+
 ## 2026-12-26: World 4, The Dark Arcade
 
 - A new Underside world built from Mr. Hollis's problem: an arcade where every game gave up. Power-cut navy and coin-slot amber, rooms like Claw Corner, Pinball Alley and the Ticket Vault, dead cabinets, ticket piles and INSERT COIN signs everywhere.

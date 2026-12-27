@@ -53,6 +53,7 @@ export type Placement = {
 	text: string?, -- replaces the text of every piece with text (posters)
 	showAfter: string?, -- a Story beat id: only there for players once it has happened (Story.hubLook)
 	darkAfter: string?, -- a Story beat id: lights off for players once it has happened
+	lightWorld: number?, -- a world id: once its boss is beaten, showAfter and darkAfter are undone
 }
 
 export type Spec = {
@@ -72,6 +73,7 @@ export type Spec = {
 	text: TextSpec?,
 	showAfter: string?,
 	darkAfter: string?,
+	lightWorld: number?,
 }
 
 Decor.SHAPES = { Block = true, Cylinder = true, Ball = true, Wedge = true }
@@ -129,6 +131,7 @@ function Decor.place(kits: { [string]: { Piece } }, p: Placement, floorY: number
 			text = text,
 			showAfter = p.showAfter,
 			darkAfter = p.darkAfter,
+			lightWorld = p.lightWorld,
 		})
 	end
 	return out

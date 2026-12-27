@@ -62,7 +62,7 @@ end
 
 -- `seen` (story beats that happened) applies Story.hubLook like StoryHubController: parts waiting for a
 -- beat are left out, dark parts are dimmed. Default: a new save.
-local function hub(seen: { [string]: boolean }?): any
+local function hub(seen: { [string]: boolean }?, cleared: { [number]: boolean }?): any
 	local story = seen or {}
 	local parts = { baseplate() }
 	local function add(spec: any)
@@ -82,7 +82,7 @@ local function hub(seen: { [string]: boolean }?): any
 		end
 	end
 	for _, spec in Decor.build(HubLayout, Kits, DecorData.placements) do
-		local look = Story.hubLook(spec, story)
+		local look = Story.hubLook(spec, story, cleared)
 		if look.dark then
 			spec = table.clone(spec)
 			spec.color = Story.dim(spec.color)
@@ -417,7 +417,8 @@ local function town(): any
 	return { parts = parts, people = people }
 end
 
--- The arcade's front before and after the Act 2 opener (Logic/Story "storyArcade").
+-- The arcade's front before and after the Act 2 opener (Logic/Story "storyArcade"), and lit again after
+-- world 4 ("storyArcadeBack").
 local function act2(): any
 	local at = nil
 	for _, spec in Decor.build(HubLayout, Kits, DecorData.placements) do
@@ -427,6 +428,11 @@ local function act2(): any
 	end
 	return {
 		after = hub({ storyHeardIt = true, storyBadge = true, storyArcade = true }),
+		-- After Closing Time (world 4): lights back on, SOLD banner down.
+		back = hub(
+			{ storyHeardIt = true, storyBadge = true, storyArcade = true, storyArcadeBack = true },
+			{ [1] = true, [2] = true, [3] = true, [4] = true }
+		),
 		at = at,
 	}
 end
