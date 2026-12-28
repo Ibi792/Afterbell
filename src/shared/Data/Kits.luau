@@ -1522,6 +1522,27 @@ Kits.LibraryClosing = {
 	}),
 }
 
+-- Act 2 (Logic/Story "storyLake"): Stillwater bought the pier and cancelled Lakeday, the summer fair.
+-- A pale standing sign by Mrs. Lim's lunch counter, and her rolled-up LIM'S NOODLES banner. Faces +Z.
+Kits.LakedayCancelled = {
+	block("Leg", { -1.2, 0.9, 0 }, { 0.15, 1.8, 0.15 }, SLATE, DECO),
+	block("Leg", { 1.2, 0.9, 0 }, { 0.15, 1.8, 0.15 }, SLATE, DECO),
+	block("Board", { 0, 2.7, 0 }, { 2.9, 1.8, 0.12 }, CALM, {
+		collide = false,
+		text = { text = "LAKEDAY FAIR CANCELLED", font = "GothamBlack", color = SLATE },
+	}),
+	block("Strip", { 0, 1.55, 0.02 }, { 2.9, 0.5, 0.1 }, SLATE, {
+		collide = false,
+		text = { text = "THE PIER IS NOW STILLWATER CALM WATERS.", font = "Gotham", color = CALM },
+	}),
+	block("Banner", { -0.2, 0.25, 0.9 }, { 2.4, 0.5, 0.5 }, { 210, 60, 50 }, {
+		collide = false,
+		material = "Fabric",
+		rot = { 0, 8, 0 },
+		text = { text = "LIM'S NOODLES", font = "GothamBlack", color = { 255, 236, 200 } },
+	}),
+}
+
 -- A bordered lawn. Placements pass w and d by picking the size kit (LawnS/M/L).
 local function lawn(w: number, d: number): { Piece }
 	local edge = { 170, 160, 148 }

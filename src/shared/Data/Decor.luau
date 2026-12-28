@@ -127,6 +127,16 @@ add({
 })
 add({ kit = "LostAndFound", zone = "Hallway", x = 32, z = 7, yaw = 180 }) -- Pip
 add({ kit = "LunchCounter", zone = "Hallway", x = 46, z = 7, yaw = 180 }) -- Mrs. Lim
+-- Stillwater buys the pier and cancels Lakeday in Act 2 (Logic/Story "storyLake"), until world 6 falls.
+add({
+	kit = "LakedayCancelled",
+	zone = "Hallway",
+	x = 53,
+	z = 5,
+	yaw = 180,
+	showAfter = "storyLake",
+	lightWorld = 6,
+})
 add({ kit = "SnackFront", zone = "Hallway", x = -10, z = 4.75, yaw = 180 }) -- on the SnackMachine prop
 add({ kit = "GearDisplay", zone = "Hallway", x = -18, z = 7, yaw = 180 }) -- behind the GearStand prop
 add({ kit = "Plant", zone = "Hallway", x = -57.6, z = 5.4 })

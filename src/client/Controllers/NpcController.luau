@@ -8,7 +8,7 @@
 -- Underside. Tapping one asks SideBondService.
 -- Crewmates whose Hollow is still up are greyed out (Logic/Story): their colors drain until you beat the
 -- boss of the world built from their problem. Read from the "BossesCleared" attribute, so it's per player.
--- Townspeople (Story.TOWNSFOLK: Grandpa Joe, Pip, Mr. Hollis) grey out the same way once their story beat
+-- Townspeople (Story.TOWNSFOLK: Grandpa Joe, Pip, Mr. Hollis, Ms. Okafor, Mrs. Lim) grey out the same way once their story beat
 -- has happened ("StorySeen" attribute), until your side Bond with them is high enough ("Bond_<id>") or
 -- the world built from their problem is cleared.
 -- Placeholder block figures. Isaac owns the final look.

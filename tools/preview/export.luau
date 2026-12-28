@@ -418,16 +418,21 @@ local function town(): any
 end
 
 -- The arcade's front before and after the Act 2 opener (Logic/Story "storyArcade"), and lit again after
--- world 4 ("storyArcadeBack"), then the library's closing sign ("storyLibrary").
+-- world 4 ("storyArcadeBack"), then the library's closing sign ("storyLibrary"), then the Lakeday sign by
+-- the lunch counter ("storyLake", with Mrs. Lim grey).
 local function act2(): any
 	local at = nil
 	local libraryAt = nil
+	local lakeAt = nil
 	for _, spec in Decor.build(HubLayout, Kits, DecorData.placements) do
 		if spec.darkAfter == "storyArcade" and spec.name == "Sign" then
 			at = spec.pos
 		end
 		if spec.showAfter == "storyLibrary" and spec.name == "Board" then
 			libraryAt = spec.pos
+		end
+		if spec.showAfter == "storyLake" and spec.name == "Board" then
+			lakeAt = spec.pos
 		end
 	end
 	return {
@@ -447,6 +452,17 @@ local function act2(): any
 			storyLibrary = true,
 		}, { [1] = true, [2] = true, [3] = true, [4] = true }),
 		libraryAt = libraryAt,
+		-- The day after the library reopens: Stillwater's Lakeday sign by Mrs. Lim's counter ("storyLake").
+		lake = hub({
+			storyHeardIt = true,
+			storyBadge = true,
+			storyArcade = true,
+			storyArcadeBack = true,
+			storyLibrary = true,
+			storyLibraryBack = true,
+			storyLake = true,
+		}, { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true }),
+		lakeAt = lakeAt,
 	}
 end
 

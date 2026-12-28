@@ -8,7 +8,7 @@
 // town: a close-up of every crew and side Bond figure on day 1 after the Jukebox scene (who's grey).
 // act2: the arcade's front before and after the Act 2 opener (dark, with Stillwater's SOLD banner),
 //       and lit again after world 4 (act2-back). Then the library's closing sign by the book cart
-//       (act2-library-before, act2-library).
+//       (act2-library-before, act2-library), and the Lakeday sign by Mrs. Lim's counter (act2-lake).
 // intro: the start and end frame of every intro shot that shows the hub (Data/Intro).
 // Pictures land in tools/preview/out/*.png (not committed). Not Roblox: no real materials, sky or
 // lighting engine, but every part's position, size, color, shape and rotation matches the game.
@@ -138,6 +138,9 @@ function undersideShots(u, i) {
     const lib = (name) => ({ name, roofs: false, fov: 55, from: [lx + 3, ly + 2, lz - 12], at: [lx, ly - 1, lz] });
     jobs.push({ kind: 'hub', scene: Object.assign({}, scenes.hub, { parts: a.back.parts }), shots: [lib('act2-library-before')] });
     jobs.push({ kind: 'hub', scene: Object.assign({}, scenes.hub, { parts: a.library.parts }), shots: [lib('act2-library')] });
+    const [kx, ky, kz] = a.lakeAt;
+    const lake = (name) => ({ name, roofs: false, fov: 60, from: [kx - 6, ky + 3, kz - 16], at: [kx - 5, ky - 1, kz + 1] });
+    jobs.push({ kind: 'hub', scene: Object.assign({}, scenes.hub, { parts: a.lake.parts }), shots: [lake('act2-lake')] });
   }
   if (which === 'fx') {
     const f = scenes.fx;

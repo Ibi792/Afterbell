@@ -50,7 +50,12 @@ The playtest list is done, so the story moves on. In this order.
   - [x] Playable world: `Data/Worlds` entry (a `town` world from Okafor), Shushing Lamp, Due Date Stamp, Dust Jacket, Card Catalog, Sorting Cart and the boss The Big Hush (levels 21 to 25) plus a Collector, looks and idle moves for all of them, `FloorPieces.World5`, palette 5, night mood, UI colors, a battle stage (tall shelves half boxed up, QUIET PLEASE, falling dust), Underside decor (half empty shelves, ARCHIVE boxes, green lamps, book piles, SHHH signs, a story rug centerpiece, THE END boss stage) and a rare piece (Brass Bookend). Beating The Big Hush brings Ms. Okafor's color back and takes the closing sign down (`lightWorld = 5`, already on the sign).
   - [x] **The library reopens.** New beat `storyLibraryBack` plays `LibraryReopens` back in the hub after world 5: the book cart is full again, Ms. Okafor tells Ms. Hale the library stays open, and she stops pretending she never heard the Afterbell (sets her up as the grown-up crewmate from STORY.md).
   - [ ] `[needs-isaac]` **World 5 Echoes.** Waiting on the pitch below. When building: add `["5"] = true` to `OwnedEchoes.LATE_BOSS_ECHOES` like world 4.
-- [ ] **What comes after the library.** STORY.md's Act 2 list ends with the lake, then Ms. Hale's own Hollow. Next session: write the next story beat (the day after `storyLibraryBack`) and pitch world 6 under Questions before building it.
+- [x] **What comes after the library.** STORY.md's Act 2 list ends with the lake, then Ms. Hale's own Hollow. Next session: write the next story beat (the day after `storyLibraryBack`) and pitch world 6 under Questions before building it. (Done: `storyLake` beat, `LakeGoesStill` scene with Juno, Mrs. Lim and Ms. Okafor. Stillwater buys the pier and cancels Lakeday, Mrs. Lim's first noodle stand goes with it, she greys out (`Story.TOWNSFOLK`, `backWorld = 6`), and Ms. Okafor tells the crew about the glass-flat lake she saw as a kid. `Kits.LakedayCancelled` by the lunch counter (`showAfter = "storyLake"`, `lightWorld = 6`). Preview: `render.js act2` saves `act2-lake`. World 6 pitch is under Questions.)
+- [ ] **World 6: The Still Lake** (Mrs. Lim). Built like world 5, from the pitch under Questions. If Isaac left notes on the pitch, follow them; if not, build it as pitched. Steps, in order:
+  - [ ] Playable world: `Data/Worlds` entry (a `town` world from Lim), the five enemies and the boss (levels 26 to 30) plus a Collector, looks and idle moves, `FloorPieces.World6`, palette 6, night mood, UI colors, a battle stage, Underside decor, a centerpiece, the boss stage and a rare piece. Beating the boss brings Mrs. Lim's color back and takes the Lakeday sign down (`lightWorld = 6`, already on the sign).
+  - [ ] **Lakeday is back on.** New beat `storyLakeBack` back in the hub after world 6: the pier is the town's again, Mrs. Lim opens her stand for real, and Ms. Okafor asks to come along next time (sets her up to join the crew).
+  - [ ] `[needs-isaac]` **World 6 Echoes.** Pitch them with the world, like worlds 4 and 5. When building: add `["6"] = true` to `OwnedEchoes.LATE_BOSS_ECHOES`.
+- [ ] **Ms. Hale's own Hollow.** The Act 2 twist from STORY.md. After the lake: write the beat where the crew finds out why Ms. Hale believes feelings get in the way, and pitch world 7 under Questions before building it.
 
 
 ## Done
@@ -245,6 +250,14 @@ Isaac: hands off. Claude makes original sounds and a GitHub job uploads them to 
 - [x] **Calendar save check.** Found in a bug hunt: every other save section was cleaned on load, but the calendar was used as is. A broken field (like an unknown time of day) would make every "Next" tap fail and lock time for good. `Calendar.fromSave` now fixes each bad field on its own and keeps the good ones.
 
 ## Questions
+
+- [ ] `[needs-isaac]` **World 6 pitch: The Still Lake** (Mrs. Lim, plus the whole town). Building it next unless you say otherwise. Stillwater bought the pier and the lake went flat as glass; down there it's the Lakeday fair that never happened, frozen on still water at night. Names are placeholders:
+  - **Look:** glassy teal-grey water you can walk on, a long pier, rows of paper lanterns that never got lit, closed fair stalls. Accent: warm lantern orange that slowly comes back as you clear rooms. Rooms like the Pier, the Boathouse, the Lantern Row, the Empty Stalls.
+  - **Enemies (levels 26 to 30):** Flat Ripple (a ring of water frozen mid-splash), Unlit Lantern (a paper lantern that sulks), Pier Post (a barnacled post with a NO SWIMMING sign for a face), Deflated Floatie (a sad duck float that wheezes), Cold Noodle Knot (Mrs. Lim's recipes, tangled up and gone cold). Plus a Collector with a jar of lake fog.
+  - **Boss: Last Lakeday.** A dark Ferris wheel standing in the still water, every car empty, a CLOSED FOR CALM sign on its hub. Its theme: "some dreams are better kept in a notebook."
+  - **Rare piece:** Grandma's Ladle (a charm, from Mrs. Lim's grandmother's river stand in her rank 1 scene).
+  - **Echoes:** one per enemy, same as the world 4 and 5 pitches. I'll write them up next to this once the world is in.
+  - **Ms. Okafor:** in the scene she's the only one who's seen the lake. Should she join the crew after world 6 (the "grown-up who heard it as a kid" from STORY.md), or wait until Act 3?
 
 - [ ] `[needs-isaac]` **World 5 Echoes pitch.** One per enemy, rooted in stories about stories, memory and speaking up (Ms. Okafor's problem). Names are placeholders:
   - **Night Light** (Shushing Lamp, Radiant). Root: Prometheus, bringing light to people. Its user's Radiant skills also give each ally 3 SP.

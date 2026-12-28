@@ -13,7 +13,7 @@
 -- The hub changes with the story too: decor placements can carry `showAfter` (only there once a beat
 -- has happened) or `darkAfter` (lights off once it has). `lightWorld` undoes both once that world's
 -- boss is beaten: the lights come back on and the `showAfter` part goes away again (the arcade after
--- Closing Time, the library's closing sign after The Big Hush). The client applies them per player (hubLook).
+-- Closing Time, the library's closing sign after The Big Hush, the Lakeday sign after world 6). The client applies them per player (hubLook).
 
 local Story = {}
 
@@ -50,6 +50,9 @@ local BEATS: { Beat } = {
 	-- The Big Hush falls: back in the hub the closing sign is gone, Ms. Okafor has her color back, and she
 	-- stops pretending she never heard the Afterbell.
 	{ id = "storyLibraryBack", dialogue = "LibraryReopens", after = "boss", world = 5 },
+	-- The day after: Stillwater buys the pier and cancels Lakeday, Mrs. Lim's first noodle stand goes with
+	-- it and she greys out. Ms. Okafor tells the crew about the glass-flat lake she saw down there as a kid.
+	{ id = "storyLake", dialogue = "LakeGoesStill", after = "nextDay", beat = "storyLibraryBack" },
 }
 Story.BEATS = BEATS
 
@@ -134,6 +137,9 @@ local TOWNSFOLK: { Townsperson } = {
 	-- Then the library goes on Ms. Hale's closing list. Ms. Okafor stays grey until world 5, The Library
 	-- Archive (built from her problem, Data/Worlds), is cleared.
 	{ id = "Okafor", after = "storyLibrary", backWorld = 5 },
+	-- Then Stillwater buys the pier and Lakeday is cancelled. Mrs. Lim stays grey until world 6 (the lake,
+	-- pitched in the backlog Questions, not built yet) is cleared.
+	{ id = "Lim", after = "storyLake", backWorld = 6 },
 }
 Story.TOWNSFOLK = TOWNSFOLK
 

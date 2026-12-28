@@ -109,6 +109,8 @@ return function(t)
 		seen.storyLibrary = true
 		t.ok(Story.anyLeft(seen), "the library's comeback still waits")
 		seen.storyLibraryBack = true
+		t.ok(Story.anyLeft(seen), "the lake scene still waits")
+		seen.storyLake = true
 		t.ok(not Story.anyLeft(seen))
 	end)
 
@@ -152,6 +154,8 @@ return function(t)
 		seen.storyLibrary = true
 		t.ok(Story.anyLeft(seen), "the library reopening waits for world 5")
 		seen.storyLibraryBack = true
+		t.ok(Story.anyLeft(seen), "the lake scene waits for the next day")
+		seen.storyLake = true
 		t.ok(not Story.anyLeft(seen), "the server can stop watching")
 	end)
 
@@ -164,6 +168,7 @@ return function(t)
 				"ArcadeLightsUp",
 				"LibraryOnTheList",
 				"LibraryReopens",
+				"LakeGoesStill",
 			}
 		do
 			local def = loadDialogue(id)
@@ -583,5 +588,97 @@ return function(t)
 		seen.storyLibraryBack = true
 		t.eq(Story.nextBeat(seen, true, five, clock), nil, "plays once")
 		t.ok(not Story.townGreyedOut("Okafor", seen, {}, five), "Ms. Okafor has her color back")
+	end)
+	t.test("the lake scene plays the day after the library reopens", function()
+		local seen = {
+			storyHeardIt = true,
+			storyBadge = true,
+			storyArcade = true,
+			storyArcadeBack = true,
+			storyLibrary = true,
+			storyLibraryBack = true,
+		}
+		local five = { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true }
+		t.eq(Story.nextBeat(seen, true, five), nil, "no clock, no scene")
+		t.eq(
+			Story.nextBeat(seen, true, five, { day = 30, seenOn = { storyLibraryBack = 30 } }),
+			nil,
+			"not the same day"
+		)
+		local beat = Story.nextBeat(seen, true, five, { day = 31, seenOn = { storyLibraryBack = 30 } })
+		t.ok(beat ~= nil)
+		t.eq((beat :: any).id, "storyLake")
+		t.eq((beat :: any).dialogue, "LakeGoesStill")
+		local def = loadDialogue("LakeGoesStill")
+		t.eq(def.nodes["end"].effects.setFlags[1], "storyLake", "the last node sets the beat's flag")
+		for _, who in { "Lim", "Okafor", "Juno" } do
+			t.ok(table.find(def.cast, who) ~= nil, who .. " is in the scene")
+		end
+		-- A save stuck before world 5 never gets it, however many days go by.
+		local early = table.clone(seen)
+		early.storyLibraryBack = nil
+		t.eq(
+			Story.nextBeat(
+				early,
+				true,
+				{ [1] = true, [2] = true, [3] = true, [4] = true },
+				{ day = 99, seenOn = { storyLibrary = 21 } }
+			),
+			nil
+		)
+		seen.storyLake = true
+		t.eq(
+			Story.nextBeat(seen, true, five, { day = 31, seenOn = { storyLibraryBack = 30 } }),
+			nil,
+			"plays once"
+		)
+	end)
+
+	t.test("Mrs. Lim greys out after the lake scene, until world 6 is cleared", function()
+		local before = {
+			storyHeardIt = true,
+			storyBadge = true,
+			storyArcade = true,
+			storyArcadeBack = true,
+			storyLibrary = true,
+			storyLibraryBack = true,
+		}
+		local after = table.clone(before)
+		after.storyLake = true
+		local five = { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true }
+		t.ok(not Story.townGreyedOut("Lim", {}, {}, {}), "not on a new save")
+		t.ok(not Story.townGreyedOut("Lim", before, {}, five), "not before the scene")
+		t.ok(Story.townGreyedOut("Lim", after, {}, five), "grey after it")
+		t.ok(Story.townGreyedOut("Lim", after, { Lim = 5 }, five), "a maxed Bond alone doesn't do it")
+		local six = table.clone(five)
+		six[6] = true
+		t.ok(not Story.townGreyedOut("Lim", after, {}, six), "back once world 6 falls")
+		t.ok(not Story.townGreyedOut("Okafor", after, {}, five), "Ms. Okafor keeps her color")
+	end)
+
+	t.test("the Lakeday sign stands by the lunch counter until world 6 falls", function()
+		local Decor = require("../src/shared/Data/Decor")
+		local counter, sign
+		for _, p in Decor.placements do
+			if p.kit == "LunchCounter" then
+				counter = p
+			elseif p.kit == "LakedayCancelled" then
+				sign = p
+			end
+		end
+		t.ok(counter ~= nil and sign ~= nil)
+		t.eq(sign.zone, counter.zone)
+		-- The counter is about 10 wide and the sign about 3, so it stands just past the counter's end.
+		local dx = math.abs(sign.x - counter.x)
+		t.ok(
+			dx > 6.7 and dx < 11 and math.abs(sign.z - counter.z) < 3,
+			"right next to the counter, not in it"
+		)
+		t.eq(sign.showAfter, "storyLake")
+		t.eq(sign.lightWorld, 6)
+		local seen = { storyHeardIt = true, storyBadge = true, storyLake = true }
+		t.ok(not Story.hubLook(sign, { storyBadge = true }, {}).visible, "not there before the scene")
+		t.ok(Story.hubLook(sign, seen, { [5] = true }).visible, "there after it")
+		t.ok(not Story.hubLook(sign, seen, { [6] = true }).visible, "gone after world 6")
 	end)
 end

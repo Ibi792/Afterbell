@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-28: The lake goes still
+
+- New Act 2 story scene, the day after the library reopens. Stillwater bought the pier and cancelled Lakeday, the town's summer fair, where Mrs. Lim was finally going to open her first noodle stand. She greys out.
+- Juno figures out the company is named after the lake, and Ms. Okafor pulls you into the library's back room: when she followed the bell as a kid, she found a lake down there, flat as glass. Then the Afterbell rings again.
+- After the scene a pale LAKEDAY FAIR CANCELLED sign stands by the lunch counter with Mrs. Lim's rolled up banner, and she stays grey until world 6 is beaten.
+- World 6 (The Still Lake) is pitched in the backlog Questions. I'll build it next unless you say otherwise.
+- **Try it:** on a save that beat The Big Hush and saw Ms. Okafor's scene, tap NEXT until the day rolls over. The scene starts on its own. Then walk to the lunch counter in the hallway.
+
 ## 2026-12-28: World 5, The Library Archive
 
 - A new Underside world built from Ms. Okafor's problem: a library where every book is being put away for good. Oxblood shelves, brass lamps, dust drifting down like lavender snow. Rooms like the Stacks Maze, the Map Room and the Microfilm Booth, with half empty shelves, ARCHIVE boxes, green lamps and SHHH signs everywhere.
