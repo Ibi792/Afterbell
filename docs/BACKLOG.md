@@ -46,7 +46,11 @@ The playtest list is done, so the story moves on. In this order.
   - [x] **The arcade lights back up.** After Closing Time falls, the hub arcade turns back on for that player (the ARCADE sign and bulbs, the window, the bleeps; the SOLD banner comes down), and a short scene with Mr. Hollis plays back in the hub. Needs a way to undo `darkAfter` / `showAfter` / `quietAfter` by a cleared world (for example `lightWorld = 4` on the placement, checked in `Story.hubLook`). (Done: `lightWorld` on decor placements and ambience spots, `Story.hubLook` and `Story.quiet` take the cleared worlds, the client listens to `BossesCleared`. New beat `storyArcadeBack` plays `ArcadeLightsUp` back in the hub after world 4. Preview: `render.js act2` now also saves `act2-back`.)
   - [ ] `[needs-isaac]` **World 4 Echoes.** Waiting on the pitch below. When building: add `["4"] = true` to `OwnedEchoes.LATE_BOSS_ECHOES` so saves that beat Closing Time before its Echo existed still get the sure ask.
 - [x] **The library goes on the list.** A story beat the day after the arcade lights back up: Ms. Hale's Focus Plan closes the library early, a Stillwater sign stands by Ms. Okafor's book cart, she greys out, and she hears the Afterbell for the first time since she was a kid (sets up the "grown-up who heard it as a kid" crewmate from STORY.md). (Done: `storyLibrary` beat, `LibraryOnTheList` scene with Priya, `Kits.LibraryClosing` (`showAfter = "storyLibrary"`, `lightWorld = 5`), Okafor in `Story.TOWNSFOLK` with `backWorld = 5`. Preview: `render.js act2` saves `act2-library`.)
-- [ ] **World 5: The Library Archive** (Ms. Okafor). Built like world 4: a `town` world from Okafor, five enemies and a boss (levels 21 to 25) plus a Collector, looks and idle moves, `FloorPieces.World5`, palette 5, mood, UI colors, a battle stage, Underside decor, a rare piece. Beating the boss brings her color back and takes the closing sign down. Then a scene back in the hub (like `ArcadeLightsUp`). Ideas: a library where every book is being shelved away for good, the quiet getting louder; enemies like a Shushing lamp, a Due Date stamp, a Dust Jacket, a Card Catalog. Echoes wait for an approved pitch, as with world 4.
+- [ ] **World 5: The Library Archive** (Ms. Okafor). Built like world 4. Steps, in order:
+  - [x] Playable world: `Data/Worlds` entry (a `town` world from Okafor), Shushing Lamp, Due Date Stamp, Dust Jacket, Card Catalog, Sorting Cart and the boss The Big Hush (levels 21 to 25) plus a Collector, looks and idle moves for all of them, `FloorPieces.World5`, palette 5, night mood, UI colors, a battle stage (tall shelves half boxed up, QUIET PLEASE, falling dust), Underside decor (half empty shelves, ARCHIVE boxes, green lamps, book piles, SHHH signs, a story rug centerpiece, THE END boss stage) and a rare piece (Brass Bookend). Beating The Big Hush brings Ms. Okafor's color back and takes the closing sign down (`lightWorld = 5`, already on the sign).
+  - [x] **The library reopens.** New beat `storyLibraryBack` plays `LibraryReopens` back in the hub after world 5: the book cart is full again, Ms. Okafor tells Ms. Hale the library stays open, and she stops pretending she never heard the Afterbell (sets her up as the grown-up crewmate from STORY.md).
+  - [ ] `[needs-isaac]` **World 5 Echoes.** Waiting on the pitch below. When building: add `["5"] = true` to `OwnedEchoes.LATE_BOSS_ECHOES` like world 4.
+- [ ] **What comes after the library.** STORY.md's Act 2 list ends with the lake, then Ms. Hale's own Hollow. Next session: write the next story beat (the day after `storyLibraryBack`) and pitch world 6 under Questions before building it.
 
 
 ## Done
@@ -241,6 +245,15 @@ Isaac: hands off. Claude makes original sounds and a GitHub job uploads them to 
 - [x] **Calendar save check.** Found in a bug hunt: every other save section was cleaned on load, but the calendar was used as is. A broken field (like an unknown time of day) would make every "Next" tap fail and lock time for good. `Calendar.fromSave` now fixes each bad field on its own and keeps the good ones.
 
 ## Questions
+
+- [ ] `[needs-isaac]` **World 5 Echoes pitch.** One per enemy, rooted in stories about stories, memory and speaking up (Ms. Okafor's problem). Names are placeholders:
+  - **Night Light** (Shushing Lamp, Radiant). Root: Prometheus, bringing light to people. Its user's Radiant skills also give each ally 3 SP.
+  - **First Page** (Due Date Stamp, Blaze). Root: Janus, god of beginnings. Its user's first skill each fight costs no SP.
+  - **Cover Story** (Dust Jacket, Gale). Root: Scheherazade, who kept telling stories to stay alive. Its user's hits get 6% stronger each round it stays out, up to +30%.
+  - **Index** (Card Catalog, Frost). Root: Thoth, keeper of every book. Hitting a weakness gives its user 5 SP.
+  - **Return Trip** (Sorting Cart, Volt). Root: Hermes, the messenger who always comes back. When its user uses a snack, one ally gets the same snack for free.
+  - **Read Aloud** (The Big Hush, Void). Root: Calliope, the muse of telling stories out loud. When its user guards, the whole crew's next skill hits 15% harder.
+  Yes to all, or tell me which to change.
 
 - [ ] `[needs-isaac]` **World 4 Echoes pitch.** One per enemy, each rooted in a myth that fits Mr. Hollis's story (a place everyone forgot, giving up, coming back). Names are placeholders, rules get checked against the others when built:
   - **Extra Life** (Game Over Screen, Void). Root: the phoenix. The first time its user would be knocked out in a fight, they hang on with 1 HP instead.

@@ -13,7 +13,7 @@
 -- The hub changes with the story too: decor placements can carry `showAfter` (only there once a beat
 -- has happened) or `darkAfter` (lights off once it has). `lightWorld` undoes both once that world's
 -- boss is beaten: the lights come back on and the `showAfter` part goes away again (the arcade after
--- Closing Time). The client applies them per player (hubLook).
+-- Closing Time, the library's closing sign after The Big Hush). The client applies them per player (hubLook).
 
 local Story = {}
 
@@ -47,6 +47,9 @@ local BEATS: { Beat } = {
 	-- The day after: Ms. Hale's Focus Plan closes the library early, Ms. Okafor greys out, and she hears
 	-- the Afterbell for the first time since she was a kid.
 	{ id = "storyLibrary", dialogue = "LibraryOnTheList", after = "nextDay", beat = "storyArcadeBack" },
+	-- The Big Hush falls: back in the hub the closing sign is gone, Ms. Okafor has her color back, and she
+	-- stops pretending she never heard the Afterbell.
+	{ id = "storyLibraryBack", dialogue = "LibraryReopens", after = "boss", world = 5 },
 }
 Story.BEATS = BEATS
 
@@ -128,8 +131,8 @@ local TOWNSFOLK: { Townsperson } = {
 	-- Act 2: Stillwater buys the arcade's block. Mr. Hollis stays grey until world 4, The Dark Arcade
 	-- (built from his problem, Data/Worlds), is cleared.
 	{ id = "Hollis", after = "storyArcade", backWorld = 4 },
-	-- Then the library goes on Ms. Hale's closing list. Ms. Okafor stays grey until world 5 (the library
-	-- archive, the next world to build) is cleared.
+	-- Then the library goes on Ms. Hale's closing list. Ms. Okafor stays grey until world 5, The Library
+	-- Archive (built from her problem, Data/Worlds), is cleared.
 	{ id = "Okafor", after = "storyLibrary", backWorld = 5 },
 }
 Story.TOWNSFOLK = TOWNSFOLK

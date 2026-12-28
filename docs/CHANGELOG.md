@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-28: World 5, The Library Archive
+
+- A new Underside world built from Ms. Okafor's problem: a library where every book is being put away for good. Oxblood shelves, brass lamps, dust drifting down like lavender snow. Rooms like the Stacks Maze, the Map Room and the Microfilm Booth, with half empty shelves, ARCHIVE boxes, green lamps and SHHH signs everywhere.
+- Five new enemies (levels 21 to 25): Shushing Lamp, Due Date Stamp, Dust Jacket, Card Catalog and Sorting Cart, plus a Collector. Each has its own model and idle moves.
+- The boss is The Big Hush, a giant book locked shut with its ribbon bookmark held to its lips. Its first clear gives a new rare weapon, the Brass Bookend (+10 attack).
+- Beat it and Ms. Okafor gets her color back, the closing sign by her book cart comes down, and a short scene plays back in the hub. She tells Ms. Hale the library stays open, and admits she heard the Afterbell as a kid.
+- No world 5 Echoes yet. Pitch for six is in the backlog Questions, next to the world 4 one.
+- **Try it:** on a save that beat Closing Time and saw the library scene, tap Into the Underside in the Evening and pick 5 · The Library Archive. Clear it, and the scene starts when you get back. Then walk to the book cart in the hallway.
+
 ## 2026-12-27: The library goes on the list
 
 - New Act 2 story scene, the day after the arcade lights back up. Ms. Hale's Focus Plan closes the library early. Priya is upset (she warned you), and Ms. Okafor is packing books into ARCHIVE boxes, going grey.

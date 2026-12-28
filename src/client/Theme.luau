@@ -151,6 +151,14 @@ Theme.Riot.Worlds = {
 		second = Color3.fromRGB(90, 190, 255),
 		third = Color3.fromRGB(160, 255, 120),
 	},
+	[5] = { -- The Library Archive
+		bg = Color3.fromRGB(26, 12, 18),
+		stripe = Color3.fromRGB(44, 20, 30),
+		text = Color3.fromRGB(250, 238, 214),
+		main = Color3.fromRGB(240, 200, 120),
+		second = Color3.fromRGB(235, 80, 90),
+		third = Color3.fromRGB(190, 170, 255),
+	},
 }
 
 -- The night palette for a world (falls back to world 1).

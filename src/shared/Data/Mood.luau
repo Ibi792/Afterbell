@@ -120,5 +120,28 @@ return {
 			color = { Brightness = 0, Contrast = 0.22, Saturation = 0.15, TintColor = { 230, 238, 255 } },
 			sunRays = { Intensity = 0, Spread = 0 },
 		},
+		-- The Library Archive: after hours in the stacks. Warm brass lamp light in a dusty plum haze.
+		[5] = {
+			lighting = {
+				ClockTime = 0,
+				Brightness = 1,
+				Ambient = { 110, 80, 100 },
+				OutdoorAmbient = { 90, 64, 84 },
+				EnvironmentDiffuseScale = 0.3,
+				EnvironmentSpecularScale = 0.6,
+				ShadowSoftness = 0.2,
+			},
+			atmosphere = {
+				Density = 0.46,
+				Offset = 0,
+				Color = { 90, 60, 80 },
+				Decay = { 50, 30, 50 },
+				Glare = 0,
+				Haze = 2.4,
+			},
+			bloom = { Intensity = 0.9, Size = 28, Threshold = 0.9 },
+			color = { Brightness = 0, Contrast = 0.2, Saturation = 0.1, TintColor = { 255, 238, 222 } },
+			sunRays = { Intensity = 0, Spread = 0 },
+		},
 	},
 }

@@ -274,4 +274,65 @@ do -- The Dark Arcade: pixel carpet, rows of dead cabinets along the back, a few
 	Stages[4] = l
 end
 
+do -- The Library Archive: tall shelves along the back, half of them already empty, brass lamps, falling dust.
+	local DARK, OX, BRASS, DUST = { 20, 10, 16 }, { 86, 30, 44 }, { 240, 200, 120 }, { 190, 170, 255 }
+	local BOOKS = { { 235, 80, 90 }, { 70, 170, 110 }, { 90, 130, 200 }, { 240, 200, 120 }, DUST }
+	local l: { Piece } = {}
+	shell(l, DARK, BRASS, { 70, 34, 44 })
+	-- A long rug down the middle, like a reading room aisle.
+	table.insert(l, block("Rug", { 0, 0.08, -2 }, { 16, 0.06, 34 }, { 120, 40, 56 }, { material = "Fabric" }))
+	table.insert(l, block("RugEdge", { 0, 0.07, -2 }, { 17, 0.05, 35 }, BRASS, { material = "Fabric" }))
+	-- Shelves along the back wall. The middle ones are full; the outer ones are already boxed up.
+	for i = -5, 5 do
+		local x = i * 6
+		table.insert(l, block("Shelf", { x, 9, -25 }, { 5.6, 18, 2.4 }, OX, { material = "Wood" }))
+		local full = math.abs(i) <= 2
+		for row = 0, 4 do
+			if full or (row + i) % 3 == 0 then
+				for b = 0, 3 do
+					table.insert(
+						l,
+						block(
+							"Book",
+							{ x - 1.8 + b * 1.2, 2.6 + row * 3.4, -23.7 },
+							{ 0.9, 2.4, 0.2 },
+							BOOKS[(b + row + i + 20) % #BOOKS + 1]
+						)
+					)
+				end
+			end
+		end
+	end
+	-- Archive boxes stacked in front of the outer shelves.
+	for _, x in { -26, -21, 21, 26 } do
+		table.insert(
+			l,
+			block("Box", { x, 1.2, -19 }, { 3.4, 2.4, 3 }, { 196, 160, 110 }, { material = "Fabric" })
+		)
+		table.insert(
+			l,
+			block("Box", { x + 0.3, 3.4, -19 }, { 3, 2, 2.6 }, { 206, 172, 122 }, { material = "Fabric" })
+		)
+	end
+	-- A big sign over the shelves, half the letters gone quiet.
+	table.insert(
+		l,
+		block("Sign", { 0, 23, -27 }, { 30, 4, 1 }, { 40, 18, 26 }, {
+			text = { text = "QUIET PLEASE", color = { 110, 90, 80 }, font = "LuckiestGuy" },
+		})
+	)
+	-- Brass reading lamps along the front, and dust drifting down like snow.
+	for i = -6, 6 do
+		table.insert(l, block("Lamp", { i * 3.2, 0.5, 18 }, { 1.2, 0.8, 0.8 }, BRASS, { material = "Neon" }))
+	end
+	for i = 1, 18 do
+		local x, y, z = (i * 7) % 50 - 25, 8 + (i * 5) % 26, (i * 11) % 30 - 18
+		table.insert(
+			l,
+			block("Dust", { x, y, z }, { 0.4, 0.4, 0.4 }, DUST, { material = "Neon", transparency = 0.4 })
+		)
+	end
+	Stages[5] = l
+end
+
 return Stages

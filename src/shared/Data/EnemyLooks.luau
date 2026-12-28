@@ -777,6 +777,155 @@ do -- The world 4 boss: a giant cabinet holding its own pulled plug, saying good
 	Looks.ClosingTime = l
 end
 
+-- World 5: the Library Archive ------------------------------------------------------------------------------
+
+local OXBLOOD = { 120, 36, 52 }
+local BRASS = { 240, 200, 120 }
+local LAMP_GREEN = { 70, 170, 110 }
+local PAPER = { 245, 232, 204 }
+local DUST = { 190, 170, 255 }
+
+do -- A green banker's lamp with a sulky face on its shade, going "shhh".
+	local l: { Piece } = {
+		post("Base", { 0, 0.4, 0 }, 0.8, 3.4, BRASS, { material = "Metal" }),
+		post("Stem", { 0, 2.6, -0.4 }, 3.6, 0.4, BRASS, { material = "Metal" }),
+		block(
+			"Shade",
+			{ 0, 5, 0.2 },
+			{ 5.4, 2.2, 2.6 },
+			LAMP_GREEN,
+			{ material = "Glass", transparency = 0.1 }
+		),
+		block("ShadeTop", { 0, 6.2, 0.2 }, { 4.6, 0.3, 2 }, LAMP_GREEN),
+		block("Bulb", { 0, 3.8, 0.2 }, { 4.4, 0.4, 1.6 }, { 255, 236, 170 }, { material = "Neon" }),
+		post("Chain", { 2, 3.2, 1.3 }, 1.4, 0.12, BRASS, { material = "Metal" }),
+		ball("Pull", { 2, 2.4, 1.3 }, 0.35, BRASS, { material = "Metal" }),
+		-- Its mouth is a little round "shh", with a brass finger held up to it.
+		ball("Mouth", { 0, 4.45, 1.52 }, 0.45, INK),
+		block("Finger", { 0, 4.6, 1.75 }, { 0.3, 1.3, 0.3 }, BRASS, { material = "Metal" }),
+	}
+	eyes(l, 5.35, 1.5, 1.1, 0.75, 0)
+	brows(l, 6, 1.55, 1.1, 0.6, 20)
+	Looks.ShushingLamp = l
+end
+
+do -- A big rubber stamp on a wooden handle, ink pad face down, OVERDUE on its side.
+	local l: { Piece } = {
+		block("Pad", { 0, 0.3, 0 }, { 4.2, 0.6, 3.2 }, { 60, 40, 60 }),
+		block("Rubber", { 0, 0.75, 0 }, { 3.6, 0.3, 2.6 }, { 235, 80, 90 }),
+		block("Mount", { 0, 1.6, 0 }, { 3.8, 1.4, 2.8 }, BRASS, { material = "Metal" }),
+		block("Label", { 0, 1.6, 1.42 }, { 3.4, 0.9, 0.05 }, PAPER, {
+			text = { text = "OVERDUE", color = { 235, 80, 90 }, font = "LuckiestGuy" },
+		}),
+		post("Neck", { 0, 3, 0 }, 1.6, 1, { 150, 96, 62 }, { material = "Wood" }),
+		ball("Handle", { 0, 5, 0 }, 2.8, { 150, 96, 62 }, { material = "Wood" }),
+		ball("Ink", { 1.6, 0.9, 1.3 }, 0.4, { 235, 80, 90 }),
+		ball("Ink", { -1.4, 0.9, 1.4 }, 0.3, { 235, 80, 90 }),
+	}
+	eyes(l, 5.2, 1.3, 0.55, 0.7, 1)
+	brows(l, 5.8, 1.3, 0.55, 0.55, 24)
+	Looks.DueDateStamp = l
+end
+
+do -- An empty book cover flapping like wings. Nothing inside but dust.
+	local l: { Piece } = {
+		block("Spine", { 0, 4, 0 }, { 0.6, 4.4, 0.6 }, OXBLOOD),
+		block("Cover", { -1.9, 4, 0.5 }, { 3.4, 4.4, 0.2 }, OXBLOOD, { rot = { 0, 25, 0 } }),
+		block("Cover", { 1.9, 4, 0.5 }, { 3.4, 4.4, 0.2 }, OXBLOOD, { rot = { 0, -25, 0 } }),
+		block("Title", { 0, 5.4, 0.35 }, { 0.5, 1.6, 0.05 }, BRASS, { material = "Metal" }),
+		block("Flap", { -3.4, 4, 1.25 }, { 0.2, 4.2, 0.8 }, BRASS, { rot = { 0, 25, 0 } }),
+		block("Flap", { 3.4, 4, 1.25 }, { 0.2, 4.2, 0.8 }, BRASS, { rot = { 0, -25, 0 } }),
+		ball("Dust", { -0.8, 1.2, 0.8 }, 0.6, DUST, { material = "Neon", transparency = 0.5 }),
+		ball("Dust", { 0.9, 1.6, 0.5 }, 0.5, DUST, { material = "Neon", transparency = 0.5 }),
+		ball("Dust", { 0.1, 0.7, 1.2 }, 0.4, DUST, { material = "Neon", transparency = 0.5 }),
+	}
+	eyes(l, 4.4, 0.75, 0.9, 0.8, -1)
+	brows(l, 5.1, 0.8, 0.9, 0.6, -15)
+	Looks.DustJacket = l
+end
+
+do -- A wooden card catalog on stubby legs. One drawer hangs open like a tongue.
+	local WOOD = { 150, 96, 62 }
+	local l: { Piece } = {
+		block("Leg", { -1.8, 0.6, -0.8 }, { 0.4, 1.2, 0.4 }, INK),
+		block("Leg", { 1.8, 0.6, -0.8 }, { 0.4, 1.2, 0.4 }, INK),
+		block("Leg", { -1.8, 0.6, 0.8 }, { 0.4, 1.2, 0.4 }, INK),
+		block("Leg", { 1.8, 0.6, 0.8 }, { 0.4, 1.2, 0.4 }, INK),
+		block("Chest", { 0, 4, 0 }, { 4.6, 5.6, 2.4 }, WOOD, { material = "Wood" }),
+		block("Top", { 0, 6.9, 0 }, { 4.9, 0.3, 2.7 }, { 110, 70, 46 }, { material = "Wood" }),
+	}
+	for row = 0, 2 do
+		for col = -1, 1 do
+			local open = row == 0 and col == 0
+			table.insert(
+				l,
+				block(
+					if open then "OpenDrawer" else "Drawer",
+					{ col * 1.45, 2 + row * 1.1, if open then 1.6 else 1.22 },
+					{ 1.3, 0.9, if open then 1 else 0.1 },
+					if open then PAPER else { 176, 120, 80 },
+					{ material = "Wood" }
+				)
+			)
+			table.insert(l, block("Knob", { col * 1.45, 2 + row * 1.1, 1.32 }, { 0.3, 0.15, 0.15 }, BRASS))
+		end
+	end
+	table.insert(l, block("Card", { 0, 2.35, 1.7 }, { 1, 0.7, 0.05 }, WHITE, { rot = { -15, 0, 0 } }))
+	eyes(l, 5.7, 1.3, 0.9, 0.9, 1)
+	brows(l, 6.4, 1.35, 0.9, 0.7, 14)
+	Looks.CardCatalog = l
+end
+
+do -- A squeaky library cart piled with books it's taking away for good.
+	local l: { Piece } = {
+		ball("Wheel", { -1.8, 0.5, -1 }, 1, INK),
+		ball("Wheel", { 1.8, 0.5, -1 }, 1, INK),
+		ball("Wheel", { -1.8, 0.5, 1 }, 1, INK),
+		ball("Wheel", { 1.8, 0.5, 1 }, 1, INK),
+		block("Shelf", { 0, 1.3, 0 }, { 4.8, 0.3, 2.6 }, GREY, { material = "Metal" }),
+		block("Shelf", { 0, 3.5, 0 }, { 4.8, 0.3, 2.6 }, GREY, { material = "Metal" }),
+		block("Post", { -2.3, 2.6, 0 }, { 0.25, 2.8, 2.6 }, GREY, { material = "Metal" }),
+		block("Post", { 2.3, 2.6, 0 }, { 0.25, 2.8, 2.6 }, GREY, { material = "Metal" }),
+		block("Handle", { 2.9, 4.3, 0 }, { 0.2, 0.2, 2.4 }, BRASS, { material = "Metal" }),
+		block("Sign", { 0, 2.4, 1.35 }, { 3.6, 0.8, 0.05 }, PAPER, {
+			text = { text = "ARCHIVE", color = OXBLOOD, font = "LuckiestGuy" },
+		}),
+	}
+	for i, c in { OXBLOOD, LAMP_GREEN, DUST, BRASS, { 90, 130, 200 } } do
+		table.insert(l, block("Book", { -2.4 + i * 0.8, 4.5, -0.2 }, { 0.6, 1.7, 2 }, c))
+	end
+	eyes(l, 1.7, 1.45, 1, 0.65, 0)
+	brows(l, 2.25, 1.45, 1, 0.5, -14)
+	Looks.SortingCart = l
+end
+
+do -- The world 5 boss: a giant book locked shut, its ribbon bookmark held to its lips. "Shhh."
+	local l: { Piece } = {
+		block("Pages", { 0, 7, 0 }, { 11, 13.6, 3.6 }, PAPER),
+		block("Cover", { 0, 7, 1.9 }, { 11.6, 14, 0.4 }, OXBLOOD),
+		block("Cover", { 0, 7, -1.9 }, { 11.6, 14, 0.4 }, OXBLOOD),
+		block("Spine", { -5.9, 7, 0 }, { 0.6, 14, 4.2 }, { 90, 24, 38 }),
+		block("Corner", { 5.4, 13.6, 2.15 }, { 1, 1, 0.1 }, BRASS, { material = "Metal" }),
+		block("Corner", { 5.4, 0.4, 2.15 }, { 1, 1, 0.1 }, BRASS, { material = "Metal" }),
+		block("Title", { 0, 11.6, 2.15 }, { 8, 1.4, 0.05 }, OXBLOOD, {
+			text = { text = "THE END", color = BRASS, font = "LuckiestGuy" },
+		}),
+		-- The clasp locks the book shut across its front.
+		block("Clasp", { 4.6, 7, 2.2 }, { 3.4, 1.8, 0.3 }, BRASS, { material = "Metal" }),
+		block("Lock", { 4.6, 7, 2.45 }, { 1.2, 1.4, 0.3 }, { 200, 160, 80 }, { material = "Metal" }),
+		block("Keyhole", { 4.6, 6.9, 2.62 }, { 0.3, 0.6, 0.05 }, INK),
+		-- The ribbon bookmark hangs out of the top and curls round to its lips like a finger.
+		block("Ribbon", { -2, 14.6, 0 }, { 0.8, 2, 0.1 }, { 235, 80, 90 }, { material = "Fabric" }),
+		block("Ribbon", { -0.4, 6.4, 2.25 }, { 0.8, 3.6, 0.1 }, { 235, 80, 90 }, { material = "Fabric" }),
+		ball("Mouth", { -0.4, 6.6, 2.15 }, 0.9, INK),
+		ball("Dust", { -4, 1.2, 3 }, 0.8, DUST, { material = "Neon", transparency = 0.5 }),
+		ball("Dust", { 3, 15.2, 1.2 }, 0.6, DUST, { material = "Neon", transparency = 0.5 }),
+	}
+	eyes(l, 9.2, 2.2, 1.9, 1.5, 0)
+	brows(l, 10.4, 2.25, 1.9, 1.3, -16)
+	Looks.TheBigHush = l
+end
+
 -- The Collector: a grey suit with no face, holding an empty jar. Same in every world.
 do
 	local SUIT, DARK = { 150, 152, 160 }, { 100, 102, 110 }
@@ -804,6 +953,7 @@ do
 	Looks.CollectorW2 = l
 	Looks.CollectorW3 = l
 	Looks.CollectorW4 = l
+	Looks.CollectorW5 = l
 end
 
 return Looks

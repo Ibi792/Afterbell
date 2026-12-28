@@ -107,6 +107,8 @@ return function(t)
 		seen.storyArcadeBack = true
 		t.ok(Story.anyLeft(seen), "the library scene still waits")
 		seen.storyLibrary = true
+		t.ok(Story.anyLeft(seen), "the library's comeback still waits")
+		seen.storyLibraryBack = true
 		t.ok(not Story.anyLeft(seen))
 	end)
 
@@ -148,11 +150,22 @@ return function(t)
 		seen.storyArcadeBack = true
 		t.ok(Story.anyLeft(seen), "the library scene waits for the next day")
 		seen.storyLibrary = true
+		t.ok(Story.anyLeft(seen), "the library reopening waits for world 5")
+		seen.storyLibraryBack = true
 		t.ok(not Story.anyLeft(seen), "the server can stop watching")
 	end)
 
 	t.test("in-between scenes keep to the house style", function()
-		for _, id in { "AfterJukebox", "HalesMemo", "ArcadeGoesDark", "ArcadeLightsUp", "LibraryOnTheList" } do
+		for _, id in
+			{
+				"AfterJukebox",
+				"HalesMemo",
+				"ArcadeGoesDark",
+				"ArcadeLightsUp",
+				"LibraryOnTheList",
+				"LibraryReopens",
+			}
+		do
 			local def = loadDialogue(id)
 			local options, silly = 0, 0
 			for _, node in def.nodes do
@@ -547,5 +560,28 @@ return function(t)
 		t.ok(not Story.hubLook(sign, { storyBadge = true }, {}).visible, "not there before the scene")
 		t.ok(Story.hubLook(sign, seen, { [4] = true }).visible, "there after it")
 		t.ok(not Story.hubLook(sign, seen, { [5] = true }).visible, "gone after world 5")
+	end)
+
+	t.test("Ms. Okafor's scene plays back in the hub after world 5", function()
+		local seen = { storyHeardIt = true, storyBadge = true, storyArcade = true, storyArcadeBack = true }
+		seen.storyLibrary = true
+		local clock = {
+			day = 30,
+			seenOn = { storyBadge = 10, storyArcade = 11, storyArcadeBack = 20, storyLibrary = 21 },
+		}
+		local four = { [1] = true, [2] = true, [3] = true, [4] = true }
+		t.eq(Story.nextBeat(seen, true, four, clock), nil, "waits for world 5")
+		local five = table.clone(four)
+		five[5] = true
+		local beat = Story.nextBeat(seen, true, five, clock)
+		t.ok(beat ~= nil)
+		t.eq((beat :: any).id, "storyLibraryBack")
+		t.eq((beat :: any).dialogue, "LibraryReopens")
+		local def = loadDialogue("LibraryReopens")
+		t.eq(def.nodes["end"].effects.setFlags[1], "storyLibraryBack", "the last node sets the beat's flag")
+		t.ok(table.find(def.cast, "Okafor") ~= nil)
+		seen.storyLibraryBack = true
+		t.eq(Story.nextBeat(seen, true, five, clock), nil, "plays once")
+		t.ok(not Story.townGreyedOut("Okafor", seen, {}, five), "Ms. Okafor has her color back")
 	end)
 end

@@ -44,6 +44,14 @@ local Worlds: { World } = {
 		pieces = "World4",
 		clearedText = "You beat Closing Time! Every screen flickers back on at once. Somewhere up in town, a cabinet bleeps. You head home.",
 	},
+	{
+		id = 5,
+		name = "The Library Archive",
+		from = "Okafor",
+		town = true,
+		pieces = "World5",
+		clearedText = "You beat The Big Hush! Every book in the archive falls open at once, and the whole place starts whispering. You head home.",
+	},
 }
 
 return Worlds

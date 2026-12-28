@@ -93,6 +93,19 @@ UndersideBuilder.Palettes = {
 		},
 		trim = { 255, 160, 50 },
 	},
+	-- World 5, the Library Archive: oxblood shelves, brass lamp light, dust like lavender snow.
+	[5] = {
+		wall = { 52, 22, 30 },
+		floor = {
+			start = { 70, 44, 50 },
+			battle = { 84, 36, 46 },
+			treasure = { 240, 200, 120 },
+			safe = { 110, 150, 120 },
+			stairs = { 190, 170, 255 },
+			boss = { 235, 80, 90 },
+		},
+		trim = { 240, 200, 120 },
+	},
 } :: { [number]: Palette }
 UndersideBuilder.Colors = UndersideBuilder.Palettes[1] -- the default (world 1)
 

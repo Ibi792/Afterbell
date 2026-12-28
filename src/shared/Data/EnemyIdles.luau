@@ -120,6 +120,33 @@ local idles: { [string]: { Move } } = {
 		{ part = "Marquee", kind = "blink", speed = 0.7 },
 	},
 	CollectorW4 = { { part = "Jar", kind = "sway", speed = 0.4, amount = 4 } },
+
+	-- World 5, The Library Archive
+	ShushingLamp = {
+		{ part = "Bulb", kind = "blink", speed = 0.6 },
+		{ part = "Pull", kind = "sway", speed = 0.8, amount = 10, around = "Chain" },
+	},
+	DueDateStamp = {
+		{ part = "Handle", kind = "bob", speed = 1.4, amount = 0.3 },
+		{ part = "Ink", kind = "tremble", speed = 0.5, amount = 0.05 },
+	},
+	DustJacket = {
+		{ part = "Flap", kind = "sway", speed = 1.6, amount = 14 },
+		{ part = "Dust", kind = "bob", speed = 0.9, amount = 0.4 },
+	},
+	CardCatalog = {
+		{ part = "Card", kind = "bob", speed = 1.1, amount = 0.2 },
+		{ part = "OpenDrawer", kind = "tremble", speed = 0.6, amount = 0.05 },
+	},
+	SortingCart = {
+		{ part = "Book", kind = "tremble", speed = 0.7, amount = 0.06 },
+		{ part = "Handle", kind = "sway", axis = "x", speed = 1.2, amount = 6 },
+	},
+	TheBigHush = {
+		{ part = "Ribbon", kind = "sway", speed = 0.5, amount = 5 },
+		{ part = "Dust", kind = "bob", speed = 0.6, amount = 0.5 },
+	},
+	CollectorW5 = { { part = "Jar", kind = "sway", speed = 0.4, amount = 4 } },
 }
 
 return idles

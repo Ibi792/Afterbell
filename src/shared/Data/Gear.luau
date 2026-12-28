@@ -121,6 +121,16 @@ local Gear: { [string]: GearDef } = {
 		rare = true,
 		world = 4,
 	},
+	BrassBookend = {
+		id = "BrassBookend",
+		name = "Brass Bookend",
+		blurb = "+10 attack. From The Library Archive. Heavy enough to hold a whole shelf open.",
+		slot = "weapon",
+		bonus = { attack = 10 },
+		price = nil,
+		rare = true,
+		world = 5,
+	},
 	-- Side Bond gifts
 	RosasBrush = {
 		id = "RosasBrush",

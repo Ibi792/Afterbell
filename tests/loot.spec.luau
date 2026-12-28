@@ -210,7 +210,7 @@ return function(t)
 	end)
 
 	t.test("gear: every boss has a rare piece to give, in any order", function()
-		for _, order in { { 1, 2, 3, 4 }, { 3, 1, 2, 4 }, { 4, 1, 3, 2 }, { 4, 3, 2, 1 } } do
+		for _, order in { { 1, 2, 3, 4, 5 }, { 3, 1, 5, 2, 4 }, { 5, 4, 1, 3, 2 }, { 4, 5, 3, 2, 1 } } do
 			local owned: { [string]: boolean } = {}
 			for _, world in order do
 				local id = Loot.gear(GearData, function(gid)
@@ -220,10 +220,21 @@ return function(t)
 				owned[id :: string] = true
 			end
 			t.ok(
-				owned.GoldenMic and owned.Megaphone and owned.GoldStar and owned.FirstToken,
-				"all four in the end"
+				owned.GoldenMic
+					and owned.Megaphone
+					and owned.GoldStar
+					and owned.FirstToken
+					and owned.BrassBookend,
+				"all five in the end"
 			)
 		end
+	end)
+
+	t.test("gear: The Big Hush always gives the Brass Bookend first", function()
+		local id = Loot.gear(GearData, function()
+			return false
+		end, true, math.random, 5)
+		t.eq(id, "BrassBookend")
 	end)
 
 	t.test("gear: the chance is about 1 in 12", function()

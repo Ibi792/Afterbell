@@ -2135,6 +2135,139 @@ Kits.PixelArrow = {
 	block("Tip", { 1.5, 0, 0.1 }, { 0.6, 0.6, 0.12 }, ARC_BLUE, { collide = false, material = "Neon" }),
 }
 
+-- World 5, the Library Archive. Oxblood shelves, brass lamps, archive boxes, dust like lavender snow.
+local LIB_OX = { 96, 30, 44 }
+local LIB_BRASS = { 240, 200, 120 }
+local LIB_GREEN = { 70, 170, 110 }
+local LIB_DUST = { 190, 170, 255 }
+local LIB_BOX = { 196, 160, 110 }
+
+-- A tall shelf, half emptied: a few books left on each row, the rest already boxed. Back to the wall (-Z).
+local function archiveShelf(): { Piece }
+	local out: { Piece } = {
+		block("Case", { 0, 3.6, -0.4 }, { 3.4, 7.2, 1.6 }, LIB_OX, { material = "Wood" }),
+		block("Back", { 0, 3.6, -1.15 }, { 3.4, 7.2, 0.1 }, { 60, 18, 28 }, DECO),
+	}
+	for row = 0, 3 do
+		for b = 0, 3 do
+			if (row + b) % 3 ~= 0 then
+				table.insert(
+					out,
+					block(
+						"Book",
+						{ -1.2 + b * 0.8, 1 + row * 1.75, 0.45 },
+						{ 0.55, 1.3, 0.1 },
+						BOOKS[(row * 4 + b) % #BOOKS + 1],
+						{ collide = false, accent = row == 1 and b == 1 }
+					)
+				)
+			end
+		end
+	end
+	return out
+end
+Kits.ArchiveShelf = archiveShelf()
+
+-- Packing boxes marked ARCHIVE, one tipped open with books spilling out.
+Kits.ArchiveBoxes = {
+	block("Box", { -0.6, 0.8, -0.4 }, { 2.2, 1.6, 1.8 }, LIB_BOX, { material = "Fabric" }),
+	block("Box", { -0.5, 2.25, -0.4 }, { 1.8, 1.3, 1.5 }, { 206, 172, 122 }, {
+		collide = false,
+		material = "Fabric",
+		rot = { 0, 10, 0 },
+		text = { text = "ARCHIVE", font = "GothamBlack", color = { 90, 70, 50 } },
+	}),
+	block(
+		"Open",
+		{ 1.3, 0.6, 0.6 },
+		{ 1.6, 1.2, 1.4 },
+		LIB_BOX,
+		{ material = "Fabric", rot = { 0, -20, 0 } }
+	),
+	block("Book", { 1.4, 0.15, 1.8 }, { 1, 0.25, 1.3 }, BOOKS[1], { collide = false, rot = { 0, 30, 0 } }),
+	block("Book", { 0.6, 0.15, 1.6 }, { 1, 0.25, 1.3 }, BOOKS[3], { collide = false, rot = { 0, -15, 0 } }),
+}
+
+-- A tall brass floor lamp with a green glass shade. It still glows.
+Kits.ArchiveLamp = {
+	post("Base", { 0, 0.15, 0 }, 0.3, 1.6, LIB_BRASS, { material = "Metal" }),
+	post("Pole", { 0, 3, 0 }, 5.6, 0.25, LIB_BRASS, { material = "Metal" }),
+	block("Shade", { 0, 5.9, 0.3 }, { 2, 0.8, 1.2 }, LIB_GREEN, {
+		collide = false,
+		material = "Glass",
+		transparency = 0.2,
+	}),
+	block("Bulb", { 0, 5.4, 0.3 }, { 1.6, 0.25, 0.8 }, { 255, 236, 170 }, {
+		collide = false,
+		material = "Neon",
+		accent = true,
+		light = { range = 16, brightness = 0.8, color = { 255, 220, 160 } },
+	}),
+}
+
+-- A wobbly tower of books nobody will read again, a little grey dust on top.
+local bookPile: { Piece } = {}
+for i = 0, 5 do
+	table.insert(
+		bookPile,
+		block(
+			"Book",
+			{ (i % 2) * 0.2 - 0.1, 0.2 + i * 0.4, 0 },
+			{ 2.2 - (i % 3) * 0.2, 0.4, 1.6 },
+			BOOKS[(i + 2) % #BOOKS + 1],
+			{ collide = i < 3, rot = { 0, (i * 23) % 40 - 20, 0 } }
+		)
+	)
+end
+table.insert(
+	bookPile,
+	ball("Dust", { 0, 2.7, 0 }, 0.6, LIB_DUST, { collide = false, material = "Neon", transparency = 0.5 })
+)
+Kits.BookPile = bookPile
+
+-- Wall kits.
+Kits.ShushSign = {
+	block("Sign", { 0, 0, 0.1 }, { 4.6, 1.3, 0.15 }, LIB_BRASS, {
+		collide = false,
+		material = "Metal",
+		accent = true,
+		text = { text = "SHHH. QUIET, PLEASE.", font = "GothamBlack", color = LIB_OX },
+	}),
+}
+
+Kits.ReadPoster = {
+	block("Paper", { 0, 0, 0.06 }, { 3, 4, 0.1 }, { 245, 232, 204 }, {
+		collide = false,
+		accent = true,
+		text = { text = "READ!\nevery book\nis a door", font = "FredokaOne", color = LIB_OX },
+	}),
+	block("Frame", { 0, 0, 0.03 }, { 3.4, 4.4, 0.06 }, LIB_BRASS, { collide = false, material = "Metal" }),
+}
+
+Kits.DueSlips = {
+	block(
+		"Board",
+		{ 0, 0, 0.05 },
+		{ 3.6, 2.8, 0.1 },
+		{ 140, 96, 62 },
+		{ collide = false, material = "Wood" }
+	),
+	block("Slip", { -0.9, 0.5, 0.12 }, { 1.2, 1.4, 0.04 }, WHITE, {
+		collide = false,
+		text = { text = "DUE\nNEVER", font = "Code", color = { 235, 80, 90 } },
+	}),
+	block("Slip", { 0.8, 0.3, 0.12 }, { 1.2, 1.4, 0.04 }, { 255, 240, 190 }, {
+		collide = false,
+		rot = { 0, 0, 8 },
+		text = { text = "RETURN\nTO\nARCHIVE", font = "Code", color = LIB_OX },
+	}),
+	block("Slip", { 0, -0.8, 0.12 }, { 1.2, 0.9, 0.04 }, WHITE, {
+		collide = false,
+		rot = { 0, 0, -6 },
+		text = { text = "OVERDUE", font = "Code", color = { 235, 80, 90 } },
+	}),
+}
+
 -- Underside centerpieces: one per room kind in the middle of each room (Data/UndersideDecor `centers`).
 -- The middle stays walkable: anything solid and taller than a step stands in the diagonal corners of the
 -- middle, out of the straight lanes between the doors, and everything stays within 13.5 studs of the middle.
@@ -2493,6 +2626,78 @@ Kits.PixelCarpet = join(
 	end)
 )
 
+-- World 5 battle: a round story rug with an open book stitched on it, and a short bookshelf on each
+-- diagonal, turned to face the middle, like a reading circle nobody comes to anymore.
+local function shelfAt(x: number, z: number, turn: number): { Piece }
+	local parts: { Piece } = {
+		block("LowShelf", { 0, 1.6, 0 }, { 3.6, 3.2, 1.4 }, LIB_OX, { material = "Wood" }),
+		block(
+			"ShelfTop",
+			{ 0, 3.3, 0 },
+			{ 3.8, 0.2, 1.6 },
+			LIB_BRASS,
+			{ collide = false, material = "Metal" }
+		),
+	}
+	for b = 0, 3 do
+		table.insert(
+			parts,
+			block(
+				"Book",
+				{ -1.2 + b * 0.8, 2.25, 0.65 },
+				{ 0.55, 1.2, 0.1 },
+				BOOKS[b + 1],
+				{ collide = false, accent = b == 1 }
+			)
+		)
+	end
+	local out: { Piece } = {}
+	local c, sn = math.cos(math.rad(turn)), math.sin(math.rad(turn))
+	for _, piece in parts do
+		local copy = table.clone(piece)
+		local px, pz = piece.pos[1], piece.pos[3]
+		copy.pos = { x + px * c + pz * sn, piece.pos[2], z - px * sn + pz * c }
+		local r = piece.rot or { 0, 0, 0 }
+		copy.rot = { r[1], r[2] + turn, r[3] }
+		table.insert(out, copy)
+	end
+	return out
+end
+Kits.StoryRug = join(
+	{
+		disc("Rug", 0.06, 0.08, 22, { 120, 40, 56 }, { collide = false, material = "Fabric" }),
+		disc("RugInner", 0.1, 0.04, 16, { 80, 26, 40 }, { collide = false, material = "Fabric" }),
+		-- An open book drawn in lit thread, pages and spine.
+		block(
+			"Page",
+			{ -2.2, 0.14, 0 },
+			{ 4, 0.04, 5.6 },
+			LIB_BRASS,
+			{ collide = false, material = "Neon", accent = true, rot = { 0, 6, 0 }, transparency = 0.2 }
+		),
+		block(
+			"Page",
+			{ 2.2, 0.14, 0 },
+			{ 4, 0.04, 5.6 },
+			LIB_BRASS,
+			{ collide = false, material = "Neon", accent = true, rot = { 0, -6, 0 }, transparency = 0.2 }
+		),
+		block("Spine", { 0, 0.16, 0 }, { 0.3, 0.04, 5.8 }, LIB_OX, DECO),
+	},
+	ring(
+		"RugEdge",
+		11,
+		24,
+		0.12,
+		{ 0.06, 0.5 },
+		LIB_BRASS,
+		{ collide = false, material = "Neon", accent = true }
+	),
+	diagonals(11, function(x, z)
+		return shelfAt(x, z, math.deg(math.atan2(-x, -z)))
+	end)
+)
+
 -- Boss set pieces: a big disc for the boss to stand on and a backdrop on the north side (-Z) with a sign.
 -- The backdrop's towers stand beside the north lane; the arch over it is high enough to walk under.
 local function backdrop(
@@ -2664,6 +2869,40 @@ Kits.ClosingStage = join(
 		{ collide = false, material = "Neon", accent = true }
 	),
 	backdrop(ARC_NAVY, "SmoothPlastic", "LAST CREDIT", ARC_AMBER)
+)
+
+-- World 5 boss, The Big Hush: a giant closed book over the arch, oxblood shelf towers, a brass disc.
+Kits.HushStage = join(
+	{
+		disc("Disc", 0.1, 0.12, 22, LIB_OX, DECO),
+		disc(
+			"DiscGlow",
+			0.17,
+			0.04,
+			12,
+			LIB_BRASS,
+			{ collide = false, material = "Neon", accent = true, transparency = 0.4 }
+		),
+		block("BigBook", { 0, 11, -12.6 }, { 5, 3, 1 }, LIB_OX, DECO),
+		block("BookPages", { 0, 11, -12.6 }, { 4.6, 2.6, 1.1 }, { 245, 232, 204 }, DECO),
+		block(
+			"BookClasp",
+			{ 2.3, 12.2, -12 },
+			{ 0.8, 0.8, 0.2 },
+			LIB_BRASS,
+			{ collide = false, material = "Metal" }
+		),
+	},
+	ring(
+		"DiscEdge",
+		11,
+		24,
+		0.12,
+		{ 0.14, 0.5 },
+		LIB_BRASS,
+		{ collide = false, material = "Neon", accent = true }
+	),
+	backdrop(LIB_OX, "Wood", "THE END", LIB_BRASS)
 )
 
 return Kits

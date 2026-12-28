@@ -2,6 +2,7 @@
 -- Enemies by world. World 1 is the Underside that comes from Juno's problem: a looping, empty after-party.
 -- World 2 (further down) comes from Priya's: an exam that never ends. World 3 comes from Theo's: a stage
 -- where the crowd never stops judging. World 4 comes from Mr. Hollis's: an arcade where every game gave up.
+-- World 5 comes from Ms. Okafor's: a library where every book is being put away for good.
 -- Cartoon party leftovers that came to life. Nothing scary, nothing gross.
 -- Stats are a first pass for CombatMath (attack vs defense, speed sets turn order). Tune freely.
 -- Affinities: anything not listed is "normal". Every enemy has at least one weakness (tests check).
@@ -529,6 +530,130 @@ local Enemies: { [string]: EnemyDef } = {
 		dropChance = 100,
 		boss = true,
 	},
+	-- World 5: The Library Archive, from Ms. Okafor's problem. Ms. Hale's Focus Plan closed her library,
+	-- and she's started to believe nobody reads anymore, so the books might as well be boxed up. Down here
+	-- every book is being shelved away for good, and the quiet keeps getting louder.
+	-- Oxblood shelves, brass lamps, dust like lavender snow. Tuned for about levels 21 to 25. Opens after
+	-- Closing Time.
+	ShushingLamp = {
+		id = "ShushingLamp",
+		name = "Shushing Lamp",
+		world = 5,
+		blurb = "A green reading lamp that shushes everything. Even you breathing.",
+		level = 21,
+		hp = 175,
+		attack = 34,
+		defense = 27,
+		speed = 22,
+		affinities = { Gale = "weak", Radiant = "resist" },
+		skills = {
+			{ id = "shhh", name = "Shhh!", element = "Void", power = 52, target = "one" },
+			{ id = "dimTheLights", name = "Dim the Lights", element = "Radiant", power = 34, target = "all" },
+		},
+		xp = 56,
+		marks = 36,
+		drops = { "JuiceBox", "FizzyPop" },
+	},
+	DueDateStamp = {
+		id = "DueDateStamp",
+		name = "Due Date Stamp",
+		world = 5,
+		blurb = "A rubber stamp that marks everything OVERDUE. Everything. Even the floor.",
+		level = 21,
+		hp = 185,
+		attack = 35,
+		defense = 30,
+		speed = 16,
+		affinities = { Blaze = "weak", Physical = "resist" },
+		skills = {
+			{ id = "overdue", name = "OVERDUE!", element = "Physical", power = 52, target = "one" },
+			{ id = "lateFee", name = "Late Fee", element = "Volt", power = 34, target = "all" },
+		},
+		xp = 58,
+		marks = 38,
+		drops = { "FizzyPop", "TrailMix" },
+	},
+	DustJacket = {
+		id = "DustJacket",
+		name = "Dust Jacket",
+		world = 5,
+		blurb = "A book cover flapping around on its own. The book inside it got boxed up long ago.",
+		level = 22,
+		hp = 160,
+		attack = 35,
+		defense = 25,
+		speed = 30,
+		affinities = { Volt = "weak", Gale = "resist" },
+		skills = {
+			{ id = "paperCut", name = "Paper Cut", element = "Gale", power = 52, target = "one" },
+			{ id = "dustCloud", name = "Dust Cloud", element = "Physical", power = 36, target = "all" },
+		},
+		xp = 60,
+		marks = 38,
+		drops = { "JuiceBox", "TrailMix" },
+	},
+	CardCatalog = {
+		id = "CardCatalog",
+		name = "Card Catalog",
+		world = 5,
+		blurb = "Little drawers full of cards for books nobody can find anymore. Files you away too.",
+		level = 23,
+		hp = 200,
+		attack = 34,
+		defense = 31,
+		speed = 14,
+		affinities = { Radiant = "weak", Volt = "resist" },
+		skills = {
+			{ id = "fileAway", name = "File Away", element = "Frost", power = 54, target = "one" },
+			{ id = "drawerSlam", name = "Drawer Slam", element = "Physical", power = 36, target = "all" },
+		},
+		xp = 62,
+		marks = 40,
+		drops = { "TrailMix", "FizzyPop" },
+	},
+	SortingCart = {
+		id = "SortingCart",
+		name = "Sorting Cart",
+		world = 5,
+		blurb = "A squeaky book cart that rolls books away and never brings them back.",
+		level = 23,
+		hp = 170,
+		attack = 36,
+		defense = 26,
+		speed = 26,
+		affinities = { Frost = "weak", Blaze = "resist" },
+		skills = {
+			{ id = "rollAway", name = "Roll Away", element = "Physical", power = 54, target = "one" },
+			{ id = "squeak", name = "Squeak", element = "Gale", power = 36, target = "all" },
+		},
+		xp = 64,
+		marks = 42,
+		drops = { "JuiceBox", "FizzyPop" },
+	},
+	-- World 5 boss, Ms. Okafor's Hollow. A giant closed book with a brass clasp locked shut, one long
+	-- ribbon bookmark held to its lips like a finger: sure that nobody wants stories anymore, so the
+	-- kindest thing is to close every book and keep it quiet.
+	TheBigHush = {
+		id = "TheBigHush",
+		name = "The Big Hush",
+		world = 5,
+		blurb = "A giant book locked shut, holding its bookmark to its lips. THE END, it says. Shhh.",
+		level = 25,
+		hp = 1050,
+		attack = 37,
+		defense = 31,
+		speed = 17,
+		affinities = { Blaze = "weak", Gale = "weak", Frost = "resist" },
+		skills = {
+			{ id = "theEnd", name = "The End", element = "Void", power = 56, target = "one" },
+			{ id = "quietPlease", name = "Quiet, Please", element = "Frost", power = 38, target = "all" },
+		},
+		xp = 400,
+		marks = 210,
+		drops = { "TrailMix" },
+		dropChance = 100,
+		boss = true,
+	},
 	-- Collectors (docs/STORY.md): Stillwater's faceless workers in grey suits, one per world, tuned to it.
 	-- They bottle up the feelings people bury. Rare, and they never have an Echo to give: there's
 	-- nothing inside. Weak to Radiant (being seen) and Gale (things getting stirred up).
@@ -612,6 +737,27 @@ local Enemies: { [string]: EnemyDef } = {
 		},
 		xp = 72,
 		marks = 64,
+		drops = { "FizzyPop", "TrailMix" },
+		dropChance = 60,
+		rare = true,
+	},
+	CollectorW5 = {
+		id = "CollectorW5",
+		name = "Collector",
+		world = 5,
+		blurb = "A grey suit with no face, carrying an empty jar. It wants what you won't say.",
+		level = 23,
+		hp = 235,
+		attack = 35,
+		defense = 31,
+		speed = 21,
+		affinities = { Radiant = "weak", Gale = "weak", Void = "null" },
+		skills = {
+			{ id = "bottleUp", name = "Bottle Up", element = "Void", power = 54, target = "one" },
+			{ id = "hush", name = "Hush", element = "Physical", power = 36, target = "all" },
+		},
+		xp = 84,
+		marks = 74,
 		drops = { "FizzyPop", "TrailMix" },
 		dropChance = 60,
 		rare = true,

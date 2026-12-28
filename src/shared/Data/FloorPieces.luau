@@ -86,6 +86,24 @@ local FloorPieces: { [string]: PieceSet } = {
 		stairs = { "Neon Escalator", "Back Office Stairs" },
 		boss = { "Last Cabinet" },
 	},
+	-- World 5: the library where every book is being put away for good. The quiet gets louder each floor.
+	World5 = {
+		start = { "Front Desk", "Book Return" },
+		battle = {
+			"Reading Room",
+			"Stacks Maze",
+			"Map Room",
+			"Periodicals",
+			"Rare Books",
+			"Story Corner",
+			"Microfilm Booth",
+			"Quiet Study",
+		},
+		treasure = { "Lost and Found Shelf", "Locked Case" },
+		safe = { "Window Seat", "Beanbag Nook" },
+		stairs = { "Rolling Ladder", "Spiral Stacks" },
+		boss = { "The Closed Stacks" },
+	},
 }
 
 return FloorPieces

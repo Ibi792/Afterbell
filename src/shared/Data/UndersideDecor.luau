@@ -89,6 +89,24 @@ local UndersideDecor: { [number]: Dressing } = {
 			boss = { kit = "ClosingStage", accent = { 255, 160, 50 } },
 		},
 	},
+	-- World 5, the Library Archive: a library where every book is being put away for good.
+	[5] = {
+		corners = { "ArchiveShelf", "ArchiveBoxes", "ArchiveLamp", "BookPile", "GreyJars" },
+		walls = {
+			{ kit = "ShushSign", y = 8 },
+			{ kit = "ReadPoster", y = 5.5 },
+			{ kit = "DueSlips", y = 6 },
+		},
+		accents = { { 240, 200, 120 }, { 190, 170, 255 }, { 235, 80, 90 } },
+		centers = {
+			start = { kit = "ArrivalCircle", accent = { 240, 200, 120 } },
+			battle = { kit = "StoryRug", accent = { 240, 200, 120 } },
+			treasure = { kit = "Pedestal", lift = 1.2, accent = { 240, 200, 120 } },
+			safe = { kit = "Lounge", accent = { 110, 150, 120 } },
+			stairs = { kit = "Stairway", accent = { 190, 170, 255 } },
+			boss = { kit = "HushStage", accent = { 235, 80, 90 } },
+		},
+	},
 }
 
 return UndersideDecor
