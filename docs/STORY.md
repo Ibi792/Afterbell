@@ -55,6 +55,10 @@ Society's darker side, in a form kids get: people with power profiting from maki
 - **Ms. Hale**, the new vice principal, is Stillwater's person at the school. She cuts the art club (Rosa), plans to
   close the library (Ms. Okafor), and calls it "helping students focus". Not evil in a cartoon way: she really
   believes feelings get in the way. That's what makes her scary, and saveable.
+  Her secret (the Act 2 twist, `HalesHollow`): she used to be Kessler Academy's art teacher, the one who started
+  the art club. She felt everything for every kid, and one year a quiet boy, "A.P.", asked her to look at his
+  drawing and she said tomorrow. He moved away. She decided caring that much made her unfair, and when someone
+  she trusts (Stillwater) told her feelings were the problem, she believed it.
 - **Augustin Pale**, Stillwater's founder, grew up in Kessler as the kid nobody listened to. He decided the problem
   was feelings, not people ignoring them. His Hollow is the final world: a perfectly silent city.
 

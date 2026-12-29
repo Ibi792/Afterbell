@@ -16,6 +16,18 @@ return function(t)
 		t.eq(#Portrait.validate(Portrait.plain({ 200, 100, 50 })), 0, "plain portrait")
 	end)
 
+	t.test("story cast who have a drawing stay on the canvas in every mood", function()
+		local StoryCast = require("../src/shared/Data/StoryCast")
+		t.ok(Portraits.Hale ~= nil, "Ms. Hale is drawn")
+		for id in StoryCast do
+			local def = Portraits[id]
+			if def then
+				local problems = Portrait.validate(def)
+				t.eq(#problems, 0, id .. ": " .. table.concat(problems, "; "))
+			end
+		end
+	end)
+
 	t.test("moods change the face, not the person", function()
 		local normal = Portrait.build(Portraits.Juno, "normal")
 		local shocked = Portrait.build(Portraits.Juno, "shocked")

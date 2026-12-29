@@ -14,6 +14,7 @@ local TweenService = game:GetService("TweenService")
 
 local Classmates = require(ReplicatedStorage.Shared.Data.Classmates)
 local SideBonds = require(ReplicatedStorage.Shared.Data.SideBonds)
+local StoryCast = require(ReplicatedStorage.Shared.Data.StoryCast)
 local Portraits = require(ReplicatedStorage.Shared.Data.Portraits)
 local Names = require(ReplicatedStorage.Shared.Logic.Names)
 local Portrait = require(ReplicatedStorage.Shared.Logic.Portrait)
@@ -52,7 +53,8 @@ local function speakerColor(id: string): { number }?
 	if c then
 		return { math.floor(c.R * 255), math.floor(c.G * 255), math.floor(c.B * 255) }
 	end
-	return nil
+	local story = StoryCast[id]
+	return if story then story.color else nil
 end
 
 function DialogueHud.start()
@@ -395,7 +397,7 @@ function DialogueHud.start()
 			shownFace = face
 			PortraitView.drawFor(canvas, view.speaker, def, view.mood)
 			if newSpeaker then
-				nameStamp.Text = string.upper(Names.full(view.speaker, Classmates, SideBonds))
+				nameStamp.Text = string.upper(Names.full(view.speaker, Classmates, SideBonds, StoryCast))
 				Theme.slideIn(holder, Vector2.new(-260, 0))
 				Theme.stampIn(nameStamp, 0.15)
 			end

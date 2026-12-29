@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-29: Ms. Hale's secret (Act 2 twist)
+
+- New Act 2 story scene, the day after Lakeday comes back. Ms. Okafor digs up an old yearbook: Ms. Hale used to be the art teacher, the one who started the art club she cut.
+- Rosa found her old sketchbook. The last page is a quiet boy, "A.P.", she never made time for. Ms. Hale walks in and explains why she thinks feelings get in the way. Then the Afterbell rings and she greys out.
+- Ms. Hale talks for the first time, with her own name stamp and a drawn portrait (bun, square glasses, a Stillwater pin and an old fleck of teal paint).
+- World 7 (The Blank Canvas, her Hollow) is pitched in the backlog Questions. I'll build it next unless you say otherwise.
+- **Try it:** on a save that beat Last Lakeday and saw Lakeday come back, tap NEXT until the day rolls over. The scene starts on its own.
+
 ## 2026-12-29: World 6, The Still Lake, and Lakeday is back on
 
 - A new Underside world built from Mrs. Lim's problem: the Lakeday fair that never happened, frozen on a lake gone flat as glass. Glassy teal water, a pier, paper lanterns nobody lit, closed fair stalls. Rooms like the Pier, Lantern Row, the Boathouse and the Bandstand.

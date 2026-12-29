@@ -56,6 +56,10 @@ local BEATS: { Beat } = {
 	-- Last Lakeday falls: back in the hub the Lakeday sign is gone, Mrs. Lim has her color back and opens
 	-- her stand for real, and Ms. Okafor asks to come along next time.
 	{ id = "storyLakeBack", dialogue = "LakedayIsBack", after = "boss", world = 6 },
+	-- Act 2's twist, the day after: Ms. Okafor finds out Ms. Hale used to be the art teacher, Rosa has her
+	-- old sketchbook, and Ms. Hale says why she thinks feelings get in the way. Then she greys out: her
+	-- own Hollow is up (world 7, pitched in the backlog).
+	{ id = "storyHale", dialogue = "HalesHollow", after = "nextDay", beat = "storyLakeBack" },
 }
 Story.BEATS = BEATS
 

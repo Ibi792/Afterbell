@@ -80,6 +80,28 @@ local Portraits: { [string]: Portrait } = {
 		},
 		browY = 2,
 	},
+	-- Ms. Hale (Data/StoryCast): a tight ash-blonde bun, thin square glasses, a slate blazer with a pale
+	-- Stillwater pin, and one old fleck of teal paint on her collar she never noticed.
+	Hale = {
+		skin = { 236, 208, 186 },
+		top = { 74, 82, 102 },
+		back = {
+			{ x = 112, y = 232, w = 38, h = 46, color = PAPER, rot = -30 },
+			{ x = 150, y = 232, w = 38, h = 46, color = PAPER, rot = 30 },
+			{ x = 196, y = 262, w = 22, h = 22, color = { 214, 222, 230 }, round = true, edge = 3 },
+			{ x = 128, y = 262, w = 9, h = 9, color = { 18, 181, 176 }, round = true },
+			{ x = 114, y = 18, w = 72, h = 62, color = { 196, 176, 132 }, round = true },
+		},
+		front = {
+			{ x = 84, y = 64, w = 132, h = 50, color = { 196, 176, 132 }, corner = 30 },
+			{ x = 84, y = 92, w = 18, h = 66, color = { 196, 176, 132 }, corner = 9 },
+			{ x = 198, y = 92, w = 18, h = 66, color = { 196, 176, 132 }, corner = 9 },
+			{ x = 104, y = 140, w = 38, h = 24, color = INK, corner = 3, ring = 3 },
+			{ x = 158, y = 140, w = 38, h = 24, color = INK, corner = 3, ring = 3 },
+			{ x = 142, y = 150, w = 16, h = 3, color = INK },
+		},
+		browY = 2,
+	},
 }
 
 return Portraits

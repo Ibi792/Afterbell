@@ -113,6 +113,8 @@ return function(t)
 		seen.storyLake = true
 		t.ok(Story.anyLeft(seen), "Lakeday coming back still waits")
 		seen.storyLakeBack = true
+		t.ok(Story.anyLeft(seen), "Ms. Hale's scene still waits")
+		seen.storyHale = true
 		t.ok(not Story.anyLeft(seen))
 	end)
 
@@ -160,6 +162,8 @@ return function(t)
 		seen.storyLake = true
 		t.ok(Story.anyLeft(seen), "Lakeday coming back waits for world 6")
 		seen.storyLakeBack = true
+		t.ok(Story.anyLeft(seen), "Ms. Hale's scene waits for the next day")
+		seen.storyHale = true
 		t.ok(not Story.anyLeft(seen), "the server can stop watching")
 	end)
 
@@ -174,6 +178,7 @@ return function(t)
 				"LibraryReopens",
 				"LakeGoesStill",
 				"LakedayIsBack",
+				"HalesHollow",
 			}
 		do
 			local def = loadDialogue(id)
@@ -724,5 +729,70 @@ return function(t)
 		seen.storyLakeBack = true
 		t.eq(Story.nextBeat(seen, true, six, clock), nil, "plays once")
 		t.ok(not Story.townGreyedOut("Lim", seen, {}, six), "Mrs. Lim has her color back")
+	end)
+
+	t.test("Ms. Hale's scene plays the day after Lakeday comes back", function()
+		local seen = {
+			storyHeardIt = true,
+			storyBadge = true,
+			storyArcade = true,
+			storyArcadeBack = true,
+			storyLibrary = true,
+			storyLibraryBack = true,
+			storyLake = true,
+			storyLakeBack = true,
+		}
+		local six = { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true, [6] = true }
+		t.eq(Story.nextBeat(seen, true, six), nil, "no clock, no scene")
+		t.eq(
+			Story.nextBeat(seen, true, six, { day = 40, seenOn = { storyLakeBack = 40 } }),
+			nil,
+			"not the same day"
+		)
+		local beat = Story.nextBeat(seen, true, six, { day = 41, seenOn = { storyLakeBack = 40 } })
+		t.ok(beat ~= nil)
+		t.eq((beat :: any).id, "storyHale")
+		t.eq((beat :: any).dialogue, "HalesHollow")
+		local def = loadDialogue("HalesHollow")
+		t.eq(def.nodes["end"].effects.setFlags[1], "storyHale", "the last node sets the beat's flag")
+		t.ok(flagsSet(def).storyHale, "and only the end sets it")
+		for _, who in { "Okafor", "Priya", "Rosa", "Hale" } do
+			t.ok(table.find(def.cast, who) ~= nil, who .. " is in the scene")
+		end
+		-- A save that hasn't seen Lakeday come back gets that scene first, however many days go by.
+		local early = table.clone(seen)
+		early.storyLakeBack = nil
+		local first = Story.nextBeat(early, true, six, { day = 99, seenOn = { storyLake = 31 } })
+		t.eq((first :: any).id, "storyLakeBack", "Lakeday's comeback comes first")
+		seen.storyHale = true
+		t.eq(
+			Story.nextBeat(seen, true, six, { day = 41, seenOn = { storyLakeBack = 40 } }),
+			nil,
+			"plays once"
+		)
+	end)
+
+	t.test("every path through Ms. Hale's scene reaches the end", function()
+		local def = loadDialogue("HalesHollow")
+		-- Walk every node from the start; each one must lead on to "end".
+		local reached = {}
+		local function walk(id)
+			if reached[id] then
+				return
+			end
+			reached[id] = true
+			local node = def.nodes[id]
+			if node.next then
+				walk(node.next)
+			end
+			for _, option in node.options or {} do
+				walk(option.next)
+			end
+		end
+		walk(def.start)
+		for id in def.nodes do
+			t.ok(reached[id], id .. " can be reached")
+		end
+		t.ok(reached["end"], "the end can be reached")
 	end)
 end

@@ -3,6 +3,7 @@ local fs = require("@lune/fs")
 local Dialogue = require("../src/shared/Logic/Dialogue")
 local Classmates = require("../src/shared/Data/Classmates")
 local SideBondDefs = require("../src/shared/Data/SideBonds")
+local StoryCast = require("../src/shared/Data/StoryCast")
 
 -- Everyone who can get Bond points or speak: classmates and side Bonds.
 local bondTargets = table.clone(Classmates) :: { [string]: any }
@@ -100,11 +101,29 @@ return function(t)
 		end
 	end)
 
-	t.test("every speaker is a classmate, a side Bond or the narrator", function()
+	t.test("every speaker is a classmate, a side Bond, story cast or the narrator", function()
 		for name, def in loadAll() do
 			for _, who in def.cast do
-				t.ok(bondTargets[who] ~= nil or who == "Narrator", name .. " cast " .. who)
+				t.ok(
+					bondTargets[who] ~= nil or StoryCast[who] ~= nil or who == "Narrator",
+					name .. " cast " .. who
+				)
 			end
+		end
+	end)
+
+	t.test("story cast never get Bond points and never clash with Bond people", function()
+		for id, person in StoryCast do
+			t.ok(bondTargets[id] == nil, id .. " isn't also a classmate or side Bond")
+			t.ok(type(person.name) == "string" and person.name ~= "", id .. " has a name")
+			t.eq(#person.color, 3, id .. " has a color")
+		end
+		for name, def in loadAll() do
+			t.eq(
+				#Dialogue.validate(def, bondTargets),
+				0,
+				name .. " validates without story cast as Bond targets"
+			)
 		end
 	end)
 

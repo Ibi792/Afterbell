@@ -3,12 +3,14 @@ local fs = require("@lune/fs")
 local Names = require("../src/shared/Logic/Names")
 local Classmates = require("../src/shared/Data/Classmates")
 local SideBonds = require("../src/shared/Data/SideBonds")
+local StoryCast = require("../src/shared/Data/StoryCast")
 
 return function(t)
 	t.test("full names come from classmates and side Bonds", function()
 		t.eq(Names.full("Juno", Classmates, SideBonds), "Juno Vale")
 		t.eq(Names.full("Okafor", Classmates, SideBonds), "Ms. Okafor")
 		t.eq(Names.full("Narrator", Classmates, SideBonds), "Narrator")
+		t.eq(Names.full("Hale", Classmates, SideBonds, StoryCast), "Ms. Hale", "story cast too")
 	end)
 
 	t.test("short names are first names, but titles stay", function()
@@ -45,7 +47,10 @@ return function(t)
 			if name then
 				for _, who in require("../src/shared/Data/Dialogue/" .. name).cast do
 					t.ok(
-						who == "Narrator" or Classmates[who] ~= nil or SideBonds[who] ~= nil,
+						who == "Narrator"
+							or Classmates[who] ~= nil
+							or SideBonds[who] ~= nil
+							or StoryCast[who] ~= nil,
 						name .. " has unknown speaker " .. who
 					)
 				end
