@@ -107,6 +107,24 @@ local UndersideDecor: { [number]: Dressing } = {
 			boss = { kit = "HushStage", accent = { 235, 80, 90 } },
 		},
 	},
+	-- World 6, the Still Lake: the Lakeday fair that never happened, frozen on still water.
+	[6] = {
+		corners = { "FairStall", "LanternPost", "MooringPost", "FloatiePile", "GreyJars" },
+		walls = {
+			{ kit = "NoSwimSign", y = 6 },
+			{ kit = "LakedayPoster", y = 5.5 },
+			{ kit = "LanternString", y = 9 },
+		},
+		accents = { { 255, 170, 80 }, { 120, 220, 230 }, { 255, 110, 120 } },
+		centers = {
+			start = { kit = "ArrivalCircle", accent = { 120, 220, 230 } },
+			battle = { kit = "GlassPond", accent = { 255, 170, 80 } },
+			treasure = { kit = "Pedestal", lift = 1.2, accent = { 255, 170, 80 } },
+			safe = { kit = "Lounge", accent = { 120, 170, 150 } },
+			stairs = { kit = "Stairway", accent = { 150, 210, 230 } },
+			boss = { kit = "WheelStage", accent = { 255, 130, 60 } },
+		},
+	},
 }
 
 return UndersideDecor

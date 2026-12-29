@@ -335,4 +335,104 @@ do -- The Library Archive: tall shelves along the back, half of them already emp
 	Stages[5] = l
 end
 
+do -- The Still Lake: a floor of glassy water, a pier running off behind the enemies, lanterns nobody lit, and
+	-- the dark Ferris wheel of the fair that never happened standing out on the water.
+	local DARK, WATER, TEAL, ORANGE = { 10, 22, 28 }, { 50, 96, 110 }, { 120, 220, 230 }, { 255, 170, 80 }
+	local WOOD, PAPER, STEEL = { 120, 96, 80 }, { 236, 226, 206 }, { 60, 76, 86 }
+	local l: { Piece } = {}
+	shell(l, DARK, ORANGE, WATER)
+	-- Still water all around the floor, glassy, with a frozen ripple ring.
+	table.insert(
+		l,
+		block("Lake", { 0, -0.9, 0 }, { 130, 0.2, 130 }, WATER, { material = "Glass", transparency = 0.1 })
+	)
+	for i = 0, 23 do
+		local a = 2 * math.pi * i / 24
+		local piece = block(
+			"Ripple",
+			{ 30 * math.cos(a), -0.7, 30 * math.sin(a) },
+			{ 8, 0.06, 0.3 },
+			TEAL,
+			{ material = "Neon", transparency = 0.5 }
+		)
+		piece.rot = { 0, 90 - math.deg(a), 0 }
+		table.insert(l, piece)
+	end
+	-- The pier, running back into the dark behind the enemies.
+	table.insert(l, block("Pier", { 0, 0.1, -26 }, { 8, 0.4, 14 }, WOOD, { material = "Wood" }))
+	for _, x in { -3.6, 3.6 } do
+		for _, z in { -20, -24, -28 } do
+			table.insert(
+				l,
+				block("Piling", { x, 0.6, z }, { 0.8, 2.4, 0.8 }, { 90, 70, 60 }, { material = "Wood" })
+			)
+		end
+	end
+	-- Lantern strings across the back, every lantern pale except one.
+	for row = 0, 1 do
+		local y, z = 22 + row * 4, -25 + row * 2
+		table.insert(l, block("String", { 0, y + 0.6, z }, { 56, 0.1, 0.1 }, { 40, 50, 56 }))
+		for i = -12, 12 do
+			local lit = (i + row * 5) % 9 == 0
+			table.insert(
+				l,
+				block(
+					"Lantern",
+					{ i * 2.2, y, z },
+					{ 1, 1.1, 1 },
+					if lit then ORANGE else PAPER,
+					{ material = if lit then "Neon" else "Fabric" }
+				)
+			)
+		end
+	end
+	-- The dark Ferris wheel out on the water, back left, and closed fair stalls back right.
+	local cx, cy, cz, r = -20, 14, -26, 10
+	for i = 0, 19 do
+		local a = 2 * math.pi * i / 20
+		local piece = block(
+			"Wheel",
+			{ cx + r * math.cos(a), cy + r * math.sin(a), cz },
+			{ 3.2, 0.5, 0.5 },
+			STEEL,
+			{ material = "Metal" }
+		)
+		piece.rot = { 0, 0, math.deg(a) + 90 }
+		table.insert(l, piece)
+	end
+	for i = 0, 3 do
+		local piece = block("Spoke", { cx, cy, cz }, { 2 * r, 0.3, 0.3 }, STEEL, { material = "Metal" })
+		piece.rot = { 0, 0, i * 45 }
+		table.insert(l, piece)
+	end
+	for _, x in { 16, 23 } do
+		table.insert(l, block("Stall", { x, 2, -22 }, { 5.6, 4, 3 }, WOOD, { material = "Wood" }))
+		table.insert(
+			l,
+			block("Awning", { x, 5.2, -21 }, { 6, 0.4, 3.6 }, { 255, 110, 120 }, { material = "Fabric" })
+		)
+		table.insert(
+			l,
+			block("Shutter", { x, 2, -20.45 }, { 5, 3, 0.1 }, { 200, 210, 214 }, {
+				text = { text = "CLOSED", color = { 70, 90, 110 }, font = "LuckiestGuy" },
+			})
+		)
+	end
+	-- A few lanterns floating on the floor's edge.
+	for i = 0, 7 do
+		local a = 2 * math.pi * i / 8 + 0.3
+		table.insert(
+			l,
+			block(
+				"FloatLantern",
+				{ 21 * math.cos(a), 0.6, 21 * math.sin(a) },
+				{ 0.9, 0.9, 0.9 },
+				if i == 2 then ORANGE else PAPER,
+				{ material = if i == 2 then "Neon" else "Fabric" }
+			)
+		)
+	end
+	Stages[6] = l
+end
+
 return Stages

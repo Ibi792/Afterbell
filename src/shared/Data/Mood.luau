@@ -143,5 +143,28 @@ return {
 			color = { Brightness = 0, Contrast = 0.2, Saturation = 0.1, TintColor = { 255, 238, 222 } },
 			sunRays = { Intensity = 0, Spread = 0 },
 		},
+		-- The Still Lake: midnight on water flat as glass. Cool teal mist, a few warm lanterns.
+		[6] = {
+			lighting = {
+				ClockTime = 0,
+				Brightness = 1,
+				Ambient = { 80, 104, 112 },
+				OutdoorAmbient = { 64, 90, 100 },
+				EnvironmentDiffuseScale = 0.3,
+				EnvironmentSpecularScale = 0.9,
+				ShadowSoftness = 0.25,
+			},
+			atmosphere = {
+				Density = 0.42,
+				Offset = 0,
+				Color = { 70, 100, 110 },
+				Decay = { 30, 50, 60 },
+				Glare = 0,
+				Haze = 2.2,
+			},
+			bloom = { Intensity = 1, Size = 30, Threshold = 0.85 },
+			color = { Brightness = 0, Contrast = 0.18, Saturation = 0.05, TintColor = { 225, 245, 250 } },
+			sunRays = { Intensity = 0, Spread = 0 },
+		},
 	},
 }

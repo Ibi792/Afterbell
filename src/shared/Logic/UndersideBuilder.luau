@@ -106,6 +106,19 @@ UndersideBuilder.Palettes = {
 		},
 		trim = { 240, 200, 120 },
 	},
+	-- World 6, the Still Lake: glassy teal-grey water, unlit lanterns, warm orange coming back.
+	[6] = {
+		wall = { 26, 44, 52 },
+		floor = {
+			start = { 52, 76, 84 },
+			battle = { 40, 66, 76 },
+			treasure = { 255, 170, 80 },
+			safe = { 120, 170, 150 },
+			stairs = { 150, 210, 230 },
+			boss = { 255, 130, 60 },
+		},
+		trim = { 255, 170, 80 },
+	},
 } :: { [number]: Palette }
 UndersideBuilder.Colors = UndersideBuilder.Palettes[1] -- the default (world 1)
 

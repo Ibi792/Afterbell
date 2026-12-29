@@ -53,6 +53,9 @@ local BEATS: { Beat } = {
 	-- The day after: Stillwater buys the pier and cancels Lakeday, Mrs. Lim's first noodle stand goes with
 	-- it and she greys out. Ms. Okafor tells the crew about the glass-flat lake she saw down there as a kid.
 	{ id = "storyLake", dialogue = "LakeGoesStill", after = "nextDay", beat = "storyLibraryBack" },
+	-- Last Lakeday falls: back in the hub the Lakeday sign is gone, Mrs. Lim has her color back and opens
+	-- her stand for real, and Ms. Okafor asks to come along next time.
+	{ id = "storyLakeBack", dialogue = "LakedayIsBack", after = "boss", world = 6 },
 }
 Story.BEATS = BEATS
 
@@ -137,8 +140,8 @@ local TOWNSFOLK: { Townsperson } = {
 	-- Then the library goes on Ms. Hale's closing list. Ms. Okafor stays grey until world 5, The Library
 	-- Archive (built from her problem, Data/Worlds), is cleared.
 	{ id = "Okafor", after = "storyLibrary", backWorld = 5 },
-	-- Then Stillwater buys the pier and Lakeday is cancelled. Mrs. Lim stays grey until world 6 (the lake,
-	-- pitched in the backlog Questions, not built yet) is cleared.
+	-- Then Stillwater buys the pier and Lakeday is cancelled. Mrs. Lim stays grey until world 6, The Still
+	-- Lake (built from her problem, Data/Worlds), is cleared.
 	{ id = "Lim", after = "storyLake", backWorld = 6 },
 }
 Story.TOWNSFOLK = TOWNSFOLK

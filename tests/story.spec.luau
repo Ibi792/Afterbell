@@ -111,6 +111,8 @@ return function(t)
 		seen.storyLibraryBack = true
 		t.ok(Story.anyLeft(seen), "the lake scene still waits")
 		seen.storyLake = true
+		t.ok(Story.anyLeft(seen), "Lakeday coming back still waits")
+		seen.storyLakeBack = true
 		t.ok(not Story.anyLeft(seen))
 	end)
 
@@ -156,6 +158,8 @@ return function(t)
 		seen.storyLibraryBack = true
 		t.ok(Story.anyLeft(seen), "the lake scene waits for the next day")
 		seen.storyLake = true
+		t.ok(Story.anyLeft(seen), "Lakeday coming back waits for world 6")
+		seen.storyLakeBack = true
 		t.ok(not Story.anyLeft(seen), "the server can stop watching")
 	end)
 
@@ -169,6 +173,7 @@ return function(t)
 				"LibraryOnTheList",
 				"LibraryReopens",
 				"LakeGoesStill",
+				"LakedayIsBack",
 			}
 		do
 			local def = loadDialogue(id)
@@ -680,5 +685,44 @@ return function(t)
 		t.ok(not Story.hubLook(sign, { storyBadge = true }, {}).visible, "not there before the scene")
 		t.ok(Story.hubLook(sign, seen, { [5] = true }).visible, "there after it")
 		t.ok(not Story.hubLook(sign, seen, { [6] = true }).visible, "gone after world 6")
+	end)
+
+	t.test("Lakeday comes back in the hub after world 6", function()
+		local seen = {
+			storyHeardIt = true,
+			storyBadge = true,
+			storyArcade = true,
+			storyArcadeBack = true,
+			storyLibrary = true,
+			storyLibraryBack = true,
+			storyLake = true,
+		}
+		local clock = {
+			day = 40,
+			seenOn = {
+				storyBadge = 10,
+				storyArcade = 11,
+				storyArcadeBack = 20,
+				storyLibrary = 21,
+				storyLibraryBack = 30,
+				storyLake = 31,
+			},
+		}
+		local five = { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true }
+		t.eq(Story.nextBeat(seen, true, five, clock), nil, "waits for world 6")
+		local six = table.clone(five)
+		six[6] = true
+		local beat = Story.nextBeat(seen, true, six, clock)
+		t.ok(beat ~= nil)
+		t.eq((beat :: any).id, "storyLakeBack")
+		t.eq((beat :: any).dialogue, "LakedayIsBack")
+		local def = loadDialogue("LakedayIsBack")
+		t.eq(def.nodes["end"].effects.setFlags[1], "storyLakeBack", "the last node sets the beat's flag")
+		for _, who in { "Lim", "Okafor", "Juno" } do
+			t.ok(table.find(def.cast, who) ~= nil, who .. " is in the scene")
+		end
+		seen.storyLakeBack = true
+		t.eq(Story.nextBeat(seen, true, six, clock), nil, "plays once")
+		t.ok(not Story.townGreyedOut("Lim", seen, {}, six), "Mrs. Lim has her color back")
 	end)
 end

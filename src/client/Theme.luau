@@ -159,6 +159,14 @@ Theme.Riot.Worlds = {
 		second = Color3.fromRGB(235, 80, 90),
 		third = Color3.fromRGB(190, 170, 255),
 	},
+	[6] = { -- The Still Lake
+		bg = Color3.fromRGB(12, 24, 30),
+		stripe = Color3.fromRGB(20, 40, 48),
+		text = Color3.fromRGB(226, 244, 248),
+		main = Color3.fromRGB(255, 170, 80),
+		second = Color3.fromRGB(120, 220, 230),
+		third = Color3.fromRGB(255, 110, 120),
+	},
 }
 
 -- The night palette for a world (falls back to world 1).

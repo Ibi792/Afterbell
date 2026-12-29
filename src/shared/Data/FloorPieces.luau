@@ -104,6 +104,24 @@ local FloorPieces: { [string]: PieceSet } = {
 		stairs = { "Rolling Ladder", "Spiral Stacks" },
 		boss = { "The Closed Stacks" },
 	},
+	-- World 6: the Lakeday fair that never happened, frozen on a lake gone flat as glass.
+	World6 = {
+		start = { "Pier Steps", "Ticket Booth" },
+		battle = {
+			"The Pier",
+			"Lantern Row",
+			"Empty Stalls",
+			"Boathouse",
+			"Duck Pond Game",
+			"Bandstand",
+			"Fishing Dock",
+			"Glass Shallows",
+		},
+		treasure = { "Prize Tent", "Lost Tackle Box" },
+		safe = { "Picnic Blanket", "Rowboat" },
+		stairs = { "Diving Board", "Slipway" },
+		boss = { "The Fairground Wheel" },
+	},
 }
 
 return FloorPieces

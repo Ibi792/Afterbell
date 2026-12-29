@@ -3,6 +3,7 @@
 -- World 2 (further down) comes from Priya's: an exam that never ends. World 3 comes from Theo's: a stage
 -- where the crowd never stops judging. World 4 comes from Mr. Hollis's: an arcade where every game gave up.
 -- World 5 comes from Ms. Okafor's: a library where every book is being put away for good.
+-- World 6 comes from Mrs. Lim's: the Lakeday fair that never happened, frozen on a lake gone still.
 -- Cartoon party leftovers that came to life. Nothing scary, nothing gross.
 -- Stats are a first pass for CombatMath (attack vs defense, speed sets turn order). Tune freely.
 -- Affinities: anything not listed is "normal". Every enemy has at least one weakness (tests check).
@@ -654,6 +655,142 @@ local Enemies: { [string]: EnemyDef } = {
 		dropChance = 100,
 		boss = true,
 	},
+	-- World 6: The Still Lake, from Mrs. Lim's problem. Stillwater bought the pier and cancelled Lakeday,
+	-- the summer fair where she was finally going to open her first noodle stand, and she's decided some
+	-- dreams are better kept in a notebook. Down here it's the fair that never happened, frozen on a lake
+	-- gone flat as glass. Glassy teal water, paper lanterns nobody lit. Tuned for about levels 26 to 30.
+	-- Opens after The Big Hush.
+	FlatRipple = {
+		id = "FlatRipple",
+		name = "Flat Ripple",
+		world = 6,
+		blurb = "A splash that froze halfway up and decided to stay that way. Very calm. Too calm.",
+		level = 26,
+		hp = 190,
+		attack = 38,
+		defense = 30,
+		speed = 24,
+		affinities = { Volt = "weak", Frost = "resist" },
+		skills = {
+			{ id = "notARipple", name = "Not a Ripple", element = "Frost", power = 58, target = "one" },
+			{ id = "glassCalm", name = "Glass Calm", element = "Void", power = 40, target = "all" },
+		},
+		xp = 66,
+		marks = 44,
+		drops = { "JuiceBox", "FizzyPop" },
+	},
+	UnlitLantern = {
+		id = "UnlitLantern",
+		name = "Unlit Lantern",
+		world = 6,
+		blurb = "A paper lantern that was never lit. It sulks about it, and it's very good at sulking.",
+		level = 26,
+		hp = 180,
+		attack = 39,
+		defense = 28,
+		speed = 26,
+		affinities = { Radiant = "weak", Void = "resist" },
+		skills = {
+			{ id = "sulk", name = "Sulk", element = "Void", power = 58, target = "one" },
+			{ id = "paperFlutter", name = "Paper Flutter", element = "Gale", power = 40, target = "all" },
+		},
+		xp = 68,
+		marks = 44,
+		drops = { "FizzyPop", "TrailMix" },
+	},
+	PierPost = {
+		id = "PierPost",
+		name = "Pier Post",
+		world = 6,
+		blurb = "A barnacled post with a NO SWIMMING sign for a face. It has a lot of rules.",
+		level = 27,
+		hp = 215,
+		attack = 38,
+		defense = 35,
+		speed = 13,
+		affinities = { Gale = "weak", Physical = "resist" },
+		skills = {
+			{
+				id = "rulesAreRules",
+				name = "Rules Are Rules",
+				element = "Physical",
+				power = 60,
+				target = "one",
+			},
+			{ id = "splinter", name = "Splinter", element = "Physical", power = 40, target = "all" },
+		},
+		xp = 70,
+		marks = 46,
+		drops = { "TrailMix", "FizzyPop" },
+	},
+	DeflatedFloatie = {
+		id = "DeflatedFloatie",
+		name = "Deflated Floatie",
+		world = 6,
+		blurb = "A duck floatie nobody ever blew up. It wheezes sadly and bounces off everything.",
+		level = 28,
+		hp = 185,
+		attack = 40,
+		defense = 28,
+		speed = 30,
+		affinities = { Physical = "weak", Gale = "resist" },
+		skills = {
+			{ id = "wheeze", name = "Wheeze", element = "Gale", power = 60, target = "one" },
+			{ id = "sadSqueak", name = "Sad Squeak", element = "Volt", power = 42, target = "all" },
+		},
+		xp = 72,
+		marks = 48,
+		drops = { "JuiceBox", "TrailMix" },
+	},
+	ColdNoodleKnot = {
+		id = "ColdNoodleKnot",
+		name = "Cold Noodle Knot",
+		world = 6,
+		blurb = "Mrs. Lim's recipes, tangled into a knot and gone cold. It wants to be soup again.",
+		level = 28,
+		hp = 205,
+		attack = 40,
+		defense = 32,
+		speed = 18,
+		affinities = { Blaze = "weak", Frost = "resist" },
+		skills = {
+			{ id = "tangle", name = "Tangle", element = "Physical", power = 60, target = "one" },
+			{ id = "goneCold", name = "Gone Cold", element = "Frost", power = 42, target = "all" },
+		},
+		xp = 74,
+		marks = 50,
+		drops = { "FizzyPop", "JuiceBox" },
+	},
+	-- World 6 boss, Mrs. Lim's Hollow. A dark Ferris wheel standing in the still water, every car empty,
+	-- a CLOSED FOR CALM sign on its hub: sure that some dreams are better kept in a notebook, where they
+	-- can't go wrong.
+	LastLakeday = {
+		id = "LastLakeday",
+		name = "Last Lakeday",
+		world = 6,
+		blurb = "A dark Ferris wheel standing in still water. Every car is empty. CLOSED FOR CALM, says its sign.",
+		level = 30,
+		hp = 1200,
+		attack = 41,
+		defense = 34,
+		speed = 17,
+		affinities = { Blaze = "weak", Volt = "weak", Frost = "resist" },
+		skills = {
+			{
+				id = "someDreamsWait",
+				name = "Some Dreams Wait",
+				element = "Void",
+				power = 62,
+				target = "one",
+			},
+			{ id = "stillWater", name = "Still Water", element = "Frost", power = 42, target = "all" },
+		},
+		xp = 460,
+		marks = 240,
+		drops = { "TrailMix" },
+		dropChance = 100,
+		boss = true,
+	},
 	-- Collectors (docs/STORY.md): Stillwater's faceless workers in grey suits, one per world, tuned to it.
 	-- They bottle up the feelings people bury. Rare, and they never have an Echo to give: there's
 	-- nothing inside. Weak to Radiant (being seen) and Gale (things getting stirred up).
@@ -758,6 +895,27 @@ local Enemies: { [string]: EnemyDef } = {
 		},
 		xp = 84,
 		marks = 74,
+		drops = { "FizzyPop", "TrailMix" },
+		dropChance = 60,
+		rare = true,
+	},
+	CollectorW6 = {
+		id = "CollectorW6",
+		name = "Collector",
+		world = 6,
+		blurb = "A grey suit with no face, carrying a jar of lake fog. It wants what you won't say.",
+		level = 28,
+		hp = 260,
+		attack = 39,
+		defense = 33,
+		speed = 22,
+		affinities = { Radiant = "weak", Gale = "weak", Void = "null" },
+		skills = {
+			{ id = "bottleUp", name = "Bottle Up", element = "Void", power = 58, target = "one" },
+			{ id = "hush", name = "Hush", element = "Physical", power = 40, target = "all" },
+		},
+		xp = 96,
+		marks = 84,
 		drops = { "FizzyPop", "TrailMix" },
 		dropChance = 60,
 		rare = true,

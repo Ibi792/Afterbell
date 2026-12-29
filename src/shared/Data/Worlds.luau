@@ -52,6 +52,14 @@ local Worlds: { World } = {
 		pieces = "World5",
 		clearedText = "You beat The Big Hush! Every book in the archive falls open at once, and the whole place starts whispering. You head home.",
 	},
+	{
+		id = 6,
+		name = "The Still Lake",
+		from = "Lim",
+		town = true,
+		pieces = "World6",
+		clearedText = "You beat Last Lakeday! The Ferris wheel lurches, every lantern on the lake lights up at once, and the water starts to ripple. You head home.",
+	},
 }
 
 return Worlds

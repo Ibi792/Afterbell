@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-29: World 6, The Still Lake, and Lakeday is back on
+
+- A new Underside world built from Mrs. Lim's problem: the Lakeday fair that never happened, frozen on a lake gone flat as glass. Glassy teal water, a pier, paper lanterns nobody lit, closed fair stalls. Rooms like the Pier, Lantern Row, the Boathouse and the Bandstand.
+- Five new enemies (levels 26 to 30): Flat Ripple, Unlit Lantern, Pier Post, Deflated Floatie and Cold Noodle Knot, plus a Collector. Each has its own model and idle moves.
+- The boss is Last Lakeday, a dark Ferris wheel standing in the water with CLOSED FOR CALM on its hub. Its first clear gives a new rare charm, Grandma's Ladle (+30 max HP, +6 max SP).
+- Beat it and Mrs. Lim gets her color back, the Lakeday sign by the lunch counter comes down, and a short scene plays back in the hub. She opens her noodle stand for real, and Ms. Okafor asks to come along next time the bell rings.
+- No world 6 Echoes yet, same as worlds 4 and 5.
+- **Try it:** on a save that beat The Big Hush and saw Mrs. Lim's lake scene, tap Into the Underside in the Evening and pick 6 · The Still Lake. Clear it, and the scene starts when you get back. Then walk to the lunch counter in the hallway.
+
 ## 2026-12-28: The lake goes still
 
 - New Act 2 story scene, the day after the library reopens. Stillwater bought the pier and cancelled Lakeday, the town's summer fair, where Mrs. Lim was finally going to open her first noodle stand. She greys out.

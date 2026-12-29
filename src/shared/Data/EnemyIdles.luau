@@ -147,6 +147,33 @@ local idles: { [string]: { Move } } = {
 		{ part = "Dust", kind = "bob", speed = 0.6, amount = 0.5 },
 	},
 	CollectorW5 = { { part = "Jar", kind = "sway", speed = 0.4, amount = 4 } },
+
+	-- World 6, The Still Lake
+	FlatRipple = {
+		{ part = "Drop", kind = "bob", speed = 0.5, amount = 0.3 },
+		{ part = "Crown", kind = "tremble", speed = 0.6, amount = 0.04 },
+	},
+	UnlitLantern = {
+		{ part = "Tassel", kind = "sway", speed = 0.9, amount = 12, around = "Bottom" },
+		{ part = "Glow", kind = "blink", speed = 0.4 },
+	},
+	PierPost = {
+		{ part = "Sign", kind = "tremble", speed = 0.5, amount = 0.04 },
+		{ part = "Gull", kind = "bob", speed = 1.2, amount = 0.3 },
+	},
+	DeflatedFloatie = {
+		{ part = "Air", kind = "bob", speed = 1.4, amount = 0.4 },
+		{ part = "Ring", kind = "bob", speed = 0.7, amount = 0.12 },
+	},
+	ColdNoodleKnot = {
+		{ part = "Noodle", kind = "tremble", speed = 0.7, amount = 0.06 },
+		{ part = "Chopstick", kind = "sway", axis = "x", speed = 0.8, amount = 6 },
+	},
+	LastLakeday = {
+		{ part = "Car", kind = "sway", speed = 0.4, amount = 4 },
+		{ part = "Bulb", kind = "blink", speed = 0.3 },
+	},
+	CollectorW6 = { { part = "Jar", kind = "sway", speed = 0.4, amount = 4 } },
 }
 
 return idles

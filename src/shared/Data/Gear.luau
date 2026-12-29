@@ -131,6 +131,16 @@ local Gear: { [string]: GearDef } = {
 		rare = true,
 		world = 5,
 	},
+	GrandmasLadle = {
+		id = "GrandmasLadle",
+		name = "Grandma's Ladle",
+		blurb = "+30 max HP, +6 max SP. From The Still Lake. It stirred soup by a river once.",
+		slot = "charm",
+		bonus = { maxHp = 30, maxSp = 6 },
+		price = nil,
+		rare = true,
+		world = 6,
+	},
 	-- Side Bond gifts
 	RosasBrush = {
 		id = "RosasBrush",

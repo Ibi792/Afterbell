@@ -2289,6 +2289,126 @@ Kits.DueSlips = {
 	}),
 }
 
+-- World 6, the Still Lake. The Lakeday fair that never happened, frozen on water flat as glass.
+local LAKE_WATER = { 60, 110, 124 }
+local LAKE_DEEP = { 22, 40, 48 }
+local LAKE_TEAL = { 120, 220, 230 }
+local LAKE_ORANGE = { 255, 170, 80 }
+local LAKE_RED = { 255, 110, 120 }
+local LAKE_WOOD = { 120, 96, 80 }
+local LAKE_PAPER = { 236, 226, 206 }
+
+-- A fair stall that never opened: counter, shutter down, striped awning. Back to the wall (-Z).
+local fairStall: { Piece } = {
+	block("Counter", { 0, 1.2, -0.2 }, { 3.4, 2.4, 1.4 }, LAKE_WOOD, { material = "Wood" }),
+	block("Shutter", { 0, 1.3, 0.53 }, { 3.1, 1.8, 0.06 }, { 200, 210, 214 }, {
+		collide = false,
+		material = "Metal",
+		text = { text = "CLOSED", font = "GothamBlack", color = SLATE },
+	}),
+	block("Post", { -1.55, 2.8, -0.8 }, { 0.2, 5.6, 0.2 }, LAKE_WOOD, DECO),
+	block("Post", { 1.55, 2.8, -0.8 }, { 0.2, 5.6, 0.2 }, LAKE_WOOD, DECO),
+}
+for i = 0, 3 do
+	table.insert(
+		fairStall,
+		block(
+			"Awning",
+			{ -1.275 + i * 0.85, 5.5, -0.2 },
+			{ 0.85, 0.2, 1.8 },
+			if i % 2 == 0 then LAKE_RED else CREAM,
+			{ collide = false, material = "Fabric", accent = i % 2 == 0, rot = { -12, 0, 0 } }
+		)
+	)
+end
+Kits.FairStall = fairStall
+
+-- A lantern pole with paper lanterns that never got lit. The lowest one has started to glow again.
+Kits.LanternPost = {
+	post("Base", { 0, 0.15, 0 }, 0.3, 1.4, LAKE_DEEP, { material = "Metal" }),
+	post("Pole", { 0, 3, 0 }, 6, 0.25, LAKE_WOOD, { material = "Wood" }),
+	block("Arm", { 0.6, 5.8, 0 }, { 1.4, 0.15, 0.15 }, LAKE_WOOD, DECO),
+	block("Arm", { -0.6, 4.6, 0 }, { 1.4, 0.15, 0.15 }, LAKE_WOOD, DECO),
+	ball(
+		"Lantern",
+		{ 1.1, 5.1, 0 },
+		1,
+		LAKE_PAPER,
+		{ collide = false, material = "Fabric", transparency = 0.1 }
+	),
+	ball("Lantern", { -1.1, 3.9, 0 }, 1, LAKE_ORANGE, {
+		collide = false,
+		material = "Neon",
+		accent = true,
+		transparency = 0.2,
+		light = { range = 14, brightness = 0.7, color = LAKE_ORANGE },
+	}),
+}
+
+-- A barnacled mooring post with a coil of rope that never tied anything.
+Kits.MooringPost = {
+	post("Post", { 0, 1.6, 0 }, 3.2, 1.1, LAKE_WOOD, { material = "Wood" }),
+	post("Cap", { 0, 3.25, 0 }, 0.15, 1.2, LAKE_DEEP, DECO),
+	post("Rope", { 0, 1.4, 0 }, 0.5, 1.4, { 210, 190, 150 }, { collide = false, material = "Fabric" }),
+	ball("Barnacle", { 0.5, 0.5, 0.2 }, 0.35, { 200, 210, 214 }, DECO),
+	ball("Barnacle", { -0.3, 0.8, 0.5 }, 0.3, { 200, 210, 214 }, DECO),
+	ball("Barnacle", { 0.2, 2.3, 0.5 }, 0.25, LAKE_TEAL, { collide = false, accent = true }),
+}
+
+-- A heap of deflated duck floaties nobody blew up for the fair.
+Kits.FloatiePile = {
+	post("Ring", { -0.4, 0.15, -0.2 }, 0.3, 2.2, { 255, 214, 80 }, DECO),
+	ball("Head", { -1.2, 0.4, 0.4 }, 0.7, { 255, 214, 80 }, DECO),
+	block("Beak", { -1.4, 0.4, 0.8 }, { 0.3, 0.15, 0.3 }, LAKE_ORANGE, DECO),
+	post("Ring", { 0.7, 0.42, 0.3 }, 0.25, 1.9, LAKE_RED, { collide = false, accent = true }),
+	ball("Head", { 1.4, 0.7, 0.9 }, 0.6, LAKE_RED, { collide = false, accent = true }),
+	post("Ring", { 0.2, 0.15, 1.2 }, 0.3, 1.4, LAKE_TEAL, DECO),
+}
+
+-- Wall kits.
+Kits.NoSwimSign = {
+	block("Sign", { 0, 0, 0.08 }, { 4, 2.2, 0.15 }, CALM, {
+		collide = false,
+		text = { text = "NO SWIMMING\nNO SPLASHING\nSTAY CALM", font = "GothamBlack", color = SLATE },
+	}),
+	block("Strip", { 0, -1.35, 0.08 }, { 4, 0.5, 0.15 }, SLATE, {
+		collide = false,
+		accent = true,
+		text = { text = "STILLWATER CALM WATERS", font = "Gotham", color = CALM },
+	}),
+}
+
+Kits.LakedayPoster = {
+	block("Paper", { 0, 0, 0.06 }, { 3, 4, 0.1 }, LAKE_PAPER, {
+		collide = false,
+		accent = true,
+		text = { text = "LAKEDAY!\nrides\nlanterns\nnoodles", font = "FredokaOne", color = { 40, 80, 96 } },
+	}),
+	block("Cancelled", { 0, 0.2, 0.13 }, { 3.6, 0.6, 0.04 }, SLATE, {
+		collide = false,
+		rot = { 0, 0, 18 },
+		text = { text = "CANCELLED", font = "GothamBlack", color = CALM },
+	}),
+}
+
+local lanternString: { Piece } = {
+	block("Line", { 0, 0.3, 0.1 }, { 7, 0.06, 0.06 }, LAKE_DEEP, DECO),
+}
+for i = -3, 3 do
+	local lit = i == 0
+	table.insert(
+		lanternString,
+		ball(
+			"Lantern",
+			{ i * 1.05, -0.15 - (3 - math.abs(i)) * 0.08, 0.35 },
+			0.6,
+			if lit then LAKE_ORANGE else LAKE_PAPER,
+			{ collide = false, material = if lit then "Neon" else "Fabric", accent = lit }
+		)
+	)
+end
+Kits.LanternString = lanternString
+
 -- Underside centerpieces: one per room kind in the middle of each room (Data/UndersideDecor `centers`).
 -- The middle stays walkable: anything solid and taller than a step stands in the diagonal corners of the
 -- middle, out of the straight lanes between the doors, and everything stays within 13.5 studs of the middle.
@@ -2719,6 +2839,52 @@ Kits.StoryRug = join(
 	end)
 )
 
+-- World 6 battle: a round patch of lake gone flat as glass, a frozen ripple, little paper lanterns
+-- floating on it, and a lantern post on each diagonal.
+local pondLanterns: { Piece } = {}
+for i = 0, 5 do
+	local a = i * math.pi / 3 + 0.4
+	local r = if i % 2 == 0 then 4 else 7.5
+	table.insert(
+		pondLanterns,
+		ball(
+			"FloatLantern",
+			{ r * math.cos(a), 0.45, r * math.sin(a) },
+			0.8,
+			if i == 0 then LAKE_ORANGE else LAKE_PAPER,
+			{ collide = false, material = if i == 0 then "Neon" else "Fabric", accent = i == 0 }
+		)
+	)
+end
+Kits.GlassPond = join(
+	{
+		disc("Water", 0.06, 0.08, 22, LAKE_WATER, {
+			collide = false,
+			material = "Glass",
+			transparency = 0.25,
+		}),
+		disc("Deep", 0.1, 0.04, 10, LAKE_DEEP, { collide = false, material = "Glass", transparency = 0.2 }),
+	},
+	ring("Ripple", 6, 18, 0.14, { 0.04, 0.25 }, LAKE_TEAL, {
+		collide = false,
+		material = "Neon",
+		transparency = 0.45,
+	}),
+	ring(
+		"PondEdge",
+		11,
+		24,
+		0.12,
+		{ 0.06, 0.5 },
+		LAKE_ORANGE,
+		{ collide = false, material = "Neon", accent = true }
+	),
+	pondLanterns,
+	diagonals(11, function(x, z)
+		return lampPost(x, z, 4.5, LAKE_ORANGE, false)
+	end)
+)
+
 -- Boss set pieces: a big disc for the boss to stand on and a backdrop on the north side (-Z) with a sign.
 -- The backdrop's towers stand beside the north lane; the arch over it is high enough to walk under.
 local function backdrop(
@@ -2924,6 +3090,77 @@ Kits.HushStage = join(
 		{ collide = false, material = "Neon", accent = true }
 	),
 	backdrop(LIB_OX, "Wood", "THE END", LIB_BRASS)
+)
+
+-- World 6 boss, Last Lakeday: a dark little Ferris wheel over the arch, CLOSED FOR CALM on its stage.
+local function ferrisWheel(): { Piece }
+	local out: { Piece } = {}
+	local cy, cz, r = 11.2, -12.6, 1.6
+	for i = 0, 11 do
+		local a = 2 * math.pi * i / 12
+		table.insert(
+			out,
+			block("WheelRim", { r * math.cos(a), cy + r * math.sin(a), cz }, { 0.9, 0.18, 0.18 }, LAKE_TEAL, {
+				collide = false,
+				material = "Neon",
+				accent = true,
+				rot = { 0, 0, math.deg(a) + 90 },
+			})
+		)
+	end
+	for i = 0, 3 do
+		table.insert(
+			out,
+			block("Spoke", { 0, cy, cz }, { 2 * r, 0.1, 0.1 }, { 70, 90, 100 }, {
+				collide = false,
+				material = "Metal",
+				rot = { 0, 0, i * 45 },
+			})
+		)
+	end
+	for i = 0, 5 do
+		local a = 2 * math.pi * i / 6
+		local lit = i == 0
+		table.insert(
+			out,
+			block(
+				"Car",
+				{ r * math.cos(a), cy + r * math.sin(a) - 0.35, cz + 0.3 },
+				{ 0.55, 0.45, 0.4 },
+				if lit then LAKE_ORANGE else { 70, 90, 100 },
+				{ collide = false, material = if lit then "Neon" else "Metal", accent = lit }
+			)
+		)
+	end
+	table.insert(
+		out,
+		ball("Hub", { 0, cy, cz + 0.1 }, 0.5, LAKE_ORANGE, { collide = false, material = "Neon" })
+	)
+	return out
+end
+Kits.WheelStage = join(
+	{
+		disc("Disc", 0.1, 0.12, 22, LAKE_WATER, { collide = false, material = "Glass", transparency = 0.15 }),
+		disc(
+			"DiscGlow",
+			0.17,
+			0.04,
+			12,
+			LAKE_ORANGE,
+			{ collide = false, material = "Neon", accent = true, transparency = 0.4 }
+		),
+	},
+	ferrisWheel(),
+	ring(
+		"DiscEdge",
+		11,
+		24,
+		0.12,
+		{ 0.14, 0.5 },
+		LAKE_TEAL,
+		{ collide = false, material = "Neon", accent = true }
+	),
+	backdrop(LAKE_DEEP, "Wood", "CLOSED FOR CALM", LAKE_ORANGE)
 )
 
 return Kits

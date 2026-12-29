@@ -52,9 +52,9 @@ The playtest list is done, so the story moves on. In this order.
   - [ ] `[needs-isaac]` **World 5 Echoes.** Waiting on the pitch below. When building: add `["5"] = true` to `OwnedEchoes.LATE_BOSS_ECHOES` like world 4.
 - [x] **What comes after the library.** STORY.md's Act 2 list ends with the lake, then Ms. Hale's own Hollow. Next session: write the next story beat (the day after `storyLibraryBack`) and pitch world 6 under Questions before building it. (Done: `storyLake` beat, `LakeGoesStill` scene with Juno, Mrs. Lim and Ms. Okafor. Stillwater buys the pier and cancels Lakeday, Mrs. Lim's first noodle stand goes with it, she greys out (`Story.TOWNSFOLK`, `backWorld = 6`), and Ms. Okafor tells the crew about the glass-flat lake she saw as a kid. `Kits.LakedayCancelled` by the lunch counter (`showAfter = "storyLake"`, `lightWorld = 6`). Preview: `render.js act2` saves `act2-lake`. World 6 pitch is under Questions.)
 - [ ] **World 6: The Still Lake** (Mrs. Lim). Built like world 5, from the pitch under Questions. If Isaac left notes on the pitch, follow them; if not, build it as pitched. Steps, in order:
-  - [ ] Playable world: `Data/Worlds` entry (a `town` world from Lim), the five enemies and the boss (levels 26 to 30) plus a Collector, looks and idle moves, `FloorPieces.World6`, palette 6, night mood, UI colors, a battle stage, Underside decor, a centerpiece, the boss stage and a rare piece. Beating the boss brings Mrs. Lim's color back and takes the Lakeday sign down (`lightWorld = 6`, already on the sign).
-  - [ ] **Lakeday is back on.** New beat `storyLakeBack` back in the hub after world 6: the pier is the town's again, Mrs. Lim opens her stand for real, and Ms. Okafor asks to come along next time (sets her up to join the crew).
-  - [ ] `[needs-isaac]` **World 6 Echoes.** Pitch them with the world, like worlds 4 and 5. When building: add `["6"] = true` to `OwnedEchoes.LATE_BOSS_ECHOES`.
+  - [x] Playable world: `Data/Worlds` entry (a `town` world from Lim), the five enemies and the boss (levels 26 to 30) plus a Collector, looks and idle moves, `FloorPieces.World6`, palette 6, night mood, UI colors, a battle stage, Underside decor, a centerpiece, the boss stage and a rare piece. Beating the boss brings Mrs. Lim's color back and takes the Lakeday sign down (`lightWorld = 6`, already on the sign). (Done: Flat Ripple, Unlit Lantern, Pier Post, Deflated Floatie, Cold Noodle Knot and the boss Last Lakeday plus a Collector, a glassy lake battle stage with a pier, lantern strings and a dark Ferris wheel, Underside decor (fair stalls, lantern posts, mooring posts, floatie piles, NO SWIMMING signs, Lakeday posters, lantern strings), the `GlassPond` centerpiece, the `WheelStage` boss stage (CLOSED FOR CALM) and a rare charm, Grandma's Ladle. Built as pitched since there were no notes on it.)
+  - [x] **Lakeday is back on.** New beat `storyLakeBack` back in the hub after world 6: the pier is the town's again, Mrs. Lim opens her stand for real, and Ms. Okafor asks to come along next time (sets her up to join the crew). (Done: `LakedayIsBack` scene with Juno, Mrs. Lim and Ms. Okafor. Whether she actually joins now or in Act 3 is still the open question on the world 6 pitch.)
+  - [ ] `[needs-isaac]` **World 6 Echoes.** Waiting on the pitch below. When building: add `["6"] = true` to `OwnedEchoes.LATE_BOSS_ECHOES`.
 - [ ] **Ms. Hale's own Hollow.** The Act 2 twist from STORY.md. After the lake: write the beat where the crew finds out why Ms. Hale believes feelings get in the way, and pitch world 7 under Questions before building it.
 
 
@@ -251,13 +251,22 @@ Isaac: hands off. Claude makes original sounds and a GitHub job uploads them to 
 
 ## Questions
 
-- [ ] `[needs-isaac]` **World 6 pitch: The Still Lake** (Mrs. Lim, plus the whole town). Building it next unless you say otherwise. Stillwater bought the pier and the lake went flat as glass; down there it's the Lakeday fair that never happened, frozen on still water at night. Names are placeholders:
+- [ ] `[needs-isaac]` **World 6 pitch: The Still Lake** (Mrs. Lim, plus the whole town). Built 12-29 as pitched; tell me what to change. Stillwater bought the pier and the lake went flat as glass; down there it's the Lakeday fair that never happened, frozen on still water at night. Names are placeholders:
   - **Look:** glassy teal-grey water you can walk on, a long pier, rows of paper lanterns that never got lit, closed fair stalls. Accent: warm lantern orange that slowly comes back as you clear rooms. Rooms like the Pier, the Boathouse, the Lantern Row, the Empty Stalls.
   - **Enemies (levels 26 to 30):** Flat Ripple (a ring of water frozen mid-splash), Unlit Lantern (a paper lantern that sulks), Pier Post (a barnacled post with a NO SWIMMING sign for a face), Deflated Floatie (a sad duck float that wheezes), Cold Noodle Knot (Mrs. Lim's recipes, tangled up and gone cold). Plus a Collector with a jar of lake fog.
   - **Boss: Last Lakeday.** A dark Ferris wheel standing in the still water, every car empty, a CLOSED FOR CALM sign on its hub. Its theme: "some dreams are better kept in a notebook."
   - **Rare piece:** Grandma's Ladle (a charm, from Mrs. Lim's grandmother's river stand in her rank 1 scene).
   - **Echoes:** one per enemy, same as the world 4 and 5 pitches. I'll write them up next to this once the world is in.
   - **Ms. Okafor:** in the scene she's the only one who's seen the lake. Should she join the crew after world 6 (the "grown-up who heard it as a kid" from STORY.md), or wait until Act 3?
+
+- [ ] `[needs-isaac]` **World 6 Echoes pitch.** One per enemy, rooted in water, festivals and keeping a dream going (Mrs. Lim's problem). Names are placeholders, rules get checked against the others when built:
+  - **Ripple** (Flat Ripple, Volt). Root: Poseidon, who stirs up still seas. When its user hits a weakness, the next ally's skill costs half SP.
+  - **First Lantern** (Unlit Lantern, Radiant). Root: the Lantern Festival story, lights hung so no one is forgotten. At the start of each round, any ally below half HP gets 8% HP back.
+  - **Steady Post** (Pier Post, Physical). Root: Atlas, holding the sky up without complaining. Its user takes 10% less damage from every hit.
+  - **Second Wind** (Deflated Floatie, Gale). Root: Aeolus, keeper of the winds. Once per fight, when its user drops below a quarter HP, they get 25% back.
+  - **Family Recipe** (Cold Noodle Knot, Blaze). Root: Hestia, goddess of the hearth and the shared meal. Snacks its user eats heal 50% more.
+  - **Lakeday** (Last Lakeday, Frost). Root: the Lady of the Lake, who kept a gift safe under the water until the right day. When an enemy falls, the whole crew gets 4 SP.
+  Yes to all, or tell me which to change.
 
 - [ ] `[needs-isaac]` **World 5 Echoes pitch.** One per enemy, rooted in stories about stories, memory and speaking up (Ms. Okafor's problem). Names are placeholders:
   - **Night Light** (Shushing Lamp, Radiant). Root: Prometheus, bringing light to people. Its user's Radiant skills also give each ally 3 SP.

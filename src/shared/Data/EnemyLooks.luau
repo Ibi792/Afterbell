@@ -926,6 +926,220 @@ do -- The world 5 boss: a giant book locked shut, its ribbon bookmark held to it
 	Looks.TheBigHush = l
 end
 
+-- World 6: the Still Lake ----------------------------------------------------------------------------------
+
+local LAKE = { 70, 130, 146 }
+local LAKE_LIGHT = { 150, 220, 230 }
+local LANTERN = { 255, 170, 80 }
+local PIER_WOOD = { 120, 96, 80 }
+local NOODLE = { 250, 230, 170 }
+local DUCK = { 255, 214, 80 }
+
+do -- A splash frozen halfway up: a crown of water round a tall column, one drop stuck in the air.
+	local glass = { material = "Glass", transparency = 0.2 }
+	local l: { Piece } = {
+		post("Pool", { 0, 0.2, 0 }, 0.4, 6, LAKE, glass),
+		post("Ring", { 0, 0.6, 0 }, 0.6, 4.4, LAKE_LIGHT, { material = "Glass", transparency = 0.3 }),
+		block(
+			"Crest",
+			{ 0, 3, 0 },
+			{ 2.2, 4.4, 1.6 },
+			LAKE_LIGHT,
+			{ material = "Glass", transparency = 0.1 }
+		),
+		ball("Drop", { 0, 6, 0 }, 0.8, LAKE_LIGHT, { material = "Neon", transparency = 0.3 }),
+	}
+	for i = 0, 7 do
+		local a = i * math.pi / 4
+		table.insert(
+			l,
+			block(
+				"Crown",
+				{ 2.1 * math.cos(a), 1.5, 2.1 * math.sin(a) },
+				{ 0.5, 1.8, 0.5 },
+				LAKE_LIGHT,
+				{ material = "Glass", transparency = 0.25, rot = { 0, -math.deg(a), 15 } }
+			)
+		)
+	end
+	eyes(l, 3.7, 0.85, 0.5, 0.6, 0)
+	brows(l, 4.25, 0.9, 0.5, 0.5, 0)
+	Looks.FlatRipple = l
+end
+
+do -- A round paper lantern that never got lit, hanging from its string and sulking. A tiny ember waits inside.
+	local l: { Piece } = {
+		block("String", { 0, 7, 0 }, { 0.1, 1.4, 0.1 }, INK),
+		block("Cap", { 0, 6.2, 0 }, { 1.8, 0.4, 1.8 }, { 210, 60, 50 }),
+		ball("Lantern", { 0, 4, 0 }, 4.4, PAPER, { material = "Fabric", transparency = 0.05 }),
+		post("Rib", { 0, 4, 0 }, 0.12, 4.45, { 210, 60, 50 }),
+		post("Rib", { 0, 5, 0 }, 0.12, 3.95, { 210, 60, 50 }),
+		post("Rib", { 0, 3, 0 }, 0.12, 3.95, { 210, 60, 50 }),
+		block("Bottom", { 0, 1.75, 0 }, { 1.6, 0.3, 1.6 }, { 210, 60, 50 }),
+		block("Tassel", { 0, 0.9, 0 }, { 0.3, 1.4, 0.3 }, { 210, 60, 50 }, { material = "Fabric" }),
+		ball("Glow", { 0, 2.6, 1.6 }, 0.5, LANTERN, { material = "Neon" }),
+		block("Mouth", { 0, 3.5, 2.15 }, { 0.8, 0.15, 0.1 }, INK, { rot = { 0, 0, 0 } }),
+	}
+	eyes(l, 4.4, 2.05, 0.8, 0.8, -1)
+	brows(l, 5.1, 2.1, 0.8, 0.6, -20)
+	Looks.UnlitLantern = l
+end
+
+do -- A barnacled pier post with a NO SWIMMING sign for a face, and a gull who won't leave.
+	local l: { Piece } = {
+		post("Post", { 0, 3.5, 0 }, 7, 2.2, PIER_WOOD, { material = "Wood" }),
+		post("Cap", { 0, 7.05, 0 }, 0.1, 2.3, { 90, 70, 60 }),
+		post("Rope", { 0, 2, 0 }, 0.6, 2.5, { 210, 190, 150 }, { material = "Fabric" }),
+		ball("Barnacle", { 0.8, 0.7, 0.8 }, 0.45, { 200, 210, 214 }),
+		ball("Barnacle", { -0.9, 1.1, 0.6 }, 0.35, { 200, 210, 214 }),
+		ball("Barnacle", { 0.4, 0.4, 1 }, 0.3, LAKE_LIGHT),
+		block("Sign", { 0, 4.4, 1.2 }, { 3.4, 1.6, 0.1 }, { 222, 230, 236 }, {
+			text = { text = "NO SWIMMING", color = { 70, 90, 110 }, font = "LuckiestGuy" },
+		}),
+		ball("Gull", { 0.3, 7.6, 0 }, 1, WHITE),
+		block("Gull", { 0.3, 7.6, 0.6 }, { 0.3, 0.2, 0.5 }, GOLD),
+	}
+	eyes(l, 5.9, 1.1, 0.5, 0.6, 0)
+	brows(l, 6.4, 1.15, 0.5, 0.5, 22)
+	Looks.PierPost = l
+end
+
+do -- A duck floatie nobody blew up: a floppy ring, a droopy head, little puffs of air as it wheezes.
+	local l: { Piece } = {
+		post("Ring", { 0, 0.45, 0 }, 0.8, 5, DUCK, { material = "SmoothPlastic" }),
+		post("Hole", { 0, 0.5, -0.3 }, 0.84, 2.2, { 40, 70, 80 }),
+		block("Neck", { 0, 1.4, 1.6 }, { 0.9, 1.6, 0.8 }, DUCK, { rot = { 20, 0, 0 } }),
+		ball("Head", { 0, 2.5, 1.9 }, 2, DUCK),
+		block("Beak", { 0, 2.2, 2.95 }, { 0.9, 0.3, 0.7 }, LANTERN, { rot = { 15, 0, 0 } }),
+		block("Patch", { 1.6, 0.6, 1.6 }, { 0.8, 0.5, 0.1 }, { 200, 200, 190 }, { rot = { 0, 45, 0 } }),
+		ball("Air", { 0.7, 2.4, 3.6 }, 0.4, WHITE, { transparency = 0.4 }),
+		ball("Air", { 1.2, 2.8, 4 }, 0.3, WHITE, { transparency = 0.5 }),
+	}
+	eyes(l, 2.85, 2.75, 0.45, 0.5, 0)
+	brows(l, 3.25, 2.75, 0.45, 0.4, -18)
+	Looks.DeflatedFloatie = l
+end
+
+do -- A bowl of Mrs. Lim's noodles, tangled into a knot and gone cold, chopsticks stuck in the top.
+	local l: { Piece } = {
+		post("Bowl", { 0, 1.2, 0 }, 2.4, 5, { 245, 238, 222 }),
+		post("Band", { 0, 1.8, 0 }, 0.4, 5.05, { 210, 60, 50 }),
+		post("Broth", { 0, 2.42, 0 }, 0.05, 4.4, { 190, 200, 200 }),
+		block("Chopstick", { 0.8, 4.6, -0.4 }, { 0.15, 4, 0.15 }, PIER_WOOD, { rot = { 0, 0, -12 } }),
+		block("Chopstick", { 1.2, 4.6, -0.4 }, { 0.15, 4, 0.15 }, PIER_WOOD, { rot = { 0, 0, -18 } }),
+		ball("Frost", { -1.6, 2.7, 1 }, 0.4, LAKE_LIGHT, { material = "Neon", transparency = 0.3 }),
+		ball("Frost", { 1.5, 2.6, 1.3 }, 0.3, LAKE_LIGHT, { material = "Neon", transparency = 0.3 }),
+	}
+	for i = 0, 7 do
+		table.insert(
+			l,
+			block(
+				"Noodle",
+				{ math.cos(i * 1.3) * 1.1, 3 + (i % 4) * 0.35, math.sin(i * 1.3) * 0.9 },
+				{ 3, 0.22, 0.22 },
+				NOODLE,
+				{ rot = { (i * 37) % 60 - 30, i * 47, (i * 29) % 50 - 25 } }
+			)
+		)
+	end
+	eyes(l, 1.3, 2.5, 0.9, 0.8, 0)
+	brows(l, 2, 2.55, 0.9, 0.6, 14)
+	Looks.ColdNoodleKnot = l
+end
+
+do -- The world 6 boss: a dark Ferris wheel standing in still water, every car empty, CLOSED FOR CALM.
+	local DARKSTEEL = { 60, 76, 86 }
+	local CX, CY, R = 0, 9, 6.2
+	local l: { Piece } = {
+		post("Water", { 0, 0.15, 0 }, 0.3, 16, LAKE, { material = "Glass", transparency = 0.25 }),
+		block(
+			"Leg",
+			{ -2.6, 4.6, -0.9 },
+			{ 0.6, 9.6, 0.6 },
+			DARKSTEEL,
+			{ material = "Metal", rot = { 0, 0, -16 } }
+		),
+		block(
+			"Leg",
+			{ 2.6, 4.6, -0.9 },
+			{ 0.6, 9.6, 0.6 },
+			DARKSTEEL,
+			{ material = "Metal", rot = { 0, 0, 16 } }
+		),
+		block(
+			"Leg",
+			{ -2.6, 4.6, 0.9 },
+			{ 0.6, 9.6, 0.6 },
+			DARKSTEEL,
+			{ material = "Metal", rot = { 0, 0, -16 } }
+		),
+		block(
+			"Leg",
+			{ 2.6, 4.6, 0.9 },
+			{ 0.6, 9.6, 0.6 },
+			DARKSTEEL,
+			{ material = "Metal", rot = { 0, 0, 16 } }
+		),
+		disc("Hub", { CX, CY, 0.4 }, 0.6, 3.6, DARKSTEEL, { material = "Metal" }),
+		block("Sign", { CX, CY - 0.6, 0.75 }, { 3.4, 1, 0.1 }, { 222, 230, 236 }, {
+			text = { text = "CLOSED FOR CALM", color = { 70, 90, 110 }, font = "LuckiestGuy" },
+		}),
+	}
+	for i = 0, 15 do
+		local a = 2 * math.pi * i / 16
+		table.insert(
+			l,
+			block(
+				"Rim",
+				{ CX + R * math.cos(a), CY + R * math.sin(a), 0 },
+				{ 2 * R * math.sin(math.pi / 16) + 0.05, 0.35, 0.35 },
+				DARKSTEEL,
+				{ material = "Metal", rot = { 0, 0, math.deg(a) + 90 } }
+			)
+		)
+		if i % 2 == 0 then
+			table.insert(
+				l,
+				ball(
+					"Bulb",
+					{ CX + R * math.cos(a), CY + R * math.sin(a), 0.3 },
+					0.45,
+					if i == 0 then LANTERN else { 120, 130, 136 },
+					{ material = "Neon" }
+				)
+			)
+		end
+	end
+	for i = 0, 3 do
+		table.insert(
+			l,
+			block(
+				"Spoke",
+				{ CX, CY, -0.1 },
+				{ 2 * R, 0.2, 0.2 },
+				DARKSTEEL,
+				{ material = "Metal", rot = { 0, 0, i * 45 } }
+			)
+		)
+	end
+	for i = 0, 7 do
+		local a = 2 * math.pi * i / 8 + math.pi / 8
+		table.insert(
+			l,
+			block(
+				"Car",
+				{ CX + R * math.cos(a), CY + R * math.sin(a) - 0.9, 0.2 },
+				{ 1.5, 1.2, 1.2 },
+				if i % 3 == 0 then { 210, 60, 50 } else LAKE,
+				{ material = "SmoothPlastic" }
+			)
+		)
+	end
+	eyes(l, CY + 0.8, 0.85, 0.75, 0.9, 0)
+	brows(l, CY + 1.55, 0.9, 0.75, 0.75, -16)
+	Looks.LastLakeday = l
+end
+
 -- The Collector: a grey suit with no face, holding an empty jar. Same in every world.
 do
 	local SUIT, DARK = { 150, 152, 160 }, { 100, 102, 110 }
@@ -954,6 +1168,7 @@ do
 	Looks.CollectorW3 = l
 	Looks.CollectorW4 = l
 	Looks.CollectorW5 = l
+	Looks.CollectorW6 = l
 end
 
 return Looks
