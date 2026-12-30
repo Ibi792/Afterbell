@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-30: World 7, The Blank Canvas
+
+- A new Underside world built from Ms. Hale's problem: her old art room, turning into a tidy grey office where every painting is being painted over. Grey easels, filing cabinets stuffed with rolled-up paintings, rows of identical desks, APPROVED stamps, and one teal paint color splashing back.
+- Five new enemies (levels 31 to 35): Grey Roller, Permission Slip, Sticky Note Swarm, Dried Brush and Empty Frame, plus a Collector. Each has its own model and idle moves.
+- The boss is Office Hours, a giant tidy desk with a desk lamp for a head, IN and OUT trays for hands, and her old sketchbook locked in the drawer. Its first clear gives a new rare charm, the Art Club Pin (+8 attack, +8 max SP).
+- Her comeback scene back in the hub is next. No world 7 Echoes yet, same as worlds 4 to 6.
+- **Try it:** on a save that beat Last Lakeday and saw Ms. Hale's scene, tap Into the Underside in the Evening and pick 7 · The Blank Canvas.
+
 ## 2026-12-29: Ms. Hale's secret (Act 2 twist)
 
 - New Act 2 story scene, the day after Lakeday comes back. Ms. Okafor digs up an old yearbook: Ms. Hale used to be the art teacher, the one who started the art club she cut.

@@ -125,6 +125,24 @@ local UndersideDecor: { [number]: Dressing } = {
 			boss = { kit = "WheelStage", accent = { 255, 130, 60 } },
 		},
 	},
+	-- World 7, the Blank Canvas: Ms. Hale's old art room turning into a tidy grey office.
+	[7] = {
+		corners = { "GreyEasel", "FilingCabinet", "OfficeDesk", "PaintCans", "GreyJars" },
+		walls = {
+			{ kit = "ApprovedNotice", y = 6 },
+			{ kit = "PaintedOverPainting", y = 6.5 },
+			{ kit = "StickyNoteWall", y = 5.5 },
+		},
+		accents = { { 70, 220, 200 }, { 255, 210, 90 }, { 235, 80, 90 } },
+		centers = {
+			start = { kit = "ArrivalCircle", accent = { 70, 220, 200 } },
+			battle = { kit = "DropCloth", accent = { 70, 220, 200 } },
+			treasure = { kit = "Pedestal", lift = 1.2, accent = { 255, 210, 90 } },
+			safe = { kit = "Lounge", accent = { 150, 170, 160 } },
+			stairs = { kit = "Stairway", accent = { 190, 196, 206 } },
+			boss = { kit = "DeskStage", accent = { 70, 220, 200 } },
+		},
+	},
 }
 
 return UndersideDecor

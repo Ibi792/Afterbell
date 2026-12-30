@@ -4,6 +4,7 @@
 -- where the crowd never stops judging. World 4 comes from Mr. Hollis's: an arcade where every game gave up.
 -- World 5 comes from Ms. Okafor's: a library where every book is being put away for good.
 -- World 6 comes from Mrs. Lim's: the Lakeday fair that never happened, frozen on a lake gone still.
+-- World 7 comes from Ms. Hale's: her old art room, turned into a tidy grey office painting over everything.
 -- Cartoon party leftovers that came to life. Nothing scary, nothing gross.
 -- Stats are a first pass for CombatMath (attack vs defense, speed sets turn order). Tune freely.
 -- Affinities: anything not listed is "normal". Every enemy has at least one weakness (tests check).
@@ -791,6 +792,142 @@ local Enemies: { [string]: EnemyDef } = {
 		dropChance = 100,
 		boss = true,
 	},
+	-- World 7: The Blank Canvas, from Ms. Hale's problem. She used to be the art teacher who started the art
+	-- club, then decided feelings get in the way and that caring about everyone means failing someone.
+	-- Down here her old art room is turning into a tidy grey office, and every painting is being painted
+	-- over. One teal paint color keeps splashing back. Tuned for about levels 31 to 35. Opens after
+	-- Last Lakeday.
+	GreyRoller = {
+		id = "GreyRoller",
+		name = "Grey Roller",
+		world = 7,
+		blurb = "A paint roller that paints over everything in sensible grey. It hums while it works.",
+		level = 31,
+		hp = 210,
+		attack = 42,
+		defense = 32,
+		speed = 22,
+		affinities = { Radiant = "weak", Void = "resist" },
+		skills = {
+			{ id = "paintOver", name = "Paint Over", element = "Void", power = 62, target = "one" },
+			{ id = "freshCoat", name = "Fresh Coat", element = "Physical", power = 44, target = "all" },
+		},
+		xp = 80,
+		marks = 52,
+		drops = { "JuiceBox", "FizzyPop" },
+	},
+	PermissionSlip = {
+		id = "PermissionSlip",
+		name = "Permission Slip",
+		world = 7,
+		blurb = "A folded form that won't let anyone pass without three signatures. Nobody has a pen.",
+		level = 31,
+		hp = 200,
+		attack = 43,
+		defense = 30,
+		speed = 27,
+		affinities = { Blaze = "weak", Physical = "resist" },
+		skills = {
+			{ id = "notApproved", name = "Not Approved", element = "Physical", power = 62, target = "one" },
+			{ id = "paperCut", name = "Paper Cut", element = "Gale", power = 44, target = "all" },
+		},
+		xp = 82,
+		marks = 52,
+		drops = { "FizzyPop", "TrailMix" },
+	},
+	StickyNoteSwarm = {
+		id = "StickyNoteSwarm",
+		name = "Sticky Note Swarm",
+		world = 7,
+		blurb = "A buzzing cloud of TO DO notes. Every one says something more important than you.",
+		level = 32,
+		hp = 190,
+		attack = 44,
+		defense = 29,
+		speed = 32,
+		affinities = { Gale = "weak", Physical = "resist" },
+		skills = {
+			{ id = "toDo", name = "To Do", element = "Volt", power = 63, target = "one" },
+			{ id = "reminderFlurry", name = "Reminder Flurry", element = "Gale", power = 45, target = "all" },
+		},
+		xp = 84,
+		marks = 54,
+		drops = { "JuiceBox", "TrailMix" },
+	},
+	DriedBrush = {
+		id = "DriedBrush",
+		name = "Dried Brush",
+		world = 7,
+		blurb = "An old paintbrush left in the jar too long. Stiff as a board, and it cracks when it swings.",
+		level = 33,
+		hp = 225,
+		attack = 44,
+		defense = 36,
+		speed = 15,
+		affinities = { Physical = "weak", Blaze = "resist" },
+		skills = {
+			{ id = "stiffSwing", name = "Stiff Swing", element = "Physical", power = 64, target = "one" },
+			{ id = "flakingPaint", name = "Flaking Paint", element = "Frost", power = 45, target = "all" },
+		},
+		xp = 86,
+		marks = 56,
+		drops = { "TrailMix", "FizzyPop" },
+	},
+	EmptyFrame = {
+		id = "EmptyFrame",
+		name = "Empty Frame",
+		world = 7,
+		blurb = "A fancy gold frame with nothing in it. It judges whatever stands in front of it. Harshly.",
+		level = 33,
+		hp = 205,
+		attack = 45,
+		defense = 31,
+		speed = 24,
+		affinities = { Volt = "weak", Radiant = "resist" },
+		skills = {
+			{ id = "judgingLook", name = "Judging Look", element = "Radiant", power = 64, target = "one" },
+			{ id = "notGoodEnough", name = "Not Good Enough", element = "Void", power = 46, target = "all" },
+		},
+		xp = 88,
+		marks = 58,
+		drops = { "FizzyPop", "JuiceBox" },
+	},
+	-- World 7 boss, Ms. Hale's Hollow. A giant tidy desk with a desk lamp for a head, an IN tray and an OUT
+	-- tray for hands, and her old sketchbook locked in its drawer: sure that caring about everyone means
+	-- failing someone, so it's safer to care about nobody.
+	OfficeHours = {
+		id = "OfficeHours",
+		name = "Office Hours",
+		world = 7,
+		blurb = "A giant tidy desk with a lamp for a head. Its drawer is locked. Something is drawn inside.",
+		level = 35,
+		hp = 1320,
+		attack = 45,
+		defense = 37,
+		speed = 18,
+		affinities = { Radiant = "weak", Gale = "weak", Void = "resist" },
+		skills = {
+			{
+				id = "failSomeone",
+				name = "Fail Someone",
+				element = "Void",
+				power = 66,
+				target = "one",
+			},
+			{
+				id = "byAppointment",
+				name = "By Appointment",
+				element = "Physical",
+				power = 46,
+				target = "all",
+			},
+		},
+		xp = 520,
+		marks = 270,
+		drops = { "TrailMix" },
+		dropChance = 100,
+		boss = true,
+	},
 	-- Collectors (docs/STORY.md): Stillwater's faceless workers in grey suits, one per world, tuned to it.
 	-- They bottle up the feelings people bury. Rare, and they never have an Echo to give: there's
 	-- nothing inside. Weak to Radiant (being seen) and Gale (things getting stirred up).
@@ -916,6 +1053,27 @@ local Enemies: { [string]: EnemyDef } = {
 		},
 		xp = 96,
 		marks = 84,
+		drops = { "FizzyPop", "TrailMix" },
+		dropChance = 60,
+		rare = true,
+	},
+	CollectorW7 = {
+		id = "CollectorW7",
+		name = "Collector",
+		world = 7,
+		blurb = "A grey suit with no face, carrying a jar of grey paint. It wants what you won't say.",
+		level = 33,
+		hp = 285,
+		attack = 43,
+		defense = 35,
+		speed = 23,
+		affinities = { Radiant = "weak", Gale = "weak", Void = "null" },
+		skills = {
+			{ id = "bottleUp", name = "Bottle Up", element = "Void", power = 62, target = "one" },
+			{ id = "hush", name = "Hush", element = "Physical", power = 44, target = "all" },
+		},
+		xp = 108,
+		marks = 94,
 		drops = { "FizzyPop", "TrailMix" },
 		dropChance = 60,
 		rare = true,

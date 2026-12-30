@@ -1140,6 +1140,181 @@ do -- The world 6 boss: a dark Ferris wheel standing in still water, every car e
 	Looks.LastLakeday = l
 end
 
+-- World 7: the Blank Canvas ------------------------------------------------------------------------------
+
+local OFFICE_GREY = { 150, 152, 160 }
+local OFFICE_DARK = { 90, 92, 100 }
+local CANVAS = { 236, 234, 226 }
+local SPLASH = { 70, 220, 200 }
+local FRAME_GOLD = { 240, 200, 90 }
+local STAMP_RED = { 235, 80, 90 }
+local NOTE_YELLOW = { 255, 230, 110 }
+
+do -- A paint roller standing on its handle, its roller soaked in sensible grey, one teal drip it missed.
+	local l: { Piece } = {
+		post("Handle", { 0, 1.6, 0 }, 3.2, 0.5, OFFICE_DARK, { material = "SmoothPlastic" }),
+		block("Arm", { 0, 3.3, 0 }, { 0.3, 0.4, 0.3 }, { 200, 204, 210 }, { material = "Metal" }),
+		block("Bar", { 0, 3.5, 0 }, { 4.6, 0.25, 0.25 }, { 200, 204, 210 }, { material = "Metal" }),
+		block(
+			"Roller",
+			{ 0, 4.8, 0 },
+			{ 5.2, 2.6, 2.6 },
+			OFFICE_GREY,
+			{ material = "Fabric", shape = "Cylinder" }
+		),
+		block("Stripe", { 0, 3.5, 1.25 }, { 5.2, 0.4, 0.1 }, OFFICE_DARK),
+		block("Drip", { 1.6, 3.2, 1.25 }, { 0.35, 0.9, 0.12 }, SPLASH, { material = "Neon" }),
+		post("Tray", { 0, 0.15, 0 }, 0.3, 4.4, OFFICE_DARK, { material = "Metal" }),
+	}
+	eyes(l, 5, 1.3, 0.9, 0.8, 0)
+	brows(l, 5.65, 1.35, 0.9, 0.6, 8)
+	Looks.GreyRoller = l
+end
+
+do -- A folded permission slip standing up like a tent, a red NOT APPROVED stamp across its front.
+	local l: { Piece } = {
+		block("Flap", { 0, 2.6, 0.7 }, { 4.2, 5, 0.12 }, CANVAS, { rot = { -14, 0, 0 } }),
+		block("Back", { 0, 2.6, -0.7 }, { 4.2, 5, 0.12 }, CANVAS, { rot = { 14, 0, 0 } }),
+		block("Line", { 0, 2.4, 1.32 }, { 3.2, 0.08, 0.05 }, OFFICE_GREY, { rot = { -14, 0, 0 } }),
+		block("Line", { 0, 1.9, 1.45 }, { 3.2, 0.08, 0.05 }, OFFICE_GREY, { rot = { -14, 0, 0 } }),
+		block("Line", { 0, 1.4, 1.57 }, { 2.4, 0.08, 0.05 }, OFFICE_GREY, { rot = { -14, 0, 0 } }),
+		block("Stamp", { 0.4, 1.4, 1.7 }, { 3.4, 0.8, 0.08 }, STAMP_RED, {
+			rot = { -14, 0, 12 },
+			text = { text = "NOT APPROVED", color = CANVAS, font = "LuckiestGuy" },
+		}),
+		block("Clip", { -1.5, 5.1, 0 }, { 0.5, 0.9, 1.6 }, { 200, 204, 210 }, { material = "Metal" }),
+	}
+	eyes(l, 3.7, 1.25, 0.75, 0.7, 0)
+	brows(l, 4.3, 1.15, 0.75, 0.55, 20)
+	Looks.PermissionSlip = l
+end
+
+do -- A buzzing cloud of sticky notes round a fat yellow one with a face. Every note says TO DO.
+	local l: { Piece } = {
+		block("Body", { 0, 3.6, 0 }, { 3.2, 3.2, 0.3 }, NOTE_YELLOW),
+		block("Label", { 0, 2.6, 0.17 }, { 2.4, 0.7, 0.05 }, NOTE_YELLOW, {
+			text = { text = "TO DO", color = INK, font = "LuckiestGuy" },
+		}),
+		block("Curl", { 1.3, 2.2, 0.25 }, { 0.8, 0.5, 0.1 }, { 235, 210, 90 }, { rot = { 30, 0, 45 } }),
+	}
+	local colors = { NOTE_YELLOW, { 255, 150, 190 }, { 140, 220, 255 }, { 180, 240, 140 } }
+	for i = 0, 9 do
+		local a = i * 2 * math.pi / 10
+		local r = 2.6 + (i % 3) * 0.45
+		table.insert(
+			l,
+			block(
+				"Note",
+				{ r * math.cos(a), 3.6 + r * 0.8 * math.sin(a), -0.4 + (i % 2) * 0.6 },
+				{ 1.1, 1.1, 0.08 },
+				colors[i % 4 + 1],
+				{ rot = { 0, (i * 23) % 40 - 20, (i * 37) % 50 - 25 } }
+			)
+		)
+	end
+	eyes(l, 4.1, 0.25, 0.7, 0.75, 0)
+	brows(l, 4.7, 0.3, 0.7, 0.55, 14)
+	Looks.StickyNoteSwarm = l
+end
+
+do -- An old paintbrush left in the jar too long: stiff grey bristles, a cracked handle, flakes of paint.
+	local l: { Piece } = {
+		post("Jar", { 0, 1, 0 }, 2, 2.6, { 200, 220, 220 }, { material = "Glass", transparency = 0.4 }),
+		post("Water", { 0, 0.8, 0 }, 1.4, 2.4, { 130, 136, 140 }, { material = "Glass", transparency = 0.3 }),
+		post("Handle", { 0, 4, 0 }, 4.4, 0.6, { 170, 110, 70 }, { material = "Wood" }),
+		block("Crack", { 0.31, 4.6, 0 }, { 0.05, 1.4, 0.2 }, INK, { rot = { 0, 0, 12 } }),
+		post("Ferrule", { 0, 6.5, 0 }, 0.8, 1, { 200, 204, 210 }, { material = "Metal" }),
+		block("Bristles", { 0, 7.8, 0 }, { 1.6, 2, 0.9 }, OFFICE_GREY, { material = "Fabric" }),
+		block("Tip", { 0, 8.85, 0 }, { 0.9, 0.3, 0.6 }, SPLASH, { material = "Neon" }),
+		block("Flake", { -1, 6.2, 0.3 }, { 0.3, 0.3, 0.05 }, OFFICE_GREY, { rot = { 0, 0, 30 } }),
+		block("Flake", { 1.1, 7, 0.2 }, { 0.25, 0.25, 0.05 }, SPLASH, { rot = { 0, 0, -20 } }),
+	}
+	eyes(l, 5.2, 0.4, 0.45, 0.55, 0)
+	brows(l, 5.65, 0.4, 0.45, 0.45, 24)
+	Looks.DriedBrush = l
+end
+
+do -- A fancy gold frame with nothing in it, standing on its little easel, sparkling smugly.
+	local l: { Piece } = {
+		block(
+			"Leg",
+			{ -1.6, 2, 0.4 },
+			{ 0.3, 4.2, 0.3 },
+			{ 170, 110, 70 },
+			{ material = "Wood", rot = { -8, 0, -10 } }
+		),
+		block(
+			"Leg",
+			{ 1.6, 2, 0.4 },
+			{ 0.3, 4.2, 0.3 },
+			{ 170, 110, 70 },
+			{ material = "Wood", rot = { -8, 0, 10 } }
+		),
+		block(
+			"Leg",
+			{ 0, 2, -0.8 },
+			{ 0.3, 4.2, 0.3 },
+			{ 170, 110, 70 },
+			{ material = "Wood", rot = { 14, 0, 0 } }
+		),
+		block("Frame", { 0, 6.9, 0 }, { 5, 0.6, 0.5 }, FRAME_GOLD, { material = "Metal" }),
+		block("Frame", { 0, 3.3, 0 }, { 5, 0.6, 0.5 }, FRAME_GOLD, { material = "Metal" }),
+		block("Frame", { -2.2, 5.1, 0 }, { 0.6, 3.6, 0.5 }, FRAME_GOLD, { material = "Metal" }),
+		block("Frame", { 2.2, 5.1, 0 }, { 0.6, 3.6, 0.5 }, FRAME_GOLD, { material = "Metal" }),
+		block("Inside", { 0, 5.1, -0.1 }, { 3.8, 3, 0.1 }, { 60, 62, 70 }),
+		block("Plate", { 0, 3.3, 0.28 }, { 1.6, 0.35, 0.05 }, { 255, 236, 170 }, {
+			text = { text = "UNTITLED", color = INK, font = "LuckiestGuy" },
+		}),
+		ball("Sparkle", { 2.5, 7.3, 0.3 }, 0.4, WHITE, { material = "Neon" }),
+		ball("Sparkle", { -2.5, 3, 0.3 }, 0.3, WHITE, { material = "Neon" }),
+	}
+	eyes(l, 7.6, 0.4, 0.8, 0.7, 0)
+	brows(l, 8.2, 0.4, 0.8, 0.55, -6)
+	Looks.EmptyFrame = l
+end
+
+do -- The world 7 boss: a giant tidy desk with a desk lamp for a head, IN and OUT trays for hands, and a
+	-- sketchbook locked in the drawer with a teal corner sticking out.
+	local DESK = { 110, 112, 122 }
+	local l: { Piece } = {
+		block("Top", { 0, 4.2, 0 }, { 11, 0.5, 5 }, DESK, { material = "SmoothPlastic" }),
+		block("Pedestal", { -4, 2, 0 }, { 2.8, 4, 4.6 }, OFFICE_DARK),
+		block("Pedestal", { 4, 2, 0 }, { 2.8, 4, 4.6 }, OFFICE_DARK),
+		block("Drawer", { 0, 3.3, 2.3 }, { 4.4, 1.2, 0.2 }, OFFICE_GREY),
+		block("Lock", { 0, 3.3, 2.45 }, { 0.5, 0.5, 0.1 }, FRAME_GOLD, { material = "Metal" }),
+		block("Sketchbook", { 1.6, 3.65, 2.45 }, { 0.8, 0.25, 0.1 }, SPLASH, { material = "Neon" }),
+		block("Plate", { -4, 2.6, 2.35 }, { 2.4, 0.7, 0.1 }, { 222, 230, 236 }, {
+			text = { text = "OFFICE HOURS", color = { 70, 90, 110 }, font = "LuckiestGuy" },
+		}),
+		-- the lamp head
+		post("Base", { 0, 4.6, -0.6 }, 0.3, 2, OFFICE_DARK, { material = "Metal" }),
+		block("Neck", { 0, 6.4, -0.6 }, { 0.35, 3.4, 0.35 }, OFFICE_DARK, { material = "Metal" }),
+		block(
+			"Shade",
+			{ 0, 9, 0 },
+			{ 4.4, 2.6, 3.2 },
+			{ 70, 140, 120 },
+			{ material = "Metal", rot = { 12, 0, 0 } }
+		),
+		ball("Bulb", { 0, 7.7, 1 }, 1.1, { 255, 244, 200 }, { material = "Neon" }),
+		-- the IN and OUT trays for hands, papers stacked high
+		block("Tray", { -6.6, 5.2, 1 }, { 2.4, 0.4, 2 }, { 200, 204, 210 }, {
+			material = "Metal",
+			text = { text = "IN", color = INK, font = "LuckiestGuy" },
+		}),
+		block("Tray", { 6.6, 5.2, 1 }, { 2.4, 0.4, 2 }, { 200, 204, 210 }, {
+			material = "Metal",
+			text = { text = "OUT", color = INK, font = "LuckiestGuy" },
+		}),
+		block("Paper", { -6.6, 6, 1 }, { 2, 1.2, 1.6 }, CANVAS),
+		block("Paper", { 6.6, 5.6, 1 }, { 2, 0.4, 1.6 }, CANVAS),
+		block("Stamp", { 3, 4.9, 1 }, { 0.8, 0.9, 0.8 }, STAMP_RED),
+	}
+	eyes(l, 9, 1.75, 1, 0.9, 0)
+	brows(l, 9.75, 1.8, 1, 0.75, 14)
+	Looks.OfficeHours = l
+end
+
 -- The Collector: a grey suit with no face, holding an empty jar. Same in every world.
 do
 	local SUIT, DARK = { 150, 152, 160 }, { 100, 102, 110 }
@@ -1169,6 +1344,7 @@ do
 	Looks.CollectorW4 = l
 	Looks.CollectorW5 = l
 	Looks.CollectorW6 = l
+	Looks.CollectorW7 = l
 end
 
 return Looks

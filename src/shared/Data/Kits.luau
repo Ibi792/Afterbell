@@ -2409,6 +2409,132 @@ for i = -3, 3 do
 end
 Kits.LanternString = lanternString
 
+-- World 7, the Blank Canvas. Ms. Hale's old art room, turning into a tidy grey office.
+local OFF_GREY = { 130, 134, 142 }
+local OFF_DARK = { 70, 72, 80 }
+local OFF_CANVAS = { 214, 214, 208 }
+local OFF_TEAL = { 70, 220, 200 }
+local OFF_GOLD = { 240, 200, 90 }
+local OFF_RED = { 235, 80, 90 }
+local OFF_WOOD = { 170, 110, 70 }
+
+-- An easel with a canvas painted over in grey. A teal splash is coming back through. Back to the wall (-Z).
+Kits.GreyEasel = {
+	block("Leg", { -1, 2.6, 0 }, { 0.25, 5.2, 0.25 }, OFF_WOOD, { material = "Wood", rot = { 0, 0, -8 } }),
+	block("Leg", { 1, 2.6, 0 }, { 0.25, 5.2, 0.25 }, OFF_WOOD, { material = "Wood", rot = { 0, 0, 8 } }),
+	block("Leg", { 0, 2.6, -0.8 }, { 0.25, 5.2, 0.25 }, OFF_WOOD, { material = "Wood", rot = { 14, 0, 0 } }),
+	block("Ledge", { 0, 2, 0.15 }, { 2.4, 0.2, 0.5 }, OFF_WOOD, DECO),
+	block("Canvas", { 0, 3.6, 0.2 }, { 2.6, 3, 0.15 }, OFF_CANVAS, DECO),
+	block("Splash", { 0.4, 3.3, 0.3 }, { 1.2, 0.9, 0.04 }, OFF_TEAL, {
+		collide = false,
+		material = "Neon",
+		accent = true,
+		rot = { 0, 0, 20 },
+	}),
+}
+
+-- A grey filing cabinet. The top drawer is stuck open, stuffed with rolled-up paintings.
+local filingCabinet: { Piece } = {
+	block("Cabinet", { 0, 2.3, -0.2 }, { 2.2, 4.6, 2 }, OFF_GREY, { material = "Metal" }),
+}
+for i = 0, 2 do
+	table.insert(
+		filingCabinet,
+		block("Drawer", { 0, 0.9 + i * 1.45, 0.82 }, { 1.9, 1.2, 0.06 }, { 150, 154, 162 }, DECO)
+	)
+	table.insert(
+		filingCabinet,
+		block("Handle", { 0, 1.2 + i * 1.45, 0.88 }, { 0.7, 0.12, 0.08 }, OFF_GOLD, DECO)
+	)
+end
+for i, c in { { 255, 120, 90 }, OFF_TEAL, { 255, 210, 90 } } do
+	table.insert(
+		filingCabinet,
+		post(
+			"Rolled",
+			{ -0.6 + (i - 1) * 0.6, 5.2, -0.2 },
+			1.4,
+			0.4,
+			c,
+			{ collide = false, material = "Fabric", accent = i == 2 }
+		)
+	)
+end
+Kits.FilingCabinet = filingCabinet
+
+-- One of the identical desks: a paper stack, an APPROVED stamp and an empty chair pushed in.
+Kits.OfficeDesk = {
+	block("Top", { 0, 2.2, -0.4 }, { 3.4, 0.2, 1.8 }, { 110, 112, 122 }),
+	block("Legs", { 0, 1.05, -0.4 }, { 3.2, 2.1, 1.6 }, OFF_DARK, { transparency = 0.2 }),
+	block("Paper", { -0.8, 2.45, -0.4 }, { 0.9, 0.3, 1.2 }, OFF_CANVAS, DECO),
+	block("Stamp", { 0.7, 2.6, -0.3 }, { 0.4, 0.6, 0.4 }, OFF_RED, { collide = false, accent = true }),
+	block("Seat", { 0, 1.1, 1 }, { 1.4, 0.2, 1.2 }, OFF_GREY, DECO),
+	block("SeatBack", { 0, 1.9, 1.55 }, { 1.4, 1.4, 0.15 }, OFF_GREY, DECO),
+}
+
+-- A stack of sensible grey paint cans, and one open can of teal nobody's allowed to use.
+Kits.PaintCans = {
+	post("Can", { -0.5, 0.6, -0.3 }, 1.2, 1.2, OFF_GREY, { material = "Metal" }),
+	post("Can", { 0.8, 0.6, -0.5 }, 1.2, 1.2, OFF_GREY, { material = "Metal" }),
+	post("Can", { 0.1, 1.8, -0.4 }, 1.2, 1.2, { 160, 164, 170 }, { collide = false, material = "Metal" }),
+	post("Can", { -0.4, 0.5, 1.1 }, 1, 1.1, { 200, 204, 210 }, { material = "Metal" }),
+	post(
+		"Paint",
+		{ -0.4, 1.02, 1.1 },
+		0.06,
+		0.95,
+		OFF_TEAL,
+		{ collide = false, material = "Neon", accent = true }
+	),
+	block("Drip", { 0.15, 0.55, 1.1 }, { 0.05, 0.9, 0.3 }, OFF_TEAL, { collide = false, material = "Neon" }),
+}
+
+-- Wall kits.
+Kits.ApprovedNotice = {
+	block("Sign", { 0, 0, 0.08 }, { 4, 2.4, 0.15 }, CALM, {
+		collide = false,
+		text = { text = "FOCUS PLAN\nNO CLUTTER\nNO DISTRACTIONS", font = "GothamBlack", color = SLATE },
+	}),
+	block("Stamp", { 0.8, -0.6, 0.18 }, { 2.2, 0.6, 0.04 }, OFF_RED, {
+		collide = false,
+		accent = true,
+		rot = { 0, 0, -10 },
+		text = { text = "APPROVED", font = "GothamBlack", color = CALM },
+	}),
+}
+
+-- A painting in a gold frame, rolled over in grey. Bright colors still peek round the edges.
+Kits.PaintedOverPainting = {
+	block("Frame", { 0, 0, 0.06 }, { 3.8, 3, 0.12 }, OFF_GOLD, { collide = false, material = "Metal" }),
+	block("Peek", { 0, 0, 0.13 }, { 3.2, 2.4, 0.03 }, { 255, 120, 90 }, { collide = false, accent = true }),
+	block("Grey", { -0.1, 0.05, 0.16 }, { 2.9, 2.2, 0.03 }, OFF_CANVAS, DECO),
+}
+
+local noteWall: { Piece } = {}
+for row = 0, 2 do
+	for col = 0, 3 do
+		local yellow = (row + col) % 3 ~= 0
+		table.insert(
+			noteWall,
+			block(
+				"Note",
+				{ -1.35 + col * 0.9, 0.9 - row * 0.9, 0.05 },
+				{ 0.75, 0.75, 0.04 },
+				if yellow then { 255, 230, 110 } else { 255, 150, 190 },
+				{ collide = false, accent = not yellow, rot = { 0, 0, ((row * 4 + col) * 13) % 16 - 8 } }
+			)
+		)
+	end
+end
+table.insert(
+	noteWall,
+	block("Header", { 0, 1.75, 0.05 }, { 3.6, 0.5, 0.04 }, SLATE, {
+		collide = false,
+		text = { text = "TO DO", font = "GothamBlack", color = CALM },
+	})
+)
+Kits.StickyNoteWall = noteWall
+
 -- Underside centerpieces: one per room kind in the middle of each room (Data/UndersideDecor `centers`).
 -- The middle stays walkable: anything solid and taller than a step stands in the diagonal corners of the
 -- middle, out of the straight lanes between the doors, and everything stays within 13.5 studs of the middle.
@@ -2885,6 +3011,55 @@ Kits.GlassPond = join(
 	end)
 )
 
+-- World 7 battle: a big grey drop cloth on the floor with teal paint splashing back across it, a few
+-- paint cans on it, and an easel on each diagonal.
+local clothSplash: { Piece } = {}
+for i = 0, 5 do
+	local a = i * math.pi / 3 + 0.5
+	local r = if i % 2 == 0 then 3.5 else 7
+	local piece = block(
+		"Splash",
+		{ r * math.cos(a), 0.14, r * math.sin(a) },
+		{ 2.2 + (i % 3) * 0.6, 0.04, 1.4 + (i % 2) * 0.6 },
+		OFF_TEAL,
+		{ collide = false, material = "Neon", accent = i % 2 == 0, transparency = 0.2 }
+	)
+	piece.rot = { 0, i * 37, 0 }
+	table.insert(clothSplash, piece)
+end
+Kits.DropCloth = join(
+	{
+		block(
+			"Cloth",
+			{ 0, 0.06, 0 },
+			{ 20, 0.08, 20 },
+			OFF_CANVAS,
+			{ collide = false, material = "Fabric" }
+		),
+		block(
+			"Fold",
+			{ 0, 0.11, 9.6 },
+			{ 20, 0.04, 0.8 },
+			{ 190, 190, 184 },
+			{ collide = false, material = "Fabric" }
+		),
+	},
+	clothSplash,
+	diagonals(11, function(x, z)
+		return {
+			block("EaselLeg", { x - 0.8, 2.6, z }, { 0.25, 5.2, 0.25 }, OFF_WOOD, { material = "Wood" }),
+			block("EaselLeg", { x + 0.8, 2.6, z }, { 0.25, 5.2, 0.25 }, OFF_WOOD, { material = "Wood" }),
+			block("Canvas", { x, 3.7, z }, { 2.4, 2.8, 0.15 }, OFF_CANVAS, { collide = false }),
+			ball("Lamp", { x, 5.6, z }, 0.9, OFF_TEAL, {
+				collide = false,
+				material = "Neon",
+				accent = true,
+				light = { range = 16, brightness = 0.8, color = OFF_TEAL },
+			}),
+		}
+	end)
+)
+
 -- Boss set pieces: a big disc for the boss to stand on and a backdrop on the north side (-Z) with a sign.
 -- The backdrop's towers stand beside the north lane; the arch over it is high enough to walk under.
 local function backdrop(
@@ -3161,6 +3336,60 @@ Kits.WheelStage = join(
 		{ collide = false, material = "Neon", accent = true }
 	),
 	backdrop(LAKE_DEEP, "Wood", "CLOSED FOR CALM", LAKE_ORANGE)
+)
+-- World 7 boss, Office Hours: a grey office floor, a giant desk lamp leaning over the arch, OFFICE HOURS
+-- on its stage, and teal paint already splashing up the towers.
+Kits.DeskStage = join(
+	{
+		disc("Disc", 0.1, 0.12, 22, { 110, 112, 122 }, { collide = false, material = "SmoothPlastic" }),
+		disc(
+			"DiscGlow",
+			0.17,
+			0.04,
+			12,
+			OFF_TEAL,
+			{ collide = false, material = "Neon", accent = true, transparency = 0.4 }
+		),
+		block("LampArm", { 0, 11.2, -12.1 }, { 0.4, 1.6, 0.4 }, OFF_DARK, {
+			collide = false,
+			material = "Metal",
+			rot = { 25, 0, 0 },
+		}),
+		block("LampShade", { 0, 11.8, -11.4 }, { 3, 1.2, 2 }, { 70, 140, 120 }, {
+			collide = false,
+			material = "Metal",
+			rot = { 25, 0, 0 },
+		}),
+		ball("LampBulb", { 0, 11.3, -10.8 }, 0.8, { 255, 244, 200 }, {
+			collide = false,
+			material = "Neon",
+			light = { range = 22, brightness = 1, color = { 255, 244, 200 } },
+		}),
+		block(
+			"TowerSplash",
+			{ -9.2, 3, -10 },
+			{ 1.2, 2.4, 0.05 },
+			OFF_TEAL,
+			{ collide = false, material = "Neon" }
+		),
+		block(
+			"TowerSplash",
+			{ 10.6, 5.5, -10 },
+			{ 1, 1.8, 0.05 },
+			OFF_TEAL,
+			{ collide = false, material = "Neon" }
+		),
+	},
+	ring(
+		"DiscEdge",
+		11,
+		24,
+		0.12,
+		{ 0.14, 0.5 },
+		OFF_TEAL,
+		{ collide = false, material = "Neon", accent = true }
+	),
+	backdrop({ 96, 98, 106 }, "Metal", "OFFICE HOURS", OFF_TEAL)
 )
 
 return Kits

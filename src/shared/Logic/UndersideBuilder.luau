@@ -119,6 +119,19 @@ UndersideBuilder.Palettes = {
 		},
 		trim = { 255, 170, 80 },
 	},
+	-- World 7, the Blank Canvas: office grey walls and floors, teal paint splashing back.
+	[7] = {
+		wall = { 58, 60, 68 },
+		floor = {
+			start = { 92, 94, 102 },
+			battle = { 74, 76, 84 },
+			treasure = { 70, 220, 200 },
+			safe = { 150, 170, 160 },
+			stairs = { 190, 196, 206 },
+			boss = { 70, 220, 200 },
+		},
+		trim = { 70, 220, 200 },
+	},
 } :: { [number]: Palette }
 UndersideBuilder.Colors = UndersideBuilder.Palettes[1] -- the default (world 1)
 

@@ -166,5 +166,28 @@ return {
 			color = { Brightness = 0, Contrast = 0.18, Saturation = 0.05, TintColor = { 225, 245, 250 } },
 			sunRays = { Intensity = 0, Spread = 0 },
 		},
+		-- The Blank Canvas: an office after hours. Flat grey light, almost no color, one teal glow.
+		[7] = {
+			lighting = {
+				ClockTime = 0,
+				Brightness = 1.1,
+				Ambient = { 104, 106, 112 },
+				OutdoorAmbient = { 90, 92, 100 },
+				EnvironmentDiffuseScale = 0.3,
+				EnvironmentSpecularScale = 0.5,
+				ShadowSoftness = 0.4,
+			},
+			atmosphere = {
+				Density = 0.36,
+				Offset = 0,
+				Color = { 100, 102, 110 },
+				Decay = { 60, 62, 70 },
+				Glare = 0,
+				Haze = 1.8,
+			},
+			bloom = { Intensity = 0.9, Size = 26, Threshold = 0.88 },
+			color = { Brightness = 0, Contrast = 0.15, Saturation = -0.25, TintColor = { 236, 240, 244 } },
+			sunRays = { Intensity = 0, Spread = 0 },
+		},
 	},
 }

@@ -167,6 +167,14 @@ Theme.Riot.Worlds = {
 		second = Color3.fromRGB(120, 220, 230),
 		third = Color3.fromRGB(255, 110, 120),
 	},
+	[7] = { -- The Blank Canvas
+		bg = Color3.fromRGB(28, 30, 36),
+		stripe = Color3.fromRGB(42, 44, 52),
+		text = Color3.fromRGB(240, 240, 236),
+		main = Color3.fromRGB(70, 220, 200),
+		second = Color3.fromRGB(255, 210, 90),
+		third = Color3.fromRGB(235, 80, 90),
+	},
 }
 
 -- The night palette for a world (falls back to world 1).

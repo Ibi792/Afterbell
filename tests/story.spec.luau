@@ -2,6 +2,7 @@ local Story = require("../src/shared/Logic/Story")
 local Worlds = require("../src/shared/Data/Worlds")
 local Classmates = require("../src/shared/Data/Classmates")
 local SideBondDefs = require("../src/shared/Data/SideBonds")
+local StoryCast = require("../src/shared/Data/StoryCast")
 local Bonds = require("../src/shared/Logic/Bonds")
 local Dialogue = require("../src/shared/Logic/Dialogue")
 
@@ -51,8 +52,11 @@ return function(t)
 
 	t.test("every world is built from a real classmate, or a real townsperson for town worlds", function()
 		for _, w in Worlds do
-			local people = if w.town then SideBondDefs else Classmates
-			t.ok(people[w.from] ~= nil, w.name .. " from " .. tostring(w.from))
+			-- Town worlds come from a side Bond person, or someone from the story cast (Ms. Hale).
+			local real = if w.town
+				then SideBondDefs[w.from] ~= nil or StoryCast[w.from] ~= nil
+				else Classmates[w.from] ~= nil
+			t.ok(real, w.name .. " from " .. tostring(w.from))
 		end
 	end)
 
@@ -388,7 +392,10 @@ return function(t)
 		end
 		for _, w in Worlds do
 			if w.town then
-				t.ok(SideBondDefs[w.from] ~= nil, w.name .. " comes from a side Bond person")
+				t.ok(
+					SideBondDefs[w.from] ~= nil or StoryCast[w.from] ~= nil,
+					w.name .. " comes from a side Bond person or the story cast"
+				)
 				t.eq(Story.hollowWorld(Worlds, w.from), nil, "no crew Hollow for " .. w.from)
 			end
 		end

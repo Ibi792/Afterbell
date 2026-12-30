@@ -174,6 +174,34 @@ local idles: { [string]: { Move } } = {
 		{ part = "Bulb", kind = "blink", speed = 0.3 },
 	},
 	CollectorW6 = { { part = "Jar", kind = "sway", speed = 0.4, amount = 4 } },
+
+	-- World 7, The Blank Canvas
+	GreyRoller = {
+		{ part = "Roller", kind = "bob", speed = 0.8, amount = 0.15 },
+		{ part = "Drip", kind = "blink", speed = 0.5 },
+	},
+	PermissionSlip = {
+		{ part = "Flap", kind = "sway", axis = "x", speed = 0.9, amount = 8 },
+		{ part = "Stamp", kind = "tremble", speed = 0.6, amount = 0.04 },
+	},
+	StickyNoteSwarm = {
+		{ part = "Note", kind = "bob", speed = 1.6, amount = 0.3 },
+		{ part = "Note", kind = "tremble", speed = 1.1, amount = 0.05 },
+	},
+	DriedBrush = {
+		{ part = "Bristles", kind = "tremble", speed = 0.5, amount = 0.05 },
+		{ part = "Flake", kind = "bob", speed = 0.7, amount = 0.3 },
+	},
+	EmptyFrame = {
+		{ part = "Frame", kind = "sway", speed = 0.4, amount = 3 },
+		{ part = "Sparkle", kind = "blink", speed = 0.6 },
+	},
+	OfficeHours = {
+		{ part = "Shade", kind = "sway", speed = 0.35, amount = 4 },
+		{ part = "Bulb", kind = "blink", speed = 0.3 },
+		{ part = "Paper", kind = "bob", speed = 0.9, amount = 0.15 },
+	},
+	CollectorW7 = { { part = "Jar", kind = "sway", speed = 0.4, amount = 4 } },
 }
 
 return idles

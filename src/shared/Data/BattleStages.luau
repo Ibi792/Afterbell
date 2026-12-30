@@ -434,5 +434,77 @@ do -- The Still Lake: a floor of glassy water, a pier running off behind the ene
 	end
 	Stages[6] = l
 end
+do -- The Blank Canvas: Ms. Hale's old art room going grey. Rows of tidy desks behind the enemies, easels with
+	-- painted-over canvases, filing cabinets, a big mural on the back wall mostly rolled over in grey, and
+	-- teal paint splashing back across the floor.
+	local DARK, FLOOR, TEAL = { 24, 26, 32 }, { 96, 98, 106 }, { 70, 220, 200 }
+	local DESK, CAB, CANVAS = { 110, 112, 122 }, { 130, 134, 142 }, { 200, 200, 196 }
+	local WOOD, GOLD, RED = { 170, 110, 70 }, { 240, 200, 90 }, { 235, 80, 90 }
+	local l: { Piece } = {}
+	shell(l, DARK, TEAL, FLOOR)
+	-- The mural on the back wall: bright stripes of an old painting, most of it rolled over in grey.
+	local mural = { { 255, 120, 90 }, { 255, 210, 90 }, TEAL, { 140, 120, 255 }, { 120, 220, 120 } }
+	for i, c in mural do
+		table.insert(
+			l,
+			block("Mural", { -30 + i * 6, 14, -28.9 }, { 6, 16, 0.2 }, c, { material = "SmoothPlastic" })
+		)
+	end
+	table.insert(l, block("PaintedOver", { -4, 14, -28.7 }, { 30, 16.4, 0.2 }, CANVAS))
+	table.insert(
+		l,
+		block("Stamp", { 4, 19, -28.5 }, { 12, 2.4, 0.2 }, RED, {
+			rot = { 0, 0, 8 },
+			text = { text = "APPROVED", color = CANVAS, font = "LuckiestGuy" },
+		})
+	)
+	-- Rows of identical desks, back right.
+	for row = 0, 1 do
+		for col = 0, 2 do
+			local x, z = 12 + col * 7, -18 - row * 6
+			table.insert(l, block("Desk", { x, 1.4, z }, { 4.6, 0.3, 2.6 }, DESK))
+			table.insert(l, block("DeskLeg", { x, 0.6, z }, { 4.2, 1.2, 2.2 }, { 80, 82, 90 }))
+			table.insert(l, block("Paper", { x, 1.6, z }, { 1.2, 0.05, 1.5 }, CANVAS))
+		end
+	end
+	-- Easels with grey canvases, back left; the front one has a fresh teal splash.
+	for i, x in { -26, -19, -12 } do
+		local z = -20 + (i % 2) * 2
+		table.insert(l, block("Easel", { x, 3.5, z - 0.6 }, { 0.3, 7, 0.3 }, WOOD, { material = "Wood" }))
+		table.insert(l, block("Easel", { x - 1.4, 3, z }, { 0.3, 6.4, 0.3 }, WOOD, { material = "Wood" }))
+		table.insert(l, block("Easel", { x + 1.4, 3, z }, { 0.3, 6.4, 0.3 }, WOOD, { material = "Wood" }))
+		table.insert(l, block("Canvas", { x, 4.6, z + 0.2 }, { 3.6, 4.4, 0.2 }, CANVAS))
+		if i == 3 then
+			table.insert(
+				l,
+				block("Splash", { x + 0.4, 4.2, z + 0.35 }, { 1.8, 1.4, 0.05 }, TEAL, { material = "Neon" })
+			)
+		end
+	end
+	-- Filing cabinets along the side walls.
+	for _, x in { -36, 36 } do
+		for _, z in { -14, -6 } do
+			table.insert(l, block("Cabinet", { x, 3, z }, { 3, 6, 4 }, CAB, { material = "Metal" }))
+			table.insert(
+				l,
+				block("Handle", { x - (x / math.abs(x)) * 1.55, 4.4, z }, { 0.1, 0.3, 1.2 }, GOLD)
+			)
+		end
+	end
+	-- Teal splashes coming back on the floor, round the edge.
+	for i = 0, 6 do
+		local a = 2 * math.pi * i / 7 + 0.2
+		local piece = block(
+			"FloorSplash",
+			{ 20 * math.cos(a), 0.1, 20 * math.sin(a) },
+			{ 2.4 + (i % 3), 0.05, 1.4 + (i % 2) },
+			TEAL,
+			{ material = "Neon", transparency = 0.3 }
+		)
+		piece.rot = { 0, i * 40, 0 }
+		table.insert(l, piece)
+	end
+	Stages[7] = l
+end
 
 return Stages

@@ -141,6 +141,16 @@ local Gear: { [string]: GearDef } = {
 		rare = true,
 		world = 6,
 	},
+	ArtClubPin = {
+		id = "ArtClubPin",
+		name = "Art Club Pin",
+		blurb = "+8 attack, +8 max SP. From The Blank Canvas. The first art club pin ever made.",
+		slot = "charm",
+		bonus = { attack = 8, maxSp = 8 },
+		price = nil,
+		rare = true,
+		world = 7,
+	},
 	-- Side Bond gifts
 	RosasBrush = {
 		id = "RosasBrush",

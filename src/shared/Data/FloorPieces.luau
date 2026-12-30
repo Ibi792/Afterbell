@@ -122,6 +122,24 @@ local FloorPieces: { [string]: PieceSet } = {
 		stairs = { "Diving Board", "Slipway" },
 		boss = { "The Fairground Wheel" },
 	},
+	-- World 7: Ms. Hale's old art room, turning into a tidy grey office the deeper you go.
+	World7 = {
+		start = { "Art Room Door", "Sign-In Desk" },
+		battle = {
+			"The Gallery",
+			"Hall of Desks",
+			"Memo Room",
+			"Easel Row",
+			"Filing Room",
+			"Drying Rack",
+			"Copy Room",
+			"Painted-Over Mural",
+		},
+		treasure = { "Supply Closet", "Lost and Found" },
+		safe = { "Sink Corner", "Break Room" },
+		stairs = { "Stepladder", "Back Stairwell" },
+		boss = { "The Principal's Office" },
+	},
 }
 
 return FloorPieces

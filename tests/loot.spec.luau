@@ -211,7 +211,12 @@ return function(t)
 
 	t.test("gear: every boss has a rare piece to give, in any order", function()
 		for _, order in
-			{ { 1, 2, 3, 4, 5, 6 }, { 3, 1, 6, 5, 2, 4 }, { 5, 4, 1, 6, 3, 2 }, { 6, 4, 5, 3, 2, 1 } }
+			{
+				{ 1, 2, 3, 4, 5, 6, 7 },
+				{ 3, 1, 7, 6, 5, 2, 4 },
+				{ 5, 4, 1, 6, 7, 3, 2 },
+				{ 7, 6, 4, 5, 3, 2, 1 },
+			}
 		do
 			local owned: { [string]: boolean } = {}
 			for _, world in order do
@@ -227,8 +232,9 @@ return function(t)
 					and owned.GoldStar
 					and owned.FirstToken
 					and owned.BrassBookend
-					and owned.GrandmasLadle,
-				"all six in the end"
+					and owned.GrandmasLadle
+					and owned.ArtClubPin,
+				"all seven in the end"
 			)
 		end
 	end)
@@ -245,6 +251,13 @@ return function(t)
 			return false
 		end, true, math.random, 6)
 		t.eq(id, "GrandmasLadle")
+	end)
+
+	t.test("gear: Office Hours always gives the Art Club Pin first", function()
+		local id = Loot.gear(GearData, function()
+			return false
+		end, true, math.random, 7)
+		t.eq(id, "ArtClubPin")
 	end)
 
 	t.test("gear: the chance is about 1 in 12", function()
