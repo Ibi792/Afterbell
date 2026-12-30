@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-30: Ms. Hale comes back (end of Act 2)
+
+- New story scene back in the hub after you beat Office Hours. Ms. Hale has her color back, a teal smudge on her cheek, and the Focus Plan is in the recycling bin.
+- She gives Rosa the art club key (Rosa calls the first meeting right there), and finally says who A.P. is: Augustin Pale, the quiet kid who drew silent cities and came back years later as the boss of Stillwater. That sets up Act 3.
+- Ms. Hale also gets a real drawn portrait in the same style as everyone else (bun, square glasses, slate blazer, Stillwater pin, teal fleck). The Upload portraits job sends it to Roblox when this lands; until it's approved you still see her frame portrait.
+- **Try it:** on a save that saw Ms. Hale grey out, beat Office Hours in 7 · The Blank Canvas. The scene starts once you're back in the hub.
+
 ## 2026-12-30: World 7, The Blank Canvas
 
 - A new Underside world built from Ms. Hale's problem: her old art room, turning into a tidy grey office where every painting is being painted over. Grey easels, filing cabinets stuffed with rolled-up paintings, rows of identical desks, APPROVED stamps, and one teal paint color splashing back.

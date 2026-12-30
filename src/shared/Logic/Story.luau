@@ -60,6 +60,9 @@ local BEATS: { Beat } = {
 	-- old sketchbook, and Ms. Hale says why she thinks feelings get in the way. Then she greys out: her
 	-- own Hollow is up (world 7, pitched in the backlog).
 	{ id = "storyHale", dialogue = "HalesHollow", after = "nextDay", beat = "storyLakeBack" },
+	-- Office Hours falls: back in the hub Ms. Hale has her color back, gives Rosa back the art club, and
+	-- says who A.P. is: Augustin Pale, Stillwater's founder. Sets up Act 3.
+	{ id = "storyHaleBack", dialogue = "HaleComesBack", after = "boss", world = 7 },
 }
 Story.BEATS = BEATS
 

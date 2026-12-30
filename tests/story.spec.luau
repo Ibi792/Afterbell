@@ -119,6 +119,8 @@ return function(t)
 		seen.storyLakeBack = true
 		t.ok(Story.anyLeft(seen), "Ms. Hale's scene still waits")
 		seen.storyHale = true
+		t.ok(Story.anyLeft(seen), "Ms. Hale coming back still waits")
+		seen.storyHaleBack = true
 		t.ok(not Story.anyLeft(seen))
 	end)
 
@@ -168,6 +170,8 @@ return function(t)
 		seen.storyLakeBack = true
 		t.ok(Story.anyLeft(seen), "Ms. Hale's scene waits for the next day")
 		seen.storyHale = true
+		t.ok(Story.anyLeft(seen), "Ms. Hale coming back waits for world 7")
+		seen.storyHaleBack = true
 		t.ok(not Story.anyLeft(seen), "the server can stop watching")
 	end)
 
@@ -183,6 +187,7 @@ return function(t)
 				"LakeGoesStill",
 				"LakedayIsBack",
 				"HalesHollow",
+				"HaleComesBack",
 			}
 		do
 			local def = loadDialogue(id)
@@ -779,27 +784,74 @@ return function(t)
 		)
 	end)
 
-	t.test("every path through Ms. Hale's scene reaches the end", function()
-		local def = loadDialogue("HalesHollow")
-		-- Walk every node from the start; each one must lead on to "end".
-		local reached = {}
-		local function walk(id)
-			if reached[id] then
-				return
-			end
-			reached[id] = true
-			local node = def.nodes[id]
-			if node.next then
-				walk(node.next)
-			end
-			for _, option in node.options or {} do
-				walk(option.next)
+	t.test("Ms. Hale comes back in the hub after world 7", function()
+		local seen = {
+			storyHeardIt = true,
+			storyBadge = true,
+			storyArcade = true,
+			storyArcadeBack = true,
+			storyLibrary = true,
+			storyLibraryBack = true,
+			storyLake = true,
+			storyLakeBack = true,
+			storyHale = true,
+		}
+		local clock = { day = 50, seenOn = { storyLakeBack = 40, storyHale = 41 } }
+		local six = { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true, [6] = true }
+		t.eq(Story.nextBeat(seen, true, six, clock), nil, "waits for world 7")
+		local seven = table.clone(six)
+		seven[7] = true
+		local beat = Story.nextBeat(seen, true, seven, clock)
+		t.ok(beat ~= nil)
+		t.eq((beat :: any).id, "storyHaleBack")
+		t.eq((beat :: any).dialogue, "HaleComesBack")
+		local def = loadDialogue("HaleComesBack")
+		t.eq(def.nodes["end"].effects.setFlags[1], "storyHaleBack", "the last node sets the beat's flag")
+		t.ok(flagsSet(def).storyHaleBack, "and only the end sets it")
+		for _, who in { "Hale", "Rosa", "Okafor", "Priya" } do
+			t.ok(table.find(def.cast, who) ~= nil, who .. " is in the scene")
+		end
+		local named = false
+		for _, node in def.nodes do
+			for _, line in node.lines or {} do
+				if string.find(line, "Augustin Pale", 1, true) then
+					named = true
+				end
 			end
 		end
-		walk(def.start)
-		for id in def.nodes do
-			t.ok(reached[id], id .. " can be reached")
-		end
-		t.ok(reached["end"], "the end can be reached")
+		t.ok(named, "she says who A.P. is")
+		-- A save that beat world 7 before seeing her Hollow scene gets that scene first.
+		local early = table.clone(seen)
+		early.storyHale = nil
+		local first = Story.nextBeat(early, true, seven, clock)
+		t.eq((first :: any).id, "storyHale", "the twist comes first")
+		seen.storyHaleBack = true
+		t.eq(Story.nextBeat(seen, true, seven, clock), nil, "plays once")
 	end)
+
+	for _, sceneId in { "HalesHollow", "HaleComesBack" } do
+		t.test("every path through " .. sceneId .. " reaches the end", function()
+			local def = loadDialogue(sceneId)
+			-- Walk every node from the start; each one must lead on to "end".
+			local reached = {}
+			local function walk(id)
+				if reached[id] then
+					return
+				end
+				reached[id] = true
+				local node = def.nodes[id]
+				if node.next then
+					walk(node.next)
+				end
+				for _, option in node.options or {} do
+					walk(option.next)
+				end
+			end
+			walk(def.start)
+			for id in def.nodes do
+				t.ok(reached[id], id .. " can be reached")
+			end
+			t.ok(reached["end"], "the end can be reached")
+		end)
+	end
 end

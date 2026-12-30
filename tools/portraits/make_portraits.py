@@ -581,7 +581,38 @@ def dex(mood):
     return L, "#12B5B0"
 
 
+def hale(mood):
+    """Ms. Hale (Data/StoryCast): tight ash-blonde bun, thin square glasses, slate blazer, a pale Stillwater
+    pin, and one old fleck of teal paint on her collar."""
+    skin, shade = "#ECD0BA", "#CFAE94"
+    hair, hair_d = "#C4B084", "#A08C62"
+    L = []
+    L.append(torso("#4A5266", "#363C4C"))  # blazer
+    L.append(path("M112 232 L150 284 L188 232 Z", "#FFF6E4"))  # blouse
+    L.append(path("M112 232 L150 284 L130 330 L96 330 L84 260 Z", "#4A5266", INK, LINE)
+             + path("M188 232 L150 284 L170 330 L204 330 L216 260 Z", "#4A5266", INK, LINE))
+    L.append(ellipse(196, 268, 10, 10, "#D6DEE6", INK, 2.6))  # Stillwater pin
+    L.append(line("M190 268 q6 -4 12 0", "#8A96A8", 2))
+    L.append(ellipse(128, 262, 5, 4, "#12B5B0", None))  # the teal fleck
+    L.append(neck(skin, shade))
+    face(L, mood, skin, shade, "#5A6A7A", hair_d, lines=True)
+    L.append(mouth(mood))
+    # Smooth hair pulled back hard, a neat bun on top.
+    L.append(ellipse(150, 50, 34, 28, hair))
+    L.append(line("M130 44 q20 -14 40 0", hair_d, 2.4))
+    L.append(path("M86 140 C80 84 116 62 150 62 C186 62 222 84 214 140 C200 112 100 112 86 140 Z", hair))
+    L.append(line("M112 80 C130 70 170 70 188 80", hair_d, 2.2) + line("M100 100 C126 88 174 88 200 100", hair_d, 2.2))
+    # Thin square glasses.
+    L.append(path("M104 146 h38 v22 h-38 Z", "#BFE9FF", INK, 3, 'fill-opacity="0.2"')
+             + path("M158 146 h38 v22 h-38 Z", "#BFE9FF", INK, 3, 'fill-opacity="0.2"'))
+    L.append(line("M142 154 L158 154", INK, 3))
+    L.append(brows(mood, 134, hair_d, 4.5))
+    L.append(extras(mood, "#12B5B0"))
+    return L, "#8A96B4"
+
+
 CREW.update({"Rosa": rosa, "Okafor": okafor, "Dale": dale, "Pip": pip, "Hollis": hollis, "Lim": lim, "Joe": joe, "Dex": dex})
+CREW["Hale"] = hale
 
 
 def backdrop(color):
