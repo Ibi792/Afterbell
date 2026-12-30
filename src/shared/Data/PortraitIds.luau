@@ -15,6 +15,12 @@ local PortraitIds: { [string]: { [string]: number } } = {
 		smirk = 89155381369137,
 		worried = 87861204083239,
 	},
+	Hale = {
+		normal = 138008288635291,
+		shocked = 85990979278982,
+		smirk = 122659062643525,
+		worried = 102711553027113,
+	},
 	Hollis = {
 		normal = 138144001782911,
 		shocked = 86690965946639,

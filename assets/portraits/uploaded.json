@@ -39,6 +39,26 @@
     "sha256": "2376112659711d053e32187968f44a185c7fa171325f451cd853b57cb1420c4e",
     "state": "Reviewing"
   },
+  "Hale_normal.png": {
+    "assetId": 138008288635291,
+    "sha256": "2092becdf24a66e2933c1549a51ea2202d60d13494e5c0a326e3639cfa199e70",
+    "state": "Reviewing"
+  },
+  "Hale_shocked.png": {
+    "assetId": 85990979278982,
+    "sha256": "d7e74d1a0cb2a7d64483bc07232e596e84a9f204a9c3ad67c49b1b3b8be32886",
+    "state": "Reviewing"
+  },
+  "Hale_smirk.png": {
+    "assetId": 122659062643525,
+    "sha256": "e6a455f02f564d53f68c848cf032216f8b6fed8910c5f9e2471be2d28daa5780",
+    "state": "Reviewing"
+  },
+  "Hale_worried.png": {
+    "assetId": 102711553027113,
+    "sha256": "efe2dc557696c7a7b6b039644f71813cf48d05a253fa7474e8a6e22e1582bbb5",
+    "state": "Reviewing"
+  },
   "Hollis_normal.png": {
     "assetId": 138144001782911,
     "sha256": "dad5cc9ccdaa2d978ae9368bdd37120d42ba627fb821bd23db83a51386b19e90",
