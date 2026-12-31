@@ -1543,6 +1543,23 @@ Kits.LakedayCancelled = {
 	}),
 }
 
+-- Act 3 (Logic/Story "storyPale"): Stillwater's One Quiet Night. A pale banner strapped between the
+-- billboard's legs, under the catwalk. Same placement as StillwaterBillboard, a touch in front. Faces +Z.
+Kits.OneQuietNight = {
+	block("Banner", { 0, 18.6, 0.6 }, { 14.6, 3.4, 0.12 }, CALM, {
+		collide = false,
+		material = "Fabric",
+		text = { text = "ONE QUIET NIGHT", font = "GothamBlack", color = SLATE },
+	}),
+	block("Strip", { 0, 16.2, 0.6 }, { 14.6, 1.4, 0.12 }, SLATE, {
+		collide = false,
+		material = "Fabric",
+		text = { text = "SATURDAY BY THE LAKE. FREE CALM FOR EVERYONE.", font = "Gotham", color = CALM },
+	}),
+	block("Strap", { -7.6, 17.9, 0.5 }, { 0.6, 5, 0.1 }, SLATE, DECO),
+	block("Strap", { 7.6, 17.9, 0.5 }, { 0.6, 5, 0.1 }, SLATE, DECO),
+}
+
 -- A bordered lawn. Placements pass w and d by picking the size kit (LawnS/M/L).
 local function lawn(w: number, d: number): { Piece }
 	local edge = { 170, 160, 148 }

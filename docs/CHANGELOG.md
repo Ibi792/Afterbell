@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-31: Act 3 starts, One Quiet Night
+
+- New story scene the day after Ms. Hale comes back. Every phone in school buzzes: Stillwater is throwing One Quiet Night, the whole town at the lake on Saturday, free Calm for everyone.
+- Priya works out the plan: every grey jar was a test run, and on Saturday Pale wants to open the whole Underside at once and bottle the town in one night. Ms. Okafor saw a silent city under the lake as a kid and says she's coming down with you. Ms. Hale reads out a message from Pale and promises to keep the school open and loud. Juno says to bring everyone you helped.
+- A pale ONE QUIET NIGHT banner now hangs under the Stillwater billboard on the street once you've seen the scene.
+- The rest of Act 3 is pitched in the backlog Questions (rallying the town, Saturday night, and Pale's world, The Silent City). I'll build it as pitched unless you say otherwise.
+- **Try it:** on a save that beat Office Hours and saw Ms. Hale come back, tap NEXT until the day rolls over. The scene starts on its own. Then walk out to the street and look up at the billboard.
+
 ## 2026-12-30: Ms. Hale comes back (end of Act 2)
 
 - New story scene back in the hub after you beat Office Hours. Ms. Hale has her color back, a teal smudge on her cheek, and the Focus Plan is in the recycling bin.

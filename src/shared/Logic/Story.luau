@@ -63,6 +63,10 @@ local BEATS: { Beat } = {
 	-- Office Hours falls: back in the hub Ms. Hale has her color back, gives Rosa back the art club, and
 	-- says who A.P. is: Augustin Pale, Stillwater's founder. Sets up Act 3.
 	{ id = "storyHaleBack", dialogue = "HaleComesBack", after = "boss", world = 7 },
+	-- Act 3 opens the day after: Stillwater announces One Quiet Night (the whole town at the lake on
+	-- Saturday), Priya works out Pale's plan to bottle everyone at once, Ms. Okafor says she's coming,
+	-- and the crew decides to bring everyone they helped. The billboard gets a banner.
+	{ id = "storyPale", dialogue = "OneQuietNight", after = "nextDay", beat = "storyHaleBack" },
 }
 Story.BEATS = BEATS
 

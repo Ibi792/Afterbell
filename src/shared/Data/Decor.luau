@@ -321,6 +321,9 @@ local ground: { Placement } = {
 	-- Stillwater's billboard (docs/STORY.md) over the street's north fence, facing the street and the
 	-- school's front door, so it's the first thing you see outside.
 	{ kit = "StillwaterBillboard", zone = OUT, x = 140, z = -42 },
+	-- Act 3 (Logic/Story "storyPale"): the One Quiet Night banner under it. No lightWorld yet: it comes
+	-- down when Act 3's world is built.
+	{ kit = "OneQuietNight", zone = OUT, x = 140, z = -42, showAfter = "storyPale" },
 	-- Invisible walls at the baseplate's edge (it's 512 across), so the open town has an end.
 	{ kit = "TownEdge", zone = OUT, x = 0, z = -255 },
 	{ kit = "TownEdge", zone = OUT, x = 0, z = 255 },

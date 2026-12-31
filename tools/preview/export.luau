@@ -424,6 +424,7 @@ local function act2(): any
 	local at = nil
 	local libraryAt = nil
 	local lakeAt = nil
+	local paleAt = nil
 	for _, spec in Decor.build(HubLayout, Kits, DecorData.placements) do
 		if spec.darkAfter == "storyArcade" and spec.name == "Sign" then
 			at = spec.pos
@@ -433,6 +434,9 @@ local function act2(): any
 		end
 		if spec.showAfter == "storyLake" and spec.name == "Board" then
 			lakeAt = spec.pos
+		end
+		if spec.showAfter == "storyPale" and spec.name == "Banner" then
+			paleAt = spec.pos
 		end
 	end
 	return {
@@ -463,6 +467,21 @@ local function act2(): any
 			storyLake = true,
 		}, { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true }),
 		lakeAt = lakeAt,
+		-- Act 3's opener: the One Quiet Night banner under the billboard ("storyPale").
+		pale = hub({
+			storyHeardIt = true,
+			storyBadge = true,
+			storyArcade = true,
+			storyArcadeBack = true,
+			storyLibrary = true,
+			storyLibraryBack = true,
+			storyLake = true,
+			storyLakeBack = true,
+			storyHale = true,
+			storyHaleBack = true,
+			storyPale = true,
+		}, { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true, [6] = true, [7] = true }),
+		paleAt = paleAt,
 	}
 end
 

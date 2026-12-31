@@ -121,6 +121,8 @@ return function(t)
 		seen.storyHale = true
 		t.ok(Story.anyLeft(seen), "Ms. Hale coming back still waits")
 		seen.storyHaleBack = true
+		t.ok(Story.anyLeft(seen), "Act 3's opener still waits")
+		seen.storyPale = true
 		t.ok(not Story.anyLeft(seen))
 	end)
 
@@ -172,6 +174,8 @@ return function(t)
 		seen.storyHale = true
 		t.ok(Story.anyLeft(seen), "Ms. Hale coming back waits for world 7")
 		seen.storyHaleBack = true
+		t.ok(Story.anyLeft(seen), "Act 3's opener waits for the next day")
+		seen.storyPale = true
 		t.ok(not Story.anyLeft(seen), "the server can stop watching")
 	end)
 
@@ -188,6 +192,7 @@ return function(t)
 				"LakedayIsBack",
 				"HalesHollow",
 				"HaleComesBack",
+				"OneQuietNight",
 			}
 		do
 			local def = loadDialogue(id)
@@ -829,7 +834,49 @@ return function(t)
 		t.eq(Story.nextBeat(seen, true, seven, clock), nil, "plays once")
 	end)
 
-	for _, sceneId in { "HalesHollow", "HaleComesBack" } do
+	t.test("Act 3 opens the day after Ms. Hale comes back", function()
+		local seen = {
+			storyHeardIt = true,
+			storyBadge = true,
+			storyArcade = true,
+			storyArcadeBack = true,
+			storyLibrary = true,
+			storyLibraryBack = true,
+			storyLake = true,
+			storyLakeBack = true,
+			storyHale = true,
+			storyHaleBack = true,
+		}
+		local seven = { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true, [6] = true, [7] = true }
+		local sameDay = { day = 50, seenOn = { storyHale = 41, storyHaleBack = 50 } }
+		t.eq(Story.nextBeat(seen, true, seven, sameDay), nil, "not the same day")
+		local nextDay = { day = 51, seenOn = sameDay.seenOn }
+		local beat = Story.nextBeat(seen, true, seven, nextDay)
+		t.ok(beat ~= nil)
+		t.eq((beat :: any).id, "storyPale")
+		t.eq((beat :: any).dialogue, "OneQuietNight")
+		local def = loadDialogue("OneQuietNight")
+		t.eq(def.nodes["end"].effects.setFlags[1], "storyPale", "the last node sets the beat's flag")
+		t.ok(flagsSet(def).storyPale, "and only the end sets it")
+		for _, who in { "Juno", "Priya", "Theo", "Okafor", "Hale" } do
+			t.ok(table.find(def.cast, who) ~= nil, who .. " is in the scene")
+		end
+		-- Saves that beat world 7 but missed Ms. Hale coming back see that first.
+		local early = table.clone(seen)
+		early.storyHaleBack = nil
+		local first = Story.nextBeat(early, true, seven, nextDay)
+		t.eq((first :: any).id, "storyHaleBack", "Ms. Hale comes back first")
+		seen.storyPale = true
+		t.eq(Story.nextBeat(seen, true, seven, nextDay), nil, "plays once")
+	end)
+
+	t.test("the One Quiet Night banner shows after Act 3 opens", function()
+		local tags = { showAfter = "storyPale" }
+		t.ok(not Story.hubLook(tags, { storyHaleBack = true }, {}).visible, "not before")
+		t.ok(Story.hubLook(tags, { storyHaleBack = true, storyPale = true }, {}).visible, "there after")
+	end)
+
+	for _, sceneId in { "HalesHollow", "HaleComesBack", "OneQuietNight" } do
 		t.test("every path through " .. sceneId .. " reaches the end", function()
 			local def = loadDialogue(sceneId)
 			-- Walk every node from the start; each one must lead on to "end".

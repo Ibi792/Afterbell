@@ -9,6 +9,7 @@
 // act2: the arcade's front before and after the Act 2 opener (dark, with Stillwater's SOLD banner),
 //       and lit again after world 4 (act2-back). Then the library's closing sign by the book cart
 //       (act2-library-before, act2-library), and the Lakeday sign by Mrs. Lim's counter (act2-lake).
+//       Then the One Quiet Night banner under the billboard after Act 3 opens (act3-banner).
 // intro: the start and end frame of every intro shot that shows the hub (Data/Intro).
 // Pictures land in tools/preview/out/*.png (not committed). Not Roblox: no real materials, sky or
 // lighting engine, but every part's position, size, color, shape and rotation matches the game.
@@ -141,6 +142,9 @@ function undersideShots(u, i) {
     const [kx, ky, kz] = a.lakeAt;
     const lake = (name) => ({ name, roofs: false, fov: 60, from: [kx - 6, ky + 3, kz - 16], at: [kx - 5, ky - 1, kz + 1] });
     jobs.push({ kind: 'hub', scene: Object.assign({}, scenes.hub, { parts: a.lake.parts }), shots: [lake('act2-lake')] });
+    const [px, py, pz] = a.paleAt;
+    const pale = (name) => ({ name, roofs: false, fov: 55, from: [px - 4, py - 10, pz + 34], at: [px, py + 3, pz] });
+    jobs.push({ kind: 'hub', scene: Object.assign({}, scenes.hub, { parts: a.pale.parts }), shots: [pale('act3-banner')] });
   }
   if (which === 'fx') {
     const f = scenes.fx;

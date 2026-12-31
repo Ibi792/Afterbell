@@ -85,6 +85,10 @@ Played as chapters. Each chapter is a few in-game days with one world; the calen
 3. **Act 3: Stillwater** (finale). Pale opens the Underside wide to bottle the whole town in one night. The crew
    and every maxed side Bond friend push back, and the town has to feel things out loud together. Final world:
    Pale's silent city. You don't destroy the Underside; it's part of people. The crew becomes its keepers.
+   The opener (`OneQuietNight`): Stillwater announces One Quiet Night, the whole town at the lake on a Saturday
+   with free Calm. Priya works out that the grey jars were test runs; Ms. Okafor saw the silent city under the lake
+   as a kid and joins for the big night; Ms. Hale keeps the school open and loud; the crew sets out to rally
+   everyone they helped. The rest of Act 3 is pitched in the backlog Questions.
 4. **After the story** (the MMO loop). The Underside keeps building new worlds from new feelings. New districts,
    new Hollows, new crewmates in seasons, all from that same rule: what Kessler buries, the crew has to face.
 
