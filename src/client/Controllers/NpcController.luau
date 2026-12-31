@@ -11,6 +11,8 @@
 -- Townspeople (Story.TOWNSFOLK: Grandpa Joe, Pip, Mr. Hollis, Ms. Okafor, Mrs. Lim) grey out the same way once their story beat
 -- has happened ("StorySeen" attribute), until your side Bond with them is high enough ("Bond_<id>") or
 -- the world built from their problem is cleared.
+-- Act 3: side Bond friends who said yes to Saturday (Story.rallied) get a small "SAT: I'M IN!" sign
+-- standing next to them, wherever their spot is that day.
 -- Placeholder block figures. Isaac owns the final look.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -160,6 +162,51 @@ function NpcController.start()
 	for _, npc in sideNpcs do
 		remember(npc)
 	end
+	-- Rally signs go in after remember(), so greying out never touches them.
+	local Day = Theme.Riot.Day
+	local rallySigns: { [string]: { BasePart } } = {}
+	for id, npc in sideNpcs do
+		local post = part(npc.model, "RallyPost", Vector3.new(0.3, 3, 0.3), CFrame.new(2.6, 1.5, 0), Day.Ink)
+		local board = part(
+			npc.model,
+			"RallySign",
+			Vector3.new(2.6, 1.4, 0.2),
+			CFrame.new(2.6, 3.4, 0) * CFrame.Angles(0, 0, math.rad(-6)),
+			Day.Highlighter
+		)
+		local gui = Instance.new("SurfaceGui")
+		gui.Face = Enum.NormalId.Front
+		gui.LightInfluence = 0
+		gui.PixelsPerStud = 60
+		gui.Parent = board
+		local text = Instance.new("TextLabel")
+		text.Size = UDim2.fromScale(1, 1)
+		text.BackgroundTransparency = 1
+		text.Font = Theme.Riot.Fonts.Display
+		text.TextScaled = true
+		text.TextColor3 = Day.Ink
+		text.Text = "SAT: I'M IN!"
+		text.Parent = gui
+		local back = gui:Clone()
+		back.Face = Enum.NormalId.Back
+		back.Parent = board
+		for _, p in { post, board } do
+			p.CanCollide = false
+			p.CanQuery = false
+		end
+		rallySigns[id] = { post, board }
+	end
+	local function showRally(id: string, on: boolean)
+		for _, p in rallySigns[id] do
+			p.Transparency = if on then 0 else 1
+			for _, gui in p:GetChildren() do
+				if gui:IsA("SurfaceGui") then
+					gui.Enabled = on
+				end
+			end
+		end
+	end
+
 	local function tint(npc: Npc, grey: boolean, name: string)
 		for p, real in realColors[npc.model] do
 			if grey then
@@ -186,11 +233,15 @@ function NpcController.start()
 		for id, npc in sideNpcs do
 			tint(npc, Story.townGreyedOut(id, seen, ranks, cleared), SideBondDefs[id].name)
 		end
+		local rallied = Story.rallied(seen, ranks)
+		for id in sideNpcs do
+			showRally(id, table.find(rallied, id) ~= nil)
+		end
 	end
 	player:GetAttributeChangedSignal("BossesCleared"):Connect(updateGrey)
 	player:GetAttributeChangedSignal("StorySeen"):Connect(updateGrey)
-	for _, person in Story.TOWNSFOLK do
-		player:GetAttributeChangedSignal("Bond_" .. person.id):Connect(updateGrey)
+	for id in sideNpcs do
+		player:GetAttributeChangedSignal("Bond_" .. id):Connect(updateGrey)
 	end
 	updateGrey()
 

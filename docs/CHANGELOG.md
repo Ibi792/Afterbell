@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2026-12-31: Rallying the town
+
+- Act 3, step 1. Starting the day after One Quiet Night, every side Bond friend at rank 3 or higher says yes to Saturday in their own short scene: Rosa, Ms. Okafor, Coach Dale, Pip, Mr. Hollis, Mrs. Lim, Grandpa Joe and Dex.
+- One scene a day, so they don't stack up. Friends below rank 3 just wait; raise your Bond with them to rank 3 and their scene comes right after (unless someone else already said yes that day).
+- Anyone who said yes gets a little yellow "SAT: I'M IN!" sign standing next to them in the hub, wherever they are that day.
+- **Try it:** on a save that saw One Quiet Night, tap NEXT until the day rolls over. If you have any side Bond at rank 3+, a scene starts on its own. Then go find that friend and look for the sign.
+
 ## 2026-12-31: Act 3 starts, One Quiet Night
 
 - New story scene the day after Ms. Hale comes back. Every phone in school buzzes: Stillwater is throwing One Quiet Night, the whole town at the lake on Saturday, free Calm for everyone.

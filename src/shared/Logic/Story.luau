@@ -22,9 +22,10 @@ Story.GREY = 0.7 -- how far a greyed-out person's colors move toward grey (0 = n
 export type Beat = {
 	id: string, -- also the dialogue flag that marks it as seen
 	dialogue: string, -- Data/Dialogue id
-	after: "echoPick" | "boss" | "nextDay", -- when it plays
+	after: "echoPick" | "boss" | "nextDay" | "rally", -- when it plays
 	world: number?, -- "boss": whose boss
 	beat: string?, -- "nextDay": plays on any day after the day this beat happened
+	who: string?, -- "rally": the side Bond friend who says yes to Saturday (Story.canRally)
 	skipIf: string?, -- never plays once this flag is set (a later beat already told the player more)
 }
 
@@ -67,6 +68,17 @@ local BEATS: { Beat } = {
 	-- Saturday), Priya works out Pale's plan to bottle everyone at once, Ms. Okafor says she's coming,
 	-- and the crew decides to bring everyone they helped. The billboard gets a banner.
 	{ id = "storyPale", dialogue = "OneQuietNight", after = "nextDay", beat = "storyHaleBack" },
+	-- Rallying the town (Act 3 pitch, step 1): from the day after One Quiet Night, each side Bond friend at
+	-- rank RALLY_RANK or higher agrees to show up on Saturday in a short scene. One a day, so they don't
+	-- pile up. Friends below the rank wait until you raise your Bond with them.
+	{ id = "rallyRosa", dialogue = "RallyRosa", after = "rally", who = "Rosa" },
+	{ id = "rallyOkafor", dialogue = "RallyOkafor", after = "rally", who = "Okafor" },
+	{ id = "rallyDale", dialogue = "RallyDale", after = "rally", who = "Dale" },
+	{ id = "rallyPip", dialogue = "RallyPip", after = "rally", who = "Pip" },
+	{ id = "rallyHollis", dialogue = "RallyHollis", after = "rally", who = "Hollis" },
+	{ id = "rallyLim", dialogue = "RallyLim", after = "rally", who = "Lim" },
+	{ id = "rallyJoe", dialogue = "RallyJoe", after = "rally", who = "Joe" },
+	{ id = "rallyDex", dialogue = "RallyDex", after = "rally", who = "Dex" },
 }
 Story.BEATS = BEATS
 
@@ -226,10 +238,20 @@ export type Clock = {
 	seenOn: { [string]: number },
 }
 
--- Whether a beat's moment has come. "nextDay" beats need the clock; without one they wait.
-function Story.ready(beat: Beat, hasEcho: boolean, cleared: { [number]: boolean }, clock: Clock?): boolean
+-- Whether a beat's moment has come. "nextDay" and "rally" beats need the clock; without one they wait.
+-- "rally" beats also need `seen` and the side Bond ranks (Story.rallyReady).
+function Story.ready(
+	beat: Beat,
+	hasEcho: boolean,
+	cleared: { [number]: boolean },
+	clock: Clock?,
+	seen: { [string]: boolean }?,
+	ranks: { [string]: number }?
+): boolean
 	if not hasEcho then
 		return false
+	elseif beat.after == "rally" then
+		return Story.rallyReady(beat, seen or {}, ranks or {}, clock)
 	elseif beat.after == "boss" then
 		return beat.world ~= nil and cleared[beat.world] == true
 	elseif beat.after == "nextDay" then
@@ -246,15 +268,16 @@ end
 
 -- The story beat to play now, or nil. `seen` holds dialogue flags, `hasEcho` is whether the pick is
 -- made, `cleared` the worlds whose boss is beaten.
--- `clock` (optional) is for beats that wait a day.
+-- `clock` (optional) is for beats that wait a day, `ranks` (side Bond id -> rank) for the rally scenes.
 function Story.nextBeat(
 	seen: { [string]: boolean },
 	hasEcho: boolean,
 	cleared: { [number]: boolean }?,
-	clock: Clock?
+	clock: Clock?,
+	ranks: { [string]: number }?
 ): Beat?
 	for _, beat in Story.BEATS do
-		if not Story.done(beat, seen) and Story.ready(beat, hasEcho, cleared or {}, clock) then
+		if not Story.done(beat, seen) and Story.ready(beat, hasEcho, cleared or {}, clock, seen, ranks) then
 			return beat
 		end
 	end
@@ -352,6 +375,62 @@ function Story.dim(rgb: { number }): { number }
 	local out = {}
 	for i = 1, 3 do
 		out[i] = math.floor(grey[i] * Story.DARK + 0.5)
+	end
+	return out
+end
+
+-- Rallying the town (Act 3). After One Quiet Night (RALLY_AFTER), every side Bond friend at RALLY_RANK or
+-- higher says yes to Saturday in their own short scene (the "rally" beats). Lower ranks wait.
+Story.RALLY_AFTER = "storyPale"
+Story.RALLY_RANK = 3
+
+-- The rally beat for a side Bond friend, or nil if they don't have one.
+function Story.rallyBeat(who: string): Beat?
+	for _, beat in BEATS do
+		if beat.after == "rally" and beat.who == who then
+			return beat
+		end
+	end
+	return nil
+end
+
+-- Whether this friend is ready to be asked: Act 3 has opened and your Bond is high enough.
+function Story.canRally(who: string, seen: { [string]: boolean }, ranks: { [string]: number }): boolean
+	return Story.rallyBeat(who) ~= nil
+		and Story.happened(Story.RALLY_AFTER, seen)
+		and (ranks[who] or 0) >= Story.RALLY_RANK
+end
+
+-- Whether a rally scene can play now: the friend can be asked, it's a day after One Quiet Night, and
+-- no other rally scene played today (one a day).
+function Story.rallyReady(
+	beat: Beat,
+	seen: { [string]: boolean },
+	ranks: { [string]: number },
+	clock: Clock?
+): boolean
+	if beat.who == nil or clock == nil or not Story.canRally(beat.who, seen, ranks) then
+		return false
+	end
+	local opened = clock.seenOn[Story.RALLY_AFTER]
+	if opened == nil or clock.day <= opened then
+		return false
+	end
+	for _, other in BEATS do
+		if other.after == "rally" and seen[other.id] and clock.seenOn[other.id] == clock.day then
+			return false
+		end
+	end
+	return true
+end
+
+-- Who has said yes to Saturday, in story order: friends you can rally whose rally scene has played.
+function Story.rallied(seen: { [string]: boolean }, ranks: { [string]: number }): { string }
+	local out = {}
+	for _, beat in BEATS do
+		if beat.after == "rally" and beat.who and seen[beat.id] and Story.canRally(beat.who, seen, ranks) then
+			table.insert(out, beat.who)
+		end
 	end
 	return out
 end

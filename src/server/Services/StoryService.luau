@@ -9,6 +9,7 @@
 -- client can grey out townspeople (NpcController) and change the hub (StoryHubController).
 -- Keeps the day each beat happened on (the "story" save section), for beats that wait a day: the Act 2
 -- opener plays on any day after the Act 1 ending.
+-- Act 3's rally scenes (one a day, side Bond friends at rank 3 or higher) read the side Bond ranks.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,6 +19,7 @@ local DialogueService = require(script.Parent.DialogueService)
 local EchoService = require(script.Parent.EchoService)
 local CalendarService = require(script.Parent.CalendarService)
 local SaveService = require(script.Parent.SaveService)
+local SideBondService = require(script.Parent.SideBondService)
 
 local StoryService = {}
 
@@ -67,7 +69,13 @@ local function watch(player: Player)
 		if not Story.anyLeft(flags) then
 			break -- every beat has played
 		end
-		local beat = Story.nextBeat(flags, EchoService.get(player) ~= nil, cleared(player), now)
+		local beat = Story.nextBeat(
+			flags,
+			EchoService.get(player) ~= nil,
+			cleared(player),
+			now,
+			SideBondService.ranks(player)
+		)
 		if beat and not busy(player) then
 			-- begin() says no until the flags have loaded, so this also waits for the save.
 			DialogueService.begin(player, beat.dialogue)

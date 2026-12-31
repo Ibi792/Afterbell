@@ -123,6 +123,10 @@ return function(t)
 		seen.storyHaleBack = true
 		t.ok(Story.anyLeft(seen), "Act 3's opener still waits")
 		seen.storyPale = true
+		t.ok(Story.anyLeft(seen), "the rally scenes still wait")
+		for _, beat in Story.BEATS do
+			seen[beat.id] = true
+		end
 		t.ok(not Story.anyLeft(seen))
 	end)
 
@@ -176,6 +180,12 @@ return function(t)
 		seen.storyHaleBack = true
 		t.ok(Story.anyLeft(seen), "Act 3's opener waits for the next day")
 		seen.storyPale = true
+		t.ok(Story.anyLeft(seen), "the rally scenes wait for Bond ranks")
+		for _, beat in Story.BEATS do
+			if beat.after == "rally" then
+				seen[beat.id] = true
+			end
+		end
 		t.ok(not Story.anyLeft(seen), "the server can stop watching")
 	end)
 
@@ -876,7 +886,147 @@ return function(t)
 		t.ok(Story.hubLook(tags, { storyHaleBack = true, storyPale = true }, {}).visible, "there after")
 	end)
 
-	for _, sceneId in { "HalesHollow", "HaleComesBack", "OneQuietNight" } do
+	-- Act 3, rallying the town.
+	local act3 = {
+		storyHeardIt = true,
+		storyBadge = true,
+		storyArcade = true,
+		storyArcadeBack = true,
+		storyLibrary = true,
+		storyLibraryBack = true,
+		storyLake = true,
+		storyLakeBack = true,
+		storyHale = true,
+		storyHaleBack = true,
+		storyPale = true,
+	}
+	local allWorlds = { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true, [6] = true, [7] = true }
+
+	t.test("every side Bond friend has exactly one rally scene", function()
+		local count = 0
+		for _, beat in Story.BEATS do
+			if beat.after == "rally" then
+				count += 1
+				t.ok(SideBondDefs[beat.who] ~= nil, tostring(beat.who) .. " is a real side Bond")
+				t.eq(Story.rallyBeat(beat.who), beat, "rallyBeat finds " .. beat.who)
+				local def = loadDialogue(beat.dialogue)
+				t.ok(table.find(def.cast, beat.who) ~= nil, beat.who .. " is in their own scene")
+				t.eq(def.nodes["end"].effects.setFlags[1], beat.id, "the last node sets " .. beat.id)
+			end
+		end
+		for id in SideBondDefs do
+			t.ok(Story.rallyBeat(id) ~= nil, id .. " has a rally scene")
+		end
+		local friends = 0
+		for _ in SideBondDefs do
+			friends += 1
+		end
+		t.eq(count, friends, "one each")
+	end)
+
+	t.test("rally scenes come after One Quiet Night, never before", function()
+		local paleAt = 0
+		for i, beat in Story.BEATS do
+			if beat.id == Story.RALLY_AFTER then
+				paleAt = i
+			elseif beat.after == "rally" then
+				t.ok(paleAt > 0, beat.id .. " is listed after " .. Story.RALLY_AFTER)
+			end
+		end
+		local before = table.clone(act3)
+		before.storyPale = nil
+		t.ok(not Story.canRally("Rosa", before, { Rosa = 5 }), "not before Act 3 opens")
+		t.ok(Story.canRally("Rosa", act3, { Rosa = 3 }), "rank 3 after Act 3 opens")
+		t.ok(not Story.canRally("Rosa", act3, { Rosa = 2 }), "rank 2 isn't enough")
+		t.ok(not Story.canRally("Rosa", act3, {}), "no Bond, no rally")
+		t.ok(not Story.canRally("Juno", act3, { Juno = 5 }), "crewmates aren't rallied, they're already in")
+	end)
+
+	t.test("a rally scene plays the day after One Quiet Night, for rank 3 friends only", function()
+		local ranks = { Rosa = 2, Pip = 3, Dale = 1 }
+		local sameDay = { day = 52, seenOn = { storyPale = 52 } }
+		t.eq(Story.nextBeat(act3, true, allWorlds, sameDay, ranks), nil, "not the same day")
+		local nextDay = { day = 53, seenOn = { storyPale = 52 } }
+		local beat = Story.nextBeat(act3, true, allWorlds, nextDay, ranks)
+		t.ok(beat ~= nil)
+		t.eq((beat :: any).id, "rallyPip")
+		t.eq((beat :: any).dialogue, "RallyPip")
+		t.eq(Story.nextBeat(act3, true, allWorlds, nextDay, nil), nil, "without ranks nobody rallies")
+		t.eq(Story.nextBeat(act3, true, allWorlds, nil, ranks), nil, "without the clock it waits")
+	end)
+
+	t.test("one rally scene a day", function()
+		local ranks = { Rosa = 4, Pip = 3 }
+		local seen = table.clone(act3)
+		seen.rallyRosa = true
+		local today = { day = 53, seenOn = { storyPale = 52, rallyRosa = 53 } }
+		t.eq(Story.nextBeat(seen, true, allWorlds, today, ranks), nil, "Rosa said yes today, Pip waits")
+		local tomorrow = { day = 54, seenOn = today.seenOn }
+		t.eq((Story.nextBeat(seen, true, allWorlds, tomorrow, ranks) :: any).id, "rallyPip", "Pip tomorrow")
+		seen.rallyPip = true
+		t.eq(Story.nextBeat(seen, true, allWorlds, tomorrow, ranks), nil, "each plays once")
+	end)
+
+	t.test("a friend who reaches rank 3 later still gets their scene", function()
+		local seen = table.clone(act3)
+		local clock = { day = 60, seenOn = { storyPale = 52 } }
+		t.eq(Story.nextBeat(seen, true, allWorlds, clock, { Dex = 2 }), nil, "Dex isn't ready")
+		t.eq((Story.nextBeat(seen, true, allWorlds, clock, { Dex = 3 }) :: any).id, "rallyDex", "now he is")
+		t.ok(Story.anyLeft(seen), "the server keeps watching while friends are left to rally")
+	end)
+
+	t.test("rallied lists who said yes, in story order", function()
+		local ranks = { Rosa = 3, Pip = 5, Joe = 3, Dex = 2 }
+		t.eq(#Story.rallied(act3, ranks), 0, "nobody before their scene")
+		local seen = table.clone(act3)
+		seen.rallyPip = true
+		seen.rallyRosa = true
+		seen.rallyJoe = true
+		seen.rallyDex = true -- a stray flag with a low rank doesn't count
+		local who = Story.rallied(seen, ranks)
+		t.eq(#who, 3)
+		t.eq(who[1], "Rosa")
+		t.eq(who[2], "Pip")
+		t.eq(who[3], "Joe")
+		local early = table.clone(seen)
+		early.storyPale = nil
+		t.eq(#Story.rallied(early, ranks), 0, "nobody before Act 3")
+	end)
+
+	t.test("rally scenes show up in StorySeen so the hub can put up signs", function()
+		local seen = table.clone(act3)
+		seen.rallyLim = true
+		local back = Story.decodeSeen(Story.encodeSeen(seen))
+		t.ok(back.rallyLim, "rallyLim round-trips")
+		t.eq(Story.rallied(back, { Lim = 3 })[1], "Lim")
+	end)
+
+	t.test("rally scenes have a real choice and one silly option", function()
+		for _, beat in Story.BEATS do
+			if beat.after == "rally" then
+				local def = loadDialogue(beat.dialogue)
+				local options, silly = 0, 0
+				for _, node in def.nodes do
+					for _, option in node.options or {} do
+						options += 1
+						if option.silly then
+							silly += 1
+						end
+					end
+				end
+				t.ok(options >= 3, beat.dialogue .. " has choices")
+				t.eq(silly, 1, beat.dialogue .. " has one silly option")
+			end
+		end
+	end)
+
+	local walkScenes = { "HalesHollow", "HaleComesBack", "OneQuietNight" }
+	for _, beat in Story.BEATS do
+		if beat.after == "rally" then
+			table.insert(walkScenes, beat.dialogue)
+		end
+	end
+	for _, sceneId in walkScenes do
 		t.test("every path through " .. sceneId .. " reaches the end", function()
 			local def = loadDialogue(sceneId)
 			-- Walk every node from the start; each one must lead on to "end".
