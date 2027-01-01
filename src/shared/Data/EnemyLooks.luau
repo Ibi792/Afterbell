@@ -1315,6 +1315,137 @@ do -- The world 7 boss: a giant tidy desk with a desk lamp for a head, IN and OU
 	Looks.OfficeHours = l
 end
 
+-- World 8: the Silent City ------------------------------------------------------------------------------
+
+local CITY_GREY = { 160, 164, 172 }
+local CITY_DARK = { 92, 96, 106 }
+local PAPER = { 232, 234, 236 }
+local PENCIL = { 120, 124, 134 }
+local PENCIL_YELLOW = { 250, 210, 80 }
+local CALM_BLUE = { 190, 210, 225 }
+
+do -- A chunky TV remote standing on its end, one giant MUTE button where its face should be.
+	local l: { Piece } = {
+		block("Body", { 0, 3.6, 0 }, { 3.2, 7.2, 1.4 }, CITY_DARK, { material = "SmoothPlastic" }),
+		block("Top", { 0, 7.3, 0 }, { 2.6, 0.4, 1.2 }, { 70, 72, 80 }),
+		ball("Light", { 0, 7.3, 0.55 }, 0.4, { 255, 80, 90 }, { material = "Neon" }),
+		disc("Button", { 0, 3.2, 0.8 }, 0.35, 2.4, { 235, 80, 90 }),
+		block("Label", { 0, 3.2, 1.0 }, { 1.8, 0.6, 0.05 }, { 235, 80, 90 }, {
+			text = { text = "MUTE", color = WHITE, font = "LuckiestGuy" },
+		}),
+		block("Key", { -0.8, 1.3, 0.75 }, { 0.6, 0.4, 0.1 }, CITY_GREY),
+		block("Key", { 0, 1.3, 0.75 }, { 0.6, 0.4, 0.1 }, CITY_GREY),
+		block("Key", { 0.8, 1.3, 0.75 }, { 0.6, 0.4, 0.1 }, CITY_GREY),
+	}
+	eyes(l, 5.6, 0.8, 0.75, 0.8, 0)
+	brows(l, 6.25, 0.85, 0.75, 0.6, 10)
+	Looks.MuteButton = l
+end
+
+do -- A walking can of Calm: grey and blue label, little legs, a pull tab it keeps flicking. No fizz.
+	local l: { Piece } = {
+		block("Leg", { -0.7, 0.8, 0 }, { 0.5, 1.6, 0.5 }, CITY_DARK),
+		block("Leg", { 0.7, 0.8, 0 }, { 0.5, 1.6, 0.5 }, CITY_DARK),
+		post("Can", { 0, 4.1, 0 }, 5, 3.4, CITY_GREY, { material = "Metal" }),
+		post("Label", { 0, 4.1, 0 }, 2.6, 3.5, CALM_BLUE),
+		block("Word", { 0, 3.6, 1.75 }, { 2.4, 0.7, 0.05 }, CALM_BLUE, {
+			text = { text = "CALM", color = CITY_DARK, font = "LuckiestGuy" },
+		}),
+		post("Lid", { 0, 6.7, 0 }, 0.2, 3, { 200, 204, 210 }, { material = "Metal" }),
+		block("Tab", { 0.4, 6.95, 0.3 }, { 1, 0.1, 0.6 }, { 200, 204, 210 }, { material = "Metal" }),
+		ball("Bubble", { -0.9, 7.6, 0.2 }, 0.35, PAPER, { transparency = 0.5 }),
+	}
+	eyes(l, 5, 1.6, 0.7, 0.75, 0)
+	brows(l, 5.6, 1.65, 0.7, 0.55, -8)
+	Looks.GreyCan = l
+end
+
+do -- A tidy little grey house on a porch, shuffling around. Windows for eyes, and no door anywhere.
+	local l: { Piece } = {
+		block("Porch", { 0, 0.3, 0.4 }, { 6, 0.6, 5 }, CITY_DARK),
+		block("Walls", { 0, 3.3, 0 }, { 5, 5.4, 4 }, CITY_GREY, { material = "SmoothPlastic" }),
+		block("Roof", { -1.35, 7, 0 }, { 3.4, 0.5, 4.6 }, CITY_DARK, { rot = { 0, 0, 38 } }),
+		block("Roof", { 1.35, 7, 0 }, { 3.4, 0.5, 4.6 }, CITY_DARK, { rot = { 0, 0, -38 } }),
+		block("Chimney", { 1.6, 8, -0.8 }, { 0.8, 1.6, 0.8 }, CITY_DARK),
+		block("WhereTheDoorWas", { 0, 1.9, 2.02 }, { 1.6, 2.6, 0.05 }, { 176, 180, 188 }),
+		block("Mat", { 0, 0.62, 2.4 }, { 1.8, 0.05, 0.9 }, PAPER, {
+			text = { text = "GO AWAY", color = CITY_DARK, font = "LuckiestGuy" },
+		}),
+	}
+	eyes(l, 4.6, 2.05, 1.3, 1.1, 0)
+	brows(l, 5.5, 2.1, 1.3, 0.9, 12)
+	Looks.DoorlessHouse = l
+end
+
+do -- A long, ruler-straight pencil line hovering across the room, the pencil that drew it at one end.
+	local l: { Piece } = {
+		block("Line", { 0, 3.2, 0 }, { 7.2, 0.35, 0.35 }, PENCIL, { material = "SmoothPlastic" }),
+		block("Shadow", { 0, 0.05, 0 }, { 7.2, 0.05, 0.6 }, { 60, 62, 70 }, { transparency = 0.5 }),
+		block("Ruler", { 0, 2.55, -0.3 }, { 7.4, 0.2, 0.9 }, { 220, 200, 150 }, { material = "Wood" }),
+		post("Pencil", { 3.1, 4.6, 0 }, 3.2, 0.9, PENCIL_YELLOW, { material = "Wood" }),
+		block("Tip", { 3.1, 2.85, 0 }, { 0.5, 0.5, 0.5 }, { 230, 200, 160 }, { rot = { 0, 45, 0 } }),
+		post("Eraser", { 3.1, 6.4, 0 }, 0.5, 0.9, { 255, 150, 170 }),
+	}
+	for i = 0, 4 do
+		table.insert(l, block("Tick", { -3 + i * 1.5, 2.7, 0.2 }, { 0.08, 0.15, 0.5 }, INK))
+	end
+	eyes(l, 3.9, 0.35, 0.7, 0.75, 0, -1.2)
+	brows(l, 4.5, 0.4, 0.7, 0.55, 16)
+	Looks.PencilLine = l
+end
+
+do -- A round ceiling speaker on a pole, playing the same calm loop. Little grey notes float off it.
+	local l: { Piece } = {
+		post("Stand", { 0, 0.2, 0 }, 0.4, 3, CITY_DARK, { material = "Metal" }),
+		post("Pole", { 0, 2.6, 0 }, 4.4, 0.4, CITY_DARK, { material = "Metal" }),
+		disc("Box", { 0, 6, 0 }, 1.2, 4.6, CITY_GREY),
+		disc("Grille", { 0, 6, 0.62 }, 0.1, 4, { 200, 204, 210 }, { material = "Metal" }),
+		block("Note", { 2.6, 8.4, 0.3 }, { 0.5, 0.7, 0.1 }, PAPER),
+		block("Note", { -2.4, 7.8, 0.2 }, { 0.4, 0.6, 0.1 }, PAPER),
+		block("Note", { 1.4, 9.2, 0.1 }, { 0.45, 0.65, 0.1 }, CALM_BLUE),
+	}
+	eyes(l, 6.6, 0.8, 0.9, 0.8, 0)
+	brows(l, 7.3, 0.85, 0.9, 0.6, -10)
+	Looks.ElevatorMusic = l
+end
+
+do -- The world 8 boss: a huge figure of drafting paper and grey rooftops, a pencil held like a baton,
+	-- little lit windows down its chest where the town's color is getting in.
+	local l: { Piece } = {
+		block("Leg", { -2.2, 2, 0 }, { 2.6, 4, 2.6 }, CITY_DARK),
+		block("Leg", { 2.2, 2, 0 }, { 2.6, 4, 2.6 }, CITY_DARK),
+		block("Body", { 0, 7, 0 }, { 8, 6, 3.6 }, PAPER, { material = "SmoothPlastic" }),
+		block("Head", { 0, 11.4, 0 }, { 5, 2.8, 3.2 }, PAPER, { material = "SmoothPlastic" }),
+		block("Roof", { -1.6, 13.5, 0 }, { 3.8, 0.6, 3.6 }, CITY_DARK, { rot = { 0, 0, 30 } }),
+		block("Roof", { 1.6, 13.5, 0 }, { 3.8, 0.6, 3.6 }, CITY_DARK, { rot = { 0, 0, -30 } }),
+		block("Arm", { -5.4, 7.4, 0 }, { 2, 5.4, 2 }, PAPER, { rot = { 0, 0, -12 } }),
+		block("Arm", { 5.6, 8.6, 1 }, { 2, 4.6, 2 }, PAPER, { rot = { -30, 0, 20 } }),
+		block(
+			"Baton",
+			{ 7.6, 11, 2.6 },
+			{ 0.7, 6, 0.7 },
+			PENCIL_YELLOW,
+			{ material = "Wood", rot = { 0, 0, -30 } }
+		),
+		block("Shoulder", { -4.4, 10, 0 }, { 2.6, 1.6, 3 }, CITY_GREY),
+		block("Shoulder", { 4.4, 10, 0 }, { 2.6, 1.6, 3 }, CITY_GREY),
+	}
+	-- Grid lines like drafting paper, then a few lit windows on the chest.
+	for i = 0, 3 do
+		table.insert(l, block("Grid", { -3 + i * 2, 7, 1.82 }, { 0.06, 5.6, 0.04 }, CALM_BLUE))
+		table.insert(l, block("Grid", { 0, 4.6 + i * 1.6, 1.82 }, { 7.6, 0.06, 0.04 }, CALM_BLUE))
+	end
+	for i, c in { { 255, 200, 90 }, { 90, 200, 230 }, { 240, 120, 170 } } do
+		table.insert(
+			l,
+			block("Window", { -2.4 + (i - 1) * 2.4, 6, 1.86 }, { 1, 1.2, 0.05 }, c, { material = "Neon" })
+		)
+	end
+	eyes(l, 11.4, 1.65, 1.1, 1, 0)
+	brows(l, 12.3, 1.7, 1.1, 0.8, 10)
+	Looks.QuietArchitect = l
+end
+
 -- The Collector: a grey suit with no face, holding an empty jar. Same in every world.
 do
 	local SUIT, DARK = { 150, 152, 160 }, { 100, 102, 110 }
@@ -1345,6 +1476,7 @@ do
 	Looks.CollectorW5 = l
 	Looks.CollectorW6 = l
 	Looks.CollectorW7 = l
+	Looks.CollectorW8 = l
 end
 
 return Looks

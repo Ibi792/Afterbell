@@ -189,5 +189,28 @@ return {
 			color = { Brightness = 0, Contrast = 0.15, Saturation = -0.25, TintColor = { 236, 240, 244 } },
 			sunRays = { Intensity = 0, Spread = 0 },
 		},
+		-- The Silent City: night under the lake. Cool grey-blue, thick still fog, warm lit windows glowing.
+		[8] = {
+			lighting = {
+				ClockTime = 0,
+				Brightness = 0.9,
+				Ambient = { 86, 92, 108 },
+				OutdoorAmbient = { 70, 78, 96 },
+				EnvironmentDiffuseScale = 0.3,
+				EnvironmentSpecularScale = 0.4,
+				ShadowSoftness = 0.5,
+			},
+			atmosphere = {
+				Density = 0.42,
+				Offset = 0,
+				Color = { 90, 98, 116 },
+				Decay = { 50, 56, 72 },
+				Glare = 0,
+				Haze = 2.2,
+			},
+			bloom = { Intensity = 1.1, Size = 28, Threshold = 0.85 },
+			color = { Brightness = 0, Contrast = 0.16, Saturation = -0.3, TintColor = { 226, 234, 246 } },
+			sunRays = { Intensity = 0, Spread = 0 },
+		},
 	},
 }

@@ -280,6 +280,38 @@ return function(t)
 		t.ok(not Underside.isOpen(Worlds, w1, "2"), "junk from a client")
 	end)
 
+	t.test("the Silent City waits for Office Hours and Saturday night", function()
+		local Worlds = require("../src/shared/Data/Worlds")
+		local Story = require("../src/shared/Logic/Story")
+		t.eq(Worlds[8].needs, Story.SATURDAY, "world 8 needs Saturday night")
+		local all = function()
+			return true
+		end
+		local upTo7 = function(w)
+			return w <= 7
+		end
+		local saturday = function(beat)
+			return beat == Story.SATURDAY
+		end
+		local nothing = function()
+			return false
+		end
+		t.eq(#Underside.openWorlds(Worlds, upTo7), 7, "no story seen: stops at 7")
+		t.eq(#Underside.openWorlds(Worlds, upTo7, nothing), 7, "Saturday not seen yet")
+		t.ok(not Underside.isOpen(Worlds, upTo7, 8, nothing), "world 8 locked before Saturday")
+		t.ok(Underside.isOpen(Worlds, upTo7, 8, saturday), "world 8 open after Saturday")
+		t.ok(not Underside.isOpen(Worlds, upTo7, 8, nil), "no story info means locked")
+		t.ok(not Underside.isOpen(Worlds, function(w)
+			return w <= 6
+		end, 8, saturday), "Saturday alone isn't enough: Office Hours has to fall too")
+		t.eq(#Underside.openWorlds(Worlds, all, saturday), #Worlds, "everything open at the end")
+		for i, w in Worlds do
+			if i < 8 then
+				t.eq(w.needs, nil, w.name .. " opens by bosses alone")
+			end
+		end
+	end)
+
 	t.test("every world has enemies, a boss and real floor pieces", function()
 		local Worlds = require("../src/shared/Data/Worlds")
 		local Enemies = require("../src/shared/Data/Enemies")

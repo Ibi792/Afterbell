@@ -175,6 +175,14 @@ Theme.Riot.Worlds = {
 		second = Color3.fromRGB(255, 210, 90),
 		third = Color3.fromRGB(235, 80, 90),
 	},
+	[8] = { -- The Silent City
+		bg = Color3.fromRGB(26, 30, 40),
+		stripe = Color3.fromRGB(40, 46, 60),
+		text = Color3.fromRGB(236, 240, 246),
+		main = Color3.fromRGB(255, 200, 90),
+		second = Color3.fromRGB(190, 210, 225),
+		third = Color3.fromRGB(240, 120, 170),
+	},
 }
 
 -- The night palette for a world (falls back to world 1).

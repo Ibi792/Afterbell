@@ -32,6 +32,8 @@ local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
 local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
 local FloorPieces = require(ReplicatedStorage.Shared.Data.FloorPieces)
 local Worlds = require(ReplicatedStorage.Shared.Data.Worlds)
+local Story = require(ReplicatedStorage.Shared.Logic.Story)
+local SideBondDefs = require(ReplicatedStorage.Shared.Data.SideBonds)
 local OwnedEchoes = require(ReplicatedStorage.Shared.Logic.OwnedEchoes)
 local LevelService = require(script.Parent.LevelService)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
@@ -345,6 +347,20 @@ buildFloor = function(r: Run)
 	for _, spec in UndersideDecor.centers(r.run.floor, origin, dressing, Kits) do
 		WorldBuilder.makePart(spec, decorFolder)
 	end
+	-- The Silent City: a lit window in the start room for every friend the host rallied (Story.rallied).
+	local worldDef = Worlds[r.run.world or 1]
+	if worldDef and worldDef.windows then
+		local colors = {}
+		for _, id in Story.rallied(DialogueService.getFlags(r.host), SideBondService.ranks(r.host)) do
+			local friend = SideBondDefs[id]
+			if friend then
+				table.insert(colors, friend.color)
+			end
+		end
+		for _, spec in UndersideDecor.windows(r.run.floor, origin, colors, Kits) do
+			WorldBuilder.makePart(spec, decorFolder)
+		end
+	end
 	for _, room in r.run.floor.rooms do
 		local c = roomCenter(r, room.id)
 		WorldBuilder.makeSign(folder, "Room" .. room.id, room.piece, c + Vector3.new(0, 14, 0), true)
@@ -527,7 +543,8 @@ local function freeSlot(): number
 end
 
 -- Starts tonight's run for the host and whoever in their crew is free to come, in `world` (default 1).
--- The host must have beaten the boss of the world before it (Data/Worlds, Underside.openWorlds).
+-- The host must have beaten the boss of the world before it (Data/Worlds, Underside.openWorlds), and seen
+-- its story beat if it needs one (world 8 waits for Saturday night).
 function UndersideService.enter(host: Player, world: any?): boolean
 	local cal = CalendarService.get(host)
 	if cal == nil or not Calendar.canEnterUnderside(cal) or not UndersideService.isFree(host) then
@@ -538,7 +555,11 @@ function UndersideService.enter(host: Player, world: any?): boolean
 	local cleared = function(w: number): boolean
 		return owned ~= nil and OwnedEchoes.hasClearedBoss(owned, w)
 	end
-	if not Underside.isOpen(Worlds, cleared, pick) then
+	local flags = DialogueService.getFlags(host)
+	local seen = function(beat: string): boolean
+		return Story.happened(beat, flags)
+	end
+	if not Underside.isOpen(Worlds, cleared, pick, seen) then
 		return false
 	end
 	local worldDef = Worlds[pick :: number]

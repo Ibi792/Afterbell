@@ -140,6 +140,24 @@ local FloorPieces: { [string]: PieceSet } = {
 		stairs = { "Stepladder", "Back Stairwell" },
 		boss = { "The Principal's Office" },
 	},
+	-- World 8: Augustin Pale's silent city under the lake. Flat grey roofs, streets with no doors.
+	World8 = {
+		start = { "The Empty Square", "Bus Stop With No Bus" },
+		battle = {
+			"The Quiet Office",
+			"The Waiting Room",
+			"Doorless Street",
+			"Grey Roofs",
+			"The Long Hallway",
+			"Elevator Lobby",
+			"Parking Lot",
+			"Blueprint Row",
+		},
+		treasure = { "The Drawing Desk", "Lost Property" },
+		safe = { "Park Bench", "The Lit Window" },
+		stairs = { "Fire Escape", "Rooftop Ladder" },
+		boss = { "The Middle of the City" },
+	},
 }
 
 return FloorPieces

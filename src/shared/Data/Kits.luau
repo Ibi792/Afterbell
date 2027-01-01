@@ -2552,6 +2552,144 @@ table.insert(
 )
 Kits.StickyNoteWall = noteWall
 
+-- World 8, the Silent City. Augustin Pale's Hollow under the lake: the careful pencil cities he drew as a
+-- kid. Flat grey roofs, streets with no doors, and (UndersideDecor.windows) a lit window per rallied friend.
+local CITY_GREY = { 150, 156, 168 }
+local CITY_DARK = { 84, 90, 104 }
+local CITY_PAPER = { 228, 232, 236 }
+local CITY_LINE = { 110, 116, 130 }
+local CITY_WARM = { 255, 200, 90 }
+local CITY_CALM = { 190, 210, 225 }
+
+-- A narrow grey row house with a flat roof, pencil lines round its edges, dark windows, and no door.
+local rowHouse: { Piece } = {
+	block("House", { 0, 3.5, -0.4 }, { 3, 7, 2.6 }, CITY_GREY, { material = "SmoothPlastic" }),
+	block("Roof", { 0, 7.1, -0.4 }, { 3.3, 0.2, 2.9 }, CITY_DARK),
+	block("Line", { -1.52, 3.5, 0.92 }, { 0.06, 7, 0.06 }, CITY_LINE, DECO),
+	block("Line", { 1.52, 3.5, 0.92 }, { 0.06, 7, 0.06 }, CITY_LINE, DECO),
+	block("NoDoor", { 0, 1.2, 0.91 }, { 1, 2.2, 0.04 }, { 170, 176, 188 }, DECO),
+}
+for row = 0, 1 do
+	for col = -1, 1, 2 do
+		table.insert(
+			rowHouse,
+			block("Window", { col * 0.7, 3.8 + row * 1.8, 0.92 }, { 0.8, 1, 0.04 }, CITY_DARK, DECO)
+		)
+	end
+end
+table.insert(
+	rowHouse,
+	block("Blind", { 0.7, 5.6, 0.95 }, { 0.8, 0.3, 0.04 }, CITY_WARM, { collide = false, accent = true })
+)
+Kits.RowHouse = rowHouse
+
+-- A Calm vending machine: grey cans behind glass, a FREE sticker, and nothing ever comes out.
+Kits.CalmMachine = {
+	block("Box", { 0, 2.8, -0.3 }, { 2.6, 5.6, 1.8 }, CITY_DARK, { material = "Metal" }),
+	block(
+		"Glass",
+		{ -0.3, 3.4, 0.62 },
+		{ 1.7, 3.6, 0.06 },
+		CITY_CALM,
+		{ collide = false, transparency = 0.4 }
+	),
+	block("Sign", { 0, 5.2, 0.62 }, { 2.3, 0.7, 0.06 }, CITY_PAPER, {
+		collide = false,
+		text = { text = "CALM", font = "GothamBlack", color = CITY_DARK },
+	}),
+	block("Free", { 0.85, 1.6, 0.64 }, { 0.8, 0.8, 0.04 }, CITY_WARM, {
+		collide = false,
+		accent = true,
+		rot = { 0, 0, 12 },
+		text = { text = "FREE", font = "GothamBlack", color = CITY_DARK },
+	}),
+	post("Can", { -0.7, 2.6, 0.3 }, 0.8, 0.5, CITY_GREY, { collide = false, material = "Metal" }),
+	post("Can", { 0, 2.6, 0.3 }, 0.8, 0.5, CITY_GREY, { collide = false, material = "Metal" }),
+	post("Can", { -0.35, 3.8, 0.3 }, 0.8, 0.5, CITY_GREY, { collide = false, material = "Metal" }),
+}
+
+-- A street lamp that's switched off, a little paper moth still waiting under it.
+Kits.DarkLamp = {
+	post("Base", { 0, 0.2, -0.4 }, 0.4, 1.4, CITY_DARK, { material = "Metal" }),
+	post("Pole", { 0, 3.6, -0.4 }, 7, 0.4, CITY_DARK, { material = "Metal" }),
+	block("Arm", { 0, 7, 0.2 }, { 0.3, 0.3, 1.4 }, CITY_DARK, { collide = false, material = "Metal" }),
+	block("Shade", { 0, 6.8, 0.8 }, { 1.2, 0.4, 1.2 }, CITY_GREY, { collide = false, material = "Metal" }),
+	block("Moth", { 0.2, 5.6, 0.9 }, { 0.5, 0.3, 0.05 }, CITY_PAPER, { collide = false, accent = true }),
+}
+
+-- A drafting table with a half drawn street on it, a ruler and a pencil.
+Kits.DraftingTable = {
+	block("Legs", { 0, 1.5, -0.3 }, { 2.6, 3, 1.6 }, CITY_DARK, { transparency = 0.2 }),
+	block("Top", { 0, 3.3, -0.2 }, { 3.2, 0.2, 2.2 }, CITY_PAPER, { rot = { 20, 0, 0 } }),
+	block(
+		"Street",
+		{ 0, 3.45, -0.15 },
+		{ 2.4, 0.04, 0.5 },
+		CITY_LINE,
+		{ collide = false, rot = { 20, 0, 0 } }
+	),
+	block(
+		"Ruler",
+		{ 0.2, 3.5, 0.5 },
+		{ 2.6, 0.06, 0.3 },
+		{ 220, 200, 150 },
+		{ collide = false, rot = { 20, 0, 0 } }
+	),
+	block("Pencil", { -0.9, 3.55, -0.6 }, { 1.2, 0.15, 0.15 }, CITY_WARM, { collide = false, accent = true }),
+}
+
+-- Wall kits.
+Kits.BlueprintSheet = {
+	block("Sheet", { 0, 0, 0.06 }, { 4.2, 3, 0.1 }, { 70, 110, 170 }, { collide = false }),
+}
+for i = 0, 3 do
+	table.insert(
+		Kits.BlueprintSheet,
+		block("Roof", { -1.4 + i * 0.95, -0.5 + (i % 2) * 0.3, 0.12 }, { 0.8, 1.4, 0.03 }, CITY_PAPER, DECO)
+	)
+end
+table.insert(
+	Kits.BlueprintSheet,
+	block("Title", { 0, 1.15, 0.12 }, { 3, 0.45, 0.03 }, { 70, 110, 170 }, {
+		collide = false,
+		text = { text = "THE QUIET PLAN", font = "GothamBlack", color = CITY_PAPER },
+	})
+)
+
+Kits.QuietSign = {
+	block("Sign", { 0, 0, 0.08 }, { 3.6, 1.8, 0.15 }, CITY_PAPER, {
+		collide = false,
+		text = { text = "QUIET ZONE\nNO FEELINGS\nPAST THIS POINT", font = "GothamBlack", color = CITY_DARK },
+	}),
+	block("Stripe", { 0, -1.05, 0.1 }, { 3.6, 0.3, 0.12 }, CITY_WARM, { collide = false, accent = true }),
+}
+
+Kits.CityPoster = {
+	block("Poster", { 0, 0, 0.06 }, { 2.6, 3.6, 0.1 }, CALM, {
+		collide = false,
+		text = { text = "STILLWATER\nONE QUIET\nCITY", font = "GothamBlack", color = SLATE },
+	}),
+	block("Tear", { 0.9, -1.4, 0.12 }, { 0.9, 0.8, 0.03 }, CITY_WARM, {
+		collide = false,
+		accent = true,
+		rot = { 0, 0, 20 },
+	}),
+}
+
+-- A lit window for one rallied friend (UndersideDecor.windows puts one per friend in the start room):
+-- a little grey house, its window glowing in that friend's color (the placement's accent). Faces +Z.
+Kits.LitWindow = {
+	block("House", { 0, 3, 0 }, { 2.4, 6, 2.4 }, CITY_GREY, { material = "SmoothPlastic" }),
+	block("Roof", { 0, 6.1, 0 }, { 2.7, 0.2, 2.7 }, CITY_DARK, DECO),
+	block("Frame", { 0, 4, 1.21 }, { 1.4, 1.6, 0.04 }, CITY_DARK, DECO),
+	block("Window", { 0, 4, 1.24 }, { 1.1, 1.3, 0.04 }, CITY_WARM, {
+		collide = false,
+		material = "Neon",
+		accent = true,
+		light = { range = 10, brightness = 0.8, color = CITY_WARM },
+	}),
+}
+
 -- Underside centerpieces: one per room kind in the middle of each room (Data/UndersideDecor `centers`).
 -- The middle stays walkable: anything solid and taller than a step stands in the diagonal corners of the
 -- middle, out of the straight lanes between the doors, and everything stays within 13.5 studs of the middle.
@@ -3077,6 +3215,44 @@ Kits.DropCloth = join(
 	end)
 )
 
+-- World 8 battle: an empty crossing with zebra stripes and a painted stop line, and a switched-off street
+-- lamp on each diagonal.
+local crossing: { Piece } = {
+	block("Road", { 0, 0.06, 0 }, { 20, 0.08, 20 }, { 70, 74, 84 }, { collide = false }),
+}
+for i = -3, 3 do
+	table.insert(
+		crossing,
+		block(
+			"Stripe",
+			{ i * 2.4, 0.12, 0 },
+			{ 1.2, 0.04, 8 },
+			CITY_PAPER,
+			{ collide = false, accent = i == 0 }
+		)
+	)
+end
+table.insert(crossing, block("StopLine", { 0, 0.12, 6.5 }, { 18, 0.04, 0.5 }, CITY_WARM, { collide = false }))
+table.insert(
+	crossing,
+	block("StopLine", { 0, 0.12, -6.5 }, { 18, 0.04, 0.5 }, CITY_WARM, { collide = false })
+)
+Kits.EmptyCrossing = join(
+	crossing,
+	diagonals(10.5, function(x, z)
+		return {
+			post("LampPole", { x, 3.2, z }, 6.4, 0.45, CITY_DARK, { material = "Metal" }),
+			ball(
+				"LampBulb",
+				{ x, 6.8, z },
+				1,
+				CITY_GREY,
+				{ collide = false, material = "Glass", accent = true }
+			),
+		}
+	end)
+)
+
 -- Boss set pieces: a big disc for the boss to stand on and a backdrop on the north side (-Z) with a sign.
 -- The backdrop's towers stand beside the north lane; the arch over it is high enough to walk under.
 local function backdrop(
@@ -3407,6 +3583,59 @@ Kits.DeskStage = join(
 		{ collide = false, material = "Neon", accent = true }
 	),
 	backdrop({ 96, 98, 106 }, "Metal", "OFFICE HOURS", OFF_TEAL)
+)
+
+-- World 8 boss, The Quiet Architect: a drafting-paper disc with grid lines, a giant pencil leaning on the
+-- arch, grey rooftops for towers, and THE QUIET PLAN on the sign.
+local plan: { Piece } = {
+	disc("Disc", 0.1, 0.12, 22, CITY_PAPER, { collide = false, material = "SmoothPlastic" }),
+	disc(
+		"DiscGlow",
+		0.17,
+		0.04,
+		12,
+		CITY_WARM,
+		{ collide = false, material = "Neon", accent = true, transparency = 0.5 }
+	),
+	block("Pencil", { 0, 11.6, -12.2 }, { 14, 0.9, 0.9 }, CITY_WARM, {
+		collide = false,
+		material = "Wood",
+		rot = { 0, 0, 6 },
+	}),
+	block("PencilTip", { 7.4, 12.4, -12.2 }, { 1, 0.8, 0.8 }, { 230, 200, 160 }, { collide = false }),
+}
+for i = -2, 2 do
+	table.insert(plan, block("Grid", { i * 3, 0.2, 0 }, { 0.08, 0.04, 18 }, CITY_CALM, { collide = false }))
+	table.insert(plan, block("Grid", { 0, 0.2, i * 3 }, { 18, 0.04, 0.08 }, CITY_CALM, { collide = false }))
+end
+for _, x in { -10, 10 } do
+	table.insert(
+		plan,
+		block("RoofTop", { x - 0.9, 9.9, -11.5 }, { 2.4, 0.3, 3.2 }, CITY_DARK, {
+			collide = false,
+			rot = { 0, 0, 35 },
+		})
+	)
+	table.insert(
+		plan,
+		block("RoofTop", { x + 0.9, 9.9, -11.5 }, { 2.4, 0.3, 3.2 }, CITY_DARK, {
+			collide = false,
+			rot = { 0, 0, -35 },
+		})
+	)
+end
+Kits.PlanStage = join(
+	plan,
+	ring(
+		"DiscEdge",
+		11,
+		24,
+		0.12,
+		{ 0.14, 0.5 },
+		CITY_LINE,
+		{ collide = false, material = "Neon", accent = true }
+	),
+	backdrop(CITY_GREY, "SmoothPlastic", "THE QUIET PLAN", CITY_WARM)
 )
 
 return Kits

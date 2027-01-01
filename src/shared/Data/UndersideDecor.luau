@@ -143,6 +143,25 @@ local UndersideDecor: { [number]: Dressing } = {
 			boss = { kit = "DeskStage", accent = { 70, 220, 200 } },
 		},
 	},
+	-- World 8, the Silent City: Augustin Pale's pencil city under the lake. Lit windows come separately
+	-- (UndersideDecor.windows), one per rallied friend, in the start room.
+	[8] = {
+		corners = { "RowHouse", "CalmMachine", "DarkLamp", "DraftingTable", "GreyJars" },
+		walls = {
+			{ kit = "BlueprintSheet", y = 6 },
+			{ kit = "QuietSign", y = 6 },
+			{ kit = "CityPoster", y = 6 },
+		},
+		accents = { { 255, 200, 90 }, { 190, 210, 225 }, { 240, 120, 170 } },
+		centers = {
+			start = { kit = "ArrivalCircle", accent = { 255, 200, 90 } },
+			battle = { kit = "EmptyCrossing", accent = { 255, 200, 90 } },
+			treasure = { kit = "Pedestal", lift = 1.2, accent = { 255, 200, 90 } },
+			safe = { kit = "Lounge", accent = { 240, 190, 120 } },
+			stairs = { kit = "Stairway", accent = { 190, 210, 225 } },
+			boss = { kit = "PlanStage", accent = { 255, 200, 90 } },
+		},
+	},
 }
 
 return UndersideDecor

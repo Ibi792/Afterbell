@@ -132,6 +132,19 @@ UndersideBuilder.Palettes = {
 		},
 		trim = { 70, 220, 200 },
 	},
+	-- World 8, the Silent City: pencil-grey streets and walls, warm window light in the safe spots.
+	[8] = {
+		wall = { 72, 78, 92 },
+		floor = {
+			start = { 100, 106, 118 },
+			battle = { 84, 90, 102 },
+			treasure = { 255, 200, 90 },
+			safe = { 240, 190, 120 },
+			stairs = { 190, 210, 225 },
+			boss = { 120, 128, 146 },
+		},
+		trim = { 255, 200, 90 },
+	},
 } :: { [number]: Palette }
 UndersideBuilder.Colors = UndersideBuilder.Palettes[1] -- the default (world 1)
 

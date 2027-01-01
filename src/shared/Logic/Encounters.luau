@@ -32,7 +32,8 @@ function Encounters.rarePool(enemies: { [string]: any }, world: number): { strin
 end
 
 -- `count` random enemies from a world. Repeats are allowed (two Party Poppers is fine).
--- Each slot has a 1 in RARE_ODDS chance to be one of the world's rare enemies instead.
+-- Each slot has a 1 in RARE_ODDS chance to be one of the world's rare enemies instead. A rare enemy with
+-- `pair` (the Silent City's Collectors) brings a second one into the next slot, if there is a next slot.
 function Encounters.roll(
 	enemies: { [string]: any },
 	world: number,
@@ -43,9 +44,13 @@ function Encounters.roll(
 	assert(#pool > 0, "No enemies in world " .. world)
 	local rare = Encounters.rarePool(enemies, world)
 	local out = {}
-	for _ = 1, count do
+	while #out < count do
 		if #rare > 0 and rng(1, Encounters.RARE_ODDS) == 1 then
-			table.insert(out, rare[rng(1, #rare)])
+			local id = rare[rng(1, #rare)]
+			table.insert(out, id)
+			if enemies[id].pair and #out < count then
+				table.insert(out, id)
+			end
 		else
 			table.insert(out, pool[rng(1, #pool)])
 		end

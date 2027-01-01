@@ -167,4 +167,57 @@ function UndersideDecor.build(
 	return out
 end
 
+-- The Silent City's lit windows (Data/Worlds `windows`): one little house per rallied friend, in the start
+-- room of every floor, its window glowing in that friend's color. `colors` is one color per friend, in
+-- order; past WINDOW_SLOTS the rest share nothing (there are only 8 side Bond friends). Each house stands
+-- in a diagonal of the middle, out of the lanes between the doors, facing the middle.
+UndersideDecor.WINDOW_SLOTS = 8
+local WINDOW_SPOTS = {
+	{ -7, -11.5, 0 },
+	{ 7, 11.5, 180 },
+	{ 11.5, -7, -90 },
+	{ -11.5, 7, 90 },
+	{ -11.5, -7, 90 },
+	{ 11.5, 7, -90 },
+	{ 7, -11.5, 0 },
+	{ -7, 11.5, 180 },
+}
+
+function UndersideDecor.windows(
+	floor: any,
+	origin: { number },
+	colors: { { number } },
+	kits: { [string]: { Decor.Piece } }
+): { Decor.Spec }
+	local out: { Decor.Spec } = {}
+	local start = nil
+	for _, room in floor.rooms do
+		if room.id == floor.start then
+			start = room
+		end
+	end
+	if start == nil then
+		return out
+	end
+	local c = UndersideBuilder.roomCenter(start, origin)
+	for i, color in colors do
+		local spot = WINDOW_SPOTS[i]
+		if spot == nil then
+			break
+		end
+		local p: Decor.Placement = {
+			kit = "LitWindow",
+			zone = "Underside",
+			x = c[1] + spot[1],
+			z = c[3] + spot[2],
+			yaw = spot[3],
+			accent = color,
+		}
+		for _, spec in Decor.place(kits, p, c[2]) do
+			table.insert(out, spec)
+		end
+	end
+	return out
+end
+
 return UndersideDecor

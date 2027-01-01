@@ -151,6 +151,16 @@ local Gear: { [string]: GearDef } = {
 		rare = true,
 		world = 7,
 	},
+	QuietCityCompass = {
+		id = "QuietCityCompass",
+		name = "Pale's Compass",
+		blurb = "+9 attack, +40 max HP. From The Silent City. It always points home.",
+		slot = "charm",
+		bonus = { attack = 9, maxHp = 40 },
+		price = nil,
+		rare = true,
+		world = 8,
+	},
 	-- Side Bond gifts
 	RosasBrush = {
 		id = "RosasBrush",

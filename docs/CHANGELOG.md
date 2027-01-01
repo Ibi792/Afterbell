@@ -2,6 +2,15 @@
 
 Newest first. Each entry says how to try it.
 
+## 2027-01-01: World 8, The Silent City
+
+- Pale's own Hollow, under the lake: the careful pencil cities he drew as a kid. Flat grey roofs, row houses with no doors, a Calm vending machine that never gives anything out, dark street lamps, blueprints on the walls.
+- It opens once you've beaten Office Hours AND played Saturday night at the lake.
+- Five new enemies (levels 36 to 40): Mute Button, Grey Can, Doorless House, Pencil Line and Elevator Music. The Collectors here come in pairs. The boss is The Quiet Architect, a giant made of drafting paper and rooftops, conducting the city with a pencil. Its first clear gives a new rare charm, Pale's Compass (+9 attack, +40 max HP).
+- Every friend who said yes to Saturday shows up as a little house with a lit window, in their own color, in the first room of every floor. Rally more friends, get a brighter city.
+- Boss phase 2 and the ending are next.
+- **Try it:** on a save that saw Saturday night, tap Into the Underside in the Evening and pick 8 · The Silent City. Look around the first room for the lit windows.
+
 ## 2027-01-01: Saturday night at the lake
 
 - Act 3, step 2. From the day after One Quiet Night, every Evening shows a yellow I'M READY sticker above SKIP TONIGHT. It says how many friends are coming. Tap it whenever you're ready, so nobody misses it.

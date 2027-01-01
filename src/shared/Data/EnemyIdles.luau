@@ -202,6 +202,34 @@ local idles: { [string]: { Move } } = {
 		{ part = "Paper", kind = "bob", speed = 0.9, amount = 0.15 },
 	},
 	CollectorW7 = { { part = "Jar", kind = "sway", speed = 0.4, amount = 4 } },
+
+	-- World 8, The Silent City
+	MuteButton = {
+		{ part = "Button", kind = "tremble", speed = 0.9, amount = 0.05 },
+		{ part = "Light", kind = "blink", speed = 0.5 },
+	},
+	GreyCan = {
+		{ part = "Tab", kind = "sway", speed = 0.8, amount = 10 },
+		{ part = "Bubble", kind = "bob", speed = 0.6, amount = 0.4 },
+	},
+	DoorlessHouse = {
+		{ part = "Chimney", kind = "bob", speed = 0.5, amount = 0.15 },
+		{ part = "Mat", kind = "tremble", speed = 0.7, amount = 0.04 },
+	},
+	PencilLine = {
+		{ part = "Pencil", kind = "sway", speed = 0.6, amount = 5 },
+		{ part = "Eraser", kind = "bob", speed = 0.6, amount = 0.1 },
+	},
+	ElevatorMusic = {
+		{ part = "Note", kind = "bob", speed = 0.7, amount = 0.4 },
+		{ part = "Grille", kind = "tremble", speed = 1.2, amount = 0.03 },
+	},
+	QuietArchitect = {
+		{ part = "Baton", kind = "sway", speed = 0.45, amount = 6 },
+		{ part = "Window", kind = "blink", speed = 0.3 },
+		{ part = "Roof", kind = "bob", speed = 0.4, amount = 0.12 },
+	},
+	CollectorW8 = { { part = "Jar", kind = "sway", speed = 0.4, amount = 4 } },
 }
 
 return idles

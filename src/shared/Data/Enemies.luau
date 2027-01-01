@@ -5,6 +5,7 @@
 -- World 5 comes from Ms. Okafor's: a library where every book is being put away for good.
 -- World 6 comes from Mrs. Lim's: the Lakeday fair that never happened, frozen on a lake gone still.
 -- World 7 comes from Ms. Hale's: her old art room, turned into a tidy grey office painting over everything.
+-- World 8 comes from Augustin Pale's: the silent city he used to draw, under the lake.
 -- Cartoon party leftovers that came to life. Nothing scary, nothing gross.
 -- Stats are a first pass for CombatMath (attack vs defense, speed sets turn order). Tune freely.
 -- Affinities: anything not listed is "normal". Every enemy has at least one weakness (tests check).
@@ -35,6 +36,7 @@ export type EnemyDef = {
 	dropChance: number?, -- percent; Loot.DROP_CHANCE if missing. Bosses always drop (100)
 	boss: boolean?, -- the world's boss: only waits at the top of the Underside, never in normal fights
 	rare: boolean?, -- turns up now and then (Encounters.RARE_ODDS) and never has an Echo to give
+	pair: boolean?, -- a rare enemy that never comes alone: it takes two slots when there's room (Encounters)
 }
 
 local Enemies: { [string]: EnemyDef } = {
@@ -928,6 +930,141 @@ local Enemies: { [string]: EnemyDef } = {
 		dropChance = 100,
 		boss = true,
 	},
+	-- World 8: The Silent City, from Augustin Pale's problem. The quiet kid who drew huge, careful, silent
+	-- cities grew up sure that if nobody feels anything, nobody gets left out. His Hollow is that city under
+	-- the lake: flat grey roofs, streets with no doors, everything drawn in careful pencil lines. Tuned for
+	-- about levels 36 to 40. Opens after Office Hours and Saturday night at the lake.
+	MuteButton = {
+		id = "MuteButton",
+		name = "Mute Button",
+		world = 8,
+		blurb = "A TV remote with one giant button. It only does one thing, and it loves doing it.",
+		level = 36,
+		hp = 240,
+		attack = 48,
+		defense = 36,
+		speed = 28,
+		affinities = { Volt = "weak", Void = "resist" },
+		skills = {
+			{ id = "pressMute", name = "Press Mute", element = "Void", power = 68, target = "one" },
+			{ id = "channelSurf", name = "Channel Surf", element = "Volt", power = 48, target = "all" },
+		},
+		xp = 96,
+		marks = 60,
+		drops = { "JuiceBox", "FizzyPop" },
+	},
+	GreyCan = {
+		id = "GreyCan",
+		name = "Grey Can",
+		world = 8,
+		blurb = "A walking can of Calm. Shake it and it fizzes nothing at all.",
+		level = 36,
+		hp = 250,
+		attack = 47,
+		defense = 38,
+		speed = 22,
+		affinities = { Blaze = "weak", Frost = "resist" },
+		skills = {
+			{ id = "flatFizz", name = "Flat Fizz", element = "Frost", power = 67, target = "one" },
+			{ id = "freeSample", name = "Free Sample", element = "Void", power = 48, target = "all" },
+		},
+		xp = 96,
+		marks = 60,
+		drops = { "FizzyPop", "TrailMix" },
+	},
+	DoorlessHouse = {
+		id = "DoorlessHouse",
+		name = "Doorless House",
+		world = 8,
+		blurb = "A tidy little house that shuffles around on its porch. No door. Nobody gets in.",
+		level = 37,
+		hp = 275,
+		attack = 47,
+		defense = 42,
+		speed = 16,
+		affinities = { Physical = "weak", Gale = "resist" },
+		skills = {
+			{ id = "keepOut", name = "Keep Out", element = "Physical", power = 69, target = "one" },
+			{ id = "shutters", name = "Shutters Down", element = "Void", power = 49, target = "all" },
+		},
+		xp = 100,
+		marks = 62,
+		drops = { "TrailMix", "JuiceBox" },
+	},
+	PencilLine = {
+		id = "PencilLine",
+		name = "Pencil Line",
+		world = 8,
+		blurb = "A ruler-straight pencil line that cuts across the room. It never wobbles. Ever.",
+		level = 38,
+		hp = 230,
+		attack = 50,
+		defense = 34,
+		speed = 34,
+		affinities = { Gale = "weak", Physical = "resist" },
+		skills = {
+			{ id = "straightEdge", name = "Straight Edge", element = "Physical", power = 70, target = "one" },
+			{ id = "crossOut", name = "Cross Out", element = "Gale", power = 50, target = "all" },
+		},
+		xp = 102,
+		marks = 64,
+		drops = { "FizzyPop", "JuiceBox" },
+	},
+	ElevatorMusic = {
+		id = "ElevatorMusic",
+		name = "Elevator Music",
+		world = 8,
+		blurb = "A ceiling speaker playing the same calm loop. You will hum it later. Sorry.",
+		level = 38,
+		hp = 245,
+		attack = 49,
+		defense = 36,
+		speed = 26,
+		affinities = { Radiant = "weak", Volt = "resist" },
+		skills = {
+			{ id = "onHold", name = "On Hold", element = "Volt", power = 69, target = "one" },
+			{ id = "smoothLoop", name = "Smooth Loop", element = "Void", power = 50, target = "all" },
+		},
+		xp = 104,
+		marks = 66,
+		drops = { "JuiceBox", "TrailMix" },
+	},
+	-- World 8 boss, Augustin Pale's Hollow. A huge figure made of drafting paper and grey rooftops, holding
+	-- a pencil like a baton: "if nobody feels anything, nobody gets left out." Phase 2 (it erasing the
+	-- crew's color and the rallied friends putting it back) is the next backlog step.
+	QuietArchitect = {
+		id = "QuietArchitect",
+		name = "The Quiet Architect",
+		world = 8,
+		blurb = "A giant made of drafting paper and grey rooftops. It conducts the city with a pencil.",
+		level = 40,
+		hp = 1560,
+		attack = 50,
+		defense = 41,
+		speed = 20,
+		affinities = { Radiant = "weak", Blaze = "weak", Void = "resist" },
+		skills = {
+			{
+				id = "eraseIt",
+				name = "Erase It",
+				element = "Void",
+				power = 72,
+				target = "one",
+			},
+			{
+				id = "quietHours",
+				name = "Quiet Hours",
+				element = "Gale",
+				power = 52,
+				target = "all",
+			},
+		},
+		xp = 640,
+		marks = 320,
+		drops = { "TrailMix" },
+		dropChance = 100,
+		boss = true,
+	},
 	-- Collectors (docs/STORY.md): Stillwater's faceless workers in grey suits, one per world, tuned to it.
 	-- They bottle up the feelings people bury. Rare, and they never have an Echo to give: there's
 	-- nothing inside. Weak to Radiant (being seen) and Gale (things getting stirred up).
@@ -1077,6 +1214,28 @@ local Enemies: { [string]: EnemyDef } = {
 		drops = { "FizzyPop", "TrailMix" },
 		dropChance = 60,
 		rare = true,
+	},
+	CollectorW8 = {
+		id = "CollectorW8",
+		name = "Collector",
+		world = 8,
+		blurb = "Grey suits with no faces, working in pairs now. Tonight they're collecting everybody.",
+		level = 38,
+		hp = 300,
+		attack = 48,
+		defense = 38,
+		speed = 25,
+		affinities = { Radiant = "weak", Gale = "weak", Void = "null" },
+		skills = {
+			{ id = "bottleUp", name = "Bottle Up", element = "Void", power = 68, target = "one" },
+			{ id = "hush", name = "Hush", element = "Physical", power = 48, target = "all" },
+		},
+		xp = 120,
+		marks = 104,
+		drops = { "FizzyPop", "TrailMix" },
+		dropChance = 60,
+		rare = true,
+		pair = true, -- Pale's own city: they come two at a time
 	},
 }
 

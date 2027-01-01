@@ -507,4 +507,53 @@ do -- The Blank Canvas: Ms. Hale's old art room going grey. Rows of tidy desks b
 	Stages[7] = l
 end
 
+do -- The Silent City: a grey street at night under the lake. Flat-roofed row houses with no doors behind the
+	-- enemies, a dark street lamp on each side, pencil grid lines on the road, and a few warm lit windows.
+	local DARK, FLOOR, WARM = { 22, 26, 36 }, { 84, 90, 102 }, { 255, 200, 90 }
+	local HOUSE, ROOF, LINE = { 150, 156, 168 }, { 84, 90, 104 }, { 190, 210, 225 }
+	local l: { Piece } = {}
+	shell(l, DARK, WARM, FLOOR)
+	-- Row houses along the back, all different heights, no doors.
+	for i = 0, 6 do
+		local x = -27 + i * 9
+		local h = 10 + (i * 7) % 5 * 1.6
+		table.insert(l, block("House", { x, h / 2, -24 }, { 8, h, 6 }, HOUSE))
+		table.insert(l, block("Roof", { x, h + 0.2, -24 }, { 8.6, 0.4, 6.6 }, ROOF))
+		for row = 0, 1 do
+			for col = -1, 1, 2 do
+				local lit = (i + row + col) % 4 == 0
+				table.insert(
+					l,
+					block(
+						if lit then "LitWindow" else "Window",
+						{ x + col * 2, h - 3 - row * 3.2, -20.95 },
+						{ 1.8, 2, 0.1 },
+						if lit then WARM else ROOF,
+						if lit then { material = "Neon" } else nil
+					)
+				)
+			end
+		end
+	end
+	-- Dark street lamps on either side.
+	for _, x in { -30, 30 } do
+		table.insert(l, block("LampPole", { x, 5, -10 }, { 0.6, 10, 0.6 }, ROOF, { material = "Metal" }))
+		table.insert(l, block("LampHead", { x, 10.2, -10 }, { 1.8, 0.6, 1.8 }, HOUSE, { material = "Metal" }))
+	end
+	-- Pencil grid lines across the road.
+	for i = -4, 4 do
+		table.insert(
+			l,
+			block(
+				"Grid",
+				{ i * 7, 0.08, 0 },
+				{ 0.12, 0.04, 40 },
+				LINE,
+				{ material = "Neon", transparency = 0.6 }
+			)
+		)
+	end
+	Stages[8] = l
+end
+
 return Stages

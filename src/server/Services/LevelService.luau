@@ -41,8 +41,12 @@ local function publish(player: Player, state: OwnedEchoes.State)
 	end
 	player:SetAttribute("EchoBook", EchoBook.encode(state.order, levels))
 	-- How many Underside worlds are open (the Evening button shows a world picker past 1).
+	-- StoryService keeps "StorySeen" up to date; a change there publishes again (see onPlayerAdded).
+	local seen = Story.decodeSeen(player:GetAttribute("StorySeen"))
 	player:SetAttribute("WorldsOpen", #Underside.openWorlds(Worlds, function(world: number): boolean
 		return OwnedEchoes.hasClearedBoss(state, world)
+	end, function(beat: string): boolean
+		return seen[beat] == true
 	end))
 	-- Which worlds' bosses are beaten ("1,2"). The client greys out crewmates whose Hollow is still up.
 	local cleared = {}
@@ -129,6 +133,13 @@ function LevelService.setActive(player: Player, id: string): boolean
 end
 
 local function onPlayerAdded(player: Player)
+	-- A story beat can open a world (Data/Worlds `needs`), so count the open worlds again when one plays.
+	player:GetAttributeChangedSignal("StorySeen"):Connect(function()
+		local state = states[player]
+		if state then
+			publish(player, state)
+		end
+	end)
 	local saved = SaveService.load(player)
 	if player.Parent == nil then
 		return

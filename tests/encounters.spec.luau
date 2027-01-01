@@ -86,4 +86,32 @@ return function(t)
 		local share = rare / total
 		t.ok(share > 0.03 and share < 0.15, "about 1 in " .. Encounters.RARE_ODDS .. ", got " .. share)
 	end)
+
+	t.test("the Silent City's Collectors come two at a time when there's room", function()
+		t.ok(Enemies.CollectorW8.pair == true, "world 8 Collectors pair up")
+		local first = true
+		local function rareOnce(min, max)
+			if max == Encounters.RARE_ODDS then
+				local r = if first then min else max
+				first = false
+				return r
+			end
+			return min
+		end
+		local ids = Encounters.roll(Enemies, 8, 3, rareOnce)
+		t.eq(#ids, 3, "still the size asked for")
+		t.eq(ids[1], "CollectorW8")
+		t.eq(ids[2], "CollectorW8", "its partner takes the next slot")
+		t.ok(not Enemies[ids[3]].rare, "the last slot is a normal enemy")
+		-- One slot only: no room for the partner, and nothing spills over.
+		t.eq(#Encounters.roll(Enemies, 8, 1, function(min)
+			return min
+		end), 1)
+		-- Other worlds' Collectors still come alone.
+		for world = 1, 7 do
+			for _, id in Encounters.rarePool(Enemies, world) do
+				t.ok(not Enemies[id].pair, id .. " comes alone")
+			end
+		end
+	end)
 end

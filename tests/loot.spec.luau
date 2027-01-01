@@ -212,10 +212,10 @@ return function(t)
 	t.test("gear: every boss has a rare piece to give, in any order", function()
 		for _, order in
 			{
-				{ 1, 2, 3, 4, 5, 6, 7 },
-				{ 3, 1, 7, 6, 5, 2, 4 },
-				{ 5, 4, 1, 6, 7, 3, 2 },
-				{ 7, 6, 4, 5, 3, 2, 1 },
+				{ 1, 2, 3, 4, 5, 6, 7, 8 },
+				{ 3, 8, 1, 7, 6, 5, 2, 4 },
+				{ 5, 4, 1, 6, 7, 3, 8, 2 },
+				{ 8, 7, 6, 4, 5, 3, 2, 1 },
 			}
 		do
 			local owned: { [string]: boolean } = {}
@@ -233,8 +233,9 @@ return function(t)
 					and owned.FirstToken
 					and owned.BrassBookend
 					and owned.GrandmasLadle
-					and owned.ArtClubPin,
-				"all seven in the end"
+					and owned.ArtClubPin
+					and owned.QuietCityCompass,
+				"all eight in the end"
 			)
 		end
 	end)
@@ -258,6 +259,13 @@ return function(t)
 			return false
 		end, true, math.random, 7)
 		t.eq(id, "ArtClubPin")
+	end)
+
+	t.test("gear: The Quiet Architect always gives Pale's Compass first", function()
+		local id = Loot.gear(GearData, function()
+			return false
+		end, true, math.random, 8)
+		t.eq(id, "QuietCityCompass")
 	end)
 
 	t.test("gear: the chance is about 1 in 12", function()

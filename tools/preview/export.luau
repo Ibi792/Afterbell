@@ -135,6 +135,16 @@ local function underside(world: any): any
 	for _, spec in UndersideDecor.centers(run.floor, origin, dressing, Kits) do
 		table.insert(parts, part(spec))
 	end
+	-- The Silent City's lit windows, as if every side Bond friend said yes.
+	if world.windows then
+		local colors = {}
+		for _, def in SideBondDefs do
+			table.insert(colors, def.color)
+		end
+		for _, spec in UndersideDecor.windows(run.floor, origin, colors, Kits) do
+			table.insert(parts, part(spec))
+		end
+	end
 	local rooms = {}
 	for _, room in run.floor.rooms do
 		local c = UndersideBuilder.roomCenter(room, origin)

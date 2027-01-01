@@ -13,6 +13,8 @@ export type World = {
 	pieces: string,
 	clearedText: string,
 	town: boolean?,
+	needs: string?, -- a story beat (Logic/Story.BEATS id) that has to have happened too, like storySaturday
+	windows: boolean?, -- every rallied friend (Story.rallied) shows up as a lit window (UndersideDecor.windows)
 }
 
 local Worlds: { World } = {
@@ -68,6 +70,16 @@ local Worlds: { World } = {
 		town = true,
 		pieces = "World7",
 		clearedText = "You beat Office Hours! The drawer pops open, teal paint splashes up every grey wall, and the whole room is an art room again. You head home.",
+	},
+	{
+		id = 8,
+		name = "The Silent City",
+		from = "Pale",
+		town = true,
+		needs = "storySaturday", -- opens after Saturday night at the lake, not just after Office Hours
+		windows = true,
+		pieces = "World8",
+		clearedText = "You beat The Quiet Architect! Its pencil snaps, every window in the city lights up at once, and somewhere in the middle a desk lamp clicks on. You head home.",
 	},
 }
 

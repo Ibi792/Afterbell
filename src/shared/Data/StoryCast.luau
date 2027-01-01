@@ -11,6 +11,9 @@ export type Person = {
 local StoryCast: { [string]: Person } = {
 	-- The vice principal. Stillwater's person at the school (docs/STORY.md), and once, the art teacher.
 	Hale = { name = "Ms. Hale", color = { 96, 104, 124 } },
+	-- Augustin Pale, Stillwater's founder (docs/STORY.md). The quiet kid who drew silent cities. His Hollow
+	-- is world 8, The Silent City.
+	Pale = { name = "Augustin Pale", color = { 170, 176, 186 } },
 }
 
 return StoryCast

@@ -211,4 +211,72 @@ return function(t)
 			t.eq(a[i].pos[3], b[i].pos[3])
 		end
 	end)
+
+	t.test(
+		"the Silent City's lit windows: one per rallied friend, in the start room, out of the lanes",
+		function()
+			local SideBonds = require("../src/shared/Data/SideBonds")
+			t.ok(Worlds[8].windows == true, "world 8 has lit windows")
+			local colors = {}
+			for _, def in SideBonds do
+				table.insert(colors, def.color)
+			end
+			t.ok(#colors <= UndersideDecor.WINDOW_SLOTS, "a slot for every side Bond friend")
+			local reach, lane = UndersideDecor.CENTER_REACH, UndersideDecor.LANE
+			for seed = 1, 5 do
+				local floor = FloorGen.generate(seed * 11, FloorPieces.World8)
+				t.eq(#UndersideDecor.windows(floor, ORIGIN, {}, Kits), 0, "nobody rallied, no windows")
+				for n = 1, #colors do
+					local some = table.move(colors, 1, n, 1, {})
+					local specs = UndersideDecor.windows(floor, ORIGIN, some, Kits)
+					local windows, houses = {}, {}
+					for _, spec in specs do
+						local box = Decor.bounds(spec)
+						local room, c = roomAt(floor, box.pos[1], box.pos[3])
+						t.ok(room ~= nil and room.id == floor.start, spec.name .. " is in the start room")
+						local dx, dz = math.abs(box.pos[1] - c[1]), math.abs(box.pos[3] - c[3])
+						local ex, ez = box.size[1] / 2, box.size[3] / 2
+						t.ok(
+							dx + ex <= reach + 1e-6 and dz + ez <= reach + 1e-6,
+							spec.name .. " reaches too far"
+						)
+						if spec.collide then
+							t.ok(
+								dx - ex >= lane - 1e-6 and dz - ez >= lane - 1e-6,
+								spec.name .. " blocks a lane"
+							)
+						end
+						if spec.name == "Window" then
+							table.insert(windows, spec)
+						elseif spec.name == "House" then
+							table.insert(houses, box)
+						end
+					end
+					t.eq(#windows, n, n .. " friends, " .. n .. " windows")
+					for i, w in windows do
+						t.eq(w.color[1], some[i][1], "window " .. i .. " glows in its friend's color")
+						t.eq(w.color[3], some[i][3])
+					end
+					for i = 1, #houses do
+						for j = i + 1, #houses do
+							local a, b = houses[i], houses[j]
+							local apart = math.abs(a.pos[1] - b.pos[1]) >= (a.size[1] + b.size[1]) / 2
+								or math.abs(a.pos[3] - b.pos[3]) >= (a.size[3] + b.size[3]) / 2
+							t.ok(apart, "houses " .. i .. " and " .. j .. " don't overlap")
+						end
+					end
+				end
+			end
+			-- Extra colors past the slots are left out rather than stacked.
+			local many = table.create(12, { 255, 0, 0 })
+			local floor = FloorGen.generate(3, FloorPieces.World8)
+			local count = 0
+			for _, spec in UndersideDecor.windows(floor, ORIGIN, many, Kits) do
+				if spec.name == "Window" then
+					count += 1
+				end
+			end
+			t.eq(count, UndersideDecor.WINDOW_SLOTS)
+		end
+	)
 end
