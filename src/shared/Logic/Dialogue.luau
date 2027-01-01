@@ -8,6 +8,9 @@
 --   or (no options and no next) ends the conversation.
 --   Options and nodes can have effects: stat points, Bond points, and flags to set.
 --   Options can be hidden unless a flag is set (ifFlag) or not set (ifNotFlag).
+--   A node with `ifFlag` only plays when that flag is set (`ifNotFlag`: only when it isn't); otherwise the
+--   talk passes straight on to its `next` (so a scene can have lines only some players see, like Saturday
+--   night's shouts).
 --   `starts` lets a dialogue open differently, e.g. a short "hey again" once you've met someone.
 
 -- String require is the Lune path; selene only knows the Roblox one.
@@ -47,6 +50,8 @@ export type Node = {
 	options: { Option }?,
 	next: string?,
 	effects: Effects?, -- applied when the node is reached
+	ifFlag: string?, -- only plays when this flag is set; skipped (straight to `next`) otherwise
+	ifNotFlag: string?, -- only plays when this flag is NOT set; skipped otherwise
 }
 
 export type StartRule = {
@@ -137,7 +142,27 @@ local function addEffects(step: Step, effects: Effects?)
 	end
 end
 
+-- The node the talk really lands on: nodes whose `ifFlag` isn't set pass straight on to their `next`.
+-- validate() makes sure every such node has a `next`; the cap is only a guard against broken data.
+local function landing(def: Def, flags: Flags, nodeId: string): string
+	local id = nodeId
+	for _ = 1, 100 do
+		local node = def.nodes[id]
+		local skip = (node ~= nil and node.next ~= nil)
+			and (
+				(node.ifFlag ~= nil and not hasFlag(flags, node.ifFlag))
+				or (node.ifNotFlag ~= nil and hasFlag(flags, node.ifNotFlag))
+			)
+		if not skip then
+			return id
+		end
+		id = (node :: Node).next :: string
+	end
+	return id
+end
+
 local function enter(def: Def, step: Step, nodeId: string)
+	nodeId = landing(def, step.flags, nodeId)
 	step.session = { dialogueId = def.id, node = nodeId, done = false }
 	addEffects(step, def.nodes[nodeId].effects)
 end
@@ -350,6 +375,11 @@ function Dialogue.validate(def: any, bondTargets: { [string]: any }): { string }
 		end
 		checkEffects(node.effects, where)
 		checkLink(node.next, where .. " next")
+		checkFlag(node.ifFlag, where)
+		checkFlag(node.ifNotFlag, where)
+		if (node.ifFlag ~= nil or node.ifNotFlag ~= nil) and (node.next == nil or node.options ~= nil) then
+			problem("%s can be skipped, so it needs a next (and no options) to skip to", where)
+		end
 
 		if node.options ~= nil then
 			if node.next ~= nil then

@@ -22,7 +22,7 @@ Story.GREY = 0.7 -- how far a greyed-out person's colors move toward grey (0 = n
 export type Beat = {
 	id: string, -- also the dialogue flag that marks it as seen
 	dialogue: string, -- Data/Dialogue id
-	after: "echoPick" | "boss" | "nextDay" | "rally", -- when it plays
+	after: "echoPick" | "boss" | "nextDay" | "rally" | "ready", -- when it plays ("ready": only from a button)
 	world: number?, -- "boss": whose boss
 	beat: string?, -- "nextDay": plays on any day after the day this beat happened
 	who: string?, -- "rally": the side Bond friend who says yes to Saturday (Story.canRally)
@@ -79,6 +79,10 @@ local BEATS: { Beat } = {
 	{ id = "rallyLim", dialogue = "RallyLim", after = "rally", who = "Lim" },
 	{ id = "rallyJoe", dialogue = "RallyJoe", after = "rally", who = "Joe" },
 	{ id = "rallyDex", dialogue = "RallyDex", after = "rally", who = "Dex" },
+	-- Saturday night (Act 3 pitch, step 2): never plays by itself. From the day after One Quiet Night, the
+	-- Evening shows an I'M READY button (Story.saturdayOpen) and the scene starts when the player taps it,
+	-- so nobody misses it. Every rallied friend shouts one line (Story.shoutFlags).
+	{ id = "storySaturday", dialogue = "SaturdayNight", after = "ready" },
 }
 Story.BEATS = BEATS
 
@@ -252,6 +256,8 @@ function Story.ready(
 		return false
 	elseif beat.after == "rally" then
 		return Story.rallyReady(beat, seen or {}, ranks or {}, clock)
+	elseif beat.after == "ready" then
+		return false -- only from its button (Story.saturdayOpen)
 	elseif beat.after == "boss" then
 		return beat.world ~= nil and cleared[beat.world] == true
 	elseif beat.after == "nextDay" then
@@ -433,6 +439,61 @@ function Story.rallied(seen: { [string]: boolean }, ranks: { [string]: number })
 		end
 	end
 	return out
+end
+
+-- Saturday night (Act 3, step 2). The player starts it with the I'M READY button in any Evening from the
+-- day after One Quiet Night, instead of on a fixed day, so nobody misses it (Isaac's call (c) in the
+-- backlog; easy to change here). It plays once.
+Story.SATURDAY = "storySaturday"
+
+-- Whether the I'M READY button shows right now. `block` is the calendar's time of day.
+function Story.saturdayOpen(seen: { [string]: boolean }, clock: Clock?, block: string?): boolean
+	if block ~= "Evening" or clock == nil or seen[Story.SATURDAY] then
+		return false
+	end
+	local opened = clock.seenOn[Story.RALLY_AFTER]
+	return Story.happened(Story.RALLY_AFTER, seen) and opened ~= nil and clock.day > opened
+end
+
+-- The flag that lets a friend's shout play in the Saturday scene ("shoutRosa"). The SaturdayNight nodes
+-- for each friend carry it as their `ifFlag`.
+function Story.shoutFlag(who: string): string
+	return "shout" .. who
+end
+
+-- The shout flags to set right before Saturday starts: one per rallied friend, in story order. Anyone
+-- who never said yes stays quiet.
+function Story.shoutFlags(seen: { [string]: boolean }, ranks: { [string]: number }): { string }
+	local out = {}
+	for _, who in Story.rallied(seen, ranks) do
+		table.insert(out, Story.shoutFlag(who))
+	end
+	return out
+end
+
+-- How the night ends, from how many friends showed up: "few" (0 to 2), "some" (3 to 5) or "all" (6+).
+-- The scene's last crowd line picks by the "crowdSome" and "crowdAll" flags (Story.crowdFlags).
+Story.CROWD_SOME = 3
+Story.CROWD_ALL = 6
+
+function Story.crowd(count: number): "few" | "some" | "all"
+	if count >= Story.CROWD_ALL then
+		return "all"
+	elseif count >= Story.CROWD_SOME then
+		return "some"
+	end
+	return "few"
+end
+
+-- Flags for the crowd line: "crowdSome" from CROWD_SOME friends, plus "crowdAll" from CROWD_ALL.
+function Story.crowdFlags(count: number): { string }
+	local size = Story.crowd(count)
+	if size == "all" then
+		return { "crowdSome", "crowdAll" }
+	elseif size == "some" then
+		return { "crowdSome" }
+	end
+	return {}
 end
 
 return Story

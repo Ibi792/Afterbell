@@ -88,7 +88,10 @@ Played as chapters. Each chapter is a few in-game days with one world; the calen
    The opener (`OneQuietNight`): Stillwater announces One Quiet Night, the whole town at the lake on a Saturday
    with free Calm. Priya works out that the grey jars were test runs; Ms. Okafor saw the silent city under the lake
    as a kid and joins for the big night; Ms. Hale keeps the school open and loud; the crew sets out to rally
-   everyone they helped. The rest of Act 3 is pitched in the backlog Questions.
+   everyone they helped. Then each side Bond friend at rank 3+ says yes in a short scene (`Rally*`), and on
+   Saturday night (`SaturdayNight`, started from an I'M READY button) every friend who said yes shouts one line
+   that keeps part of the crowd in color, before the lake opens onto Pale's silent city. The rest of Act 3 is
+   pitched in the backlog Questions.
 4. **After the story** (the MMO loop). The Underside keeps building new worlds from new feelings. New districts,
    new Hollows, new crewmates in seasons, all from that same rule: what Kessler buries, the crew has to face.
 

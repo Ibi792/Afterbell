@@ -2,6 +2,13 @@
 
 Newest first. Each entry says how to try it.
 
+## 2027-01-01: Saturday night at the lake
+
+- Act 3, step 2. From the day after One Quiet Night, every Evening shows a yellow I'M READY sticker above SKIP TONIGHT. It says how many friends are coming. Tap it whenever you're ready, so nobody misses it.
+- The scene: the whole town at the lake with Calm cans, Pale on the big screen, the Afterbell rings for everyone and the crowd starts to grey. Then every friend who said yes shouts their own line and keeps a piece of the crowd in color. Bring 6 or more and the whole lake stays loud.
+- It ends with the lake going flat and a silent city showing under it. That's world 8, next. Finishing the scene ends the Evening.
+- **Try it:** on a save that saw One Quiet Night, wait a day, then tap NEXT to Evening. Tap I'M READY. Try it after rallying a few friends to hear them shout.
+
 ## 2026-12-31: Rallying the town
 
 - Act 3, step 1. Starting the day after One Quiet Night, every side Bond friend at rank 3 or higher says yes to Saturday in their own short scene: Rosa, Ms. Okafor, Coach Dale, Pip, Mr. Hollis, Mrs. Lim, Grandpa Joe and Dex.

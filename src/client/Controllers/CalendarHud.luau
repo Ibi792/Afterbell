@@ -4,6 +4,8 @@
 -- right, a big pink cut-corner NEXT that says where it goes ("to Evening") and breathes a little. In the
 -- Evening it turns into the night-colored INTO THE UNDERSIDE, with a SKIP TONIGHT strip above it.
 -- Once a second world is open, the Underside asks which world with a fan of strips in each world's colors.
+-- In Act 3, an Evening can also show a yellow I'M READY sticker above SKIP TONIGHT: it starts Saturday
+-- night at the lake (StoryService, "SaturdayReady" attribute = how many friends said yes).
 -- The band sits below Roblox's own top bar (this ScreenGui keeps the inset), so the bar stays clear.
 
 local Players = game:GetService("Players")
@@ -38,6 +40,7 @@ function CalendarHud.start()
 	local requestAdvance = remotes:WaitForChild("RequestAdvance") :: RemoteEvent
 	local requestCalendar = remotes:WaitForChild("RequestCalendar") :: RemoteEvent
 	local enterUnderside = remotes:WaitForChild("EnterUnderside") :: RemoteEvent
+	local startSaturday = remotes:WaitForChild("StartSaturday") :: RemoteEvent
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "CalendarHud"
@@ -176,6 +179,34 @@ function CalendarHud.start()
 	skipEdge.Parent = skip
 	Theme.stampOnTap(skip)
 
+	-- Act 3: Saturday night starts whenever the player is ready (StoryService).
+	local ready = Instance.new("TextButton")
+	ready.Name = "ReadyButton"
+	ready.AnchorPoint = Vector2.new(1, 1)
+	ready.Position = UDim2.new(1, -24, 1, -204)
+	ready.Size = UDim2.fromOffset(230, 64)
+	ready.Rotation = -4
+	ready.AutoButtonColor = false
+	ready.BackgroundColor3 = DAY.Highlighter
+	ready.BorderSizePixel = 0
+	ready.Text = ""
+	ready.Visible = false
+	ready.Parent = gui
+	local readyEdge = Instance.new("UIStroke")
+	readyEdge.Color = DAY.Ink
+	readyEdge.Thickness = 3
+	readyEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	readyEdge.Parent = ready
+	local readyWord = text(ready, "Word", FONTS.Display, 24, DAY.Ink)
+	readyWord.Position = UDim2.fromOffset(12, 4)
+	readyWord.Size = UDim2.new(1, -24, 0, 30)
+	readyWord.Text = "I'M READY"
+	local readyWhere = text(ready, "Where", FONTS.Hand, 16, DAY.Ink)
+	readyWhere.Position = UDim2.fromOffset(12, 34)
+	readyWhere.Size = UDim2.new(1, -24, 0, 24)
+	readyWhere.Text = "Saturday night at the lake"
+	Theme.stampOnTap(ready)
+
 	local underside = false -- the big button means "Into the Underside" right now
 
 	-- World picker: slanted strips in each world's own colors, newest world on top, Back under your thumb.
@@ -234,6 +265,7 @@ function CalendarHud.start()
 		local away = player:GetAttribute("InUnderside") == true
 		holder.Visible = not away
 		skip.Visible = not away and underside
+		ready.Visible = not away and type(player:GetAttribute("SaturdayReady")) == "number"
 	end
 
 	local function openPicker(open: number)
@@ -271,6 +303,7 @@ function CalendarHud.start()
 		back.Activated:Connect(closePicker)
 		holder.Visible = false
 		skip.Visible = false
+		ready.Visible = false
 		picker.Visible = true
 	end
 
@@ -289,6 +322,9 @@ function CalendarHud.start()
 	skip.Activated:Connect(function()
 		requestAdvance:FireServer()
 	end)
+	ready.Activated:Connect(function()
+		startSaturday:FireServer()
+	end)
 
 	-- Down in the Underside the run has its own buttons, so the calendar's step aside.
 	local function updateVisible()
@@ -299,8 +335,16 @@ function CalendarHud.start()
 		holder.Visible = not away and not picker.Visible
 		skip.Visible = not away and underside and not picker.Visible
 		band.Visible = not away
+		local friends = player:GetAttribute("SaturdayReady")
+		ready.Visible = not away and not picker.Visible and type(friends) == "number"
+		if type(friends) == "number" then
+			readyWhere.Text = if friends == 1
+				then "Saturday night · 1 friend coming"
+				else string.format("Saturday night · %d friends coming", friends)
+		end
 	end
 	player:GetAttributeChangedSignal("InUnderside"):Connect(updateVisible)
+	player:GetAttributeChangedSignal("SaturdayReady"):Connect(updateVisible)
 
 	local shownDay = -1
 	calendarChanged.OnClientEvent:Connect(function(state: any, _label: string, canEnterUnderside: boolean)

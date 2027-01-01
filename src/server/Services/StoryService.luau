@@ -10,10 +10,14 @@
 -- Keeps the day each beat happened on (the "story" save section), for beats that wait a day: the Act 2
 -- opener plays on any day after the Act 1 ending.
 -- Act 3's rally scenes (one a day, side Bond friends at rank 3 or higher) read the side Bond ranks.
+-- Saturday night only starts from its button: the "SaturdayReady" attribute (how many friends said yes,
+-- or nil) tells the calendar HUD to show I'M READY, and the StartSaturday remote asks to begin. The
+-- server checks it's really open, sets the shout and crowd flags, plays the scene, then ends the Evening.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Calendar = require(ReplicatedStorage.Shared.Logic.Calendar)
 local Story = require(ReplicatedStorage.Shared.Logic.Story)
 local DialogueService = require(script.Parent.DialogueService)
 local EchoService = require(script.Parent.EchoService)
@@ -51,6 +55,40 @@ local function clock(player: Player, flags: { [string]: boolean }): Story.Clock?
 	return { day = calendar.day, seenOn = stamped }
 end
 
+-- Whether Saturday night can start right now, with today's clock. Also keeps the attribute in step.
+local function saturdayOpen(player: Player, flags: { [string]: boolean }, now: Story.Clock?): boolean
+	local calendar = CalendarService.get(player)
+	local open = Story.saturdayOpen(flags, now, if calendar then calendar.block else nil)
+	local count = if open then #Story.rallied(flags, SideBondService.ranks(player)) else nil
+	player:SetAttribute("SaturdayReady", count)
+	return open
+end
+
+-- The I'M READY button. Plays the scene once; finishing it ends the Evening (straight to tomorrow).
+local function startSaturday(player: Player)
+	if busy(player) then
+		return
+	end
+	local flags = DialogueService.getFlags(player)
+	if not saturdayOpen(player, flags, clock(player, flags)) then
+		return
+	end
+	local rallied = Story.rallied(flags, SideBondService.ranks(player))
+	for _, flag in Story.shoutFlags(flags, SideBondService.ranks(player)) do
+		DialogueService.setFlag(player, flag)
+	end
+	for _, flag in Story.crowdFlags(#rallied) do
+		DialogueService.setFlag(player, flag)
+	end
+	DialogueService.begin(player, "SaturdayNight", function(who: Player)
+		who:SetAttribute("SaturdayReady", nil)
+		local state = CalendarService.get(who)
+		if state and state.block == "Evening" then
+			CalendarService.set(who, Calendar.advance(state))
+		end
+	end)
+end
+
 local function watch(player: Player)
 	if watching[player] then
 		return
@@ -66,6 +104,7 @@ local function watch(player: Player)
 		local flags = DialogueService.getFlags(player)
 		player:SetAttribute("StorySeen", Story.encodeSeen(flags))
 		local now = clock(player, flags)
+		saturdayOpen(player, flags, now)
 		if not Story.anyLeft(flags) then
 			break -- every beat has played
 		end
@@ -85,7 +124,11 @@ local function watch(player: Player)
 	watching[player] = nil
 end
 
-function StoryService.start()
+function StoryService.start(remotes: Folder)
+	local startRemote = Instance.new("RemoteEvent")
+	startRemote.Name = "StartSaturday"
+	startRemote.Parent = remotes
+	startRemote.OnServerEvent:Connect(startSaturday)
 	-- Right after the day 1 pick: start the scene at once, so it comes before the Morning quiz.
 	EchoService.onPicked(function(player: Player)
 		local flags = DialogueService.getFlags(player)

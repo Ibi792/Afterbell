@@ -294,4 +294,47 @@ return function(t)
 		t.ok(findProblem(problems, "too long for a button"), "option length")
 		t.ok(findProblem(problems, "whole number above 0"), "points")
 	end)
+	t.test("nodes with ifFlag or ifNotFlag play only for the right flags, else pass on", function()
+		local def: any = {
+			id = "Skips",
+			title = "Skips",
+			cast = { "Juno", "Narrator" },
+			start = "a",
+			nodes = {
+				a = { speaker = "Narrator", lines = { "Start." }, next = "b" },
+				b = { speaker = "Juno", ifFlag = "loud", lines = { "HEY!" }, next = "c" },
+				c = { speaker = "Juno", ifNotFlag = "loud", lines = { "hey." }, next = "d" },
+				d = { speaker = "Narrator", lines = { "End." }, effects = { setFlags = { "done" } } },
+			},
+		}
+		t.eq(#Dialogue.validate(def, Classmates), 0, "valid")
+		local function walk(flags)
+			local said = {}
+			local step = Dialogue.begin(def, flags)
+			while not step.session.done do
+				table.insert(said, step.session.node)
+				step = Dialogue.continue(def, step.session, step.flags) :: any
+			end
+			return table.concat(said, ","), step.flags
+		end
+		local quiet, quietFlags = walk({})
+		t.eq(quiet, "a,c,d", "b is skipped without the flag")
+		t.ok(quietFlags.done, "still reaches the end")
+		t.eq((walk({ loud = true })), "a,b,d", "c is skipped with it")
+		-- A skipped opening node passes on too.
+		def.start = "b"
+		t.eq((walk({})), "c,d", "a skipped start lands on the next node")
+	end)
+
+	t.test("a node that can be skipped needs a next", function()
+		local def = sample()
+		def.nodes.c.ifFlag = "maybe"
+		t.ok(findProblem(Dialogue.validate(def, Classmates), "can be skipped"), "no next to skip to")
+		local def2 = sample()
+		def2.nodes.a.ifNotFlag = "maybe"
+		t.ok(findProblem(Dialogue.validate(def2, Classmates), "can be skipped"), "options can't be skipped")
+		local def3 = sample()
+		def3.nodes.b.ifFlag = "bad flag!"
+		t.ok(findProblem(Dialogue.validate(def3, Classmates), "bad flag name"), "flag names are checked")
+	end)
 end

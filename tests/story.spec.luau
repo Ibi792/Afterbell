@@ -186,6 +186,8 @@ return function(t)
 				seen[beat.id] = true
 			end
 		end
+		t.ok(Story.anyLeft(seen), "Saturday night waits for its button")
+		seen.storySaturday = true
 		t.ok(not Story.anyLeft(seen), "the server can stop watching")
 	end)
 
@@ -1051,4 +1053,167 @@ return function(t)
 			t.ok(reached["end"], "the end can be reached")
 		end)
 	end
+	-- Act 3, Saturday night.
+	local saturdayDef = loadDialogue("SaturdayNight")
+
+	-- Plays Saturday night start to end with these flags, always taking the first option.
+	-- Returns the friends who shouted (in order), the crowd node that played, and the flags at the end.
+	local function playSaturday(flags)
+		local shouts, crowd = {}, nil
+		local step = Dialogue.begin(saturdayDef, flags)
+		local guard = 0
+		while not step.session.done do
+			guard += 1
+			assert(guard < 200, "Saturday night never ends")
+			local id = step.session.node
+			local who = string.match(id, "^shout(%w+)$")
+			if who then
+				table.insert(shouts, who)
+			elseif string.match(id, "^crowd") then
+				assert(crowd == nil, "two crowd lines played: " .. tostring(crowd) .. " and " .. id)
+				crowd = id
+			end
+			local node = saturdayDef.nodes[id]
+			if node.options then
+				local first = Dialogue.visibleOptions(node, step.flags)[1]
+				step = Dialogue.choose(saturdayDef, step.session, step.flags, first.index) :: any
+			else
+				step = Dialogue.continue(saturdayDef, step.session, step.flags) :: any
+			end
+		end
+		return shouts, crowd, step.flags
+	end
+
+	-- The flags the server sets right before the scene (StoryService.startSaturday).
+	local function saturdayFlags(seen, ranks)
+		local flags = table.clone(seen)
+		for _, f in Story.shoutFlags(seen, ranks) do
+			flags[f] = true
+		end
+		for _, f in Story.crowdFlags(#Story.rallied(seen, ranks)) do
+			flags[f] = true
+		end
+		return flags
+	end
+
+	t.test("Saturday night is a real, valid scene", function()
+		local bondTargets = table.clone(Classmates) :: { [string]: any }
+		for id, def in SideBondDefs do
+			bondTargets[id] = def
+		end
+		local problems = Dialogue.validate(saturdayDef, bondTargets)
+		t.eq(#problems, 0, table.concat(problems, "; "))
+		t.ok(flagsSet(saturdayDef)[Story.SATURDAY], "the scene sets " .. Story.SATURDAY)
+		local beat
+		for _, b in Story.BEATS do
+			if b.id == Story.SATURDAY then
+				beat = b
+			end
+		end
+		t.ok(beat ~= nil, "it's a story beat")
+		t.eq(beat.dialogue, "SaturdayNight")
+		t.eq(beat.after, "ready")
+	end)
+
+	t.test("Saturday night never starts by itself", function()
+		local seen = table.clone(act3)
+		for _, beat in Story.BEATS do
+			if beat.after == "rally" then
+				seen[beat.id] = true
+			end
+		end
+		local ranks = {}
+		for id in SideBondDefs do
+			ranks[id] = 5
+		end
+		local clock = { day = 99, seenOn = { storyPale = 52 } }
+		t.eq(Story.nextBeat(seen, true, allWorlds, clock, ranks), nil, "nothing plays on its own")
+		t.ok(Story.anyLeft(seen), "but the server keeps watching for the button")
+	end)
+
+	t.test("the I'M READY button shows in an Evening from the day after One Quiet Night", function()
+		local sameDay = { day = 52, seenOn = { storyPale = 52 } }
+		local nextDay = { day = 53, seenOn = { storyPale = 52 } }
+		t.ok(not Story.saturdayOpen(act3, sameDay, "Evening"), "not the same day as the announcement")
+		t.ok(Story.saturdayOpen(act3, nextDay, "Evening"), "the next Evening")
+		t.ok(not Story.saturdayOpen(act3, nextDay, "Morning"), "Evenings only")
+		t.ok(not Story.saturdayOpen(act3, nextDay, "AfterSchool"), "Evenings only")
+		t.ok(not Story.saturdayOpen(act3, nil, "Evening"), "waits for the clock")
+		local before = table.clone(act3)
+		before.storyPale = nil
+		t.ok(not Story.saturdayOpen(before, nextDay, "Evening"), "not before Act 3 opens")
+		local done = table.clone(act3)
+		done.storySaturday = true
+		t.ok(not Story.saturdayOpen(done, nextDay, "Evening"), "plays once")
+	end)
+
+	t.test("every side Bond friend has a shout on Saturday, gated by their flag", function()
+		for id in SideBondDefs do
+			local node = saturdayDef.nodes["shout" .. id]
+			t.ok(node ~= nil, id .. " has a shout node")
+			t.eq(node.speaker, id, id .. " shouts their own line")
+			t.eq(node.ifFlag, Story.shoutFlag(id), id .. "'s shout needs their flag")
+			t.ok(table.find(saturdayDef.cast, id) ~= nil, id .. " is in the cast")
+		end
+	end)
+
+	t.test("only friends who said yes shout, in story order", function()
+		local ranks = { Rosa = 3, Pip = 5, Joe = 4, Dex = 2, Dale = 3 }
+		local seen = table.clone(act3)
+		seen.rallyJoe = true
+		seen.rallyRosa = true
+		seen.rallyPip = true
+		seen.rallyDex = true -- low rank: a stray flag doesn't make Dex shout
+		local flags = Story.shoutFlags(seen, ranks)
+		t.eq(table.concat(flags, ","), "shoutRosa,shoutPip,shoutJoe")
+		local shouts, crowd, final = playSaturday(saturdayFlags(seen, ranks))
+		t.eq(
+			table.concat(shouts, ","),
+			table.concat(Story.rallied(seen, ranks), ","),
+			"the shouts are the rallied"
+		)
+		t.eq(table.concat(shouts, ","), "Rosa,Pip,Joe")
+		t.eq(crowd, "crowdSome", "three friends keep a good piece of the crowd in color")
+		t.ok(final[Story.SATURDAY], "the scene marks itself seen")
+	end)
+
+	t.test("nobody rallied: nobody shouts and the small crowd line plays", function()
+		local shouts, crowd, final = playSaturday(saturdayFlags(act3, {}))
+		t.eq(#shouts, 0)
+		t.eq(crowd, "crowdFew")
+		t.ok(final[Story.SATURDAY])
+	end)
+
+	t.test("everyone rallied: every friend shouts and the whole lake stays loud", function()
+		local seen = table.clone(act3)
+		local ranks = {}
+		for id in SideBondDefs do
+			ranks[id] = 5
+			seen[(Story.rallyBeat(id) :: any).id] = true
+		end
+		local shouts, crowd = playSaturday(saturdayFlags(seen, ranks))
+		local friends = 0
+		for _ in SideBondDefs do
+			friends += 1
+		end
+		t.eq(#shouts, friends, "one shout each")
+		t.eq(table.concat(shouts, ","), table.concat(Story.rallied(seen, ranks), ","), "in story order")
+		t.eq(crowd, "crowdAll")
+	end)
+
+	t.test("crowd size goes by how many friends came", function()
+		t.eq(Story.crowd(0), "few")
+		t.eq(Story.crowd(Story.CROWD_SOME - 1), "few")
+		t.eq(Story.crowd(Story.CROWD_SOME), "some")
+		t.eq(Story.crowd(Story.CROWD_ALL - 1), "some")
+		t.eq(Story.crowd(Story.CROWD_ALL), "all")
+		t.eq(#Story.crowdFlags(0), 0)
+		t.eq(table.concat(Story.crowdFlags(Story.CROWD_SOME), ","), "crowdSome")
+		t.eq(table.concat(Story.crowdFlags(8), ","), "crowdSome,crowdAll")
+	end)
+
+	t.test("Saturday night has a real choice and about 1 in 4 silly", function()
+		local share = Dialogue.sillyShare(saturdayDef)
+		t.ok(share >= 0.15 and share <= 0.4, string.format("silly share %.2f", share))
+	end)
 end
