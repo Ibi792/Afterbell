@@ -1319,7 +1319,7 @@ end
 
 local CITY_GREY = { 160, 164, 172 }
 local CITY_DARK = { 92, 96, 106 }
-local PAPER = { 232, 234, 236 }
+local DRAFT_PAPER = { 232, 234, 236 }
 local PENCIL = { 120, 124, 134 }
 local PENCIL_YELLOW = { 250, 210, 80 }
 local CALM_BLUE = { 190, 210, 225 }
@@ -1353,7 +1353,7 @@ do -- A walking can of Calm: grey and blue label, little legs, a pull tab it kee
 		}),
 		post("Lid", { 0, 6.7, 0 }, 0.2, 3, { 200, 204, 210 }, { material = "Metal" }),
 		block("Tab", { 0.4, 6.95, 0.3 }, { 1, 0.1, 0.6 }, { 200, 204, 210 }, { material = "Metal" }),
-		ball("Bubble", { -0.9, 7.6, 0.2 }, 0.35, PAPER, { transparency = 0.5 }),
+		ball("Bubble", { -0.9, 7.6, 0.2 }, 0.35, DRAFT_PAPER, { transparency = 0.5 }),
 	}
 	eyes(l, 5, 1.6, 0.7, 0.75, 0)
 	brows(l, 5.6, 1.65, 0.7, 0.55, -8)
@@ -1368,7 +1368,7 @@ do -- A tidy little grey house on a porch, shuffling around. Windows for eyes, a
 		block("Roof", { 1.35, 7, 0 }, { 3.4, 0.5, 4.6 }, CITY_DARK, { rot = { 0, 0, -38 } }),
 		block("Chimney", { 1.6, 8, -0.8 }, { 0.8, 1.6, 0.8 }, CITY_DARK),
 		block("WhereTheDoorWas", { 0, 1.9, 2.02 }, { 1.6, 2.6, 0.05 }, { 176, 180, 188 }),
-		block("Mat", { 0, 0.62, 2.4 }, { 1.8, 0.05, 0.9 }, PAPER, {
+		block("Mat", { 0, 0.62, 2.4 }, { 1.8, 0.05, 0.9 }, DRAFT_PAPER, {
 			text = { text = "GO AWAY", color = CITY_DARK, font = "LuckiestGuy" },
 		}),
 	}
@@ -1400,8 +1400,8 @@ do -- A round ceiling speaker on a pole, playing the same calm loop. Little grey
 		post("Pole", { 0, 2.6, 0 }, 4.4, 0.4, CITY_DARK, { material = "Metal" }),
 		disc("Box", { 0, 6, 0 }, 1.2, 4.6, CITY_GREY),
 		disc("Grille", { 0, 6, 0.62 }, 0.1, 4, { 200, 204, 210 }, { material = "Metal" }),
-		block("Note", { 2.6, 8.4, 0.3 }, { 0.5, 0.7, 0.1 }, PAPER),
-		block("Note", { -2.4, 7.8, 0.2 }, { 0.4, 0.6, 0.1 }, PAPER),
+		block("Note", { 2.6, 8.4, 0.3 }, { 0.5, 0.7, 0.1 }, DRAFT_PAPER),
+		block("Note", { -2.4, 7.8, 0.2 }, { 0.4, 0.6, 0.1 }, DRAFT_PAPER),
 		block("Note", { 1.4, 9.2, 0.1 }, { 0.45, 0.65, 0.1 }, CALM_BLUE),
 	}
 	eyes(l, 6.6, 0.8, 0.9, 0.8, 0)
@@ -1414,12 +1414,12 @@ do -- The world 8 boss: a huge figure of drafting paper and grey rooftops, a pen
 	local l: { Piece } = {
 		block("Leg", { -2.2, 2, 0 }, { 2.6, 4, 2.6 }, CITY_DARK),
 		block("Leg", { 2.2, 2, 0 }, { 2.6, 4, 2.6 }, CITY_DARK),
-		block("Body", { 0, 7, 0 }, { 8, 6, 3.6 }, PAPER, { material = "SmoothPlastic" }),
-		block("Head", { 0, 11.4, 0 }, { 5, 2.8, 3.2 }, PAPER, { material = "SmoothPlastic" }),
+		block("Body", { 0, 7, 0 }, { 8, 6, 3.6 }, DRAFT_PAPER, { material = "SmoothPlastic" }),
+		block("Head", { 0, 11.4, 0 }, { 5, 2.8, 3.2 }, DRAFT_PAPER, { material = "SmoothPlastic" }),
 		block("Roof", { -1.6, 13.5, 0 }, { 3.8, 0.6, 3.6 }, CITY_DARK, { rot = { 0, 0, 30 } }),
 		block("Roof", { 1.6, 13.5, 0 }, { 3.8, 0.6, 3.6 }, CITY_DARK, { rot = { 0, 0, -30 } }),
-		block("Arm", { -5.4, 7.4, 0 }, { 2, 5.4, 2 }, PAPER, { rot = { 0, 0, -12 } }),
-		block("Arm", { 5.6, 8.6, 1 }, { 2, 4.6, 2 }, PAPER, { rot = { -30, 0, 20 } }),
+		block("Arm", { -5.4, 7.4, 0 }, { 2, 5.4, 2 }, DRAFT_PAPER, { rot = { 0, 0, -12 } }),
+		block("Arm", { 5.6, 8.6, 1 }, { 2, 4.6, 2 }, DRAFT_PAPER, { rot = { -30, 0, 20 } }),
 		block(
 			"Baton",
 			{ 7.6, 11, 2.6 },
