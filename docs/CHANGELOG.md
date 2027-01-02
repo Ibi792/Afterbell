@@ -2,6 +2,14 @@
 
 Newest first. Each entry says how to try it.
 
+## 2027-01-02: The Quiet Architect's phase 2, and the ending
+
+- Phase 2: once The Quiet Architect drops to half HP, the next round it rubs out your whole crew's color. Everyone shows ERASED and hits softer.
+- Then every friend who said yes to Saturday shouts from up on the lake, one a round, and each shout gives one fighter their color back. Extra shouts heal whoever's most hurt. With nobody rallied, colors come back by themselves after 4 rounds, so it's always winnable.
+- Ms. Okafor comes along as a helper in the Silent City: after every fight she patches everyone up a bit more than the usual breather. (She's story-only for now, see call (a) on the Act 3 pitch.)
+- The ending: after the Architect falls you get The Quiet Desk. Pale is just a tired man at a desk, Ms. Hale's message gets through to him, Stillwater closes, and the crew becomes the Underside's keepers. The One Quiet Night banner comes down too.
+- **Try it:** on a save that saw Saturday night, go into 8 · The Silent City and fight the boss. Watch the banner at half HP for the erase and the shouts. Beat it and the ending plays back home.
+
 ## 2027-01-01: World 8, The Silent City
 
 - Pale's own Hollow, under the lake: the careful pencil cities he drew as a kid. Flat grey roofs, row houses with no doors, a Calm vending machine that never gives anything out, dark street lamps, blueprints on the walls.

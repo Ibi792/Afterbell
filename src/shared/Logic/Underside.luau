@@ -273,14 +273,23 @@ function Underside.startingStats(run: Run, fighterId: string, maxHp: number, max
 	return math.clamp(c.hp, Underside.REVIVE_HP, maxHp), math.clamp(c.sp, 0, maxSp)
 end
 
--- After a won fight: remember everyone's HP and SP, plus the breather. Knocked out gets back up.
+-- A story helper who patches the crew up after every won fight (Data/Worlds `helper`, Ms. Okafor in the
+-- Silent City): this much more of max HP and SP on top of the breather.
+Underside.HELPER_HP = 0.15
+Underside.HELPER_SP = 0.15
+
+-- After a won fight: remember everyone's HP and SP, plus the breather (and the helper's share if the world
+-- has one). Knocked out gets back up.
 function Underside.storeStats(
 	run: Run,
-	fighters: { { id: string, hp: number, sp: number, maxHp: number, maxSp: number } }
+	fighters: { { id: string, hp: number, sp: number, maxHp: number, maxSp: number } },
+	helper: boolean?
 )
+	local hpShare = Underside.BREATHER_HP + (if helper then Underside.HELPER_HP else 0)
+	local spShare = Underside.BREATHER_SP + (if helper then Underside.HELPER_SP else 0)
 	for _, f in fighters do
-		local hp = f.hp + math.floor(f.maxHp * Underside.BREATHER_HP)
-		local sp = f.sp + math.floor(f.maxSp * Underside.BREATHER_SP)
+		local hp = f.hp + math.floor(f.maxHp * hpShare)
+		local sp = f.sp + math.floor(f.maxSp * spShare)
 		run.carry[f.id] = {
 			hp = math.clamp(hp, Underside.REVIVE_HP, f.maxHp),
 			sp = math.clamp(sp, 0, f.maxSp),

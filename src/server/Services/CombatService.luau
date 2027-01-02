@@ -79,6 +79,8 @@ export type Options = {
 	prepare: ((fighter: BattleResolver.Fighter) -> ())?,
 	-- Called once when the battle ends: phase is "won", "lost" or "cancelled".
 	onEnd: ((state: BattleResolver.State, phase: string) -> ())?,
+	-- Friends who shout if an erasing boss erases the party (BattleResolver rule 13), in order.
+	voices: { BattleResolver.Voice }?,
 }
 
 export type JoinAsk = { echo: string, name: string, level: number }
@@ -190,6 +192,7 @@ local function snapshot(battle: Battle, player: Player, events: { BattleResolver
 				style = f.style,
 				marked = f.bookmarkHp ~= nil,
 				faded = f.faded == true,
+				erased = f.erased == true, -- world 8's boss erased their color (BattleResolver rule 13)
 				weak = if scout and f.side == "enemy" then BattleResolver.weaknesses(f) else nil,
 				rare = f.rare == true,
 				-- Enemies: their Data/Enemies id, so the battle stage knows what to draw (Data/EnemyLooks).
@@ -469,6 +472,9 @@ function CombatService.startBattle(players: { Player }, enemySpecs: { EnemySpec 
 		rings = TimingTap.new(),
 	}
 	nextBattleId += 1
+	if opts.voices then
+		battle.state.voices = table.clone(opts.voices)
+	end
 	local boss = false
 	for _, id in enemyDefs do
 		if Enemies[id].boss then

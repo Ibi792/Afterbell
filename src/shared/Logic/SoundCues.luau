@@ -54,7 +54,7 @@ function SoundCues.forBattleEvent(e: BattleEvent): string?
 			return "guard" -- blocked: a clank
 		end
 		return if e.crit or e.affinity == "weak" then "crit" else "hit"
-	elseif e.kind == "heal" or e.kind == "refill" then
+	elseif e.kind == "heal" or e.kind == "refill" or e.kind == "voice" or e.kind == "recolor" then
 		return "heal"
 	elseif e.kind == "item" then
 		return if e.effect == "heal" or e.effect == "sp" then "heal" else "tap"

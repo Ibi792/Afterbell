@@ -89,6 +89,13 @@
 --      `hpBonus` / `speedBonus` were already added to max HP and speed. All of them stay through a Swap.
 --  12. Gear (Logic/Gear): CombatService folds the equipped weapon and charm into the same flat
 --      bonuses (`attackBonus`, `spBonus`, `hpBonus`, `speedBonus`), so they also stay through a Swap.
+--  13. Erasing (world 8's boss, Data/Enemies `erase`): the first round that starts with it at ERASE_AT of its
+--      HP or lower, it erases the whole party's color ("erase" event). An erased fighter hits ERASE_SOFT as
+--      hard, Rush share included. From the next round on, one voice a round (state.voices, the friends the
+--      host rallied for Saturday, set by CombatService) shouts their line: it gives one erased ally their
+--      color back ("voice" event, first in party order). Once nobody is erased, each leftover voice heals
+--      the most hurt ally VOICE_HEAL of their max HP instead. Anyone still erased ERASE_ROUNDS rounds
+--      after the erase finds their own color ("recolor" event), so the fight is always winnable.
 -- Not in yet (later backlog items): damage variance.
 
 -- String require is the Lune path; selene only knows the Roblox one.
@@ -118,6 +125,10 @@ BattleResolver.ENCORE_SHARE = 0.5 -- Reverb's Encore repeats at this share of th
 BattleResolver.HYPE_MULTIPLIER = 1.1 -- Fanfare: the party's hits this round when it moves first
 BattleResolver.SP_REFILL_SHARE = 0.25 -- Refill: SP given = this share of the ally skill's power (Sip 45 -> 11)
 BattleResolver.CHORUS_SP = 3 -- Singalong: SP back at round end for each ally who took a turn
+BattleResolver.ERASE_AT = 0.5 -- an erasing boss erases the party once its HP share is this low
+BattleResolver.ERASE_SOFT = 0.6 -- an erased fighter's hits
+BattleResolver.ERASE_ROUNDS = 4 -- rounds after the erase until anyone still erased finds their own color
+BattleResolver.VOICE_HEAL = 0.15 -- a leftover voice heals the most hurt ally this share of max HP
 
 -- Skill effects (Echo rules triggered by a no-damage skill) that work so far.
 -- Skills with power 0 and no working effect are left out of the battle until their rule is in.
@@ -192,6 +203,8 @@ export type Fighter = {
 	itemBoost: number?, -- Mrs. Lim: snacks this fighter uses restore this many times as much
 	robotBuddy: number?, -- Dex: flat damage the robot adds after each real turn
 	spBonus: number?, -- gear: already in maxSp; kept so a Swap can add it back
+	erases: boolean?, -- enemy: erases the party's color at ERASE_AT HP (Data/Enemies `erase`)
+	erased: boolean?, -- party: color erased, hits ERASE_SOFT as hard until a voice brings it back
 }
 
 export type Action = {
@@ -206,11 +219,12 @@ export type Event = {
 	kind: string, -- "round" | "guard" | "getUp" | "hit" | "heal" | "item" | "noItem" | "oneMore" | "rush"
 	-- | "delay" | "style" | "rest" | "encore" | "mark" | "rewind" | "remix" | "ambush" | "swap" | "hype" | "cover"
 	-- | "guardSp" | "baton" | "fade" | "refill" | "chorus" | "secondDraft" | "light" | "cheer" | "perfectTen"
-	-- | "defeated" | "won" | "lost"
+	-- | "erase" | "voice" | "recolor" | "defeated" | "won" | "lost"
 	effect: string?, -- for "item": "heal" or "sp". For "delay": "now" (this round) or "next" (next round)
 	-- For "encore": "fizzle" when there was nothing to repeat (SP refunded); skillName is what got repeated
 	-- For "remix": same idea for Mixtape; skillName is the enemy skill played back
 	-- For "ambush": "party" (enemies skip round 1) or "enemy" (they got a free hit in first)
+	-- For "voice": "heal" when nobody was erased, so the voice healed `target` by `amount` instead
 	-- For "cover": actor is Laurel's user, target is the ally it protected (the "hit" right after lands on actor)
 	actor: string?,
 	target: string?,
@@ -222,7 +236,11 @@ export type Event = {
 	punish: boolean?, -- for "hit": Vandal's double damage kicked in
 	crit: boolean?, -- for "hit": a critical hit (Drip at full Style)
 	timing: boolean?, -- for "hit": the timing tap bonus kicked in
+	line: string?, -- for "voice": what the friend shouts (skillName is their name)
 }
+
+-- A friend's voice for an erasing boss fight: who they are and the line they shout.
+export type Voice = { name: string, line: string }
 
 export type State = {
 	upswing: number?, -- Upswing: steps of party damage built up this fight
@@ -246,6 +264,8 @@ export type State = {
 	itemDefs: { [string]: any }, -- Data/Items
 	swapped: { [string]: boolean }, -- who already Swapped in this pick window
 	moved: boolean?, -- someone already took a (non-guard) turn this round (Fanfare reads this)
+	voices: { Voice }?, -- friends who shout during an erase, in order (used up one a round)
+	erasedRound: number?, -- the round an erasing boss erased the party (once per fight)
 }
 
 -- Base stats for a party member at a level. A first pass, tune freely.
@@ -335,6 +355,7 @@ function BattleResolver.enemy(id: string, def: any): Fighter
 		affinities = def.affinities,
 		skills = skills,
 		rare = def.rare == true,
+		erases = if def.erase then true else nil,
 		down = false,
 		guarding = false,
 		acted = false,
@@ -714,6 +735,7 @@ local function hit(
 		* (if actor.lit then BattleResolver.LIGHT_MULTIPLIER else 1)
 		* bravery(state, actor)
 		* (if actor.rule == "snooze" then BattleResolver.SNOOZE_MULTIPLIER else 1)
+		* (if actor.erased then BattleResolver.ERASE_SOFT else 1)
 		* (if actor.side == "party" then 1 + BattleResolver.UPSWING_STEP * (state.upswing or 0) else 1)
 		* (
 			if actor.side == "enemy"
@@ -876,6 +898,7 @@ local function rush(state: State, actor: Fighter, events: { Event })
 					* (member.rushBoost or 1)
 					* bravery(state, member)
 					* (if member.rule == "snooze" then BattleResolver.SNOOZE_MULTIPLIER else 1)
+					* (if member.erased then BattleResolver.ERASE_SOFT else 1)
 					* (1 + BattleResolver.UPSWING_STEP * (state.upswing or 0)),
 			})
 			total += result.damage
@@ -1332,6 +1355,79 @@ local function enemyAction(state: State, enemy: Fighter, rng: Rng): Action
 	return { kind = "skill", skill = skill.id, target = target }
 end
 
+-- Whether any party fighter's color is still erased.
+function BattleResolver.anyErased(state: State): boolean
+	for _, id in state.partyIds do
+		if state.fighters[id].erased then
+			return true
+		end
+	end
+	return false
+end
+
+-- Erasing (rule 13), at the start of a round: the boss erases the party once, then one voice a round
+-- brings a color back (or heals once nobody is erased), and after ERASE_ROUNDS the rest come back alone.
+local function erasing(state: State, events: { Event })
+	if state.erasedRound == nil then
+		for _, id in state.enemyIds do
+			local boss = state.fighters[id]
+			if boss.erases and alive(boss) and boss.hp <= boss.maxHp * BattleResolver.ERASE_AT then
+				state.erasedRound = state.round
+				for _, pid in state.partyIds do
+					state.fighters[pid].erased = true
+				end
+				table.insert(events, { kind = "erase", actor = boss.id })
+				return
+			end
+		end
+		return
+	end
+	local voices = state.voices
+	if voices and #voices > 0 then
+		local voice = table.remove(voices, 1) :: Voice
+		-- Living allies first, so the color goes where it can be used.
+		local pick: Fighter? = nil
+		for _, pid in state.partyIds do
+			local f = state.fighters[pid]
+			if f.erased and (pick == nil or (alive(f) and not alive(pick))) then
+				pick = f
+			end
+		end
+		if pick then
+			pick.erased = nil
+			table.insert(
+				events,
+				{ kind = "voice", target = pick.id, skillName = voice.name, line = voice.line }
+			)
+		else
+			local hurt = mostHurt(state, BattleResolver.livingParty(state))
+			local amount = 0
+			if hurt then
+				local before = hurt.hp
+				hurt.hp = math.min(hurt.maxHp, hurt.hp + math.floor(hurt.maxHp * BattleResolver.VOICE_HEAL))
+				amount = hurt.hp - before
+			end
+			table.insert(events, {
+				kind = "voice",
+				target = if hurt then hurt.id else nil,
+				skillName = voice.name,
+				line = voice.line,
+				amount = amount,
+				effect = "heal",
+			})
+		end
+	end
+	if state.round >= state.erasedRound + BattleResolver.ERASE_ROUNDS then
+		for _, pid in state.partyIds do
+			local f = state.fighters[pid]
+			if f.erased then
+				f.erased = nil
+				table.insert(events, { kind = "recolor", target = pid })
+			end
+		end
+	end
+end
+
 local function startRound(state: State, events: { Event })
 	for _, id in BattleResolver.livingParty(state) do
 		if state.actions[id] == nil then
@@ -1352,6 +1448,7 @@ local function startRound(state: State, events: { Event })
 		end
 	end
 	table.insert(events, { kind = "round", amount = state.round })
+	erasing(state, events)
 	-- Guards go up before anyone moves, so a slow guard still blocks a fast hit.
 	for _, id in state.partyIds do
 		local action = state.actions[id]

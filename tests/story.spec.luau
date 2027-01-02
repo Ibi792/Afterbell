@@ -188,6 +188,8 @@ return function(t)
 		end
 		t.ok(Story.anyLeft(seen), "Saturday night waits for its button")
 		seen.storySaturday = true
+		t.ok(Story.anyLeft(seen), "the finale waits for world 8's boss")
+		seen.storyFinale = true
 		t.ok(not Story.anyLeft(seen), "the server can stop watching")
 	end)
 
@@ -205,6 +207,7 @@ return function(t)
 				"HalesHollow",
 				"HaleComesBack",
 				"OneQuietNight",
+				"TheQuietDesk",
 			}
 		do
 			local def = loadDialogue(id)
@@ -1215,5 +1218,28 @@ return function(t)
 	t.test("Saturday night has a real choice and about 1 in 4 silly", function()
 		local share = Dialogue.sillyShare(saturdayDef)
 		t.ok(share >= 0.15 and share <= 0.4, string.format("silly share %.2f", share))
+	end)
+	t.test("the finale plays back in the hub after The Quiet Architect falls, once", function()
+		local seen = { storyHeardIt = true, storySaturday = true }
+		local beat = Story.nextBeat(seen, true, { [8] = true })
+		t.ok(beat and beat.id == "storyFinale", "plays after world 8")
+		t.eq(beat.dialogue, "TheQuietDesk")
+		t.ok(flagsSet(loadDialogue("TheQuietDesk")).storyFinale, "the scene sets its flag")
+		seen.storyFinale = true
+		t.eq(Story.nextBeat(seen, true, { [8] = true }), nil)
+		local early = Story.nextBeat({ storyHeardIt = true, storySaturday = true }, true, { [7] = true })
+		t.ok(early == nil or early.id ~= "storyFinale", "not before world 8 falls")
+	end)
+
+	t.test("the finale scene has no em dashes", function()
+		local def = loadDialogue("TheQuietDesk")
+		for id, node in def.nodes do
+			for _, line in node.lines or {} do
+				t.ok(not string.find(line, "\u{2014}"), id)
+			end
+			for _, option in node.options or {} do
+				t.ok(not string.find(option.text, "\u{2014}"), id)
+			end
+		end
 	end)
 end

@@ -52,6 +52,8 @@ local HYPE_COLOR = Theme.elementColor("Blaze") -- Fanfare's party hype
 local COVER_COLOR = Theme.elementColor("Gale") -- Laurel stepping in front of a hit
 local BATON_COLOR = Theme.elementColor("Volt") -- Shuffle passing the baton
 local FADE_COLOR = Theme.elementColor("Void") -- Wisp fading out
+local ERASE_COLOR = Color3.fromRGB(150, 150, 150) -- The Quiet Architect erasing the crew's color
+local VOICE_COLOR = Theme.elementColor("Radiant") -- a rallied friend's voice bringing it back
 local TIMING_COLOR = Theme.Colors.Talk -- the timing tap ring and NICE! popup
 local RING_TARGET = 150 -- the circle you're aiming for, in pixels
 local RING_START = 3 -- the ring starts this many times bigger than the target
@@ -91,6 +93,7 @@ type FighterView = {
 	style: number?, -- Drip's Style stacks
 	marked: boolean?, -- Bookmark's Dog-ear: HP rewinds at round end
 	faded: boolean?, -- Wisp faded out: enemies can't pick it until its next turn
+	erased: boolean?, -- world 8's boss erased their color: hits softer until a friend's voice brings it back
 	weak: string?, -- Grandpa Joe's scout perk: "Frost, Blaze"
 	rare: boolean?, -- a Collector
 	look: string?, -- enemies: Data/Enemies id, for the 3D stage (BattleView)
@@ -109,6 +112,7 @@ type Event = {
 	punish: boolean?,
 	crit: boolean?,
 	timing: boolean?, -- the timing tap bonus kicked in
+	line: string?, -- "voice": what the friend shouts
 }
 -- (FighterView.rare: a Collector, painted Stillwater grey.)
 type SwapOption = { id: string, name: string, element: string, level: number }
@@ -662,6 +666,8 @@ function BattleHud.start()
 			status = "MARKED"
 		elseif f.faded then
 			status = "FADED"
+		elseif f.erased then
+			status = "ERASED"
 		elseif (f.style or 0) >= STYLE_MAX then
 			status = "STYLE MAX"
 		elseif (f.style or 0) > 0 then
@@ -1458,6 +1464,16 @@ function BattleHud.start()
 			return string.format("Hooray cheers! %s right back up!", target)
 		elseif e.kind == "perfectTen" then
 			return "Perfect Ten holds up a 10! Every enemy falls over!"
+		elseif e.kind == "erase" then
+			return string.format("%s rubs out your crew's color! Your hits feel soft.", name)
+		elseif e.kind == "voice" then
+			return string.format('%s, from up on the lake: "%s"', e.skillName or "A friend", e.line or "")
+		elseif e.kind == "recolor" then
+			local target = if e.target == myId
+				then "You find"
+				elseif e.target and fighters[e.target] then fighters[e.target].name .. " finds"
+				else "A friend finds"
+			return target .. " their own color again!"
 		elseif e.kind == "hype" then
 			return string.format(
 				"%s moved first! Fanfare hypes up the party: everyone hits harder this round!",
@@ -1597,6 +1613,23 @@ function BattleHud.start()
 			target.down = false
 			refreshCard(target)
 			popup(target.id, "HOORAY!", HYPE_COLOR)
+		elseif e.kind == "erase" then
+			for id, f in fighters do
+				if f.side == "party" then
+					f.erased = true
+					refreshCard(f)
+					popup(id, "ERASED", ERASE_COLOR)
+				end
+			end
+		elseif (e.kind == "voice" or e.kind == "recolor") and target then
+			if e.effect == "heal" then
+				target.hp = math.min(target.maxHp, target.hp + (e.amount or 0))
+				popup(target.id, "+" .. tostring(e.amount or 0), HP_COLOR)
+			else
+				target.erased = false
+				popup(target.id, "COLOR BACK!", VOICE_COLOR)
+			end
+			refreshCard(target)
 		elseif e.kind == "perfectTen" then
 			for id, f in fighters do
 				if f.side == "enemy" and f.hp > 0 then

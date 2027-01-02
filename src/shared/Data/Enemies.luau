@@ -1030,12 +1030,13 @@ local Enemies: { [string]: EnemyDef } = {
 		drops = { "JuiceBox", "TrailMix" },
 	},
 	-- World 8 boss, Augustin Pale's Hollow. A huge figure made of drafting paper and grey rooftops, holding
-	-- a pencil like a baton: "if nobody feels anything, nobody gets left out." Phase 2 (it erasing the
-	-- crew's color and the rallied friends putting it back) is the next backlog step.
+	-- a pencil like a baton: "if nobody feels anything, nobody gets left out." Phase 2 (`erase`): at half
+	-- HP it erases the crew's color, and the friends you rallied shout it back (BattleResolver rule 13).
 	QuietArchitect = {
 		id = "QuietArchitect",
 		name = "The Quiet Architect",
 		world = 8,
+		erase = true,
 		blurb = "A giant made of drafting paper and grey rooftops. It conducts the city with a pencil.",
 		level = 40,
 		hp = 1560,

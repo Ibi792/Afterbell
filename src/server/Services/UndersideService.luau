@@ -34,6 +34,7 @@ local FloorPieces = require(ReplicatedStorage.Shared.Data.FloorPieces)
 local Worlds = require(ReplicatedStorage.Shared.Data.Worlds)
 local Story = require(ReplicatedStorage.Shared.Logic.Story)
 local SideBondDefs = require(ReplicatedStorage.Shared.Data.SideBonds)
+local FinaleVoices = require(ReplicatedStorage.Shared.Data.FinaleVoices)
 local OwnedEchoes = require(ReplicatedStorage.Shared.Logic.OwnedEchoes)
 local LevelService = require(script.Parent.LevelService)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
@@ -419,8 +420,15 @@ startFight = function(r: Run, groupId: string, ambush: ("party" | "enemy")?)
 	end
 	r.fighting = true
 	freeze(r, true)
+	local world = Worlds[r.run.world]
+	-- World 8's boss erases the crew's color; every friend the host rallied shouts it back.
+	local voices = Story.finaleVoices(
+		Story.rallied(DialogueService.getFlags(r.host), SideBondService.ranks(r.host)),
+		FinaleVoices
+	)
 	local battle = CombatService.startBattle(present, specs, {
 		ambush = ambush,
+		voices = voices,
 		prepare = function(f)
 			f.hp, f.sp = Underside.startingStats(r.run, f.id, f.maxHp, f.maxSp)
 		end,
@@ -437,7 +445,7 @@ startFight = function(r: Run, groupId: string, ambush: ("party" | "enemy")?)
 					local f = state.fighters[id]
 					table.insert(list, { id = id, hp = f.hp, sp = f.sp, maxHp = f.maxHp, maxSp = f.maxSp })
 				end
-				Underside.storeStats(r.run, list)
+				Underside.storeStats(r.run, list, world.helper ~= nil)
 				Underside.defeat(r.run, groupId)
 				local sym = r.symbols[groupId]
 				if sym then
@@ -445,6 +453,13 @@ startFight = function(r: Run, groupId: string, ambush: ("party" | "enemy")?)
 					r.symbols[groupId] = nil
 				end
 				r.graceUntil = os.clock() + GRACE
+				if world.helper and r.run.result ~= "cleared" then
+					local who = SideBondDefs[world.helper]
+					sendState(
+						r,
+						(if who then who.name else "A friend") .. " patches everyone up between fights."
+					)
+				end
 				if r.run.result == "cleared" then
 					local cal = CalendarService.get(r.host)
 					if cal then

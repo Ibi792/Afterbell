@@ -15,6 +15,7 @@ export type World = {
 	town: boolean?,
 	needs: string?, -- a story beat (Logic/Story.BEATS id) that has to have happened too, like storySaturday
 	windows: boolean?, -- every rallied friend (Story.rallied) shows up as a lit window (UndersideDecor.windows)
+	helper: string?, -- a story helper (Data/SideBonds id) who patches the crew up after each won fight (Underside.HELPER_HP)
 }
 
 local Worlds: { World } = {
@@ -78,6 +79,7 @@ local Worlds: { World } = {
 		town = true,
 		needs = "storySaturday", -- opens after Saturday night at the lake, not just after Office Hours
 		windows = true,
+		helper = "Okafor", -- story-only helper for now (Isaac's call (a) on the Act 3 pitch)
 		pieces = "World8",
 		clearedText = "You beat The Quiet Architect! Its pencil snaps, every window in the city lights up at once, and somewhere in the middle a desk lamp clicks on. You head home.",
 	},

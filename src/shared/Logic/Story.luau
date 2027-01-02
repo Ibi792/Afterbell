@@ -83,6 +83,9 @@ local BEATS: { Beat } = {
 	-- Evening shows an I'M READY button (Story.saturdayOpen) and the scene starts when the player taps it,
 	-- so nobody misses it. Every rallied friend shouts one line (Story.shoutFlags).
 	{ id = "storySaturday", dialogue = "SaturdayNight", after = "ready" },
+	-- The finale (Act 3 pitch, step 3): The Quiet Architect falls, Pale is a tired man at a desk, Ms. Hale's
+	-- message gets through to him, Stillwater closes, and the crew becomes the Underside's keepers.
+	{ id = "storyFinale", dialogue = "TheQuietDesk", after = "boss", world = 8 },
 }
 Story.BEATS = BEATS
 
@@ -483,6 +486,22 @@ function Story.crowd(count: number): "few" | "some" | "all"
 		return "some"
 	end
 	return "few"
+end
+
+-- The voices for world 8's boss fight (BattleResolver rule 13): one per rallied friend, in the order they
+-- said yes, from Data/FinaleVoices. Friends with no line are skipped.
+function Story.finaleVoices(
+	rallied: { string },
+	lines: { [string]: { name: string, line: string } }
+): { { name: string, line: string } }
+	local out = {}
+	for _, who in rallied do
+		local voice = lines[who]
+		if voice then
+			table.insert(out, { name = voice.name, line = voice.line })
+		end
+	end
+	return out
 end
 
 -- Flags for the crowd line: "crowdSome" from CROWD_SOME friends, plus "crowdAll" from CROWD_ALL.
